@@ -1,0 +1,146 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8f95a7c6..e31b6c8f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1034,9 +1034,14 @@ static const int kWorldExportVersion = 25;
+ // and touchable; the fork, 199, with 563, 224 at 2; 147 with 561 or 563,
+ // bit 27; 185 with them, bit 84; 305 given to or used with 562, local
+ // script 207 played on, bit 26): "tentacle-v65".
++// From 0535 Day of the Tentacle's again (the future's yard, room 49, the
++// fence and the cat: 350 used with 506 while Laverne is disguised, bit 16,
++// local scripts 209 and 203, 217 at 2, 218 at 2, the cat by the fence,
++// 507 touchable; the squeaky toy, 163, used with 507, local 204, 218 at 3,
++// 508 carried): "tentacle-v66".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 41 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+@@ -3043,6 +3048,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 163}, // (from 0516 the past's squeaky toy, room 23's 163, taken only by its row of kWorldValueReaders: bit 51)
+ 	{5, 533}, // (from 0517 the human show's name tag, room 52's 533, given only by the registrar's answer, bit 80: see kWorldValueReaders)
+ 	{5, 147}, {5, 185}, {5, 305}, // (from 0518 what the mummy's preparation backstage takes, rooms 21, 26 and 34's 147, 185 and 305, each touchable only by an answer of its place's: see kWorldValueReaders)
++	{5, 508}, // (from 0535 the yard's cat caught, room 49's 508, given only by the squeaky toy used with 507: see kWorldValueReaders)
+ 	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
+ 	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
+ 	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
+@@ -4054,6 +4060,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 49, {1, 0, 0, 0}}, {5, 0x8000 + 51, {1, 0, 0, 0}}, // (from 0516 room 23's 161 made touchable, and the cat off after the toy: see kWorldValueReaders)
+ 	{5, 0x8000 + 24, {1, 0, 0, 0}}, {5, 0x8000 + 25, {1, 0, 0, 0}}, {5, 0x8000 + 80, {1, 0, 0, 0}}, {5, 0x8000 + 103, {1, 0, 0, 0}}, {5, 222, {47, 54, 0, 0}}, // (from 0517 the mummy's skates on, its name tag on, the tag given, the show begun, and where the mummy is: see kWorldValueReaders)
+ 	{5, 224, {1, 2, 0, 0}}, {5, 0x8000 + 26, {1, 0, 0, 0}}, {5, 0x8000 + 27, {1, 0, 0, 0}}, {5, 0x8000 + 84, {1, 0, 0, 0}}, // (from 0518 the mummy's preparation backstage, its first and second step, the show's host gone, and its other two steps: see kWorldValueReaders)
++	{5, 217, {2, 0, 0, 0}}, {5, 218, {2, 3, 0, 0}}, // (from 0535 the yard's fence (room 49's 506) opened, and where the cat is, 2 by the fence and 3 caught: see kWorldValueReaders)
+ 	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
+ 	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+@@ -4561,7 +4568,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{5, 56, 584}, {5, 56, 586}, {8, 73, 501}, // (from 0498 Maggie's body, made touchable by the machine (global script 231): see kWorldValueReaders) (from 0477 the roof's crank, made touchable by the present's crank (room 40's 401) put in its box (587, local script 209), and its flag lowered, made touchable by the crank (local script 205): see kWorldValueReaders)
+ 	{5, 23, 160}, {5, 23, 161}, // (from 0516 room 23's 160, made touchable by 158 used (local script 204), and 161, by global script 27: see kWorldValueReaders)
+ 	{5, 45, 457}, // (from 0517 room 45's mummy on skates, made touchable by the skates put on (local script 200): see kWorldValueReaders)
+-	{5, 54, 563}}; // (from 0518 room 54's 563, drawn and made touchable by 100 used with 561 (local script 201): see kWorldValueReaders)
++	{5, 54, 563}, // (from 0518 room 54's 563, drawn and made touchable by 100 used with 561 (local script 201): see kWorldValueReaders)
++	{5, 49, 507}}; // (from 0535 room 49's 507, the cat by the fence, made touchable by local script 202 once 350 is used with 506: see kWorldValueReaders)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -5254,6 +5262,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 54, 561, kWorldVerbUse, 147, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 147, 0, 0, 0, 222, 0, 0, 0},
+ 	{5, 54, 561, kWorldVerbUse, 185, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 185, 0, 0, 0, 222, 0, 0, 0},
+ 	{5, 54, 562, kWorldVerbGive, 305, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 562, kWorldVerbUse, 305, 0, 0, 0, 222, 0, 0, 0},
++	// (From 0535 the future's yard (room 49; its things 505 to 508, its
++	// entry and local scripts 201 to 204, 206 and 209, read with descumm,
++	// nothing copied). Its entry's local 206 makes 505, 507 and 508
++	// untouchable, then, while bit 16 is set (Laverne disguised; else the
++	// cat, actor 6, put out), by 218: at 0 the cat in the yard (local 201
++	// makes 505 touchable while she is outside its box 9), at 2 by the fence
++	// (local 202: 507 touchable), at 3 gone. 350 used with 506 (350's Use
++	// hands it to 506's verb 25): with bit 16 and 217 not 2, local 209 (217
++	// at 2, 506 in its picture 1), then 203, a cut-scene: the cat chased to
++	// the fence, 505 untouchable, 218 at 2, 202 started; else a line. The
++	// squeaky toy (163) used with 507: local 204, 218 at 3, 507
++	// untouchable, the cat caught, 508 carried. 507 played touchable
++	// (kWorldValueRevealeds).)
++	{5, 49, 506, kWorldVerbUse, 350, 0, 0, 0, 0x8000 + 16, 0, 0, 0}, {5, 49, 507, kWorldVerbUse, 163, 0, 0, 0, 218, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	// (From 0477 Laverne's disguise and the guards it passes (rooms 20, 50,
+@@ -6217,6 +6239,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 41, 423, kWorldVerbPickUp, 0, 0x8000 + 186, 0x8000 + 185}, // (from 0480 the bowling ball by the finale and Bernard small)
+ 	{5, 23, 161, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, {5, 23, 159, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, // (from 0516 the toy's squeak by the cat off and 161 shown)
+ 	{5, 52, 534, kWorldVerbTalk, 0, 0x8000 + 16, 0x8000 + 80}, // (from 0517 the registrar by the disguise and the name tag given)
++	{5, 49, 506, kWorldVerbUse, 350, 0x8000 + 16, 217}, // (from 0535 the yard's fence by the disguise and the fence opened)
+ 	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
+ 	{5, 47, 472, kWorldVerbWalk, 0, 0x8000 + 16, 0x8000 + 19}, // (from 0477 the lobby's door to the yard by the disguise and the zoo's humans let out)
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+@@ -7117,7 +7140,9 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// with 220.5 (bit 220.6 and its lines) is not played: the entry makes 703
+ 	// untouchable with 220.5 before it starts 205, which then stops at once,
+ 	// so none is filed.)
+-	{2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 1, 0}, {2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 0, 0}};
++	{2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 1, 0}, {2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 0, 0},
++	{5, 49, 218, 2, 2, 0, 0, 0, 0x8000 + 16, 1, 0}, // (from 0535 the yard with the cat by the fence, Laverne disguised, bit 16: its entry's local script 206 puts the cat there, 507 touchable (local 202); with 218 at 3 the cat is out, all as its plain arrival)
++	{5, 49, 0x8000 + 16, 1, 1, 0, 0, 0, 218, 0, 0}}; // (from 0535 the yard with Laverne disguised and the cat not yet chased, 218 at 0 (its `also` at 0: only while it is clear): local 206 puts the cat in, 505 touchable (local 201))
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+ // played on while it lasts (at most 600 frames), as a player watches it to
+@@ -7434,7 +7459,12 @@ struct WorldLiveEntry { short game, room; };
+ // turned by local 207, which its entry starts while bit 221.7 is set: see
+ // kWorldArrivalVars) before its lines. Before, it waited on a stroke no
+ // script turned, and the spin said and changed nothing.
+-static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}, {7, 54}}; // (from 0527 Full Throttle's room 54: its local script 2009 puts the guard away by bit 118) // (from 0339 Loom's waterspout: see kWorldValueReaders)
++// From 0535 Day of the Tentacle's yard (room 49; local scripts 201 and 203,
++// read with descumm, nothing copied): the cat is touchable only while local
++// 201 runs, which the entry starts with Laverne disguised (bit 16) and 218
++// at 0; the chase (203) stops it and makes the cat untouchable. Before, the
++// runs had the cat untouchable already, and the chase left it there.
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}, {7, 54}, {5, 49}}; // (from 0339 Loom's waterspout: see kWorldValueReaders; from 0527 Full Throttle's room 54: its local script 2009 puts the guard away by bit 118; from 0535 room 49)
+ // From 0348 a walk box of a place that plays a thing's answer as the one
+ // played walks into it, while a value kept is so (its game's local script
+ // watching their walk box): the answer of `object` by `kind` there, as a tap
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 314e87d7..84712566 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -16814,6 +16814,41 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			"the show's preparation not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0535, where its export has them, "tentacle-v66": the future's
++	// yard, the fence and the cat, as a player plays them, a case more (read
++	// with descumm, nothing copied). 350 (from room 37) and the squeaky toy
++	// (163, from room 23) carried. Without the disguise (bit 16 clear): 350
++	// used with 506, a line, nothing kept. With it: the cat in the yard
++	// (505), 507 not there; 350 used with 506: local scripts 209 and 203,
++	// 217 and 218 at 2, 505 gone, 507 there; the toy used with 507: local
++	// 204, 218 at 3, 507 gone, 508 carried. Kept through a save and a load,
++	// and the yard entered again shows neither.)
++	if (g >= 0 && installed(g, 49) && PanelBridge::valueAnswered(g, 49, 506, kWorldVerbUse, 0, 350, 0, worldValueKey(1, 0)) &&
++		PanelBridge::valueAnswered(g, 49, 507, kWorldVerbUse, 0, 163, 0, 2)) {
++		what = "Day of the Tentacle's yard's fence and cat (room 49)";
++		++c.cases;
++		fresh();
++		const int fence = 217, cat = 218, disguised = 0x8000 + 16;
++		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
++		bool ok = check(carry(g, 37, 350, "", 0, false) && carry(g, 23, 163, "", 0, false), "350 and the squeaky toy not carried");
++		ok = ok && check(enter(g, 49, 0, problem) && shown(506) && !shown(507), "room 49 without the disguise not as its game has it (506 there, 507 not)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(37, 350), 506) && (settleAll(), !keptValue(g, fence)) && !keptValue(g, cat) && !shown(507) && carriedCount(37, 350) == 1,
++			"350 used with 506 without the disguise not as its game has it (a line, nothing kept)");
++		_kept[g * 65536 + disguised] = 1;
++		ok = ok && check(enter(g, 49, 0, problem) && shown(505) && !shown(507), "room 49 disguised not as its game has it (the cat, 505, there; 507 not)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(37, 350), 506) && (settleAll(), keptValue(g, fence) == 2) && keptValue(g, cat) == 2 && _room == 49,
++			"350 used with 506 not as its game has it (local scripts 209 and 203: 217 and 218 at 2)");
++		ok = ok && check(shown(507), "350 used with 506: 507 not there after (local script 202)");
++		ok = ok && check(!shown(505), "350 used with 506: the cat (505) still there after (local script 203)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(23, 163), 507) && (settleAll(), keptValue(g, cat) == 3) && !shown(507) && carriedCount(49, 508) == 1 && _room == 49,
++			"the squeaky toy used with 507 not as its game has it (local script 204: 218 at 3, 507 gone, 508 carried)");
++		ok = ok && check(saved() && keptValue(g, fence) == 2 && keptValue(g, cat) == 3 && carriedCount(49, 508) == 1,
++			"the fence and the cat not kept through a save and a load");
++		ok = ok && check(enter(g, 49, 0, problem), "the yard not entered again after a save and a load");
++		ok = ok && check(!shown(505), "the yard entered again: the cat (505) there still (local script 206 with 218 at 3)");
++		ok = ok && check(!shown(507), "the yard entered again: 507 there still (local script 206 with 218 at 3)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;

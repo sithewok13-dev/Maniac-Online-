@@ -1,0 +1,647 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b0b1cf7f..c3d48cc4 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1155,6 +1155,10 @@ static const int kWorldExportVersion = 25;
+ // 2004 (bit 119 its first line); the guard's talk, 292, local 2020, its
+ // questions asked once, bits 120 to 129 and 206; the entry's scripts run
+ // again as a value is played, kWorldLiveEntries): "ft-v50".
++// From 0630 Full Throttle's again (the RC car driven as the one played,
++// rooms 54 and 55, kWorldRcDrives: 482 used on 293, or 287's hand, and
++// room 55's box 15 setting bit 118; 284 refused while it is driven):
++// "ft-v51" (provisional).
+ // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+@@ -1221,7 +1225,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+-		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
++		same(gameid, "ft") ? 26 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+@@ -4367,6 +4371,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, 0x8000 + 111, {1, 0, 0, 0}}, // (from 0490 the Mink Ranch's alarm set off once: room 131's 569 and 572)
+ 	{7, 0x8000 + 193, {1, 0, 0, 0}}, // (from 0501 room 46's plaque read: global script 126)
+ 	{7, 0x8000 + 239, {1, 0, 0, 0}}, // (from 0525 the cave's lever pulled, room 50's 265 by the hand: local script 2008)
++	{7, 0x8000 + 116, {1, 0, 0, 0}}, {7, 0x8000 + 197, {1, 0, 0, 0}}, {7, 0x8000 + 194, {1, 0, 0, 0}}, {7, 461, {1, 2, 3, 4}}, // (from 0630 the RC car driven, its battery in, a short drive ended, its taps counted: kWorldRcDrives)
++	{7, kWorldThingOwned + 482, {1, 0, 0, 0}}, // (from 0630 its battery given up at 293; bit 118, the car's goal (room 55's box 15, local script 2002), kept from 0526)
+ 	{7, kWorldClassValue + 90, {1, 0, 0, 0}}, {7, 0x8000 + 54, {1, 0, 0, 0}}, // (from 0526 room 51's bike parked (+ 90) and got on, bit 54: local script 2003, global scripts 145 and 144)
+ 	{7, 0x8000 + 65, {1, 0, 0, 0}}, // (from 0526 the road's end, the hideout once the minefield is crossed: global script 147 reads it, 149 sets it)
+ 	{7, 0x8000 + 302, {1, 0, 0, 0}}, {7, 0x8000 + 303, {1, 0, 0, 0}}, {7, 0x8000 + 118, {1, 0, 0, 0}}, // (from 0526 the minefield's way back: 467 by 302 and 303, global script 150 sets 303 and 118)
+@@ -6565,6 +6571,10 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// copied), by bit 239, kept: room 49's 255 and 261 refuse the cave with
+ 	// it set, as with var439 (kWorldValueAlsos), and 254 clears it.)
+ 	{7, 50, 265, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 239, 0, 0, 0},
++	// (From 0630 room 54's way out (284) by the walk, read by bit 116: while
++	// the RC car is driven (kWorldRcDrives) it is refused, as its own walk
++	// takes them out only with 116 clear; read with descumm, nothing copied.)
++	{7, 54, 284, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 116, 0, 0, 0},
+ 	// (From 0526 room 51's bike and the road out (read with descumm, nothing
+ 	// copied): the bike (278) by the hand while parked (kWorldClassValue +
+ 	// 90), local script 2003: got on, bit 54, the bike shut; 271 ridden (its
+@@ -8581,7 +8591,8 @@ struct WorldThingOwner { short game; int object; short owner, to; };
+ // by room 34's arrival (kWorldCastSpots, kWorldCastPoses) and its bar
+ // (kWorldWalkClamps). The new engine keeps it at 1 once 402 is given to
+ // him (his answer of two takes it). Read with descumm, nothing copied.
+-static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14, 0}, {7, 249, 0, 0}, {7, 648, 0, 0}, {7, 99, 0, 0}, {7, 100, 0, 0}, {7, 101, 0, 0}, {7, 553, 0, 0}, {3, 402, 0, 77}};
++static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14, 0}, {7, 249, 0, 0}, {7, 648, 0, 0}, {7, 99, 0, 0}, {7, 100, 0, 0}, {7, 101, 0, 0}, {7, 553, 0, 0}, {3, 402, 0, 77},
++	{7, 482, 0, 0}}; // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
+ // From 0571 where one of a game's cast stands in a place while a value kept
+ // is `value` (the first row so), as its entry's script puts their actor
+ // there (`actor`): the new engine stands them there (else they are spread
+@@ -9241,6 +9252,52 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
+ // there whatever the bit.
+ struct WorldLeadDress { short game, room, lead; int var; short value, costume; };
+ static const WorldLeadDress kWorldLeadDresses[] = {{2, 20, 1, 0x8000 + 3471, 1, 88}, {2, 0, 1, 0x8000 + 3480, 1, 103}};
++// From 0630 a remote-controlled car driven as the one played, as its
++// game's scripts play it (Full Throttle's rooms 54 and 55: room 54's 293's
++// verb 39 (482 used on it), local scripts 2026, 2006, 2007, 2012, 2018 and
++// 2023, global scripts 152 and 153; room 55's entry and local scripts 2000
++// to 2002, global script 158; read with descumm, nothing copied). 482 used
++// on 293 gives up 482 (owner 0) and plays 2026: bits 116 and 197 set, 194
++// cleared, then 2006, the drive: VAR_EGO 7 (the car, costume 199, which
++// the export writes as a guest's, "ft-c199.svc": whoever is played dressed
++// in it while 116 is set, as SandboxEngine::dressPoses dresses a lead by
++// kWorldLeadDresses, walking as ever), room 54's walk boxes
++// 13 to 23 on and 1 to 12 and 24 off. 287's hand plays 2006 alone (no 197:
++// a short drive). 2006 drives only while 118 (the goal) and 194 (a short
++// drive ended) are both clear. While driving every tap walks the car
++// (153): 293 tapped ends the drive (2018 with 197; 2012 without, which sets
++// 194), the car back at 293 and Ben played again (2007: 116 cleared, the
++// boxes back, 12 off); 285 with 197 takes the car to room 55 (script 28;
++// without 197 a walk only); 284's way out refuses it (its walk reads 116,
++// kWorldValueReaders). Without 197, 2023 ends the drive (2012) once var461
++// (taps counted by 152) is 4 or more, or the car is in box 21 or 22. Room
++// 55 entered with 116: boxes 8 to 15 on, 1 to 7 off; once the car has been
++// past box 9 (158), box 8 plays 2001 (115 and 116 cleared: Ben played again,
++// back in room 54) and box 15 plays 2002 (bit 118 set; back in room 54,
++// whose entry with 116 and 118 plays 2027: 116 cleared). The export checks
++// these numbers in the scripts' bytes, and 2006's 287 and 284 made
++// untouchable while driving (2007 makes them touchable again), ("SCUMMVERSE world rc: ... not as its
++// script has it", which tools/export_worlds.py fails on). A save mid-drive
++// is loaded with the drive ended as 2007 ends it (116 cleared, the car at
++// 293), the original's load-safe state. Ben is not drawn standing at 287
++// while the car is driven. Before, 482 on 293 and 287's hand were lines at
++// most, the car never driven and bit 118 never set.
++struct WorldRcBoxes { short room, onFirst, onLast, offFirst, offLast, offToo, offAfter; };
++struct WorldRcDrive {
++	short game, room, starter, starterVerb, hand; int item;
++	int keep, battery, ended, goal, off; // (bits 116, 197, 194, 118, 115)
++	short costume, door, toRoom, goalBox, offBox, deepBox; // (deepBox: 158's "above 9")
++	int limitVar; short limit, limitBoxes[2];
++	WorldRcBoxes boxes[2]; // (room 54's set while driving, room 55's)
++	short untouched[2];    // (2006's class 160 while driving: 287 and 284; 2007's class 32 back)
++};
++static const WorldRcDrive kWorldRcDrives[] = {{7, 54, 293, 39, 287, 482,
++	0x8000 + 116, 0x8000 + 197, 0x8000 + 194, 0x8000 + 118, 0x8000 + 115,
++	199, 285, 55, 15, 8, 9, 461, 4, {21, 22}, {{54, 13, 23, 1, 12, 24, 12}, {55, 8, 15, 1, 7, 0, 0}}, {287, 284}}};
++inline const WorldRcDrive *worldRcDrive(int game, int room) {
++	for (const WorldRcDrive &d : kWorldRcDrives) if (d.game == game && (d.room == room || d.toRoom == room)) return &d;
++	return nullptr;
++}
+ inline const WorldLeadDress *worldLeadDress(int game, int room, int lead) {
+ 	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && d.room == room && d.lead == lead) return &d;
+ 	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && !d.room && d.lead == lead) return &d; // (from 0428 `room` 0: any place)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index ec1ee7d5..84082596 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2156,6 +2156,85 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		marks.finalize();
+ 		debug(1, "SCUMMVERSE world export: %s markings: %d patterns", game->gameid, (int)masks.size());
+ 	}
++	// (From 0630 the RC car's numbers, kWorldRcDrives, in its scripts' bytes
++	// (version 7: a local script's LSCR its number a word, its entry's
++	// ENCD): 2006's and room 55's entry's walk-box sets, 2023's limit (var461
++	// 4, boxes 21 and 22), 158's deep box, 2000's goal and way off, the bits
++	// 2026, 2002, 2012 and 2007 set and clear, and the car's costume (2017);
++	// one not so told ("not as its script has it"; tools/export_worlds.py
++	// fails on it).)
++	for (const WorldRcDrive &d : kWorldRcDrives) {
++		if (d.game != gameIndex || !written || _game.version != 7) continue;
++		auto block = [&](int room, uint32 tag, int script, Common::Array<byte> &out) {
++			out.clear();
++			if (room <= 0 || room >= (int)_res->_types[rtRoom].size()) return;
++			ensureResourceLoaded(rtRoom, room);
++			const byte *roomptr = getResourceAddress(rtRoom, room);
++			if (!roomptr) return;
++			ResourceIterator it(roomptr, false);
++			const byte *ptr;
++			while ((ptr = it.findNext(tag)) != nullptr) {
++				const int size = READ_BE_UINT32(ptr + 4), skip = tag == MKTAG('L','S','C','R') ? 10 : 8;
++				if (size <= skip || (tag == MKTAG('L','S','C','R') && READ_LE_UINT16(ptr + 8) != script)) continue;
++				out.resize(size - skip);
++				memcpy(out.data(), ptr + skip, size - skip);
++				return;
++			}
++		};
++		auto global = [&](int script, Common::Array<byte> &out) {
++			out.clear();
++			if (script <= 0 || script >= (int)_res->_types[rtScript].size()) return;
++			ensureResourceLoaded(rtScript, script);
++			const byte *p = getResourceAddress(rtScript, script);
++			const int size = getResourceSize(rtScript, script);
++			if (p && size > 8) { out.resize(size - 8); memcpy(out.data(), p + 8, size - 8); }
++		};
++		auto has = [&](const Common::Array<byte> &b, const Common::Array<byte> &what) {
++			for (uint at = 0; what.size() && at + what.size() <= b.size(); ++at) if (!memcmp(&b[at], what.data(), what.size())) return true;
++			return false;
++		};
++		auto push = [&](Common::Array<byte> &a, int v) { a.push_back(0x01); a.push_back(v & 0xFF); a.push_back((v >> 8) & 0xFF); };
++		auto setTo = [&](int bit, int v) { Common::Array<byte> a; push(a, v); a.push_back(0x43); a.push_back(bit & 0xFF); a.push_back((bit >> 8) & 0xFF); return a; };
++		auto boxIs = [&](int box, byte op) { Common::Array<byte> a; push(a, 7); a.push_back(0x90); push(a, box); a.push_back(op); return a; };
++		auto flags = [&](int first, int last, int too, int flag) {
++			Common::Array<byte> a;
++			for (int k = first; k <= last; ++k) push(a, k);
++			if (too) push(a, too);
++			push(a, last - first + 1 + (too ? 1 : 0)); push(a, flag); a.push_back(0x99);
++			return a;
++		};
++		int bad = 0;
++		auto check = [&](bool ok, const char *what) { if (!ok) { warning("SCUMMVERSE world rc: %s %s not as its script has it", game->gameid, what); ++bad; } };
++		Common::Array<byte> drive, limit, entry, watch, goalCode, offCode, begin, shortEnd, back, putAway, deep;
++		block(d.room, MKTAG('L','S','C','R'), 2006, drive);
++		block(d.room, MKTAG('L','S','C','R'), 2023, limit);
++		block(d.room, MKTAG('L','S','C','R'), 2026, begin);
++		block(d.room, MKTAG('L','S','C','R'), 2012, shortEnd);
++		block(d.room, MKTAG('L','S','C','R'), 2007, back);
++		block(d.room, MKTAG('L','S','C','R'), 2017, putAway);
++		block(d.toRoom, MKTAG('E','N','C','D'), 0, entry);
++		block(d.toRoom, MKTAG('L','S','C','R'), 2000, watch);
++		block(d.toRoom, MKTAG('L','S','C','R'), 2002, goalCode);
++		block(d.toRoom, MKTAG('L','S','C','R'), 2001, offCode);
++		global(158, deep);
++		const WorldRcBoxes &here = d.boxes[0], &there = d.boxes[1];
++		check(has(drive, flags(here.onFirst, here.onLast, 0, 0)) && has(drive, flags(here.offFirst, here.offLast, here.offToo, 128)), "room 54's walk boxes driven (local script 2006)");
++		check(has(back, flags(here.onFirst, here.onLast, 0, 128)) && has(back, flags(here.offFirst, here.offLast, here.offToo, 0)) && has(back, flags(here.offAfter, here.offAfter, 0, 128)), "room 54's walk boxes back (local script 2007)");
++		check(has(entry, flags(there.onFirst, there.onLast, 0, 0)) && has(entry, flags(there.offFirst, there.offLast, there.offToo, 128)), "room 55's walk boxes driven (its entry)");
++		Common::Array<byte> count;
++		count.push_back(0x03); count.push_back(d.limitVar & 0xFF); count.push_back((d.limitVar >> 8) & 0xFF); push(count, d.limit); count.push_back(0x13);
++		check(has(limit, count) && has(limit, boxIs(d.limitBoxes[0], 0x0E)) && has(limit, boxIs(d.limitBoxes[1], 0x0E)), "the short drive's limit (local script 2023)");
++		check(has(watch, boxIs(d.offBox, 0x0E)) && has(watch, boxIs(d.goalBox, 0x0E)) && has(deep, boxIs(d.deepBox, 0x10)), "room 55's goal and way off (local script 2000, global script 158)");
++		check(has(goalCode, setTo(d.goal, 1)) && has(offCode, setTo(d.keep, 0)), "the goal's bit 118 and the way off (local scripts 2002 and 2001)");
++		check(has(begin, setTo(d.keep, 1)) && has(begin, setTo(d.battery, 1)) && has(begin, setTo(d.ended, 0)), "the drive begun with the battery (local script 2026)");
++		check(has(shortEnd, setTo(d.ended, 1)) && has(back, setTo(d.keep, 0)), "the drive ended (local scripts 2012 and 2007)");
++		Common::Array<byte> costume;
++		push(costume, d.costume);
++		check(has(putAway, costume), "the car's costume (local script 2017)");
++		auto classed = [&](int object, int cls) { Common::Array<byte> c; push(c, object); push(c, cls); push(c, 1); c.push_back(0x6E); return c; };
++		for (short t : d.untouched) if (t) check(has(drive, classed(t, 160)) && has(back, classed(t, 32)), "a thing made untouchable while driving (local scripts 2006 and 2007)");
++		if (!bad) debug(1, "SCUMMVERSE world rc: %s room %d's car as its scripts have it", game->gameid, d.room);
++	}
+ 	// (From 0378 the costumes its lead is dressed in by a place,
+ 	// kWorldLeadDresses: Bobbin a glassmaker, room 20, as a guest's.)
+ 	for (const WorldLeadDress &d : kWorldLeadDresses) {
+@@ -2168,6 +2247,18 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		if (scummverseExportGuest(d.costume, sprite, problem)) warning("SCUMMVERSE_WORLD_GUEST %s lead dressed %d", game->gameid, d.costume);
+ 		else warning("SCUMMVERSE world export: %s lead dressed %d skipped (%s)", game->gameid, d.costume, problem.c_str());
+ 	}
++	// (From 0630 a remote-controlled car's costume, kWorldRcDrives: the car
++	// whoever is played is dressed as while driving, as a guest's.)
++	for (const WorldRcDrive &d : kWorldRcDrives) {
++		bool done = d.game != gameIndex || !written;
++		for (int c : costumes) done = done || c == d.costume;
++		if (done) continue;
++		costumes.push_back(d.costume);
++		Common::String problem;
++		const Common::Path sprite = dir.appendComponent(Common::String::format("%s-c%d.svc", game->gameid, d.costume));
++		if (scummverseExportGuest(d.costume, sprite, problem)) warning("SCUMMVERSE_WORLD_GUEST %s driven %d", game->gameid, d.costume);
++		else warning("SCUMMVERSE world export: %s driven %d skipped (%s)", game->gameid, d.costume, problem.c_str());
++	}
+ 	// (From 0419 the costumes its answers show a while elsewhere,
+ 	// kWorldAnswerShows: Rapp Scallion's ghost, as a guest's.)
+ 	for (const WorldAnswerShow &d : kWorldAnswerShows) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 46e024df..31411a96 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -615,6 +615,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	_cockpitSaying = false; _cockpitShown = false; // (from 0575: its controls shown again)
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
+ 	_clockTicks = -1; // (from 0488 a place's clock begun again as it is entered, kWorldValueClocks)
++	{ const bool on = _rc.on && worldRcDrive(game, room); _rc = RcState(); _rc.on = on; } // (from 0630: its walk boxes as the place's again, a drive on into its other place, kWorldRcDrives)
+ 	// (From 0396 the cabin's stewardess let go, as its exit script stops her
+ 	// round (script 106) and clears 248 once the one played is out of the
+ 	// cabin: aboard again, at rest, out of the bathroom (its sign, 248, which
+@@ -2245,6 +2246,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	// (From 0395 aboard the plane, a tap on the cabin: up from the seat
+ 	// first, where it was tapped read as the camera was.)
+ 	cabinStand();
++	// (From 0630 the RC car driven, kWorldRcDrives: every tap its walk.)
++	if (!_holding.kind && rcTap(x, y)) return;
+ 	// (From 0471 a walk in a trial's place, kWorldTrials: its own verb
+ 	// script's.)
+ 	if (!_holding.kind && PanelBridge::loaded() && !PanelBridge::distaff()) {
+@@ -2805,6 +2808,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 			markingsVerb(sid, p.kind, _carried[carried].id)) return;
+ 	}
+ 	if (climbUsed(p)) { if (!_testing) saveState(); return; } // (from 0479: a tree's oar given way, its climb, kWorldClimbs)
++	if (rcUsed(p)) { if (!_testing) saveState(); return; } // (from 0630: the RC car driven, kWorldRcDrives)
+ 	if (endingGive(p)) return; // (from 0482: an ending's give, kWorldEndings)
+ 	if (endingUse(p)) return; // (from 0494: the whip on the Grail down the crack, kWorldEndings' `down`)
+ 	if (p.person >= 0 && p.kind == kWorldVerbGive && dialogWaitGiven(p.item, p.person)) return; // (from 0508: a talk's wait, kWorldTalkWaits)
+@@ -3934,6 +3938,176 @@ void SandboxEngine::climbUp(int row, int id) {
+ 	_dirty = true;
+ }
+ 
++// ---- From 0630 a remote-controlled car driven (kWorldRcDrives) ----
++
++// (Driving now: in one of its two places, its bit 116 kept.)
++bool SandboxEngine::rcDriving() const {
++	const WorldRcDrive *d = _game >= 0 && !_touring.on ? worldRcDrive(_game, _room) : nullptr;
++	return d && _rc.on && keptValue(_game, d->keep) == 1;
++}
++
++// (2026 with the battery: 197 set, 194 cleared; 2006: 116 set, the car
++// played where it stands, by its back object, 293.)
++void SandboxEngine::rcBegin(const WorldRcDrive &d, bool battery) {
++	const int g = _game;
++	if (battery) { _kept[g * 65536 + d.battery] = 1; _kept.erase(g * 65536 + d.ended); }
++	_kept[g * 65536 + d.keep] = 1;
++	_rc.deep = _rc.backing = false; _rc.on = true;
++	for (short t : d.untouched) if (t) _touched[thingKey(g, d.room, t)] = kTouchedUntouchable; // (2006: class 160)
++	if (_holding.kind || _pairing.kind) letGo();
++	_action = 0; _target = -1; _door = -1;
++	// (kWorldSwitches' way, as switchTo plays another: the one played before
++	// stays where they stand, at 287, as Ben stays there (2026 walks
++	// him there); the car played from 293.)
++	double hx, hy;
++	const int hand = stageThing(d.hand), o = stageThing(d.starter);
++	if (_player >= 0 && _playerKey && hand >= 0 && doorPoint(hand, hx, hy) && (_rc.standIn = addPerson(_playerKey)) >= 0) {
++		_onStage.push_back(_playerKey); _people = _onStage.size();
++		StageBridge::walkable(hx, hy);
++		StageBridge::place(_rc.standIn, hx, hy);
++	}
++	double x, y;
++	if (_player >= 0 && o >= 0 && doorPoint(o, x, y)) { StageBridge::stop(_player); StageBridge::walkable(x, y); placePlayer(x, y); }
++	_dirty = true;
++}
++
++// From 0630 the carried battery (482) used on 293 (its verb 39) in room
++// 54: given up, the drive begun as 2026 begins it, while bit 118 is clear
++// (2006 drives no more once the car has reached its goal). False: not it.
++bool SandboxEngine::rcUsed(const Pair &p) {
++	const WorldRcDrive *d = _game >= 0 && !_touring.on ? worldRcDrive(_game, _room) : nullptr;
++	int id = -1, sx, sy, sw, sh, swx, swy, sst;
++	if (!d || _room != d->room || p.person >= 0 || p.item < 0 || p.item >= (int)_carried.size() || _carried[p.item].game != _game || _carried[p.item].id != d->item ||
++		p.withThing < 0 || !StageBridge::object(p.withThing, id, sx, sy, sw, sh, swx, swy, sst) || id != d->starter || rcDriving() || keptValue(_game, d->goal) == 1) return false;
++	PanelBridge::removeItem(p.item); _carried.remove_at(p.item);
++	_kept[_game * 65536 + kWorldThingOwned + d->item] = 1; // (owner 0: given up, kWorldThingOwners)
++	rcBegin(*d, true);
++	return true;
++}
++
++// From 0630 a verb on a thing of the drive's places: while driving, a walk
++// to it (global script 153), 293 ending the drive once there; else 287's
++// hand in room 54 the short drive (2006 alone, no battery) while 118 and
++// 194 are clear. False: neither.
++bool SandboxEngine::rcAct(int target, int id, int kind) {
++	const WorldRcDrive *d = _game >= 0 && !_touring.on ? worldRcDrive(_game, _room) : nullptr;
++	if (!d) return false;
++	if (rcDriving()) {
++		double x, y;
++		if (_player < 0 || !doorPoint(target, x, y)) return true;
++		StageBridge::walkable(x, y);
++		StageBridge::walkTo(_player, x, y);
++		_rc.backing = _room == d->room && id == d->starter;
++		if (keptValue(_game, d->battery) != 1) _kept[_game * 65536 + d->limitVar] = MIN(keptValue(_game, d->limitVar) + 1, (int)d->limit);
++		return true;
++	}
++	if (_room != d->room || id != d->hand || kind != kWorldVerbHand || keptValue(_game, d->goal) == 1 || keptValue(_game, d->ended) == 1) return false;
++	rcBegin(*d, false);
++	if (!_testing) saveState();
++	return true;
++}
++
++// From 0630 a tap while driving: the car walked there (global script 153),
++// a tap on 293 ending the drive once there, 285 with the battery the way to
++// room 55 (as a door: false), any other door walked to only (284's walk
++// refuses it, kWorldValueReaders); without the battery each counted (var461,
++// global script 152). False: not driving, or the door taken.
++bool SandboxEngine::rcTap(double x, double y) {
++	if (!rcDriving()) return false;
++	const WorldRcDrive &d = *worldRcDrive(_game, _room);
++	const bool battery = keptValue(_game, d.battery) == 1;
++	Common::Array<int> all;
++	for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i) || isDoor(i)) all.push_back(i);
++	const int hit = StageBridge::objectAt(x, y, all.data(), all.size(), 2);
++	int id = -1, ox, oy, w, h, wx, wy, state;
++	if (hit >= 0) StageBridge::object(hit, id, ox, oy, w, h, wx, wy, state);
++	if (hit >= 0 && _room == d.room && id == d.door && battery && isDoor(hit)) return false;
++	double tx = x, ty = y;
++	if (hit >= 0) doorPoint(hit, tx, ty);
++	StageBridge::walkable(tx, ty);
++	StageBridge::walkTo(_player, tx, ty);
++	_rc.backing = hit >= 0 && _room == d.room && id == d.starter;
++	if (!battery) _kept[_game * 65536 + d.limitVar] = MIN(keptValue(_game, d.limitVar) + 1, (int)d.limit);
++	return true;
++}
++
++// From 0630 each tick in the drive's places: their walk boxes as its
++// scripts set them (driving or not), and its watches: in room 55, once the
++// car has been past box 9 (global script 158), box 15 its goal (2002) and
++// box 8 its way off (2001); in room 54 the drive's end at 293, and without
++// the battery 2023's limit (var461 4, boxes 21 and 22: 2012).
++void SandboxEngine::rcStep() {
++	const WorldRcDrive *d = _game >= 0 && !_touring.on && _player >= 0 ? worldRcDrive(_game, _room) : nullptr;
++	if (!d) return;
++	const bool driving = rcDriving();
++	const int key = _room * 2 + driving;
++	if (_rc.boxes < 0 && !driving) _rc.boxes = key; // (as exported, its entry's set with 116 clear)
++	if (_rc.boxes != key) {
++		_rc.boxes = key;
++		for (const WorldRcBoxes &b : d->boxes) {
++			if (b.room != _room) continue;
++			for (int k = b.onFirst; k <= b.onLast; ++k) StageBridge::boxOn(k, driving);
++			for (int k = b.offFirst; k <= b.offLast; ++k) StageBridge::boxOn(k, !driving);
++			if (b.offToo) StageBridge::boxOn(b.offToo, !driving);
++			if (b.offAfter && !driving) StageBridge::boxOn(b.offAfter, false);
++		}
++		_dirty = true;
++	}
++	if (!driving) { _rc.deep = _rc.backing = false; return; }
++	double px, py;
++	StageBridge::position(_player, px, py);
++	const int box = StageBridge::sourceBoxAt(px, py);
++	if (_room == d->toRoom) {
++		if (box > d->deepBox) _rc.deep = true;
++		if (_rc.deep && box == d->goalBox) rcEnd(*d, 2);
++		else if (_rc.deep && box == d->offBox) rcEnd(*d, 3);
++		return;
++	}
++	if (_rc.backing && !StageBridge::moving(_player)) { rcEnd(*d, keptValue(_game, d->battery) == 1 ? 0 : 1); return; }
++	if (keptValue(_game, d->battery) != 1 && (keptValue(_game, d->limitVar) >= d->limit || box == d->limitBoxes[0] || box == d->limitBoxes[1])) rcEnd(*d, 1);
++}
++
++// (The drive ended: 0 at 293 with the battery (2018, then 2007), 1 without
++// (2012: bit 194 set, then 2007), 2 the goal (2002: bit 118 set; back in
++// room 54, whose entry plays 2027), 3 off to the left (2001). 116 cleared,
++// Ben played again by 287, as the car is put back at 293.)
++void SandboxEngine::rcEnd(const WorldRcDrive &d, int how) {
++	const int g = _game;
++	_kept.erase(g * 65536 + d.keep);
++	_rc.on = false;
++	for (short t : d.untouched) if (t) _touched.erase(thingKey(g, d.room, t)); // (2007 and 2027: class 32 again)
++	if (how == 1) _kept[g * 65536 + d.ended] = 1;
++	if (how == 2) _kept[g * 65536 + d.goal] = 1;
++	_rc.deep = _rc.backing = false;
++	_action = 0; _target = -1; _door = -1;
++	if (_player >= 0) StageBridge::stop(_player);
++	if (_room == d.toRoom) {
++		_going = Going();
++		_going.game = g; _going.from = _room; _going.id = d.door; _going.room = d.room; _going.at = d.hand;
++	} else {
++		// (The one played again where they stood, the car put back at 293:
++		// the place shown again, without the one who stood in.)
++		Common::String problem;
++		if (_rc.standIn >= 0) enter(g, _room, 0, problem);
++		_rc = RcState();
++		const int o = stageThing(d.hand);
++		double x, y;
++		if (_player >= 0 && o >= 0 && doorPoint(o, x, y)) { StageBridge::walkable(x, y); placePlayer(x, y); }
++		if (!_testing) saveState();
++	}
++	_dirty = true;
++}
++
++// (A drive saved: ended as 2007 ends it, 116 cleared, the car at 293.)
++void SandboxEngine::rcLoaded() {
++	for (const WorldRcDrive &d : kWorldRcDrives) {
++		if (d.game < 0 || d.game >= worldGameCount() || keptValue(d.game, d.keep) != 1) continue;
++		_kept.erase(d.game * 65536 + d.keep);
++		for (short t : d.untouched) if (t) _touched.erase(thingKey(d.game, d.room, t));
++	}
++	_rc = RcState();
++}
++
+ // From 0418 things gathered (kWorldGatherings: The Dig's map plates): as
+ // a tap takes the last of them, the others carried or shown where they are
+ // set (global script 223), 260's bits set: the holders refuse them, and the
+@@ -6161,6 +6335,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endingVerb(target, sid, kind)) return; } // (from 0482: kWorldEndings)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endTapVerb(sid, kind)) return; } // (from 0514: kWorldEndTaps)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rcAct(target, sid, kind)) return; } // (from 0630: kWorldRcDrives)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -7467,10 +7642,13 @@ void SandboxEngine::dressPoses() {
+ 		const WorldLeadDress *d = game >= 0 && game == _game ? worldLeadDress(game, _room, worldAppearanceCostume(key)) : nullptr;
+ 		bool lead = false;
+ 		for (const WorldLead &l : kWorldLeads) lead = lead || (d && l.game == game && l.costume == d->lead);
+-		const bool want = lead && keptValue(game, d->var) == d->value, was = _dressed.contains(_player) && _dressed[_player];
++		// (From 0630 whoever is played dressed as the RC car while it is
++		// driven, kWorldRcDrives: its costume, as a guest's.)
++		const WorldRcDrive *rc = rcDriving() ? worldRcDrive(_game, _room) : nullptr;
++		const bool want = (lead && keptValue(game, d->var) == d->value) || rc, was = _dressed.contains(_player) && _dressed[_player];
+ 		if (want != was) {
+ 			Common::Array<byte> data;
+-			const bool read = want ? this->read(Common::String::format("%s-c%d.svc", kWorldGames[game].gameid, (int)d->costume), data) : readCharacter(key, data);
++			const bool read = want ? this->read(Common::String::format("%s-c%d.svc", kWorldGames[rc ? _game : game].gameid, rc ? (int)rc->costume : (int)d->costume), data) : readCharacter(key, data);
+ 			char error[128];
+ 			if (read && StageBridge::dress(_player, data.data(), data.size(), error, sizeof(error))) { _dressed[_player] = want; _dirty = true; }
+ 		}
+@@ -11613,6 +11791,14 @@ bool SandboxEngine::travel(int index) {
+ 	// through.)
+ 	if (const WorldWalkNone *none = !_touring.on || _touring.paused ? worldWalkNone(_game, _room, link.object) : nullptr)
+ 		if (keptValue(_game, none->var) != none->value) return false;
++	// (From 0630 the RC car driven, kWorldRcDrives: through its door to room
++	// 55 only with the battery (global script 153), none other from either
++	// place (a walk to it only; 284's own walk refuses it, kWorldValueReaders);
++	// not on the tour's way.)
++	if ((!_touring.on || _touring.paused) && rcDriving()) {
++		const WorldRcDrive &d = *worldRcDrive(_game, _room);
++		if (_room != d.room || link.object != d.door || keptValue(_game, d.battery) != 1) return false;
++	}
+ 	// (From 0316 one whose script takes the one played elsewhere by values
+ 	// kept, kWorldValueWays: there, the value its place's entry reads set
+ 	// first; not on the tour's way.)
+@@ -12006,6 +12192,7 @@ void SandboxEngine::step(int ticks) {
+ 	cabinPan(ticks);
+ 	cabinStep(ticks); // (from 0396)
+ 	doorBoxStep(); // (from 0396)
++	rcStep(); // (from 0630: kWorldRcDrives)
+ 	if (_wanderers) wanderStanding();
+ 	if (_wanderers && WanderBridge::advance(ticks, placeHere())) arrivals();
+ 	stroll(ticks);
+@@ -14703,6 +14890,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			}
+ 		}
+ 	}
++	rcLoaded(); // (from 0630: a drive saved, ended as loaded)
+ 	return usable;
+ }
+ 
+@@ -21284,6 +21472,84 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 			"288 and 286 by the hand with the guard sent off (bit 118): not both carried (local scripts 2004 and 2005)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0630 the RC car, kWorldRcDrives, rooms 54 and 55: the battery
++	// (482) used on 293: given up, the car driven (bits 116 and 197 kept,
++	// Ben dressed as the car); 284 refused; through 285 to room 55 as the
++	// car; past box 9 into box 15: bit 118 kept, back in room 54 as Ben,
++	// 116 clear, through a save and a load; then 287's hand drives no more.
++	// Then 287's hand alone: the short drive (no battery), ended in box 21
++	// (2023's limit: 194 kept), 287's hand refused again, 293 with the
++	// battery driving again (2026 clears 194), back by 293 (2018), and a
++	// drive saved ended as loaded.)
++	if (const WorldRcDrive *rc = worldRcDrive(g, 54)) {
++		if (installed(g, 54) && installed(g, 55) && doorOf(54, rc->door) >= 0 && doorOf(54, 284) >= 0) {
++			// (Their draws given back after: the checks after play from the same.)
++			const uint32 randomRc = _random.getSeed();
++			const int strollRc = _strollClock;
++			auto driving = [&]() { return keptValue(g, rc->keep) == 1; };
++			auto dressed = [&]() { return _player >= 0 && _dressed.contains(_player) && _dressed[_player]; };
++			// (The one played standing in at 287 while the car is driven.)
++			auto stoodIn = [&]() {
++				int n = 0;
++				for (uint k = 0; k < _onStage.size(); ++k) if ((int)k != _player && _onStage[k] == _playerKey) ++n;
++				return n;
++			};
++			auto walkBox = [&](int box) {
++				double x, y;
++				int sx, sy;
++				if (!StageBridge::sourceBoxMiddle(box, x, y)) return false;
++				// (A point of the box no thing covers: a tap on one walks to it.)
++				Common::Array<int> all;
++				for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i) || isDoor(i)) all.push_back(i);
++				bool clear = false;
++				for (int r = 0; r < 40 && !clear; ++r)
++					for (int a = 0; a < 16 && !clear; ++a) {
++						const double cx = x + r * 2 * cos(a * M_PI / 8), cy = y + r * sin(a * M_PI / 8);
++						if (StageBridge::sourceBoxAt(cx, cy) == box && StageBridge::objectAt(cx, cy, all.data(), all.size(), 2) < 0) { x = cx; y = cy; clear = true; }
++					}
++				StageBridge::lookAt(x);
++				StageBridge::toScreen(x, y, sx, sy);
++				_speech.clear(); _notice.clear(); _saying.clear();
++				tap(sx, sy);
++				settle();
++				for (int t = 0; t < 30; ++t) step(1);
++				settle();
++				return true;
++			};
++			auto battery = [&]() { return carry(g, 95, rc->item, Common::String(), 0, false) && carriedAt(95, rc->item) >= 0; };
++			what = "the RC car driven to room 55's goal (rooms 54 and 55)";
++			++c.cases;
++			fresh();
++			bool ok = check(enter(g, 54, 0, problem) && there(rc->starter) && there(rc->hand) && battery(), "room 54's 293 and 287 not touchable, or the battery (482) not carried");
++			ok = ok && check(holdOn(carriedAt(95, rc->item), rc->starter) && at(54) && driving() && keptValue(g, rc->battery) == 1 && carriedAt(95, rc->item) < 0 &&
++				keptValue(g, kWorldThingOwned + rc->item) == 1, "482 used on 293: the car not driven with its battery (116 and 197), or 482 still carried (local script 2026)");
++			for (int t = 0; t < 10; ++t) step(1);
++			ok = ok && check(dressed() && stoodIn() == 1, "the car driven: the one played not dressed as the car (costume 199, kWorldRcDrives), or not standing in at 287 (as switchTo leaves the one before)");
++			ok = ok && check(!travel(doorOf(54, 284)) && at(54) && driving(), "284 taken while the car is driven (its walk reads 116)");
++			ok = ok && check(travel(doorOf(54, rc->door)) && at(55) && driving(), "285 with the battery: not room 55 as the car (global script 153)");
++			ok = ok && check(walkBox(rc->deepBox + 3) && at(55) && driving() && walkBox(rc->goalBox) && at(54) && !driving() && keptValue(g, rc->goal) == 1, "box 15 past box 9: bit 118 not set, or not back in room 54 as Ben (local script 2002, room 54's 2027)");
++			for (int t = 0; t < 10; ++t) step(1);
++			ok = ok && check(!dressed() && !stoodIn(), "the drive over: still dressed as the car, or still standing in at 287");
++			ok = ok && check(saved() && keptValue(g, rc->goal) == 1 && keptValue(g, kWorldThingOwned + rc->item) == 1 && !driving(), "the goal (118) or the battery given up not kept through a save and a load");
++			ok = ok && check(enter(g, 54, 0, problem) && (coinOn(kWorldVerbHand, rc->hand), true) && !driving(), "287's hand with 118 set: the car driven again (local script 2006 drives no more)");
++			if (ok) { ++c.played; ++c.kept; }
++			what = "the RC car's short drive, its limit and the drive saved (room 54)";
++			++c.cases;
++			fresh();
++			ok = check(enter(g, 54, 0, problem) && coinOn(kWorldVerbHand, rc->hand) && at(54) && driving() && keptValue(g, rc->battery) != 1, "287's hand: not the short drive (local script 2006 alone, no battery)");
++			ok = ok && check(!travel(doorOf(54, rc->door)) && at(54) && driving(), "285 without the battery: room 55 reached (global script 153 walks to it only)");
++			ok = ok && check(stoodIn() == 1 && walkBox(rc->limitBoxes[0]) && at(54) && !driving() && keptValue(g, rc->ended) == 1 && !stoodIn(), "box 21 on the short drive: not ended with bit 194 set (local scripts 2023 and 2012), or no one standing in at 287 then, or still after");
++			ok = ok && check((coinOn(kWorldVerbHand, rc->hand), true) && !driving(), "287's hand with 194 set: driven again");
++			ok = ok && check(battery() && holdOn(carriedAt(95, rc->item), rc->starter) && driving() && keptValue(g, rc->battery) == 1 && !keptValue(g, rc->ended), "482 on 293 after the short drive: not driven (2026 clears 194)");
++			ok = ok && check((coinOn(kWorldVerbHand, rc->starter), true) && (settle(), true) && at(54) && !driving() && !keptValue(g, rc->ended) && keptValue(g, rc->battery) == 1 && !stoodIn(),
++				"293 walked to with the battery: the drive not ended without 194 (local scripts 2018 and 2007)");
++			ok = ok && check(coinOn(kWorldVerbHand, rc->hand) && driving() && keptValue(g, rc->battery) == 1, "287's hand after it, 197 kept: not driven (local script 2006)");
++			ok = ok && check(saved() && !driving() && keptValue(g, rc->battery) == 1, "a drive saved: not ended as loaded (116 clear, 197 kept)");
++			ok = ok && check(enter(g, 54, 0, problem) && !driving() && keptValue(g, rc->battery) == 1, "the drive saved: driving in room 54 again");
++			if (ok) { ++c.played; ++c.kept; }
++			_random.setSeed(randomRc); _strollClock = strollRc;
++		}
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -43282,7 +43548,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// a thing then or not; one its game starts untouchable that an answer
+ 	// makes touchable, its own records answered once made so.)
+ 	struct OwnRecords {
+-		int game = -1, all = 0, seen = 0, away = 0, lines = 0, pictures = 0, taken = 0, given = 0, unpictured = 0, controls = 0, hidden = 0, shown = 0, refused = 0, keptAll = 0, kept = 0, several = 0, bySomeone = 0, past = 0, unshown = 0;
++		int game = -1, all = 0, seen = 0, away = 0, lines = 0, pictures = 0, taken = 0, given = 0, unpictured = 0, controls = 0, hidden = 0, shown = 0, refused = 0, rcRefused = 0, keptAll = 0, kept = 0, several = 0, bySomeone = 0, past = 0, unshown = 0;
+ 		int count = 0, pairs = 0, pairsSeen = 0, pairsAway = 0, pairsUsual = 0, pairsPeople = 0, pairsUsedUp = 0, pairsBoth = 0, pairsUnpictured = 0, pairsNobody = 0, pairsThingAway = 0, pairsNoPicture = 0;
+ 		int pairsCast = 0, pairsPast = 0; // (from 0265)
+ 		int pairsTalks = 0, pairsTalksSeen = 0, pairsTalksUncarried = 0; // (from 0387)
+@@ -43571,8 +43837,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 			const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
+ 			int room, id, kind, from, with = 0;
+ 			// (From 0321 not a door's tap gone through, kWorldDoorTaps: digThingsPlayed.)
++			for (const WorldRcDrive &rc : kWorldRcDrives) if (rc.game == g) { _rc = RcState(); _kept.erase(g * 65536 + rc.keep); _kept.erase(g * 65536 + rc.ended); } // (from 0630 no drive a record before began goes on, kWorldRcDrives)
+ 			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id) || worldCompletion(g, room, id) || worldOwnTapPlace(g, id, room) || // (from 0336 nor a completion; from 0345 nor an own tap where tapped)
+ 				goesValued(room, id, kind, from) || sceneValued(room, id, kind) || worldCockpitControl(g, room, id)) continue; // (from 0424; from 0484 sceneValued; from 0575 a cockpit's controls, played by their own case)
++			// (From 0630 the RC car's hand played as 2006 refuses it, 194 set:
++			// its record's answer; begun, it drives, ftThingsPlayed.)
++			for (const WorldRcDrive &rc : kWorldRcDrives) if (rc.game == g && room == rc.room && id == rc.hand && kind == kWorldVerbHand) { _kept[g * 65536 + rc.ended] = 1; ++c->rcRefused; }
+ 			if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
+ 			const int o = thingIn(id);
+ 			// (From 0301 a value kept that its rows of kWorldValueReaders read
+@@ -44012,6 +44282,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		Common::String kinds;
+ 		for (int kind = 1; kind <= kWorldVerbNote; ++kind) if (c->byKind[kind]) kinds += Common::String::format("%s%d of verb %d", kinds.empty() ? "" : ", ", c->byKind[kind], kind);
+ 		if (c->refused) kinds += Common::String::format("%s%d taken by its game refused, no picture of their own to carry", kinds.empty() ? "" : ", ", c->refused);
++		if (c->rcRefused) kinds += Common::String::format("%s%d played as its drive refuses them, kWorldRcDrives", kinds.empty() ? "" : ", ", c->rcRefused); // (from 0630)
+ 		// (From 0271, Loom's controls: each of them among those replayed.)
+ 		if (distaffed && c->all && (!c->taps || !c->looks || !c->drafts || !c->backwards)) fail("its controls' answers not all replayed (a tap, a second tap, drafts both ways)", g);
+ 		if (distaffed)
+@@ -44171,6 +44442,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				for (int i = 0; i < othersCount; ++i) putBack(g, others[4 * i], others[4 * i + 1]);
+ 				for (int i = 0; i < count; ++i) putBack(g, touched[3 * i], touched[3 * i + 1]);
+ 				putBack(g, room, id); putBack(g, room, known.object);
++				if (const WorldRcDrive *rc = worldRcDrive(g, room)) { _kept.erase(g * 65536 + rc->keep); _rc = RcState(); } // (from 0630: 287's hand drives; undriven for the next)
+ 				enter(g, room, 0, problem);
+ 			}
+ 			if (!tried) fail("a case its reviews found not in its things file, or not reached", g);
+@@ -45001,7 +45273,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped; from 0525 the cave's lever pulled, the cave refused, put back by 254; from 0526 room 51's bike got on, the road out to the minefield or the hideout, the ways back to the bike parked; from 0527 room 54's bunny taken while the guard looks away, 288 once he is sent off), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped; from 0525 the cave's lever pulled, the cave refused, put back by 254; from 0526 room 51's bike got on, the road out to the minefield or the hideout, the ways back to the bike parked; from 0527 room 54's bunny taken while the guard looks away, 288 once he is sent off; from 0630 the RC car driven to room 55's goal, bit 118, and its short drive), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0388) Full Throttle's road fights by its road file: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 6701bb0d..b4fce55a 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; struct WorldBlink; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock, from 0591 WorldDialScreen, WorldDialCode, WorldDialEngraving; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading; from 0531 WorldStoneLock; from 0600 WorldBlink)
++namespace WorldCatalog { struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; struct WorldBlink; struct WorldRcDrive; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0630 WorldRcDrive)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -138,6 +138,24 @@ private:
+ 	void hold(int kind, int verb, int item, int thing);
+ 	void letGo();
+ 	void pairWith(int item, int thing); // the second chosen
++	// From 0630 a remote-controlled car driven as the one played
++	// (kWorldRcDrives: Full Throttle's rooms 54 and 55): the walk-box set
++	// applied (its key: the room twice, and 1 while driving; -1 not yet),
++	// whether the car has been past its deep box, and whether a tap on its
++	// back object ends the drive once there, and whether a drive was begun
++	// (by its scripts' way in: not a value only); the one played before
++	// standing in where they stood (a stage index; -1 none), as switchTo
++	// leaves the one before.
++	struct RcState { int boxes = -1, standIn = -1; bool deep = false, backing = false, on = false; }; // (on: a drive begun here, as its scripts begin it, not only bit 116 kept)
++	RcState _rc;
++	bool rcDriving() const;
++	void rcBegin(const WorldCatalog::WorldRcDrive &d, bool battery);
++	bool rcUsed(const Pair &p);
++	bool rcAct(int target, int id, int kind);
++	bool rcTap(double x, double y);
++	void rcStep();
++	void rcEnd(const WorldCatalog::WorldRcDrive &d, int how);
++	void rcLoaded();
+ 	int personAt(int screenX, int screenY) const; // someone here under a tap (a stage actor; -1: none)
+ 	void giveTo(int person);           // "Give the key to" someone: walked to, they answer
+ 	void useOnPerson(int kind, int verb, int person); // a verb on someone here

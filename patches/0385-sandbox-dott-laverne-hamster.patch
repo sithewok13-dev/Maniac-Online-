@@ -1,0 +1,381 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ae047dce..f0f85c35 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -480,9 +480,15 @@ static const int kWorldExportVersion = 25;
+ // coffin, room 19, through global script 98, kWorldGoesOn): "monkey2-v50".
+ // From 0384 Monkey Island 2's again (the voodoo lady's jar, room 21's 219,
+ // picked up: her talk by it, kWorldTalks, giving the Ashes-2-Go): "monkey2-v51".
++// From 0385 Day of the Tentacle's again (Laverne's hamster by 219 through
++// rooms 31, 46, 48 and 53, the generator charged, bit 22; two things of a
++// place used together, kWorldThingPairs: the shop vac and the mouse hole,
++// the lab's cord and the generator, the Chron-o-John's cord's end and its
++// plug, by bit 22 and a thing's picture read as a value, kWorldPictureValues):
++// "tentacle-v49".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 24 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+@@ -1971,6 +1977,29 @@ struct WorldWantsSecond { short game, kind, first, last; };
+ static const WorldWantsSecond kWorldWantsSecond[] = {{5, kWorldVerbUse, 1, 4}, {5, kWorldVerbGive, 0, 0}, {0, kWorldVerbGive, 0, 0}, {1, kWorldVerbGive, 0, 0},
+ 	{11, kWorldVerbUse, 1, 7}, {11, kWorldVerbGive, 0, 0}, {0, kWorldVerbUse, 1, 4}, {1, kWorldVerbUse, 1, 4},
+ 	{4, kWorldVerbUse, 1, 4}, {4, kWorldVerbGive, 0, 0}, {3, kWorldVerbUse, 1, 4}, {3, kWorldVerbGive, 0, 0}, {3, kWorldVerbTalk, 0, 0}};
++// From 0385 two things of one place, neither carried, used together as its
++// game's sentence runs them (Use, `with` used on `object`; both things'
++// scripts asked, as its verb script asks them): its export plays each row
++// so, both lying there, the place arrived at, and files it as an answer of
++// two under `object`, `with` its second (a row of kWorldValueReaders of the
++// two so too, by its value kept); the new engine holds `with` once Use is
++// tapped on it (its game's verb script asks "with" for it; none of these
++// answers Use alone) and pairs it with the next thing tapped as with a thing
++// carried. Day of the Tentacle's (read with descumm, nothing copied):
++// the Chron-o-John's cord's end (room 57, 594, out of the window once the
++// cord is used with it) with its plug (600), its local script 200; the shop
++// vac (room 53, 540) with the mouse hole (539), local 202; the cord's end in
++// the lab (543, once it is used with the window, 542) with the generator
++// (541), local 203: hooked up (545 in its picture 1). Before, Use on a thing
++// of a place was one thing's answer, and none was ever played. (`with` 0
++// asked: the row whose `with` is `object`, the one held.)
++struct WorldThingPair { short game, room; int object, with; };
++static const WorldThingPair kWorldThingPairs[] = {{5, 57, 600, 594}, {5, 53, 539, 540}, {5, 53, 541, 543}};
++inline const WorldThingPair *worldThingPair(int game, int room, int object, int with) {
++	for (const WorldThingPair &p : kWorldThingPairs)
++		if (p.game == game && p.room == room && (with ? p.object == object && p.with == with : p.with == object)) return &p;
++	return nullptr;
++}
+ // From 0292 a thing whose own script refuses a verb while something its
+ // place keeps on it is there, sent away a while by the one played stepping
+ // on a spot of the place that the place's own script watches (no verb, no
+@@ -2601,7 +2630,7 @@ inline int worldKeptClassValue(const WorldKeptClass &c, bool has) { return has !
+ // ways onto the dock read it); Meathook's island's far side (597's class 24,
+ // kWorldKeptClasses) and his beast let out (486's class 6 taken, its
+ // negative).
+-struct WorldKeptValue { short game; int var; short values[5]; }; // (from 0316 five: Monkey Island's dock's 276)
++struct WorldKeptValue { short game; int var; short values[7]; }; // (from 0316 five: Monkey Island's dock's 276; from 0385 seven: Day of the Tentacle's hamster, 219)
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
+ 	{10, 160, {1, 2, 0, 0}}, {10, 108, {2, 0, 0, 0}}, {10, 162, {1, 2, 0, 0}}, // (from 0288)
+@@ -2710,7 +2739,13 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, kWorldClassValue + 35, {1, 0, 0, 0}},
+ 	{2, 0x8000 + 3474, {1, 0, 0, 0}}, {2, 0x8000 + 3475, {1, 0, 0, 0}}, {2, 0x8000 + 3494, {1, 0, 0, 0}}, // (from 0379 Fleece's cottage: see kWorldValueBits)
+ 	{2, 0x8000 + 3495, {1, 0, 0, 0}}, {2, 0x8000 + 3496, {1, 0, 0, 0}}, {2, 0x8000 + 3515, {1, 0, 0, 0}},
+-	{2, 196, {444, 0, 0, 0}}, {2, kWorldClassValue + 36, {1, 0, 0, 0}}}; // (from 0379 Fleece's story told: see kWorldValueArrivals)
++	{2, 196, {444, 0, 0, 0}}, {2, kWorldClassValue + 36, {1, 0, 0, 0}}, // (from 0379 Fleece's story told: see kWorldValueArrivals)
++	// (From 0385 Day of the Tentacle's hamster, 219 1 to 7, bits 23 and 22
++	// (its first run in the generator, the generator charged), the
++	// Chron-o-John's plug (bit 10) and room 53's cord hooked up (545's
++	// picture, kWorldPictureValues): see kWorldValueReaders.)
++	{5, 219, {1, 2, 3, 4, 5, 6, 7}}, {5, 0x8000 + 23, {1, 0, 0, 0}}, {5, 0x8000 + 22, {1, 0, 0, 0}}, {5, 0x8000 + 10, {1, 0, 0, 0}},
++	{5, 0x7000 + 545, {1, 0, 0, 0}}};
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -3128,6 +3163,27 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// clear, bit 198, 222 touchable, 233 not).)
+ 	{5, 29, 233, kWorldVerbUse, 290, 0, 0, 0, 0x8000 + 36, 0, 0, 0}, {5, 29, 239, kWorldVerbUse, 197, 0, 0, 0, 0x8000 + 36, 0, 0, 0},
+ 	{5, 29, 233, kWorldVerbUse, 197, 0, 0, 0, 0x8000 + 36, 0, 0, 0},
++	// (From 0385 Laverne's hamster, by 219 (their own scripts and rooms 31,
++	// 46, 48 and 53's local scripts, read with descumm, nothing copied): the
++	// hamster (room 42, 429) used with the ice machine (room 31, 270), frozen
++	// in it, 219 at 1; the future's (room 46, 467) looked at open, its frozen
++	// hamster (468) touchable, picked up: 219 at 2, the hamster carried again;
++	// used with the microwave (room 48, 494), thawed, 219 at 3; at 4 (the
++	// sweater warmed, global script 84: not played here) with the generator
++	// (room 53, 541), its first run (bit 23, kWorldValueAlsos), 219 at 5, the
++	// hamster gone into the mouse hole; the shop vac (540) used with the
++	// hole (539, kWorldThingPairs), 219 at 6; the hatch (547) opened, the
++	// dust ball (549) touchable, picked up, 219 at 4, the hamster carried;
++	// with the generator again (bit 23 set), charged: bit 22, 219 at 7. The
++	// Chron-o-John's cord's end (room 57, 594) used with its plug (600, a
++	// thing of the place too, kWorldThingPairs) by bit 22 and room 53's cord
++	// hooked up (545 in its picture 1, kWorldPictureValues): with both, its
++	// plug in, global script 9 (bit 10).)
++	{5, 31, 270, kWorldVerbUse, 429, 0, 0, 0, 219, 0, 0, 0}, {5, 46, 467, kWorldVerbLook, 0, 0, 0, 0, 219, 0, 0, 0},
++	{5, 46, 468, kWorldVerbPickUp, 0, 0, 0, 0, 219, 0, 0, 0}, {5, 48, 494, kWorldVerbUse, 429, 0, 0, 0, 219, 0, 0, 0},
++	{5, 53, 541, kWorldVerbUse, 429, 0, 0, 0, 219, 0, 0, 0}, {5, 53, 539, kWorldVerbUse, 540, 0, 0, 0, 219, 0, 0, 0},
++	{5, 53, 547, kWorldVerbOpen, 0, 0, 0, 0, 219, 0, 0, 0}, {5, 53, 549, kWorldVerbPickUp, 0, 0, 0, 0, 219, 0, 0, 0},
++	{5, 57, 600, kWorldVerbUse, 594, 0, 0, 0, 0x8000 + 22, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -3435,6 +3491,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{9, 9, 289, kWorldVerbHand, 0, kWorldClassValue + 32, 0x8000 + 159}, // (from 0370 The Curse's cannon by its rope and its four hit)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
+ 	{5, 29, 233, kWorldVerbUse, 197, 0x8000 + 36, 0x8000 + 45}, // (from 0351 the coffee on Dr. Fred asleep, his mouth open or not)
++	{5, 53, 541, kWorldVerbUse, 429, 219, 0x8000 + 23}, {5, 57, 600, kWorldVerbUse, 594, 0x8000 + 22, 0x7000 + 545}, // (from 0385 the generator's first run; the plug by the cord hooked up)
+ 	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
+ 	{3, 51, 669, kWorldVerbUse, 203, kWorldClassValue + 21, kWorldClassValue + 5}, // (from 0338 the bottle used with the torch: its water, else its wine)
+ 	{5, 7, 24, kWorldVerbUse, 347, 221, 0x8000 + 37}, // (from 0341 the contract by Dr. Fred's word)
+@@ -4060,6 +4117,21 @@ struct WorldValueWith { short game; int var; short from, value; int also; short
+ static const int kWorldThingPicture = 0x7000;
+ static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 135, 1},
+ 	{5, kWorldClassValue + 18, 0, 1, kWorldThingPicture + 125, 1}}; // (from 0328)
++// From 0385 a thing's picture read as a value kept (kWorldThingPicture and the
++// thing, listed in kWorldKeptValues as any, a row's `reads` or `also`), the
++// thing lying in `room`: the export plays such a row with the thing in each
++// picture listed (its state set so, wherever the one played is, as its game
++// reads it from another room) and files what it leaves so; the new engine
++// reads it from the thing's picture there now (pictureIn), never from what
++// is kept. Day of the Tentacle's room 53's cord hooked up (545 in its
++// picture 1, room 53's local script 203), which the Chron-o-John's plug in
++// room 57 reads (its local script 200; read with descumm, nothing copied).
++struct WorldPictureValue { short game, room; int object; };
++static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}};
++inline const WorldPictureValue *worldPictureValue(int game, int var) {
++	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
++	return nullptr;
++}
+ // From 0319 a place whose answers wait on what the scripts its entry starts
+ // do as a player finds them running there (someone turned to the one
+ // played): the export's runs with a value kept (kWorldValueReaders) start
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 63695791..f0f3befc 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4589,12 +4589,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// read back after it (as a class, kWorldKeptClasses), as the other
+ 		// games' exports file them.)
+ 		auto keptRead = [&](int var) {
++			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 			const WorldKeptClass *k = worldKeptClass(gameIndex, var);
+ 			int slot = 0;
+ 			if (!k && scummverseDraftVar(gameIndex, var, slot)) return (VAR(slot) & 0x2000) ? 1 : 0; // (from 0334)
+ 			return k ? worldKeptClassValue(*k, getClass(k->object, worldKeptClassNumber(*k))) : readVar(scummverseGameVar(_game.version, var)) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 		};
+ 		auto keptWrite = [&](int var, int value) {
++			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+ 			int slot = 0;
+ 			if (const WorldKeptClass *k = worldKeptClass(gameIndex, var)) putClass(k->object, worldKeptClassNumber(*k), worldKeptClassHas(*k, value));
+ 			else if (scummverseDraftVar(gameIndex, var, slot)) VAR(slot) = value ? VAR(slot) | 0x2000 : VAR(slot) & ~0x2000; // (from 0334)
+@@ -6289,6 +6291,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// by the one played; set so, each carried, as its pick up leaves it.)
+ 	auto gameVar = [&](int var) { return scummverseGameVar(_game.version, var); }; // (from 0369)
+ 	auto keptRead = [&](int var) {
++		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 		if (const WorldSession *k = worldSession(gameIndex, var))
+ 			return _currentRoom == k->room && isScriptRunning(k->script) && VAR(VAR_VERB_SCRIPT) == k->verbs ? 1 : 0;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+@@ -6302,6 +6305,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(gameVar(var)) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
++		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+ 		int slot = 0;
+ 		if (worldSession(gameIndex, var)) return;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+@@ -7877,6 +7881,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) if (readVar(b->vars[k])) bits |= 1 << k;
+ 			return bits;
+ 		}
++		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 		if (const WorldSession *k = worldSession(gameIndex, var)) return sessionOn(k) ? 1 : 0;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+ 			bool all = true;
+@@ -7889,6 +7894,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(scummverseGameVar(_game.version, var)) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
++		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+ 		int slot = 0;
+ 		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
+ 			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) writeVar(b->vars[k], value >> k & 1);
+@@ -10157,13 +10163,19 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		Common::Array<Common::String> keys;
+ 		Common::Array<uint32> firstOrder;
+ 		arrival.room = -1;
+-		for (uint cn = 0; cn < carriedOnes.size(); ++cn) {
+-			const uint ci = scummverseRunAt(cn, carriedOnes.size(), reversed);
+-			const int first = carriedOnes[ci];
++		// (From 0385 a thing of the place used on it too, both lying there,
++		// kWorldThingPairs: after those carried, never carried itself.)
++		Common::Array<int> firsts = carriedOnes;
++		for (const WorldThingPair &tp : kWorldThingPairs)
++			if (!old && !heldThing && tp.game == gameIndex && tp.room == target.room && tp.object == target.id && !target.actor && !target.carried && !target.give) firsts.push_back(tp.with);
++		for (uint cn = 0; cn < firsts.size(); ++cn) {
++			const uint ci = scummverseRunAt(cn, firsts.size(), reversed);
++			const int first = firsts[ci];
++			const bool lyingFirst = ci >= carriedOnes.size();
+ 			if (first == target.id || shouldQuit()) continue;
+ 			// (From 0260 Day of the Tentacle's Use only with a first its verb
+ 			// script asks "with" for, as a player can make it.)
+-			if (!old && !target.actor && !target.give && useListed && !wantsSecond(kWorldVerbUse, first)) continue;
++			if (!old && !target.actor && !target.give && useListed && !lyingFirst && !wantsSecond(kWorldVerbUse, first)) continue;
+ 			if (heldThing && arrival.room == target.room && _currentRoom == here(target.room)) backToArrival(); // (from 0293 `here`: see run)
+ 			else {
+ 				putBack();
+@@ -10182,7 +10194,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (const WorldLaidPuzzle *laid = target.carried || target.actor ? nullptr : worldLaidPuzzleShown(gameIndex, target.room, target.id)) {
+ 				writeVar(laid->var, 1); showAs(laid->thing, 0); putClass(laid->thing, kObjectClassUntouchable, true);
+ 			}
+-			carry(first, ego);
++			if (!lyingFirst) carry(first, ego);
+ 			int x = 0, y = 0, dir = 0;
+ 			// (Someone given to: beside them, towards the middle of the place.)
+ 			if (target.actor) {
+@@ -10284,7 +10296,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			e.after = target.carried || target.actor ? 0 : pictureOf(target.id);
+ 			e.taken = !target.carried && !target.actor && getOwner(target.id) != owned[target.id] && getOwner(target.id) == ego;
+ 			e.firstGone = target.carried && getOwner(target.id) != ego;
+-			e.secondGone = getOwner(first) != ego;
++			e.secondGone = !lyingFirst && getOwner(first) != ego;
+ 			const bool gone = spent || _currentRoom != shownRoom || a->_room != shownRoom;
+ 			// (From 0292 one given to as a thing of the place (kWorldGivenAs)
+ 			// whose answer takes the one played to another place exported, as
+@@ -10653,7 +10665,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// answers it carried), never where it lies.)
+ 			const bool carriedThing = v.need == kWorldCarriedNeed;
+ 			const int alsoCarried = worldValueAlsoCarried(v); // (from 0319)
+-			if (!verb || (v.with && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
++			const bool lying = v.with && !heldThing && worldThingPair(gameIndex, v.room, v.object, v.with); // (from 0385 both lying there, kWorldThingPairs)
++			if (!verb || (v.with && !lying && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
+ 				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played with a value kept (no such verb, or %d never carried)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with,
+ 					carriedThing ? v.object : alsoCarried && !carryable.contains(alsoCarried) ? alsoCarried : v.with);
+ 				continue;
+@@ -10720,7 +10733,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (heldThing && (revealed.contains((uint32)v.room << 16 | (uint16)v.object) || worldPairPicture(gameIndex, v.room, v.object, from) || worldInside(gameIndex, v.room, v.object) ||
+ 						worldTalkShown(gameIndex, v.room, v.object))) // (from 0369 one a talk makes touchable, kWorldTalkShowns)
+ 						putClass(v.object, kObjectClassUntouchable, false); // (from 0327)
+-					if (v.with) carry(v.with, ego);
++					if (v.with && !lying) carry(v.with, ego);
+ 					// (From 0319 a thing it needs carried too, kWorldAlsoCarried: carried
+ 					// so, as its script reads who has it.)
+ 					if (alsoCarried) carry(alsoCarried, ego);
+@@ -11051,7 +11064,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					const uint most = 3 * (going || within ? 62 : 64);
+ 					e.after = as ? 0 : pictureOf(v.object);
+ 					e.taken = !as && getOwner(v.object) != owned[v.object] && getOwner(v.object) == ego;
+-					e.secondGone = v.with && getOwner(v.with) != ego;
++					e.secondGone = v.with && !lying && getOwner(v.with) != ego;
+ 					Common::HashMap<int, bool> listed;
+ 					// (From 0338 one played a while elsewhere that goes on to another
+ 					// place, kWorldAwayAnswers (the Last Crusade's guard's capture): of
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index e6ad4746..42e8ec6d 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2138,7 +2138,7 @@ void SandboxEngine::walkToDoor(int link, double x, double y) {
+ void SandboxEngine::useOn(int kind, int verb, int thing) {
+ 	if (tiedVerb(kind, -1, thing)) return; // (from 0377)
+ 	if (_holding.kind) { pairWith(-1, thing); return; }
+-	if (twoThings(kind, false)) { hold(kind, verb, -1, thing); return; }
++	if (twoThings(kind, false) || heldHere(kind, thing)) { hold(kind, verb, -1, thing); return; }
+ 	_pairing = Pair();
+ 	char name[80], verbName[40];
+ 	StageBridge::objectName(thing, name, sizeof(name));
+@@ -2410,6 +2410,15 @@ bool SandboxEngine::isCarried(int game, int room, int id) const {
+ // Two things (from 0170): Give, Use with a thing carried first; Unlock and
+ // Fix (the oldest games' "with") with one here first. Only with the panel
+ // under the scene (the others' pointers and coins as before).
++// From 0385 a thing of the place used with another there (kWorldThingPairs'
++// `with`, the panel under the scene): held, as its game's verb script asks
++// "with" for it, its second the next thing tapped (pairOwn).
++bool SandboxEngine::heldHere(int kind, int thing) const {
++	int id, ox, oy, w, h, wx, wy, state;
++	if (kind != kWorldVerbUse || _game < 0 || !PanelBridge::loaded() || PanelBridge::over() || PanelBridge::distaff() || PanelBridge::coin()) return false;
++	return StageBridge::object(thing, id, ox, oy, w, h, wx, wy, state) && worldThingPair(_game, _room, id, 0) != nullptr;
++}
++
+ bool SandboxEngine::twoThings(int kind, bool carried) const {
+ 	if (!PanelBridge::loaded() || PanelBridge::over() || PanelBridge::distaff() || PanelBridge::coin()) return false;
+ 	if (kind == kWorldVerbGive || kind == kWorldVerbUse) return carried;
+@@ -5070,6 +5079,9 @@ int SandboxEngine::keptValue(int game, int var) const {
+ 		for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) if (keptValue(game, b->vars[k])) bits |= 1 << k;
+ 		return bits;
+ 	}
++	// (From 0385 a thing's picture read as a value, kWorldPictureValues: as
++	// it is there now, never what is kept.)
++	if (const WorldPictureValue *p = game >= 0 && game < worldGameCount() ? worldPictureValue(game, var) : nullptr) return pictureIn(game, p->room, p->object);
+ 	const Common::HashMap<int, int>::const_iterator kept = _kept.find(game * 65536 + var);
+ 	return kept != _kept.end() ? kept->_value : 0;
+ }
+@@ -12098,6 +12110,75 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			"the diamond not ordered and delivered as its game has it (bits 331 and 40, room 29)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0385, where its export has them, "tentacle-v49": Laverne's
++	// hamster and the Chron-o-John's plug as a player plays them. The hamster
++	// (room 42, 429) picked up and used with the ice machine (room 31, 270)
++	// opened: frozen in it, 219 at 1; the future's (room 46, 467, open with
++	// it) looked at, its frozen hamster (468) picked up: 219 at 2, carried
++	// again; used with the microwave (room 48, 494): 219 at 3; at 4 as the
++	// sweater warmed leaves it (global script 84: not played here), with the
++	// generator (room 53, 541): its first run, 219 at 5, bit 23, the hamster
++	// gone; the shop vac (540, there and touchable as global script 22, the
++	// vacuum's invention, leaves it, with the hatch, 547) used with the mouse
++	// hole (539), two things of the place: 219 at 6; the hatch opened, the
++	// dust ball (549) picked up: 219 at 4, the hamster carried; with the
++	// generator again: bit 22, 219 at 7, the hamster gone. The cord (room 45,
++	// 456) used with the lab's window (542): its end (543) there, the cord
++	// used up; that end with the generator: hooked up (545's picture 1), the
++	// cord's other end out in room 57 (594); there with its plug (600, shown
++	// as global script 19, the kumquat tree's fall, leaves it): bit 10, the
++	// Chron-o-John's plug in (global script 9); each kept through a save and
++	// a load. Its ending, global script 30, wants bits 9 and 40 too (the
++	// battery's, the diamond's): not played here.)
++	const bool laverne = exported && installed(g, 31) && installed(g, 42) && installed(g, 45) && installed(g, 46) && installed(g, 48) && installed(g, 53) && installed(g, 57) &&
++		PanelBridge::valueAnswered(g, 57, 600, kWorldVerbUse, 0, 594, 0, worldValueKey(1, 1)) && PanelBridge::valueAnswered(g, 53, 541, kWorldVerbUse, 0, 429, 0, worldValueKey(4, 1));
++	if (laverne) {
++		what = "Day of the Tentacle's hamster and the Chron-o-John's plug (rooms 42, 31, 46, 48, 53, 45 and 57)";
++		++c.cases;
++		fresh();
++		const int hamster = 219, ran = 0x8000 + 23, charged = 0x8000 + 22, plugged = 0x8000 + 10, hooked = kWorldThingPicture + 545;
++		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
++		// (Two things of the place, the first held as Use on it holds it.)
++		auto pairHere = [&](int with, int id) {
++			const int a = thingIn(with);
++			if (a < 0 || !isThing(a) || thingIn(id) < 0) return false;
++			_holding = Pair(); _pairing = Pair();
++			_speech.clear(); _notice.clear(); _saying.clear();
++			useOn(kWorldVerbUse, -1, a);
++			const int o = thingIn(id);
++			if (_holding.kind != kWorldVerbUse || o < 0 || !isThing(o)) return false;
++			useOn(kWorldVerbUse, -1, o);
++			settleAll();
++			return true;
++		};
++		bool ok = check(enter(g, 42, 0, problem) && tap(kWorldVerbPickUp, 429) && carriedCount(42, 429) == 1, "the hamster not picked up (room 42, 429)");
++		ok = ok && check(enter(g, 31, 0, problem) && tap(kWorldVerbOpen, 270) && useWith(kWorldVerbUse, carriedAt(42, 429), 270) && !carriedCount(42, 429) && keptValue(g, hamster) == 1 && shown(268),
++			"the hamster not frozen in the ice machine as its game has it (room 31, 270: used up, 219 at 1, 268 touchable)");
++		ok = ok && check(enter(g, 46, 0, problem) && tap(kWorldVerbLook, 467) && shown(468) && tap(kWorldVerbPickUp, 468) && keptValue(g, hamster) == 2 && carriedCount(42, 429) == 1,
++			"the frozen hamster not had from the future's ice machine as its game has it (room 46, 467 looked at, 468 picked up: 219 at 2, carried)");
++		ok = ok && check(enter(g, 48, 0, problem) && useWith(kWorldVerbUse, carriedAt(42, 429), 494) && keptValue(g, hamster) == 3 && carriedCount(42, 429) == 1,
++			"the hamster not thawed in the microwave as its game has it (room 48, 494: 219 at 3, still carried)");
++		if (ok) {
++			_kept[g * 65536 + hamster] = 4; // (as the sweater warmed leaves it, global script 84)
++			_pictures[thingKey(g, 53, 540)] = 1; _touched[thingKey(g, 53, 540)] = kTouchedTouchable; _touched[thingKey(g, 53, 547)] = kTouchedTouchable; // (as global script 22 leaves them)
++		}
++		ok = ok && check(saved() && enter(g, 53, 0, problem) && useWith(kWorldVerbUse, carriedAt(42, 429), 541) && keptValue(g, hamster) == 5 && keptValue(g, ran) == 1 && !carriedCount(42, 429),
++			"the hamster's first run in the generator not as its game has it (room 53, 541: 219 at 5, bit 23, the hamster gone)");
++		ok = ok && check(pairHere(540, 539) && keptValue(g, hamster) == 6, "the shop vac not used with the mouse hole as its game has it (two things of room 53, 540 and 539: 219 at 6)");
++		ok = ok && check(tap(kWorldVerbOpen, 547) && shown(549) && tap(kWorldVerbPickUp, 549) && keptValue(g, hamster) == 4 && carriedCount(42, 429) == 1,
++			"the hatch's dust ball not as its game has it (547 opened, 549 picked up: 219 at 4, the hamster carried)");
++		ok = ok && check(saved() && enter(g, 53, 0, problem) && useWith(kWorldVerbUse, carriedAt(42, 429), 541) && keptValue(g, charged) == 1 && keptValue(g, hamster) == 7 && !carriedCount(42, 429),
++			"the generator not charged by the hamster as its game has it (541 again: bit 22, 219 at 7)");
++		ok = ok && check(enter(g, 45, 0, problem) && tap(kWorldVerbPickUp, 456) && carriedCount(45, 456) == 1, "the cord not picked up (room 45, 456)");
++		ok = ok && check(enter(g, 53, 0, problem) && useWith(kWorldVerbUse, carriedAt(45, 456), 542) && !carriedCount(45, 456) && shown(543) && !keptValue(g, hooked),
++			"the cord not put through the lab's window as its game has it (542: used up, 543 there)");
++		ok = ok && check(pairHere(543, 541) && keptValue(g, hooked) == 1, "the cord's end not hooked up to the generator as its game has it (two things of room 53, 543 and 541: 545 in its picture 1)");
++		if (ok) { _pictures[thingKey(g, 57, 600)] = 1; _touched[thingKey(g, 57, 600)] = kTouchedTouchable; } // (as global script 19 leaves it)
++		ok = ok && check(saved() && keptValue(g, hooked) == 1 && enter(g, 57, 0, problem) && shown(594) && !keptValue(g, plugged), "the cord's other end not out in room 57 (594), or not kept hooked up through a save and a load");
++		ok = ok && check(pairHere(594, 600) && keptValue(g, plugged) == 1 && saved() && keptValue(g, plugged) == 1 && keptValue(g, hamster) == 7,
++			"the Chron-o-John's plug not as its game has it (two things of room 57, 594 and 600, by bit 22 and the cord hooked up: bit 10, kept)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 4d38ecad..baed3d76 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -120,6 +120,7 @@ private:
+ 	Pair _holding;                     // the first chosen (kind 0: none)
+ 	Pair _pairing;                     // both, done on arrival
+ 	bool twoThings(int kind, bool carried) const;
++	bool heldHere(int kind, int thing) const; // (from 0385: kWorldThingPairs)
+ 	void hold(int kind, int verb, int item, int thing);
+ 	void letGo();
+ 	void pairWith(int item, int thing); // the second chosen

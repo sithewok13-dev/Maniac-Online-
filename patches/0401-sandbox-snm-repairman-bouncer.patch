@@ -1,0 +1,427 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index db188776..279aedea 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -517,6 +517,11 @@ static const int kWorldExportVersion = 25;
+ // by chance, kWorldTalkChances; Barnett College's urn taken from its case
+ // and used on the chest in room 5 giving it by 217, kWorldValueReaders,
+ // kWorldKeptClasses): "atlantis-v39".
++// From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
++// through its first cut-scene, its loose end taken by Max and on to the ball
++// of twine; the psychic repairman's and the bouncer's talks, their icons
++// drawn, the repairman's tool and the bouncer's pamphlets carried; the
++// mammoth's hair by Max's cut-scene played to its end): "samnmax-v37".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+@@ -524,7 +529,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+-		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
++		same(gameid, "samnmax") ? 12 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+@@ -5513,6 +5518,15 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{6, 16, kWorldPersonThing + 78, kWorldVerbTalk, 78, 0, 0, {}}, {6, 16, 153, kWorldVerbTalk, 0, 0, 0, {}}, {6, 16, 154, kWorldVerbTalk, 0, 0, 0, {}},
+ 	{6, 16, 155, kWorldVerbTalk, 0, 0, 0, {}}, {6, 17, 174, kWorldVerbTalk, 81, 0, 0, {}},
+ 	{6, 23, kWorldPersonThing + 102, kWorldVerbTalk, 102, 0, 0, {}}, {6, 24, kWorldPersonThing + 109, kWorldVerbTalk, 109, 0, 0, {}},
++	// (From 0401 the psychic repairman in the rotating restaurant (room 30,
++	// costume 158: his local script 209, global script 82, his tool 298 given
++	// once 997 and 1056 are asked), the bouncer of room 52 (253: global script
++	// 102, the pamphlets 485) and room 61's person (310: global script 117),
++	// read with descumm, nothing copied: their strips' icons, put there by
++	// where the camera was a frame before in a place that scrolls, are drawn
++	// as its columns shown move on (scummverseExportTalks).)
++	{6, 30, kWorldPersonThing + 158, kWorldVerbTalk, 158, 0, 298, {}}, {6, 52, kWorldPersonThing + 253, kWorldVerbTalk, 253, 0, 485, {}},
++	{6, 61, kWorldPersonThing + 310, kWorldVerbTalk, 310, 0, 0, {}},
+ 	{5, 26, 188, kWorldVerbTalk, 110, 0x8000 + 61, 184, {0x8000 + 52, 0x8000 + 75, 0}}, // (from 0319)
+ 	{1, 14, 127, kWorldVerbTalk, 23, 0x8000 + 753, 0, {kWorldCarriedValue + 0, 0, 0}}, // (from 0320; from 0330 by the ticket carried)
+ 	{1, 53, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 6, 0, {}}, // (from 0363 the mansion's gate with 613 carried: global script 47)
+@@ -6640,7 +6654,8 @@ struct WorldGoesOn { short game, room; int object, with; };
+ // Before, filed "a cut-scene", none: the arrow back the only way out.
+ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	{8, 23, 174, 0}, // (from 0357 the nexus's way up into the canyon)
+-	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0}};
++	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
++	{6, 32, 315, 35}}; // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
+ inline bool worldGoesOnAny(int game, int room, int object) {
+ 	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object) return true;
+ 	return false;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index dca1c55e..10dadfda 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4056,6 +4056,38 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
+ 				runAllScripts(); _sound->stopAllSounds();
+ 			}
++			// (From 0401 an entry whose cut-scene shows other rooms a while and
++			// comes back (one a player cannot skip): played on, as a player
++			// watches it, until it is over in the place again (at most 600
++			// frames). Sam & Max's room 32, the World of Fish's deck, the first
++			// time (its loose end, 315, with class 24: global script 83, rooms
++			// 34 and 33 shown; read with descumm, nothing copied): before, the
++			// place was never arrived at, and none of its things answered.)
++			const bool shown = _currentRoom != room && vm.cutSceneStackPointer > 0;
++			// (The one played and Max in the place meanwhile, as they stand in it
++			// as it starts: its entry, come back to, has the camera follow them.)
++			for (int k = 0; shown && k < 2; ++k) {
++				Actor *b = _actors[k ? with : ego];
++				if ((k && !with) || b->_room == room) continue;
++				const Common::Point p = b->getRealPos();
++				b->putActor(p.x, p.y, room);
++			}
++			for (int frame = 0; frame < 600 && shown && _currentRoom != room && vm.cutSceneStackPointer > 0 && !shouldQuit(); ++frame) {
++				followed();
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++					if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++			}
++			for (int frame = 0; frame < 600 && shown && _currentRoom == room && vm.cutSceneStackPointer > 0 && !shouldQuit(); ++frame) {
++				followed();
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++					if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++			}
+ 			quiet();
+ 			return _currentRoom == room;
+ 		};
+@@ -4550,6 +4582,39 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (Common::find(given.begin(), given.end(), o) == given.end()) given.push_back(o);
+ 			debug(2, "SCUMMVERSE world things: %s %d the entry of room %d gives carried (its value %d set so)", kWorldGames[gameIndex].gameid, o, s.room, s.entry);
+ 		}
++		// (From 0401 what one of its talks gives (kWorldTalks' `gives`, which
++		// the talks export checks one of its steps gives), lying in none of its
++		// places: carried in its answers of two as one an answer gives, its code
++		// as its game's pick up takes it from the talk's place (that room's
++		// own), its picture in its box as for one given (below); else told
++		// (tools/export_worlds.py fails). Sam & Max's psychic repairman's tool
++		// (room 30, 298: his talk, global script 82) and the bouncer's (room 52,
++		// 485: global script 102), read with descumm, nothing copied: before,
++		// neither talk was exported (their strips' icons not drawn) nor either
++		// thing carried.)
++		int talkGiven = 0;
++		for (const WorldTalk &t : kWorldTalks) {
++			if (!heldThing || t.game != gameIndex || !t.gives || carryable.contains(t.gives)) continue;
++			const int o = t.gives;
++			putBack(); quiet();
++			const bool clear = o > 0 && o < (int)owners.size() && owners[o] != ego && whereIsObject(o) != WIO_INVENTORY && !placeOf.contains(o) && codeIn(o, t.room);
++			if (clear) { addObjectToInventory(o, t.room); putOwner(o, ego); }
++			for (int i = 0; clear && i < _numInventory && !givenCode.contains(o); ++i)
++				if (_inventory[i] == o && _res->isResourceLoaded(rtInventory, i)) {
++					const byte *code = getResourceAddress(rtInventory, i);
++					givenCode[o] = Common::Array<byte>(code, getResourceSize(rtInventory, i));
++				}
++			const bool named = clear && !scummverseObjectName(o).empty();
++			putBack(); quiet();
++			if (!givenCode.contains(o) || !named) {
++				warning("SCUMMVERSE world things: %s %d not as the talk of room %d gives it (kWorldTalks: %s)", kWorldGames[gameIndex].gameid, o, t.room,
++					clear ? "its code not taken" : "someone's, lying in a place or its code not in that room");
++				continue;
++			}
++			carryable[o] = 0; carriedOnes.push_back(o); ++talkGiven;
++			if (Common::find(given.begin(), given.end(), o) == given.end()) given.push_back(o);
++			debug(2, "SCUMMVERSE world things: %s %d the talk of room %d gives carried", kWorldGames[gameIndex].gameid, o, t.room);
++		}
+ 		putBack(); quiet();
+ 		// (Carried as its pick up leaves it, theirs.)
+ 		auto carryIn = [&](int obj) {
+@@ -4691,7 +4756,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				// (As a run above.)
+ 				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 				_talkDelay = 0; _drawObjectQueNr = 0;
+-				runAllScripts(); walkActors(); _sound->stopAllSounds();
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
+ 			}
+ 			heard(e);
+ 			if (!e.lines.empty()) e.line = e.lines[0].text;
+@@ -4722,7 +4787,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// 148 (read with descumm, nothing copied); before, his usual answer.)
+ 			bool there = false;
+ 			for (const Room &r : found) there = there || r.room == _currentRoom;
+-			const int arrivedIn = _currentRoom;
++			int arrivedIn = _currentRoom;
+ 			const bool going = gone && !spent && !t.box && arrivedIn != t.room && there && VAR(VAR_EGO) == ego;
+ 			const uint most = 3 * (going ? 62 : 64);
+ 			Common::HashMap<int, bool> listed;
+@@ -4777,6 +4842,20 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 					_talkDelay = 0; _drawObjectQueNr = 0;
+ 					runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++					// (From 0401 one whose place arrived in takes them on to
++					// another exported, as its entry's cut-scene does: settled
++					// there. Sam & Max's Max used on the World of Fish's loose
++					// end (room 32, 315: global script 84) flies them over room
++					// 33 into the twine museum (28), whose entry from it (its
++					// local script 201) walks them out to the ball of twine
++					// (27); read with descumm, nothing copied. Before, not
++					// recorded: the loose end never carried.)
++					if (_currentRoom != arrivedIn) {
++						bool exported = false;
++						for (const Room &r : found) exported = exported || r.room == _currentRoom;
++						if (!exported) break;
++						arrivedIn = _currentRoom; stable = 0;
++					}
+ 					const bool settled = !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && VAR(VAR_EGO) == ego && a->_room == _currentRoom && !a->_moving;
+ 					stable = settled ? stable + 1 : 0;
+ 				}
+@@ -4883,11 +4962,15 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				while (heldBefore + heldEffectOrder.size() < effects.size()) heldEffectOrder.push_back((uint32)round << 16 | t); // (from 0324 by round, then the one used on: their rows grow)
+ 			}
+ 			Common::Array<int> later;
+-			for (uint k = roundEffects; k < effects.size(); ++k)
++			for (uint k = roundEffects; k < effects.size(); ++k) {
++				// (From 0401 also the one used on, taken by it: Sam & Max's loose
++				// end, 315, which Max used on it takes.)
++				if (effects[k].taken && !carryable.contains(effects[k].id)) { carryable[effects[k].id] = effects[k].room; later.push_back(effects[k].id); }
+ 				for (uint i = 0; i + 2 < effects[k].others.size(); i += 3) {
+ 					const int o = effects[k].others[i + 1];
+ 					if (effects[k].others[i + 2] == kGiven && !carryable.contains(o)) { carryable[o] = effects[k].others[i]; later.push_back(o); }
+ 				}
++			}
+ 			Common::sort(later.begin(), later.end());
+ 			for (int o : later) { carriedOnes.push_back(o); ++pairLater; debug(2, "SCUMMVERSE world things: %s %d an answer of two gives held on each in round %d", kWorldGames[gameIndex].gameid, o, round + 1); }
+ 			roundFrom = roundTo;
+@@ -4920,8 +5003,8 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		}
+ 		if (valuedRuns) debug(1, "SCUMMVERSE world things: %s %d answers of two by a value kept (kWorldValueReaders)", kWorldGames[gameIndex].gameid, valuedRuns);
+ 		if (heldThing)
+-			debug(1, "SCUMMVERSE world things: %s two things: %d runs (%d things that can be carried, %d of them from its start, %d its start gives in a room no place exports, %d a place's entry gives, %d not carried; %d used on, %d of them people), %d answers (%d a thing held's own, %d usual; %d leaving the place or running on; %d taking the one played to another place; %d own saying and changing nothing left out); %d things answers of two give held after",
+-				kWorldGames[gameIndex].gameid, pairRuns, (int)carriedOnes.size(), pairStarted, (int)startThings.size(), entryGiven, pairUncarried, (int)heldOn.size(), people, pairOwn + pairUsual, pairOwn, pairUsual, pairLeft, pairGoes, pairSilent, pairLater);
++			debug(1, "SCUMMVERSE world things: %s two things: %d runs (%d things that can be carried, %d of them from its start, %d its start gives in a room no place exports, %d a place's entry gives, %d a talk gives, %d not carried; %d used on, %d of them people), %d answers (%d a thing held's own, %d usual; %d leaving the place or running on; %d taking the one played to another place; %d own saying and changing nothing left out); %d things answers of two give held after",
++				kWorldGames[gameIndex].gameid, pairRuns, (int)carriedOnes.size(), pairStarted, (int)startThings.size(), entryGiven, talkGiven, pairUncarried, (int)heldOn.size(), people, pairOwn + pairUsual, pairOwn, pairUsual, pairLeft, pairGoes, pairSilent, pairLater);
+ 		putBack(); quiet();
+ 		if (shouldQuit()) { problem = "stopped"; return false; }
+ 		// (From 0258: each thing given, its game's own inventory picture, as
+@@ -7062,9 +7145,19 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const ObjectData &o = _objs[i];
+ 			Pictured c;
+ 			Common::Array<byte> pixels;
++			// (From 0401 one its scripts put in its strip by where the camera
++			// was a frame before, the camera since scrolled on (Sam & Max's
++			// rotating restaurant, room 30, its scroll script 20 turning it;
++			// room 52's), out of the columns shown: drawn with the columns
++			// shown that many strips over, then put back. Before, not drawn:
++			// those talks not exported.)
++			const int left = o.x_pos - vs.xstart, right = left + o.width;
++			const int over = left < 0 ? (left - 7) / 8 : right > _screenWidth ? (right - _screenWidth + 7) / 8 : 0;
++			_screenStartStrip += over; _screenEndStrip += over; vs.xstart += 8 * over;
+ 			const Common::Rect cell(o.x_pos - vs.xstart, o.y_pos - vs.topline, o.x_pos - vs.xstart + o.width, o.y_pos - vs.topline + o.height);
+ 			bool drawn = o.width > 0 && o.height > 0 && o.width <= Talks::kMostIconSide && o.height <= Talks::kMostIconSide &&
+ 				scummverseCaptureObjects(Common::Array<int>(1, id), Common::Array<int>(), cell, pixels, c.mask) && (int)pixels.size() == o.width * o.height;
++			_screenStartStrip -= over; _screenEndStrip -= over; vs.xstart -= 8 * over;
+ 			bool any = false;
+ 			for (uint k = 0; drawn && k < pixels.size(); ++k) {
+ 				c.mask[k] = c.mask[k] == 1;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4f586bc3..d8d5f66e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -14702,6 +14702,159 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && check(menuIs(asked) && choose(999) && !_dialog.phase, "his menu not up as recorded and drawn by its icons, or not left by a tap");
+ 		if (ok) ++c.played;
+ 	}
++	// (From 0401 its later things as a player plays them, by records its
++	// export of 0401 makes (read with descumm, nothing copied): the psychic
++	// repairman of the rotating restaurant (room 30, his cast's costume 158,
++	// global script 82) talked to through its own controls, 997 and then 1056
++	// asked, left (999): his tool (298) carried once the talk is over, Max
++	// kept, through a save and a load; the tool held from the box and tapped
++	// on the World of Fish's bolt (room 35, 325), its lines in turn as
++	// recorded, the tool kept, the bolt untouchable after (its own answer's);
++	// Max held and tapped on the mammoth of the dinosaur park (room 59, 566),
++	// his cut-scene's lines in turn, its hair (572) carried, once; Max held
++	// and tapped on the World of Fish's loose end (room 32, 315), its lines in
++	// turn, the one played taken on to the ball of twine (room 27) where its
++	// record leaves them, the loose end carried, through a save and a load,
++	// then used on the rex's mouth (room 59, 569, shut: its line). Before,
++	// none of the four was recorded: each talk's or thing's first line, or
++	// its usual answer. Counted apart from the talks above.)
++	const int saidBefore = c.said, choicesBefore = c.choices;
++	auto later = [&](bool ok, const char *how) {
++		if (!ok) { ++c.laterFailed; warning("SCUMMVERSE sandbox Sam & Max's later things: %s: %s", what, how); }
++		return ok;
++	};
++	auto carriedAt = [&](int room, int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	// (Held as a player holds it: its use pointer chosen in the box, then the
++	// box opened from its button and a tap on its cell.)
++	auto holdIt = [&](int item) {
++		int x, y, w, h, bx, by, bw, bh;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		int use = -1;
++		for (int v = 0; v < PanelBridge::verbCount(); ++v) if (PanelBridge::verbKind(v) == kWorldVerbUse) use = v;
++		if (item < 0 || use < 0 || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen() || !PanelBridge::verbRect(use, x, y, w, h)) return false;
++		tap(x + w / 2, y + h / 2);
++		if (PanelBridge::pointerVerb() != use) return false;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen()) return false;
++		for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++		tap(x + w / 2, y + h / 2);
++		return _holding.kind == kWorldVerbUse && _holding.item == item && PanelBridge::heldItem() == item && !PanelBridge::isOpen();
++	};
++	// (A point of a thing's where a tap finds it.)
++	auto thingPoint = [&](int id, int &sx, int &sy) {
++		int oid, ox, oy, ow, oh, wx, wy, st;
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o) || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, st)) return false;
++		StageBridge::lookAt(ox + ow / 2.0);
++		Common::Array<int> things;
++		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
++		for (int a = 0; a < 81; ++a) {
++			const double x = a ? ox + ow * (a % 9 + 0.5) / 9.0 : ox + ow / 2.0, y = a ? oy + oh * (a / 9 + 0.5) / 9.0 : oy + oh / 2.0;
++			StageBridge::toScreen(x, y, sx, sy);
++			if (sx < 0 || sx >= _width || sy < 0 || sy >= _height || personAt(sx, sy) >= 0) continue;
++			double tx, ty;
++			StageBridge::toScene(sx, sy, tx, ty);
++			if (StageBridge::objectAt(tx, ty, things.data(), things.size(), 2) == o) return true;
++		}
++		return false;
++	};
++	// (One carried held and tapped on a thing of the place: walked up to it,
++	// its own answer's lines in turn as its record has them (its own record,
++	// not the usual answer of the one tapped).)
++	auto heldOnThing = [&](int item, int room, int id, int with) {
++		int after, flags, others[4 * 64], count, lines = 0, sx = -1, sy = -1;
++		bool own = false;
++		for (int k = 0; k < PanelBridge::effectCount(g) && !own; ++k) {
++			int r, o, kind, from, w = 0;
++			own = PanelBridge::effectAt(g, k, r, o, kind, from, &w) && r == room && o == id && kind == kWorldVerbUse && !from && w == with;
++		}
++		if (!own || !PanelBridge::thingAnswer(g, room, id, kWorldVerbUse, 0, with, after, flags, others, count, 64, lines) || !lines) return false;
++		if (!holdIt(item) || !thingPoint(id, sx, sy)) return false;
++		_speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		tap(sx, sy);
++		if (!_pairing.kind || _holding.kind || PanelBridge::heldItem() >= 0) return false;
++		for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, room, id, kWorldVerbUse, 0, with, l, speaker, costume, color, text, sizeof(text)) && said == text;
++			c.laterSaid += ok;
++		}
++		return ok;
++	};
++	const int tool = 298, bolt = 325, mammoth = 566, hair = 572, looseEnd = 315, repairman = 158;
++	const int maxItem = maxRow ? carriedAt(maxRow->room, 35) : -1;
++	(void)maxItem;
++	int after_, flags_, others_[4 * 64], count_, lines_ = 0;
++	// (The psychic repairman: his tool.)
++	if (installed(g, 30) && installed(g, 35) && TalksBridge::find(g, 30, 0, kWorldVerbTalk, repairman) >= 0 &&
++		PanelBridge::thingAnswer(g, 35, bolt, kWorldVerbUse, 0, tool, after_, flags_, others_, count_, 64, lines_)) {
++		what = "the psychic repairman talked to (room 30, costume 158), his tool on the World of Fish's bolt (room 35, 325)";
++		++c.laterCases;
++		fresh();
++		bool ok = later(shownAsPlayed(30) && maxOnce() && carriedCount(0, tool) == 0 && talkTo(repairman), "the repairman not talked to through its own controls, or no menu up, or his tool carried before");
++		auto offered = [&](int number) {
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return true;
++			}
++			return false;
++		};
++		ok = ok && later(!offered(1056) && choose(997) && _dialog.phase == kDialogChoosing && offered(1056), "997 not chosen by a tap, or 1056 offered before it or not after");
++		ok = ok && later(choose(1056) && _dialog.phase == kDialogChoosing && carriedCount(0, tool) == 0, "1056 not chosen by a tap, or his tool given before the talk is over");
++		ok = ok && later(choose(999) && !_dialog.phase && carriedCount(0, tool) == 1 && !_carried[carriedAt(0, tool)].name.empty() && maxOnce(), "left: the talk not over, his tool not carried by its picture, once, or Max not kept");
++		ok = ok && later(saved() && carriedCount(0, tool) == 1 && maxOnce(), "his tool or Max not kept through a save and a load");
++		ok = ok && later(shownAsPlayed(35) && heldOnThing(carriedAt(0, tool), 35, bolt, tool), "his tool not held from the box and used on the bolt, its lines not said in turn as recorded");
++		settle();
++		ok = ok && later(carriedCount(0, tool) == 1 && maxOnce() && touchOf(g, 35, bolt) == kTouchedUntouchable, "his tool or Max not kept, or the bolt not made untouchable as the tool's own answer makes it");
++		if (ok) { ++c.laterPlayed; ++c.laterKept; }
++	}
++	// (Max on the mammoth: its hair.)
++	if (maxRow && installed(g, 59) && PanelBridge::thingAnswer(g, 59, mammoth, kWorldVerbUse, 0, 35, after_, flags_, others_, count_, 64, lines_)) {
++		what = "Max used on the dinosaur park's mammoth (room 59, 566)";
++		++c.laterCases;
++		fresh();
++		bool ok = later(shownAsPlayed(59) && maxOnce() && carriedCount(0, hair) == 0, "the park not shown with Max carried, or the hair carried before");
++		ok = ok && later(heldOnThing(carriedAt(maxRow->room, 35), 59, mammoth, 35), "Max not held from the box and used on the mammoth, or its lines not said in turn as recorded");
++		settle();
++		ok = ok && later(carriedCount(0, hair) == 1 && !_carried[carriedAt(0, hair)].name.empty() && maxOnce(), "the hair not carried by its picture, once, or Max not kept");
++		if (ok) ++c.laterPlayed;
++	}
++	// (Max on the loose end: on to the ball of twine.)
++	int place = 0, gx = 0, gy = 0, facing = 0;
++	if (maxRow && installed(g, 32) && installed(g, 27) && PanelBridge::thingAnswer(g, 32, looseEnd, kWorldVerbUse, 0, 35, after_, flags_, others_, count_, 64, lines_) &&
++		PanelBridge::answerGoes(g, 32, looseEnd, kWorldVerbUse, 0, 35, place, gx, gy, facing) && place == 27) {
++		what = "Max used on the World of Fish's loose end (room 32, 315)";
++		++c.laterCases;
++		fresh();
++		bool ok = later(shownAsPlayed(32) && maxOnce() && carriedCount(32, looseEnd) == 0, "the deck not shown with Max carried, or the loose end carried before");
++		ok = ok && later(heldOnThing(carriedAt(maxRow->room, 35), 32, looseEnd, 35), "Max not held from the box and used on the loose end, or its lines not said in turn as recorded");
++		ok = ok && later(_going.room == 27 && _room == 32, "the one played not on their way to the ball of twine once its lines are said");
++		settle();
++		double px = 0, py = 0, wx = gx, wy = gy;
++		if (ok && _player >= 0) { StageBridge::walkable(wx, wy); StageBridge::position(_player, px, py); }
++		ok = ok && later(_game == g && _room == 27 && _player >= 0 && fabs(px - wx) < 1 && fabs(py - wy) < 1, "the one played not taken to the ball of twine where its record leaves them");
++		ok = ok && later(carriedCount(32, looseEnd) == 1 && maxOnce(), "the loose end not carried, once, or Max not kept");
++		ok = ok && later(saved() && carriedCount(32, looseEnd) == 1 && maxOnce(), "the loose end or Max not kept through a save and a load");
++		// (Then held from the box and tapped on the dinosaur park's rex's mouth
++		// (room 59, 569), shut: its line as recorded, the loose end kept.)
++		ok = ok && later(installed(g, 59) && shownAsPlayed(59) && heldOnThing(carriedAt(32, looseEnd), 59, 569, looseEnd), "the loose end not held from the box and used on the rex's mouth, or its line not said as recorded");
++		settle();
++		ok = ok && later(carriedCount(32, looseEnd) == 1 && maxOnce(), "the loose end or Max not kept after the rex's mouth");
++		if (ok) { ++c.laterPlayed; ++c.laterKept; }
++	}
++	c.laterChoices = c.choices - choicesBefore; c.choices = choicesBefore;
++	c.laterSaid += c.said - saidBefore; c.said = saidBefore;
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -24898,7 +25051,15 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || !with || with == 0xFFFF || !PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines)) continue;
+ 			for (int i = 0; i < count; ++i)
+ 				if (others[4 * i + 3] && !carryable.contains(others[4 * i + 1]) && startUsed(g, others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
+-		}
++			// (From 0401 also the one used on, taken by it: Sam & Max's loose
++			// end, which Max used on it takes.)
++			if ((flags & 1) && !carryable.contains(id) && startUsed(g, id)) { carryable[id] = room; carriedOnes.push_back(id); }
++		}
++		// (From 0401 one a talk of a game whose box holds things gives
++		// (kWorldTalks' `gives`), in no place, as its export carries it into
++		// its answers of two: Sam & Max's psychic repairman's tool.)
++		for (const WorldTalk &t : kWorldTalks)
++			if (t.game == g && t.gives && !carryable.contains(t.gives) && startUsed(g, t.gives)) { carryable[t.gives] = 0; carriedOnes.push_back(t.gives); }
+ 		// (From 0343 one named as another, kWorldNamedAs, which only a row of
+ 		// kWorldValueReaders gives: from the place that answer gives it in, as
+ 		// its export carries it into its answers of two. Full Throttle's keys.)
+@@ -27622,6 +27783,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's conversations: %d of %d played as a player plays them (the Cone of Tragedy's operator talked to through its own controls, his menus drawn by their icons and tapped, the ride asked about, the magnet carried; Doug asked about the vortex; a freak by his own thing), %d choices tapped, %d icons drawn, %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.played, snmTalks.cases, snmTalks.choices, snmTalks.drawn, snmTalks.said, snmTalks.kept, snmTalks.failed);
+ 	failed += snmTalks.failed;
++	// (From 0401) Sam & Max's later things: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's later things: %d of %d played as a player plays them (the psychic repairman talked to, his tool carried and used on the World of Fish's bolt; Max on the mammoth, its hair carried; Max on the loose end, on to the ball of twine, the loose end carried), %d choices tapped, %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.laterPlayed, snmTalks.laterCases, snmTalks.laterChoices, snmTalks.laterSaid, snmTalks.laterKept, snmTalks.laterFailed);
++	failed += snmTalks.laterFailed;
+ 	// (From 0324) Sam & Max's things carried used on each other in its box:
+ 	// see samnmaxBoxPlayed.
+ 	const SamnmaxBox snmBox = samnmaxBoxPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a1cc6e98..f769e5af 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1020,7 +1020,8 @@ private:
+ 	SamnmaxThings samnmaxThingsPlayed();
+ 	// (From 0318 the "verbs" check's: Sam & Max's talks, menus of icons, as
+ 	// a player plays them: see samnmaxTalksPlayed.)
+-	struct SamnmaxTalks { int cases = 0, played = 0, choices = 0, drawn = 0, said = 0, kept = 0, failed = 0; };
++	struct SamnmaxTalks { int cases = 0, played = 0, choices = 0, drawn = 0, said = 0, kept = 0, failed = 0;
++		int laterCases = 0, laterPlayed = 0, laterChoices = 0, laterSaid = 0, laterKept = 0, laterFailed = 0; }; // (from 0401: its later things, see samnmaxTalksPlayed)
+ 	SamnmaxTalks samnmaxTalksPlayed();
+ 	// (From 0324 the "verbs" check's: Sam & Max's things carried used on
+ 	// each other in its box, as a player plays them: see samnmaxBoxPlayed.)

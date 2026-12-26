@@ -1,0 +1,151 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a8393c13..5b864013 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -739,6 +739,10 @@ static const int kWorldExportVersion = 25;
+ // the ring given to its person, costume 201, gives the potion, 366, sets
+ // bit 168 and goes back into the vortex's hall by the door drawn, var252
+ // preset, kWorldPresetVars): "samnmax-v44".
++// From 0504 Sam & Max's again (the vortex's mirror, room 37's 349, no door
++// again: tools/world_maps.py's NOT_DOORS; its answers filed as a thing's,
++// its pick up (verb 3) played on into room 38 at 355 through its cut-scene, local 218,
++// kWorldGoesOn): "samnmax-v45".
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -908,7 +912,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+-		same(gameid, "samnmax") ? 19 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496)
++		same(gameid, "samnmax") ? 20 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504)
+ 		same(gameid, "atlantis") ? 20 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499)
+ 		same(gameid, "loom") ? 22 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493)
+ }
+@@ -10527,7 +10531,7 @@ inline bool worldGatorsAcross(const WorldGators &g, const WorldPond &p) {
+ // 39 however the magnets were set, the mirror led nowhere and room 38 was
+ // never come to.
+ // The new engine: the mirror a way to room 38 (tools/world_maps.py's
+-// HAND_DOORS); what is drawn kept as kWorldVortexValue + 0 (the door that
++// HAND_DOORS; from 0504 its pick up's answer, which goes there, not a door); what is drawn kept as kWorldVortexValue + 0 (the door that
+ // goes on, 1 to 4; 0 none yet) and + 1, + 2 (the third and fourth codes,
+ // drawn as local 205 draws four), + 3 the doors open (a bit for each); the
+ // levers' states are their pictures, kept as any. A door tapped is walked
+@@ -10633,6 +10637,7 @@ struct WorldGoesOn { short game, room; int object, with; };
+ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	{8, 23, 174, 0}, // (from 0357 the nexus's way up into the canyon)
+ 	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
++	{6, 37, 349, 0}, // (from 0504 Sam & Max's vortex's mirror (room 37), its pick up (verb 3), into room 38 by 355 through its cut-scene, local script 218: no door now; its things export's own, played on so)
+ 	{6, 32, 315, 35}, // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
+ 	{9, 12, 342, 344}, // (from 0415 The Curse's ring on the porthole, above)
+ 	// (From 0490 Full Throttle's Mink Ranch's alarm, 571 used on its lock or
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 1bfe05fa..91cbc9e8 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -323,7 +323,7 @@ static const WorldLink kWorldMap_samnmaxLinks[] = {
+ 	{23, 229, 21, 0, 0}, {24, 238, 10, 105, 0}, {24, 240, 25, 245, 0}, {25, 245, 24, 240, 0}, {25, 252, 26, 271, 0}, {26, 271, 24, 240, 0},
+ 	{27, 277, 10, 102, 0}, {27, 279, 28, 284, 0}, {27, 281, 32, 313, 0}, {28, 284, 27, 279, 0}, {30, 296, 32, 314, 0}, {32, 313, 27, 0, 0},
+ 	{32, 314, 30, 0, 0}, {35, 321, 10, 103, 0}, {36, 332, 10, 104, 0}, {36, 333, 37, 343, 0}, {37, 343, 36, 333, 0}, {37, 344, 40, 376, 0},
+-	{37, 345, 39, 365, 0}, {37, 346, 39, 365, 0}, {37, 347, 39, 365, 0}, {37, 348, 39, 365, 0}, {37, 349, 38, 355, 0}, {38, 355, 37, 349, 0}, {39, 365, 37, 0, 0},
++	{37, 345, 39, 365, 0}, {37, 346, 39, 365, 0}, {37, 347, 39, 365, 0}, {37, 348, 39, 365, 0}, {38, 355, 37, 349, 0}, {39, 365, 37, 0, 0},
+ 	{40, 376, 37, 344, 0}, {41, 384, 10, 106, 0}, {42, 387, 43, 391, 0}, {42, 388, 10, 107, 0}, {43, 391, 42, 387, 0}, {43, 393, 44, 407, 0},
+ 	{43, 394, 48, 456, 0}, {43, 395, 45, 427, 0}, {44, 406, 47, 435, 0}, {44, 407, 43, 393, 0}, {45, 427, 43, 395, 0}, {47, 435, 44, 406, 0},
+ 	{48, 456, 43, 394, 0}, {51, 476, 52, 480, 0}, {51, 477, 10, 108, 0}, {52, 480, 51, 476, 0}, {52, 482, 53, 493, 0}, {53, 491, 56, 528, 0},
+@@ -553,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_indy3Rooms, 123, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 260, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+-	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
++	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 92, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 52, kWorldMap_ftLinks, 102, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 70, kWorldMap_digLinks, 164, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 140, kWorldMap_comiAreas, 6},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0a0baeb1..544063eb 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4679,6 +4679,16 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			e.after = after;
+ 			e.taken = getOwner(obj) != owned[obj] && getOwner(obj) == ego;
+ 			const bool gone = _currentRoom != room || a->_room != room;
++			// (From 0504 one of kWorldGoesOn leaving so: played on until it
++			// settles in the place it takes them to, as an answer of two that
++			// goes is (useHeld), filed with where it leaves them. Sam & Max's
++			// vortex's mirror (room 37, 349): its pick up (verb 3), its local script 218, a
++			// cut-scene into room 38 by 355; read with descumm, nothing copied.
++			// Before, the mirror a door (0470), its answers none.)
++			bool exportedTo = false;
++			for (const Room &r : found) exportedTo = exportedTo || r.room == _currentRoom;
++			const int arrivedIn = _currentRoom;
++			const bool going = gone && arrivedIn != room && exportedTo && VAR(VAR_EGO) == ego && worldGoesOn(gameIndex, room, obj, 0);
+ 			Common::HashMap<int, bool> listed;
+ 			for (int other : set) {
+ 				if (gone || other == obj || listed.contains(other) || !placeOf.contains(other) || e.others.size() >= 3 * 64) continue;
+@@ -4701,8 +4711,35 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			}
+ 			// (From 0267 what it makes touchable or untouchable, itself too.)
+ 			if (!gone) touches(e, room, obj, was, set, owned);
++			bool settles = false;
++			if (going) {
++				_scummverseStepBudget = 4000000;
++				int stable = 0;
++				for (int frame = 0; frame < 600 && stable < 10 && _scummverseStepBudget && _currentRoom == arrivedIn && !shouldQuit(); ++frame) {
++					followed();
++					for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k)
++						if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++					scummverseSkipCutscene();
++					checkAndRunSentenceScript();
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					_talkDelay = 0; _drawObjectQueNr = 0;
++					runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++					const bool settled = !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && VAR(VAR_EGO) == ego && a->_room == _currentRoom && !a->_moving;
++					stable = settled ? stable + 1 : 0;
++				}
++				settles = stable >= 10 && _scummverseStepBudget && _currentRoom == arrivedIn && a->_visible;
++				_scummverseStepBudget = -1;
++				if (settles) {
++					const Common::Point at = a->getRealPos();
++					const int dir = a->getFacing();
++					const int facing = dir >= 225 && dir < 315 ? 0 : dir >= 45 && dir < 135 ? 1 : dir >= 135 && dir < 225 ? 2 : 3;
++					e.others.push_back(arrivedIn); e.others.push_back(at.x); e.others.push_back(kScummverseGoes | facing);
++					e.others.push_back(arrivedIn); e.others.push_back(at.y); e.others.push_back(kScummverseGoesY);
++					debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d from %d goes to %d, at %d,%d facing %d", kWorldGames[gameIndex].gameid, room, obj, kind, from, arrivedIn, at.x, at.y, facing);
++				}
++			}
+ 			quiet();
+-			if (gone) { ++left; return; }
++			if (gone && !settles) { ++left; return; }
+ 			// (Silent but for one given in no place: as silent, unless it has
+ 			// its picture, see below.)
+ 			if (e.lines.empty() && e.after == from && !e.taken && e.others.empty()) { ++silent; return; }
+@@ -4710,7 +4747,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// (On from where it leaves it, and the others.)
+ 			if (!e.taken) { ask(0, room, obj, after, false); wanted(room, obj, after); }
+ 			for (uint k = 0; k + 2 < e.others.size(); k += 3)
+-				if (e.others[k + 2] != kGiven && e.others[k + 1] != obj && !(e.others[k + 2] & kScummverseTouchAsWas)) {
++				if (e.others[k + 2] != kGiven && e.others[k + 1] != obj && !(e.others[k + 2] & kScummverseTouchAsWas) && !scummverseGoesPart(e.others[k + 2])) {
+ 					const int other = e.others[k + 1];
+ 					const uint entry = entryOf.contains(other) ? entryOf[other] : 0xFFFFFFFF;
+ 					const Room *in = entry >> 16 < found.size() ? &found[entry >> 16] : nullptr;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 81d9894f..ac33e870 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -19859,7 +19859,15 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 			"the door that goes on, or the codes, not drawn as its hall's entry draws them");
+ 		int wrong = -1;
+ 		for (int k = 0; ok && k < 4 && wrong < 0; ++k) if (codes[k] != codes[drawn - 1]) wrong = k;
+-		ok = ok && vortexFailed(wrong >= 0 && doorTapped(vortex->mirror) && _game == g && _room == vortex->magnets, "the mirror tapped: not on to the magnets' room");
++		// (From 0504 the mirror no door: tapped with the hand (its pick up,
++		// verb 3, as the levers are), its answer going on to the magnets' room
++		// at its door back (355), as local 218 loads it.)
++		int mirrorTo = 0, mx = 0, my = 0, mf = 0;
++		ok = ok && vortexFailed(wrong >= 0 && !worldLinkFrom(g, vortex->hall, vortex->mirror) && PanelBridge::answerGoes(g, vortex->hall, vortex->mirror, kWorldVerbPickUp, pictureIn(g, vortex->hall, vortex->mirror), 0, mirrorTo, mx, my, mf) &&
++			mirrorTo == vortex->magnets, "the mirror a door, or its pick up not recorded going on to the magnets' room");
++		ok = ok && vortexFailed(tapOn(-1, vortex->mirror, kWorldVerbPickUp) && (_going.room == vortex->magnets || _room == vortex->magnets), "the mirror not tapped with the hand, or the one played not on their way to the magnets' room");
++		if (ok) settle();
++		ok = ok && vortexFailed(_game == g && _room == vortex->magnets, "the mirror used: not on to the magnets' room");
+ 		ok = ok && vortexFailed(leversSet(codes[wrong]), "the levers not set by their Use to a wrong door's code, or their colour not told");
+ 		ok = ok && vortexFailed(doorTapped(magnetsOut) && _game == g && _room == vortex->hall && keptValue(g, kWorldVortexValue + 3) == worldVortexOpen(codes, codes[wrong]),
+ 			"out of the magnets' room: the doors not left open by the code set");

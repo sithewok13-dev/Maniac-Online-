@@ -1,0 +1,210 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b3e33b01..27b0d352 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -544,9 +544,15 @@ static const int kWorldExportVersion = 25;
+ // 30, played on through rooms 69, 36, 87, 34 and 31 to room 32, where it
+ // leaves Bernard played, kWorldComesBacks' `plays`, and bit 354):
+ // "tentacle-v51".
++// From 0409 Day of the Tentacle's again (the ending from the other two
++// orders, whichever of the kids' tasks comes last: Hoagie's battery, room
++// 11's 64 with 114, and Bernard's diamond, room 37's 357 picked up for global
++// script 8, each by an `also` of kWorldValueBits' rows; its 219 cleared,
++// kWorldComesBackLeaves; the kids as one, costume 145, in room 32 after it,
++// kWorldCastWhiles): "tentacle-v52".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 26 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 26 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405)
+@@ -2989,8 +2995,19 @@ struct WorldValueBits { short game; int vars[kWorldBitsMost]; short values[kWorl
+ // 40 (the diamond) and 9 (the battery) are both set. Any of them may be set
+ // first: all seven. Before, the plug's record read bit 22 alone, so its
+ // ending was never begun.
++// From 0409 a row's `also` (kWorldValueAlsos) too, played likewise at 0 and
++// each of `values` with each value its `reads` holds. The same ending from
++// the other two orders (global script 9, read with descumm, nothing copied):
++// the battery charged plugged in (50, room 11's 64 with 114 while 215 is
++// at 6) sets bit 9 and starts global script 30 only while bits 40 and 10 are
++// both set: the third row, bits 40 and 10; the diamond delivered (216, at
++// global script 8's end, room 37's 357 picked up once it is ordered, bit
++// 331) starts it at once, bit 40 left clear, while bits 9 and 10 are: the
++// fourth, bit 39 (the old `also`, so its records at 1 are as before), 9 and
++// 10. Before, each read neither, so the ending began only from the plug.
+ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494, 0x8000 + 3495, 0x8000 + 3496}, {2, 6, 14, 30, 62, 15, 31, 63}},
+-	{5, {0x8000 + 22, 0x8000 + 9, 0x8000 + 40, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}}; // (from 0408)
++	{5, {0x8000 + 22, 0x8000 + 9, 0x8000 + 40, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}, // (from 0408)
++	{5, {0x8000 + 40, 0x8000 + 10, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}, {5, {0x8000 + 39, 0x8000 + 9, 0x8000 + 10, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}}; // (from 0409)
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
+@@ -3800,7 +3817,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
+ 	{3, 51, 669, kWorldVerbUse, 203, kWorldClassValue + 21, kWorldClassValue + 5}, // (from 0338 the bottle used with the torch: its water, else its wine)
+ 	{5, 7, 24, kWorldVerbUse, 347, 221, 0x8000 + 37}, // (from 0341 the contract by Dr. Fred's word)
+-	{5, 37, 357, kWorldVerbPickUp, 0, 0x8000 + 38, 0x8000 + 39}, // (from 0341 the diamond ordered)
++	{5, 37, 357, kWorldVerbPickUp, 0, 0x8000 + 38, kWorldBitsValue + 3}, // (from 0341 the diamond ordered; from 0409 by bit 39 among bits 9 and 10, kWorldValueBits' fourth row)
++	{5, 11, 64, kWorldVerbUse, 114, 215, kWorldBitsValue + 2}, // (from 0409 the battery charged plugged in by bits 40 and 10, kWorldValueBits' third row)
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+ 	// 18's upper hall, 369), and its chalice so (room 22's top, 353).)
+ 	{2, 18, 370, kWorldVerbLook, 0, 198, 113}, {2, 22, 405, kWorldVerbLook, 0, 0x8000 + 3514, 113},
+@@ -4673,6 +4691,16 @@ inline const WorldComesBack *worldComesBack(int game, int script) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && c.script && c.script == script) return &c;
+ 	return nullptr;
+ }
++// From 0409 a value kept (kWorldKeptValues') that the cut-scene of a row of
++// kWorldComesBacks (`script`, its own or one played on within another's)
++// leaves at `value` whatever it was: filed with the answer so, even where the
++// export's run began with it there already (else warned). Day of the
++// Tentacle's ending, global script 30 (read with descumm, nothing copied),
++// clears the hamster's 219, which is at 7 once the generator is charged.
++// Before, the export played it from 219 at 0, and its records left 219 as
++// it was.
++struct WorldComesBackLeave { short game, script; int var; short value; };
++static const WorldComesBackLeave kWorldComesBackLeaves[] = {{5, 30, 219, 0}};
+ // From 0297 things carried that one at a time hold what their game fills
+ // them with, and lose it on its clock (Monkey Island's mugs of grog: its
+ // global scripts 65, 66 and 67, the SCUMM Bar's entry and the kitchen's
+@@ -5480,8 +5508,13 @@ struct WorldCastWhile { short game, room, costume; int var, unless; };
+ // her actor (2) beside Indy; and its Sternhart (62) in the temple, room 77,
+ // once his title has let them in (bit 184), as its entry puts him in, until
+ // the tomb is opened (174). Read with descumm, nothing copied.
++// From 0409 Day of the Tentacle's kids as one (costume 145) in room 32 once
++// its ending has played (bit 354), as global script 30's end leaves them
++// there (actor 1 dressed so, put in room 32; read with descumm, nothing
++// copied). Room 41's way out clears the bit again. Before, nobody was there.
+ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue + 2, 0x8000 + 56},
+ 	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}, // (from 0397)
++	{5, 32, 145, 0x8000 + 354, 0}, // (from 0409)
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}}; // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 11873616..d5aff1da 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5063,6 +5063,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			const int also = worldValueAlso(v);
+ 			Common::Array<int> alsos(1, 0);
+ 			for (const WorldKeptValue &k : kWorldKeptValues) if (also && k.game == gameIndex && k.var == also) for (short y : k.values) if (y) alsos.push_back(y);
++			if (const WorldValueBits *b = also ? worldValueBits(gameIndex, also) : nullptr) for (short y : b->values) if (y) alsos.push_back(y); // (from 0409)
+ 			for (int value : values) for (int alsoValue : alsos) {
+ 				HeldOn t = {v.room, v.object, box ? kWorldInBox : from, 0, box ? 1 : 0};
+ 				Effect e;
+@@ -11628,6 +11629,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// (From 0322 with each value of its `also` too, for each of those.)
+ 			Common::Array<int> alsos(1, 0);
+ 			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && worldValueAlso(v) && k.var == worldValueAlso(v)) for (short y : k.values) if (y) alsos.push_back(y);
++			// (From 0409 one of several bits at once, kWorldValueBits, as `reads`'
++			// above: Day of the Tentacle's battery and diamond by the ending's.)
++			if (const WorldValueBits *b = worldValueAlso(v) ? worldValueBits(gameIndex, worldValueAlso(v)) : nullptr) for (short y : b->values) if (y) alsos.push_back(y);
+ 			// (From 0304 from a picture past 1 too where its game's answers leave
+ 			// the thing so, kWorldPastPictures: Monkey Island 2's box opened.)
+ 			const int pastOne = worldPastPicture(gameIndex, v.room, v.object), froms = carriedThing || as ? 1 : pastOne > 1 ? 3 : 2;
+@@ -11913,7 +11917,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0343 one leaving no value kept, `var` 0: whatever is kept.)
+ 					const bool comesBack = back && _scummverseStepBudget && (!back->var || (!(back->var == v.reads && back->value == x) && !(back->var == worldValueAlso(v) && back->value == y)));
+ 					handedTo = 0;
++					// (From 0409 the scripts of kWorldComesBacks its cut-scene played,
++					// its own and those played on within it: kWorldComesBackLeaves.)
++					Common::Array<int> cameThrough;
+ 					if (comesBack) {
++						cameThrough.push_back(back->script);
+ 						const int script = back->script, leftFor = _currentRoom;
+ 						// (From 0331 `to`: settled there, or a session of that room on.)
+ 						int ends = back->to ? here(back->to) : shownRoom; // (from 0365 or another row's `to` its cut-scene goes on to: see below)
+@@ -11933,7 +11941,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							// one's, kWorldComesBacks.)
+ 							for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
+ 								if (vm.slot[sl].status != ssDead && vm.slot[sl].where == WIO_GLOBAL && vm.slot[sl].number != script)
+-									if (const WorldComesBack *on = worldComesBack(gameIndex, vm.slot[sl].number)) if (on->to) ends = here(on->to);
++									if (const WorldComesBack *on = worldComesBack(gameIndex, vm.slot[sl].number)) {
++										if (on->to) ends = here(on->to);
++										if (Common::find(cameThrough.begin(), cameThrough.end(), (int)on->script) == cameThrough.end()) cameThrough.push_back(on->script); // (from 0409)
++									}
+ 							// (From 0408 one of its `plays` once it is played: that one there.)
+ 							const Actor *at = back->plays > 0 && back->plays < _numActors && VAR(VAR_EGO) == back->plays ? _actors[back->plays] : a;
+ 							const bool settled = _currentRoom == ends && !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && at->_room == ends && !at->_moving;
+@@ -12099,6 +12110,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (worldKeptDraw(gameIndex, k.var)) continue; // (from 0374: the new engine's own draw, as the talks')
+ 						if (now != before && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(k.var); leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - before : now); }
+ 					}
++					// (From 0409 what a cut-scene it played through leaves whatever it
++					// was, kWorldComesBackLeaves: filed so, even where it was so already.)
++					for (const WorldComesBackLeave &l : kWorldComesBackLeaves) {
++						if (l.game != gameIndex || Common::find(cameThrough.begin(), cameThrough.end(), (int)l.script) == cameThrough.end()) continue;
++						bool listed = false;
++						for (uint n = 0; n + 1 < leaves.size(); n += 2) listed = listed || leaves[n] == l.var;
++						if (keptRead(l.var) != l.value) warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d: global script %d's cut-scene not leaving %d at %d (kWorldComesBackLeaves)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, l.script, l.var, l.value);
++						else if (!listed && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(l.var); leaves.push_back(l.value); }
++					}
+ 					// (From 0374 what it adds to a value its game adds to a count kept
+ 					// a while later, kWorldKeptLaters: added to that count, as the new
+ 					// engine adds it at once. The Last Crusade's cell left in Henry's:
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7371b0b5..a8742f02 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -12980,6 +12980,18 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(saved() && keptValue(g, hooked) == 1 && enter(g, 57, 0, problem) && shown(594) && !keptValue(g, plugged), "the cord's other end not out in room 57 (594), or not kept hooked up through a save and a load");
+ 		const bool ending = installed(g, 32) && PanelBridge::valueAnswered(g, 57, 600, kWorldVerbUse, 0, 594, 0, worldValueKey(7, 1)); // (from 0408)
+ 		if (ending) ++c.cases;
++		// (From 0409, where its export has them, "tentacle-v52": the battery's
++		// and the diamond's ending, two cases more, and in each the hamster's
++		// 219 cleared and the kids as one in room 32.)
++		const bool orders = ending && installed(g, 11) && installed(g, 37) && PanelBridge::valueAnswered(g, 11, 64, kWorldVerbUse, 1, 114, 0, worldValueKey(6, 3)) &&
++			PanelBridge::valueAnswered(g, 37, 357, kWorldVerbPickUp, 0, 0, kWorldAlsoCarried + 352, worldValueKey(1, 7));
++		if (orders) c.cases += 2;
++		const int ended = 0x8000 + 354, battery = 0x8000 + 9, diamond = 0x8000 + 40;
++		auto merged = [&]() {
++			for (uint i = 0; i < _onStage.size(); ++i) if ((int)i != _player && _onStage[i] == worldAppearanceKey(g, 145) && !StageBridge::hidden(i)) return true;
++			return false;
++		};
++		auto finale = [&]() { return !orders || (keptValue(g, hamster) == 0 && merged()); }; // (from 0409)
+ 		const Common::HashMap<int, int> keptBefore = _kept, picturesBefore = _pictures, touchedBefore = _touched;
+ 		ok = ok && check(pairHere(594, 600) && keptValue(g, plugged) == 1 && saved() && keptValue(g, plugged) == 1 && keptValue(g, hamster) == 7,
+ 			"the Chron-o-John's plug not as its game has it (two things of room 57, 594 and 600, by bit 22 and the cord hooked up: bit 10, kept)");
+@@ -12987,10 +12999,37 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		if (ok && ending) { // (from 0408)
+ 			_kept = keptBefore; _pictures = picturesBefore; _touched = touchedBefore;
+ 			_kept[g * 65536 + 0x8000 + 9] = 1; _kept[g * 65536 + 0x8000 + 40] = 1; // (as the battery and the diamond leave them)
+-			ok = check(enter(g, 57, 0, problem) && !keptValue(g, plugged) && pairHere(594, 600) && keptValue(g, plugged) == 1 && keptValue(g, 0x8000 + 354) == 1 && _room == 32,
+-				"the ending not begun as its game begins it (594 used with 600, with bits 9 and 40 set: bit 10, global script 30 to room 32, bit 354)");
+-			ok = ok && check(saved() && keptValue(g, plugged) == 1 && keptValue(g, 0x8000 + 354) == 1 && keptValue(g, 0x8000 + 9) == 1 && keptValue(g, 0x8000 + 40) == 1 && _room == 32,
+-				"the ending's values not kept through a save and a load (bits 10, 354, 9 and 40, room 32)");
++			ok = check(enter(g, 57, 0, problem) && !keptValue(g, plugged) && pairHere(594, 600) && keptValue(g, plugged) == 1 && keptValue(g, 0x8000 + 354) == 1 && _room == 32 && finale(),
++				"the ending not begun as its game begins it (594 used with 600, with bits 9 and 40 set: bit 10, global script 30 to room 32, bit 354; from 0409 219 cleared, the kids as one there)");
++			ok = ok && check(saved() && keptValue(g, plugged) == 1 && keptValue(g, 0x8000 + 354) == 1 && keptValue(g, 0x8000 + 9) == 1 && keptValue(g, 0x8000 + 40) == 1 && _room == 32 && finale(),
++				"the ending's values not kept through a save and a load (bits 10, 354, 9 and 40, room 32; from 0409 219 at 0, the kids as one)");
++			if (ok) { ++c.played; ++c.kept; }
++		}
++		// (From 0409 the battery last: from that point before the plug, the
++		// plug in (bit 10, as the case above leaves it) and the diamond
++		// delivered (bit 40), the battery charged (215 at 6, carried, as the
++		// kite's case leaves it) plugged into the Chron-o-John (room 11's 64):
++		// bit 9, global script 30 to room 32. Then the diamond last: bits 9
++		// and 10 set, the contract mailed (bit 38), the number known (bit 39)
++		// and the credit card carried, room 37's telephone picked up: the
++		// diamond ordered (bit 331) and global script 8 delivers it, whose
++		// global script 9 (216) begins the ending at once, bit 40 left clear,
++		// to room 32. Each with bit 354 set, 219 cleared and the kids as one
++		// there, through a save and a load.)
++		if (ok && orders) {
++			_kept = keptBefore; _pictures = picturesBefore; _touched = touchedBefore;
++			_kept[g * 65536 + plugged] = 1; _kept[g * 65536 + diamond] = 1; _kept[g * 65536 + 215] = 6;
++			ok = check(carry(g, 16, 114, "", 0, false) && enter(g, 11, 0, problem) && useWith(kWorldVerbUse, carriedAt(16, 114), 64) && !carriedCount(16, 114) && keptValue(g, battery) == 1 &&
++				keptValue(g, ended) == 1 && _room == 32 && finale(), "the ending not begun by the battery last as its game begins it (room 11's 64 with 114, bits 40 and 10 set: bit 9, global script 30 to room 32, bit 354, 219 cleared, the kids as one)");
++			ok = ok && check(saved() && keptValue(g, battery) == 1 && keptValue(g, ended) == 1 && keptValue(g, hamster) == 0 && _room == 32, "the battery's ending not kept through a save and a load");
++			if (ok) { ++c.played; ++c.kept; }
++			_kept = keptBefore; _pictures = picturesBefore; _touched = touchedBefore;
++			_kept[g * 65536 + plugged] = 1; _kept[g * 65536 + battery] = 1; _kept[g * 65536 + 0x8000 + 38] = 1; _kept[g * 65536 + 0x8000 + 39] = 1;
++			ok = ok && check(carry(g, 37, 352, "", 0, false) && enter(g, 37, 0, problem) && shown(357) && tap(kWorldVerbPickUp, 357), "room 37's telephone not picked up with bits 9 and 10 set");
++			if (ok) settleAll();
++			ok = ok && check(keptValue(g, 0x8000 + 331) == 1 && !keptValue(g, diamond) && keptValue(g, ended) == 1 && _room == 32 && finale(),
++				"the ending not begun by the diamond last as its game begins it (bit 331, global script 8 then 9: bit 40 clear, global script 30 to room 32, bit 354, 219 cleared, the kids as one)");
++			ok = ok && check(saved() && keptValue(g, ended) == 1 && !keptValue(g, diamond) && keptValue(g, hamster) == 0 && _room == 32, "the diamond's ending not kept through a save and a load");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
+ 	}

@@ -1,0 +1,168 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4c7b7194..8f95a7c6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -919,6 +919,9 @@ static const int kWorldExportVersion = 25;
+ // From 0533 the mansion's again (the man-eating plant grown, watered with
+ // the pool's water and given the Pepsi, 174 and 193 kept, kWorldValueReaders
+ // and kWorldValueAlsos; its climb by them): "maniac-v56".
++// From 0534 the mansion's again (the film developed in the darkroom's tray,
++// opened, read and given to Weird Ed, 155 and 93 kept, kWorldValueReaders
++// and kWorldValueAlsos; the Purple Tentacle led away by him): "maniac-v57".
+ // From 0473 Monkey Island's again (the meat drugged with the yellow petal,
+ // kWorldClassValue + 56, and the poodles asleep by it, bit 15, the mansion's
+ // door clear, kWorldValueReaders; the panel its lines are printed on not
+@@ -1033,7 +1036,7 @@ static const int kWorldExportVersion = 25;
+ // script 207 played on, bit 26): "tentacle-v65".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 31 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+@@ -3787,6 +3790,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
+ 	{10, 166, {1, 2, 3, 4}}, {10, 168, {1, 2, 3, 4}}, {10, 171, {1, 2, 3, 4}}, // (from 0532 the jar's, the sponge's and the tray's contents)
+ 	{10, 174, {1, 2, 255, 0}}, {10, 193, {1, 0, 0, 0}}, // (from 0533 the man-eating plant's growth, 255 killed, and its Pepsi)
++	{10, 155, {1, 2, 3, 0}}, {10, 93, {1, 0, 0, 0}}, // (from 0534 the film (1 exposed, 2 ruined, 3 developed) and Weird Ed given it)
+ 	{10, 160, {1, 2, 0, 0}}, {10, 108, {2, 0, 0, 0}}, {10, 162, {1, 2, 0, 0}}, // (from 0288)
+ 	{10, 152, {1, 0, 0, 0}}, // (from 0461 the Edsel launched)
+ 	{10, 98, {1, 2, 3, 4, 5, 6, 7, 0}}, {10, 99, {1, 0, 0, 0}}, // (from 0467 the Green Tentacle fed, and let pass)
+@@ -4660,6 +4664,21 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{10, 27, 304, kWorldVerbUse, 93, 0, 0, 0, 174, 0, 0, 0},
+ 	{10, 27, kWorldPersonThing + 19, kWorldVerbGive, 132, 0, 0, 0, 166, 0, 0, 0}, {10, 27, kWorldPersonThing + 19, kWorldVerbGive, 123, 0, 0, 0, 168, 0, 0, 0},
+ 	{10, 27, kWorldPersonThing + 19, kWorldVerbGive, 93, 0, 0, 0, 174, 0, 0, 0},
++	// (From 0534 the film (room 1, 56) as its own answers and scripts 76, 77
++	// and 93 keep it (read with descumm, nothing copied), by 155: opened, it
++	// starts 76, which exposes it (1) while its holder is in a lit place
++	// with the main power on (the export plays it where it lies; in the
++	// darkroom the original waits until the kid is out of it); read, its
++	// line by 155; used with the darkroom's tray (room 23, 391; script 77)
++	// by Michael alone (the kids' mask, 1 << 4), with the main power on: the
++	// tray's developer (171 at 3 or 4) develops it, ruined (2) if it was
++	// exposed or the developer heated (4), else developed (3); the tray
++	// holding less, the kid's line; given to Weird Ed (actor 11): below 2
++	// his line, refused; else script 93, 93 at 1, the film his. Before, all
++	// answered as at the game's start.)
++	{10, 1, 56, kWorldVerbOpen, 0, 0, 0, 0, 155, 0, 0, 0}, {10, 1, 56, kWorldVerbRead, 0, 0, 0, 0, 155, 0, 0, 0},
++	{10, 23, 391, kWorldVerbUse, 56, 0, 0, 1, 171, 0, 1 << 4, 0},
++	{10, 26, kWorldPersonThing + 11, kWorldVerbGive, 56, 0, 0, 0, 155, 0, 0, 0},
+ 	// (From 0467 the arcade's other machines used with the quarter, by its
+ 	// wires fixed: 0x7000 is kWorldThingPicture, kWorldPictureValues below.)
+ 	{10, 18, 438, kWorldVerbUse, 221, 0, 0, 0, 0x7000 + 225, 0, 0, 0}, {10, 18, 439, kWorldVerbUse, 221, 0, 0, 0, 0x7000 + 225, 0, 0, 0},
+@@ -6167,6 +6186,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	// holds and by how grown it is.)
+ 	{10, 27, 304, kWorldVerbUse, 132, 166, 174}, {10, 27, 304, kWorldVerbUse, 123, 168, 174},
+ 	{10, 27, kWorldPersonThing + 19, kWorldVerbGive, 132, 166, 174}, {10, 27, kWorldPersonThing + 19, kWorldVerbGive, 123, 168, 174},
++	{10, 23, 391, kWorldVerbUse, 56, 171, 155}, // (from 0534 the film developed by the tray's developer and by what it was)
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
+ 	{7, 91, 456, kWorldVerbHand, 0, 0x8000 + 101, kWorldBitsValue + 13}, // (from 0355 the parts pile, its forks once had; from 0450 by them, the gas and the torch brought, kWorldValueBits' fourteenth row)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 180b3fc5..314e87d7 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -889,8 +889,13 @@ struct ManiacLocked { short room, door; const char *line; bool stays; }; // (`st
+ static const ManiacLocked kManiacLocked[] = {{4, 163, nullptr, false}, {30, 255, "It won't open.", false}, {16, 59, "It won't budge.", true}};
+ struct ManiacSlot { short room, slot, door, key; };
+ static const ManiacSlot kManiacSlots[] = {{30, 415, 255, 104}};
+-struct ManiacGuard { short room, door, costume, gone, friendCostume, friends; bool home; }; // (from 0467 `home`)
+-static const ManiacGuard kManiacGuards[] = {{31, 168, 13, 151, 14, 2960, false}, {12, 457, 14, 99, 0, 0, true}, {12, 458, 14, 99, 0, 0, true}}; // (from 0500 458)
++// (From 0534 `rescue`: a value kept (kWorldKeptValues) at 1 by which another
++// leads him away from his post, as the Green Tentacle his friend's: script
++// 49, the Purple Tentacle's catch in room 31, starts 99 with 93 at 1 (Weird
++// Ed given the film, script 93), Ed leading him away, 151 at 1; read with
++// descumm, nothing copied.)
++struct ManiacGuard { short room, door, costume, gone, friendCostume, friends; bool home; short rescue; }; // (from 0467 `home`)
++static const ManiacGuard kManiacGuards[] = {{31, 168, 13, 151, 14, 2960, false, 93}, {12, 457, 14, 99, 0, 0, true, 0}, {12, 458, 14, 99, 0, 0, true, 0}}; // (from 0500 458)
+ struct ManiacSentOut { short room, costume, kid, door; }; // (from 0500: the kid (the game's actor) sent out by that door near the one of that costume at his post)
+ static const ManiacSentOut kManiacSentOuts[] = {{12, 14, 5, 456}};
+ // (What a thing given to one of the cast leaves kept where its export's
+@@ -1934,6 +1939,13 @@ bool SandboxEngine::guardStops(int door, int kind) {
+ 			if (!_testing) saveState();
+ 			return false;
+ 		}
++		// (From 0534 Weird Ed, given the film: he leads him away.)
++		if (g.rescue && keptValue(_game, g.rescue) == 1) {
++			_kept[_game * 65536 + g.gone] = 1;
++			announce("Weird Ed comes and leads the Purple Tentacle away.");
++			if (!_testing) saveState();
++			return false;
++		}
+ 		int guard = -1;
+ 		for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == worldAppearanceKey(_game, g.costume)) guard = n;
+ 		// (From 0467 the Green Tentacle's: the kid's. From 0492 his own line
+@@ -31969,6 +31981,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int greenJar = 0, greenJarSteps = 0, greenLines = 0; // (from 0492)
+ 	int jarContents = 0, jarContentsSteps = 0; // (from 0532)
+ 	int plantGrown = 0, plantSteps = 0; // (from 0533)
++	int filmDeveloped = 0, filmSteps = 0; // (from 0534)
+ 	int greenRoom = 0, greenRoomSteps = 0; // (from 0500)
+ 	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
+ 	Common::String walkedStuck[2][3];
+@@ -34213,7 +34226,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 				{36, 132}, {7, 88}, // (from 0492 the glass jar and the kitchen's tap)
+ 				{12, 458}, {23, 459}, {12, 456}, {13, 194}, // (from 0500 the darkroom's way and room 12's way out)
+ 				{24, 123}, {24, 253}, {24, 233}, {29, 65}, {23, 391}, {7, 85}, {7, 83}, {7, 31}, // (from 0532 the sponge, the bathroom's taps, the developer, the tray, the microwave)
+-				{27, 304}, {7, 93}, {27, 232}}; // (from 0533 the plant, the Pepsi, the climb)
++				{27, 304}, {7, 93}, {27, 232}, // (from 0533 the plant, the Pepsi, the climb)
++				{1, 56}}; // (from 0534 the film)
+ 			const bool flashlightRoutes = _flashlight; // (from 0287)
+ 			const Common::Array<Carried> carriedRoutes = _carried; // (from 0287: what was carried before, the flashlight among it, carried again after, and the places as they were)
+ 			const Common::HashMap<int, int> picturesRoutes = _pictures, touchedRoutes = _touched;
+@@ -34776,6 +34790,44 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++plantGrown;
+ 				else fail("the man-eating plant not grown, given the Pepsi or climbed as its Use and script 54 keep it", maniac);
+ 			}
++			// (6f) From 0534 the film (room 1, 56) as scripts 77 and 93 keep
++			// it: used with the darkroom's tray of developer (171 at 3) by
++			// Dave, nothing (Michael's alone); by Michael with the tray empty,
++			// his line, nothing; with its developer, developed (155 at 3);
++			// with heated developer (4), or exposed (1), ruined (2); given to
++			// Weird Ed exposed, his line, refused, kept; developed, his (93 at
++			// 1, the film gone); then the Purple Tentacle's door gone through
++			// by Bernard, Ed leading him away (151 at 1); kept through a save.
++			if (endingsThere && installed(maniac, 1) && installed(maniac, 23) && installed(maniac, 26) && installed(maniac, 30) && installed(maniac, 31)) {
++				routeStart();
++				const int michael = worldAppearanceKey(maniac, 4), edKey = worldAppearanceKey(maniac, 11);
++				auto film = [&]() { return carriedAt(1, 56); };
++				auto tray = [&](int developer, int was) {
++					_kept[maniac * 65536 + 171] = developer;
++					if (was) _kept[maniac * 65536 + 155] = was; else _kept.erase(maniac * 65536 + 155);
++					return go(23) && thingIn(391) >= 0 && with(kWorldVerbUse, film(), 391);
++				};
++				_kept[maniac * 65536 + 99] = 1; // (the Green Tentacle let by: the darkroom's way open)
++				bool ok = as(dave) && take(1, 56) >= 0 && tray(3, 0) && !keptValue(maniac, 155) && film() >= 0;
++				filmSteps += ok;
++				ok = ok && as(michael) && tray(0, 0) && !keptValue(maniac, 155) && !_speech.empty();
++				filmSteps += ok;
++				ok = ok && tray(3, 0) && keptValue(maniac, 155) == 3 && film() >= 0;
++				filmSteps += ok;
++				ok = ok && tray(4, 0) && keptValue(maniac, 155) == 2 && tray(3, 1) && keptValue(maniac, 155) == 2;
++				filmSteps += ok;
++				_kept[maniac * 65536 + 155] = 1;
++				ok = ok && go(26) && person(edKey) >= 0 && giveTo(edKey, film()) && !_speech.empty() && film() >= 0 && !keptValue(maniac, 93);
++				_kept[maniac * 65536 + 155] = 3;
++				ok = ok && person(edKey) >= 0 && giveTo(edKey, film()) && film() < 0 && keptValue(maniac, 93) == 1;
++				filmSteps += ok;
++				ok = ok && as(bernard) && go(31) && walkThrough(guardLink) && keptValue(maniac, 151) == 1 && _room == 30;
++				filmSteps += ok;
++				ok = ok && reload() && keptValue(maniac, 155) == 3 && keptValue(maniac, 93) == 1 && keptValue(maniac, 151) == 1;
++				filmSteps += ok;
++				if (ok) ++filmDeveloped;
++				else fail("the film not developed, ruined or given to Weird Ed, or the Purple Tentacle not led away, as scripts 77, 93 and 49 keep them", maniac);
++			}
+ 			// (6d) From 0500 room 12 as his scripts 51 and 161 keep it: Bernard
+ 			// at the way up tried, his own line, walked out by 456 to room 13;
+ 			// at the way down to the darkroom (458), the same; giving him the
+@@ -39164,6 +39216,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest green jar: the glass jar given as a drink %d (%d of 5 steps: empty, nothing given, kept; filled at the running tap and given unfed, his "
+ 		"line, the water drunk, the jar kept, still barred; the wax fruit; filled again and given, let by; up, kept through a save)", greenJar, greenJarSteps);
+ 	warning("SCUMMVERSE sandbox selftest green lines: his own lines at his post %d (unfed, his line, said by him; fed, his other; Bernard there, Bernard's own)", greenLines);
++	// (From 0534 the film.)
++	warning("SCUMMVERSE sandbox selftest film: %d (%d of 7 steps: Dave at the tray, nothing; Michael at the empty tray, his line; developed; ruined, heated or exposed; "
++		"given to Weird Ed exposed, refused, then developed, his; the Purple Tentacle led away by him; kept through a save)", filmDeveloped, filmSteps);
+ 	// (From 0533 the man-eating plant.)
+ 	warning("SCUMMVERSE sandbox selftest plant: %d (%d of 6 steps: the climb barred; the tap's water, nothing; the pool's, grown, still barred; the Pepsi given, drunk, "
+ 		"up and back down; the developer killing it, its line; the pool's water growing it again, kept through a save)", plantGrown, plantSteps);

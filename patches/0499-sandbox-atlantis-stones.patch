@@ -1,0 +1,298 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 760ba690..1a678d2b 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -701,6 +701,11 @@ static const int kWorldExportVersion = 25;
+ // starts with the cat in (119) picked up giving the wax cat, used on room
+ // 3's furnace open, kWorldValueReaders, kWorldHandsOns' second row):
+ // "atlantis-v44".
++// From 0499 Fate of Atlantis's again (its stones, 934 to 936, owned by none
++// as the export starts, kWorldUnownedStarts, and given from room 68,
++// kWorldGivenFroms; the Thera dig's generator, 1002's class 12 kept as
++// kWorldClassValue + 72, and the Sunstone under 1004 and 1005; room 52 on
++// the fists path, kWorldValueArrivals): "atlantis-v45".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -894,7 +899,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 19 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496)
+-		same(gameid, "atlantis") ? 19 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486)
++		same(gameid, "atlantis") ? 20 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499)
+ 		same(gameid, "loom") ? 22 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -3338,8 +3343,16 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// the cathedral (room 75). Read with descumm, nothing copied. See
+ 	// kWorldCastGones and kWorldValueReaders.)
+ 	{8, 4, 12}, {8, 500, 26},
+-	// (+ 72: the row 0499 fills; none yet, a row of no game.)
+-	{-1, 0, 0},
++	// (From 0499 Fate of Atlantis's Thera dig's generator (room 73, 1002;
++	// its entry, local scripts 202 and 204, 1010's verb 6; read with descumm,
++	// nothing copied): its game starts it without class 12, stopped, the dig
++	// dark (the entry's 202: bit 354 clear); 1010 pushed on the fists path
++	// (238 at 1) gives it class 12, running, the dig lit (204: bit 354 set),
++	// and pushed again takes it, dark again. Kept as kWorldClassValue + 72,
++	// 1 while it has class 12: running, the dig lit; 0 stopped, dark. 1004's
++	// Push reads bit 354, which the entry sets by this class: the export
++	// arrives with the class so, its entry setting the bit.)
++	{4, 1002, 12},
+ 	// (From 0497 The Curse's dapper pirate in the barbershop (room 21, 556;
+ 	// read with descumm, nothing copied), whom its game starts with class 6,
+ 	// which global script 196, the banjo duel won, takes as it ends (with his
+@@ -3574,6 +3587,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{4, 233, {1, 2, 3, 4, 5, 0, 0, 0}}, {4, kWorldClassValue + 37, {1, 0, 0, 0}}, // (and the case of room 4 open, kWorldKeptClasses)
+ 	{4, 367, {1, 2, 3, 0, 0, 0, 0, 0}}, {4, 0x8000 + 52, {1, 0, 0, 0}}, // (from 0466 a fist fight's end, and the desert's chaser beaten: kWorldFistCatches)
+ 	{4, 0x8000 + 319, {1, 0, 0, 0}}, // (from 0485 Omar's house's fight won, room 65's local 203: kWorldFistCatches)
++	{4, kWorldClassValue + 72, {1, 0, 0, 0}}, // (from 0499 the Thera dig's generator running, the dig lit: kWorldKeptClasses)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -4168,6 +4182,7 @@ struct WorldValueRevealed { short game, room; int object; };
+ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5, 83}, // (from 0400 the dusty chest, made touchable by the big crate's answers, 86 and 87)
+ 	{4, 7, 133}, // (from 0485 room 7's fallen book, made touchable by the coal used on 132 with 218)
+ 	{8, 105, 791}, // (from 0487 The Dig's crystal cave's slot, made touchable by topic 172: see kWorldValueReaders)
++	{4, 73, 1005}, // (from 0499 the Thera dig's Sunstone in the ground, made touchable by 1004 pushed with the dig lit on the fists path)
+ 	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
+ 	{5, 39, 377}, {5, 39, 381},
+ 	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
+@@ -4319,6 +4334,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (room 60, 830), whose pick up gives beads only while it has class 8,
+ 	// which no answer exported gives it: out of reach, its line.)
+ 	{4, 73, 999, kWorldVerbPickUp, 0, 0, 0, 0, 238, 0, 0, 0},
++	// (From 0499 the Sunstone (934) at the Thera dig, read with descumm,
++	// nothing copied: 1010 pushed reads the path (238) and the generator
++	// (kWorldClassValue + 72, kWorldValueAlsos): on the fists path it starts
++	// it or stops it (local 204 or 202, a cut-scene first, 220), else a
++	// line; 1004 pushed reads both too (its verb 6 reads bit 354, set by the
++	// entry while the generator runs): lit, with 994 at picture 0, 994 made
++	// touchable and, on the fists path with the Sunstone not owned, 1005
++	// shown (picture 1, touchable; cut-scene 222), else only a line; 1005
++	// picked up (kWorldValueRevealeds: its place starts it untouchable)
++	// gives the Sunstone, given from room 68 (kWorldGivenFroms), and leaves
++	// 994 at picture 1, 1005 untouchable.)
++	{4, 73, 1010, kWorldVerbPush, 0, 0, 0, 0, 238, 0, 0, 0}, {4, 73, 1004, kWorldVerbPush, 0, 0, 0, 0, 238, 0, 0, 0},
++	{4, 73, 1005, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	// (From 0400 the Lost Dialogue given in Barnett College where Costa's
+ 	// talk has it lie (bits 217 to 219, kWorldTalkChances): the urn (68,
+ 	// room 4) taken once its case (65) is open, its class 6 cleared
+@@ -5556,7 +5584,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{1, 39, 422, kWorldVerbUse, 0, 458, 0x8000 + 33}, // (from 0484 the stool by bit 33 too)
+ 	{1, 27, 257, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}, {1, 27, 262, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}, // (from 0456 the poster's picture too)
+ 	{1, 27, 264, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263},
+-	{0, 36, 475, kWorldVerbGive, 331, kWorldClassValue + 56, 0x8000 + 15}, {0, 36, 475, kWorldVerbUse, 331, kWorldClassValue + 56, 0x8000 + 15}}; // (from 0473 Monkey Island's poodles given the meat by them asleep too, their script's line then: see kWorldValueReaders)
++	{0, 36, 475, kWorldVerbGive, 331, kWorldClassValue + 56, 0x8000 + 15}, {0, 36, 475, kWorldVerbUse, 331, kWorldClassValue + 56, 0x8000 + 15}, // (from 0473 Monkey Island's poodles given the meat by them asleep too, their script's line then: see kWorldValueReaders)
++	{4, 73, 1010, kWorldVerbPush, 0, 238, kWorldClassValue + 72}, {4, 73, 1004, kWorldVerbPush, 0, 238, kWorldClassValue + 72}}; // (from 0499 the Thera dig's generator, by the path too: see kWorldValueReaders)
+ #undef SCUMMVERSE_LOOM_CORPSE_TOO
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+@@ -6359,6 +6388,11 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{1, 29, 0x8000 + 372, 1, 1, 0, 0, 0, 0x8000 + 373, 1, 0},
+ 	{2, 43, 0x8000 + 3490, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0464 the cathedral with Bobbin caged: its entry's local 203 by bit 218.2, else 202, the cage open)
+ 	{4, 26, 229, 1, 32767, 0, 0, 0, 0x8000 + 186, 0, 0}, // (from 0465 Iceland's ice cave with beads, its ice not yet melted: see kWorldValueReaders)
++	// (From 0499 Fate of Atlantis's labyrinth's room 52 on the fists path
++	// (238 at its game's 1, kept 2; its entry, read with descumm, nothing
++	// copied): the Worldstone's 703 (and 701) at picture 1, untouchable. On
++	// the others its pick up gives the Worldstone (936, kWorldGivenFroms).)
++	{4, 52, 238, 2, 2, 0, 0, 0, 0, 0, 0},
+ 	// (From 0481 the cathedral freed, its local script 202 by bit 3510, Cob's
+ 	// scene seen: 639 and 640 touchable, 650 and 641 not. With bit 218.3 too
+ 	// its 202 makes 642 untouchable: no row of its own, as the answers of the
+@@ -7874,7 +7908,21 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ // (kWorldValueReaders). Before, an answer's given thing of no place was
+ // left out of its record.
+ struct WorldGivenFrom { short game, room; int thing; };
+-static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}};
++// From 0499 its stones too (room 68's 934, the Sunstone, 935 and 936, the
++// Worldstone: kWorldUnownedStarts), given by the Thera dig's 1005 and the
++// labyrinth's 703 (room 52).
++static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}, {4, 68, 934}, {4, 68, 935}, {4, 68, 936}};
++// From 0499 a thing its game's start leaves owned by a room no place
++// exports, its code there (OF_OWNER_ROOM), that the export starts owned by
++// none, as its game has it until an answer gives it (its scripts read only
++// whether the one played owns it): so its name is read from that room's
++// code as the others' (kWorldGivenFroms), and no script reading the room
++// as its owner gives it at the start. Fate of Atlantis's stones (934 to
++// 936, room 68; read with descumm, nothing copied): owned by room 68, the
++// stone locks of rooms 23 and 48 gave the one room 68 owns back at once.
++// Before, the stones were never given: none was named.
++struct WorldUnownedStart { short game; int thing; };
++static const WorldUnownedStart kWorldUnownedStarts[] = {{4, 934}, {4, 935}, {4, 936}};
+ // From 0400 a Use whose thing used hands it on to the other (its script's
+ // own sentence with the two the other way round, by a class its taking
+ // always gives it): the export plays the other's Use with it, as that
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 9670b113..b168950d 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2358,6 +2358,10 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			_actors[n]->_costume = 0;
+ 		}
+ 	if (peeked) openRoom(_roomResource);
++	// (From 0499 a thing its start leaves owned by a room no place exports
++	// owned by none, kWorldUnownedStarts: Fate of Atlantis's stones.)
++	for (const WorldUnownedStart &u : kWorldUnownedStarts)
++		if (u.game == gameIndex && u.thing > 0 && u.thing < _numGlobalObjects && getOwner(u.thing) == OF_OWNER_ROOM) putOwner(u.thing, 0);
+ 	// (From 0284 the game whole: see ScummverseKept.)
+ 	ScummverseKept start;
+ 	scummverseKeep(start);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0ffebf25..2dc8224a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -23052,6 +23052,127 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 	return c;
+ }
+ 
++// From 0499 the "verbs" check's (see verbsTest): Fate of Atlantis's stones.
++// The Thera dig (room 73) on the fists path (238 at 1): 1004 pushed in the
++// dark, nothing; 1010 pushed, the generator running (kWorldClassValue + 72
++// at 1); 1004 pushed, 1005 there; 1005 picked up, the Sunstone (934)
++// carried, 994 at picture 1, 1005 gone; through a save and a load; 1010
++// pushed again, stopped. On the team's path (238 not kept) 1010 pushed
++// starts nothing and 1004 shows nothing. The labyrinth's room 52: on the
++// fists path 703 not there; on the others picked up, the Worldstone (936)
++// carried, 703 gone, through a save and a load. None carried at the start.
++SandboxEngine::AtlantisStones SandboxEngine::atlantisStonesPlayed() {
++	AtlantisStones c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's stones: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto pictureOf = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return state;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto use = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	const int path = 238, fists = 2, running = kWorldClassValue + 72, sun = 934, world = 936, generator = 1010, mound = 1004, stone = 1005, hole = 994, labyrinth = 703;
++	auto carriedNone = [&]() { return !isCarried(g, 68, sun) && !isCarried(g, 68, 935) && !isCarried(g, 68, world); };
++	const bool dig = g >= 0 && installed(g, 73) && PanelBridge::valueAnswered(g, 73, generator, kWorldVerbPush, 0, 0, 0, worldValueKey(fists, 0)) &&
++		PanelBridge::valueAnswered(g, 73, mound, kWorldVerbPush, 0, 0, 0, worldValueKey(fists, 1)) && (PanelBridge::valueAnswered(g, 73, stone, kWorldVerbPickUp, 1, 0, 0, 0) || PanelBridge::valueAnswered(g, 73, stone, kWorldVerbPickUp, 0, 0, 0, 0));
++	if (dig) {
++		what = "the Thera dig on the fists path: 1004 pushed in the dark, 1010 pushed, 1004 pushed, 1005 picked up, 1010 pushed again (room 73)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + path] = fists;
++		bool ok = check(enter(g, 73, 0, problem) && carriedNone() && !there(stone) && keptValue(g, running) == 0, "the dig not there, a stone carried at the start, or 1005 there at once");
++		ok = ok && check(use(kWorldVerbPush, mound) && !there(stone) && !isCarried(g, 68, sun), "1004 pushed in the dark: 1005 shown, or the Sunstone given");
++		ok = ok && check(use(kWorldVerbPush, generator) && keptValue(g, running) == 1, "1010 pushed: the generator not running");
++		ok = ok && check(use(kWorldVerbPush, mound) && there(stone) && !isCarried(g, 68, sun), "1004 pushed with the dig lit: 1005 not shown, or the Sunstone given at once");
++		ok = ok && check(use(kWorldVerbPickUp, stone) && isCarried(g, 68, sun) && !there(stone) && pictureOf(hole) == 1, "1005 picked up: the Sunstone not carried, 1005 still there, or 994 not at picture 1");
++		if (ok) ++c.stones;
++		ok = ok && check(saved() && isCarried(g, 68, sun) && keptValue(g, running) == 1 && enter(g, 73, 0, problem) && !there(stone), "the Sunstone, the generator or 1005 gone not kept through a save and a load");
++		ok = ok && check(use(kWorldVerbPush, generator) && keptValue(g, running) == 0 && isCarried(g, 68, sun), "1010 pushed again: the generator still running");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (dig) {
++		what = "the Thera dig on the team's path: 1010 pushed, 1004 pushed (room 73)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 73, 0, problem) && use(kWorldVerbPush, generator) && keptValue(g, running) == 0, "1010 pushed: the generator running off the fists path");
++		ok = ok && check(use(kWorldVerbPush, mound) && !there(stone) && carriedNone(), "1004 pushed: 1005 shown, or a stone given");
++		if (ok) ++c.played;
++	}
++	const bool maze = g >= 0 && installed(g, 52) && worldValueArrival(g, 52) && worldValueArrival(g, 52)->var == path; // (703's pick up its own answer, no value read)
++	if (maze) {
++		what = "the labyrinth's 703 picked up off the fists path (room 52)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 52, 0, problem) && carriedNone() && there(labyrinth), "703 not there, or a stone carried at the start");
++		ok = ok && check(use(kWorldVerbPickUp, labyrinth) && isCarried(g, 68, world) && !there(labyrinth) && !isCarried(g, 68, sun), "703 picked up: the Worldstone not carried, 703 still there, or the Sunstone given");
++		if (ok) ++c.stones;
++		ok = ok && check(saved() && isCarried(g, 68, world) && enter(g, 52, 0, problem) && !there(labyrinth), "the Worldstone or 703 gone not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (maze) {
++		what = "the labyrinth on the fists path (room 52)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + path] = fists;
++		bool ok = check(enter(g, 52, 0, problem) && !there(labyrinth) && carriedNone(), "703 there on the fists path, or a stone carried");
++		if (ok) ++c.played;
++	}
++	// (No stone given by the stone locks' places at the start: rooms 23 and
++	// 48 come into, nothing carried.)
++	if (g >= 0 && installed(g, 23) && installed(g, 48)) {
++		what = "rooms 23 and 48 come into at the start";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 23, 0, problem) && carriedNone() && enter(g, 48, 0, problem) && carriedNone(), "a stone carried");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0466 the "verbs" check's (see verbsTest): Fate of Atlantis's desert
+ // chaser fought on the fists path (kWorldFistCatches, its fists file). Room
+ // 32 come into from room 20 by its own way with 238 at 1: his catch due,
+@@ -36522,6 +36643,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's fist fight: %d of %d played as a player plays them (room 32 from room 20 on the fists path: the chaser's catch, his fight frame by frame; lost, begun again there; backed off, back to room 20, the catch again; won, 367 and bit 52 kept, no catch after; on the team's path or with the Sunstone none; Omar's house from the market on the fists path, backed off to the market, won there, bit 319 kept; on the others none), %d turns, %d won, %d lost, %d backed off, %d kept through saves and loads; %d failed",
+ 		fists.played, fists.cases, fists.turns, fists.won, fists.lost, fists.backed, fists.kept, fists.failed);
+ 	failed += fists.failed;
++	// (From 0499) Its stones: the Thera dig's Sunstone by the generator, the
++	// labyrinth's Worldstone: see atlantisStonesPlayed.
++	const AtlantisStones stones = atlantisStonesPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's stones: %d of %d played as a player plays them (the Thera dig on the fists path: 1004 in the dark nothing, the generator started by 1010, 1004 showing 1005, the Sunstone picked up, the generator stopped; on the team's path none; the labyrinth's Worldstone picked up off the fists path, not there on it; none carried at the start), %d stones had, %d kept through saves and loads; %d failed",
++		stones.played, stones.cases, stones.stones, stones.kept, stones.failed);
++	failed += stones.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 7d66a14e..6f3fa6d5 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1273,6 +1273,8 @@ private:
+ 	AtlantisBead atlantisBeadPlayed();
+ 	struct AtlantisFists { int cases = 0, played = 0, turns = 0, won = 0, lost = 0, backed = 0, kept = 0, failed = 0; }; // (from 0466)
+ 	AtlantisFists atlantisFistsPlayed();
++	struct AtlantisStones { int cases = 0, played = 0, stones = 0, kept = 0, failed = 0; }; // (from 0499)
++	AtlantisStones atlantisStonesPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)

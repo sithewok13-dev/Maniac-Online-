@@ -1,0 +1,260 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 1adb00f9..cabba3e7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -364,10 +364,14 @@ static const int kWorldExportVersion = 25;
+ // kWorldLateCarried, kWorldNamedAs; the bike ridden to Mo's garage, an
+ // answer that goes there):
+ // "ft-v35".
++// From 0344 The Curse of Monkey Island's again (the Voodoo Lady's pin
++// taken through the cut-scene its hand starts, kWorldComesBacks' row of no
++// value): "comi-v33".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 18 : same(gameid, "tentacle") ? 20 :
+-		same(gameid, "ft") ? 10 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 : // (ft 10 from 0343)
++		same(gameid, "ft") ? 10 : same(gameid, "zak") ? 8 : // (ft 10 from 0343)
++		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 16 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337)
+ 		same(gameid, "indy3") ? 10 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+@@ -3458,11 +3462,20 @@ static const int kWorldChaseAnswer = 0xFFFC;
+ // (Its ride out of the opening needs no row: it leaves the Kickstand for
+ // the road outside a cut-scene, so is played on as any answer that goes
+ // elsewhere until it settles in Mo's garage.)
++// From 0344 a row whose `var` is 0 (no value kept): a cut-scene an answer of
++// one thing starts, played on so through the rooms it shows and back (the
++// export's own answers; scummverseExportOwnAnswers). The Curse of Monkey
++// Island's voodoo pin (room 30, the Voodoo Lady's shop, 707; read with
++// descumm, nothing copied): its hand starts global script 223, which picks
++// it up, shows room 72 a while (someone far off feeling it) and loads the
++// shop again. Before, that answer left the place in a cut-scene and was
++// none: the pin, which the later parts' places use, was never carried.
+ struct WorldComesBack { short game, script; int var; short value, to, via; };
+ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0}, {5, 28, 216, 5, 0, 0}, {5, 10, 0x8000 + 8, 1, 0, 0},
+ 	{5, 11, 0x8000 + 13, 0, 9, 0}, {5, 0, 215, 6, 0, 10}, // (from 0331)
+ 	{5, 7, 0x8000 + 38, 1, 0, 0}, // (from 0341 the contract in the mailbox: global script 7, by Dr. Fred's office, room 37)
+-	{7, 68, 0, 0, 0, 0}}; // (from 0343)
++	{7, 68, 0, 0, 0, 0}, // (from 0343)
++	{9, 223, 0, 0, 0, 0}}; // (from 0344)
+ inline const WorldComesBack *worldComesBackVia(int game, int via) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 18517f11..3fb594ed 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8010,6 +8010,41 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				stable = settled ? stable + 1 : 0;
+ 			}
+ 		}
++		// (From 0344 a cut-scene of kWorldComesBacks whose row keeps no value
++		// (`var` 0), an answer of one thing's: played on through the rooms it
++		// shows, not skipped, its lines heard, until it has settled back in
++		// the place (no cut-scene, the hold back, the one played standing
++		// there, ten frames on end; at most 2400 frames, within its steps), as
++		// one that stays, what it leaves so; else told, and
++		// tools/export_worlds.py fails. The Curse of Monkey Island's pin
++		// (room 30, 707): its hand starts global script 223, which picks it up
++		// and shows room 72 a while, then the shop again. Before, the pin was
++		// never taken.)
++		const int cutSlot = vm.cutSceneStackPointer > 0 ? vm.cutSceneScript[vm.cutSceneStackPointer] : -1;
++		const WorldComesBack *back = _currentRoom != shownRoom && cutSlot >= 0 && cutSlot < NUM_SCRIPT_SLOT && vm.slot[cutSlot].status != ssDead &&
++			vm.slot[cutSlot].where == WIO_GLOBAL ? worldComesBack(gameIndex, vm.slot[cutSlot].number) : nullptr;
++		if (back && !back->var && _scummverseStepBudget) {
++			const int leftFor = _currentRoom;
++			int frame = 0, stable = 0;
++			for (; frame < 2400 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
++				checkAndRunSentenceScript();
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				heard(e);
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++				const bool settled = _currentRoom == shownRoom && !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && a->_room == shownRoom && !a->_moving;
++				stable = settled ? stable + 1 : 0;
++			}
++			if (stable < 10)
++				warning("SCUMMVERSE world things: %s room %d: %d's verb %d from %d: global script %d's cut-scene, gone to room %d, not back (room %d after %d frames, kWorldComesBacks)",
++					kWorldGames[gameIndex].gameid, room, obj, e.kind, from, back->script, leftFor, (int)_currentRoom, frame);
++			else debug(1, "SCUMMVERSE world things: %s room %d: %d's verb %d from %d: global script %d's cut-scene through room %d, back after %d frames",
++				kWorldGames[gameIndex].gameid, room, obj, e.kind, from, back->script, leftFor, frame);
++		}
+ 		if (first.empty()) first = lineOf();
+ 		heard(e);
+ 		if (ownLines) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6c97bc03..102ee6ed 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -12517,6 +12517,138 @@ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ // the Pen Ultimate not held from the grid: its own tap there shows its
+ // screen (kWorldOwnTaps), and Miles called from it (kWorldCalls) releases
+ // the Flying Pig (see its case below).
++// (From 0344) The Curse of Monkey Island's things as a player plays them.
++// The Voodoo Lady's pin (room 30, her shop, 707; read with descumm, nothing
++// copied): its coin's hand starts global script 223, which picks it up,
++// shows room 72 a while and loads the shop again (kWorldComesBacks' row of
++// no value). Its things file's answer of the hand from its picture: taken,
++// its lines; played here through its own controls (a press held on it, the
++// hand lit and let go), its lines said in turn, carried in its chest, not a
++// thing of the shop any more, through a save and a load and the shop entered
++// again; a second press on where it lay finds nothing. Before, the export
++// dropped that answer (it left the place in a cut-scene): the pin, which
++// the later parts use, was never carried.
++SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
++	ComiThings c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "comi")) g = k;
++	if (g < 0) return c;
++	loadThings(g);
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		PanelBridge::open(false); PanelBridge::select(-1);
++	};
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox The Curse of Monkey Island's things: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto carriedCount = [&](int room, int id) {
++		int n = 0;
++		for (const Carried &k : _carried) n += k.game == g && k.room == room && k.id == id;
++		return n;
++	};
++	// (Its coin's part of a verb: a point of it where that part is the one
++	// there.)
++	auto partPoint = [&](int v, int &px, int &py) {
++		int x, y, w, h;
++		if (!PanelBridge::partRect(v, x, y, w, h)) return false;
++		for (int r = 0; r < MAX(w, h); ++r)
++			for (int dy = -r; dy <= r; ++dy)
++				for (int dx = -r; dx <= r; ++dx) {
++					px = x + w / 2 + dx; py = y + h / 2 + dy;
++					if (px >= x && py >= y && px < x + w && py < y + h && PanelBridge::coinVerb(px, py) == v) return true;
++				}
++		return false;
++	};
++	// (A verb of its coin used on a thing as a player uses it: a press held
++	// on its middle, off the coin and onto the verb's part, lit, let go;
++	// walked to and answered. Its lines heard as said, each in turn.)
++	Common::Array<Common::String> heard;
++	auto coinOn = [&](int kind, int id) {
++		int v = -1;
++		for (int k = 0; k < PanelBridge::verbCount() && v < 0; ++k) if (PanelBridge::verbKind(k) == kind) v = k;
++		const int object = thingIn(id);
++		int oid, ox, oy, ow, oh, wx, wy, state, sx, sy, px, py;
++		if (v < 0 || object < 0 || !isThing(object) || !StageBridge::object(object, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++		_speech.clear(); _notice.clear(); _saying.clear(); heard.clear();
++		StageBridge::lookAt(ox + ow / 2.0);
++		StageBridge::toScreen(ox + ow / 2.0, oy + oh / 2.0, sx, sy);
++		if (sx < 0 || sx >= _width || sy < 0 || sy >= _height) return false;
++		press(sx, sy);
++		hold();
++		if (!PanelBridge::coinOpen() || !partPoint(v, px, py)) { release(sx, sy); _action = 0; _target = -1; _door = -1; return false; }
++		int cx, cy, cw, ch;
++		PanelBridge::coinRect(cx, cy, cw, ch);
++		drag(cx, cy);
++		drag(px, py);
++		if (PanelBridge::coinLit() != v) return false;
++		release(px, py);
++		if (_target != object) { _action = 0; _target = -1; return false; }
++		for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || !_speech.empty() || !_notice.empty() || _going.room); ++t) {
++			const Common::String now = !_speech.empty() ? _speech : _notice;
++			if (!now.empty() && (heard.empty() || heard.back() != now)) heard.push_back(now);
++			step(1);
++		}
++		return true;
++	};
++	// (Its lines as its things file has them, said in turn.)
++	auto saidAsRecorded = [&](int room, int id, int kind, int from) {
++		int after, flags, others[4 * 64], count, lines = 0;
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, 0, after, flags, others, count, 64, lines) || lines <= 0 || (int)heard.size() != lines) return false;
++		for (int l = 0; l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (!PanelBridge::answerLine(g, room, id, kind, from, 0, l, speaker, costume, color, text, sizeof(text)) || heard[l] != text) return false;
++		}
++		c.said += lines;
++		return true;
++	};
++	const int shop = 30, pin = 707;
++	int found = -1, answers = 0, after, flags = 0, others[4 * 64], count, lines = 0;
++	const bool exported = installed(g, shop) && PanelBridge::gameThing(g, shop, pin, found, answers) &&
++		PanelBridge::thingAnswer(g, shop, pin, kWorldVerbHand, found, 0, after, flags, others, count, 64, lines) && (flags & 1);
++	if (exported) {
++		what = "the Voodoo Lady's pin (room 30, 707)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, shop, 0, problem) && there(pin) && !isCarried(g, shop, pin), "the shop not shown with its pin, a thing there");
++		const int before = PanelBridge::itemCount();
++		ok = ok && check(coinOn(kWorldVerbHand, pin), "the pin not answered through its coin's hand");
++		ok = ok && check(saidAsRecorded(shop, pin, kWorldVerbHand, found), "the pin's lines not said in turn as its things file has them");
++		ok = ok && check(isCarried(g, shop, pin) && carriedCount(shop, pin) == 1 && PanelBridge::itemCount() == before + 1 && !there(pin) && _room == shop,
++			"the pin not taken: carried once, in its chest, not a thing of the shop any more, the one played still there");
++		ok = ok && check(saved() && carriedCount(shop, pin) == 1 && enter(g, shop, 0, problem) && !there(pin), "the pin not kept carried through a save and a load, or shown in the shop again");
++		ok = ok && check(!coinOn(kWorldVerbHand, pin) && carriedCount(shop, pin) == 1, "the pin taken twice");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 	DigThings c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -22216,6 +22348,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
++	// (From 0344) The Curse of Monkey Island's things as a player plays them:
++	// see comiThingsPlayed.
++	const ComiThings comiThings = comiThingsPlayed();
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest), %d lines said in turn, %d kept through saves and loads; %d failed",
++		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
++	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+ 	// atlantisTemplePlayed.
+ 	const AtlantisTemple temple = atlantisTemplePlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 94c1ac03..813c633f 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -912,6 +912,11 @@ private:
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
+ 	struct FtThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
+ 	FtThings ftThingsPlayed();
++	// (From 0344 the "verbs" check's: The Curse of Monkey Island's things as
++	// a player plays them: the Voodoo Lady's pin taken with its coin's hand
++	// through the cut-scene its answer shows.)
++	struct ComiThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
++	ComiThings comiThingsPlayed();
+ 	// (From 0307 the "verbs" check's: Fate of Atlantis's Tikal temple as a
+ 	// player plays it: the kerosene lamp lit carried, the spiral design
+ 	// loosened with it and taken, set in the animal head, the elephant's nose

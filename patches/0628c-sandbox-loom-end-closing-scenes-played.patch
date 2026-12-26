@@ -1,0 +1,436 @@
+diff --git a/common/scummverse_endscene.cpp b/common/scummverse_endscene.cpp
+index b26ad96d..954c84df 100644
+--- a/common/scummverse_endscene.cpp
++++ b/common/scummverse_endscene.cpp
+@@ -7,6 +7,7 @@
+ #include "common/scummverse_endscene.h"
+ #include "common/scummverse_endscene_engine.h"
+ 
++#include <algorithm>
+ #include <cstring>
+ #include <map>
+ 
+@@ -252,6 +253,76 @@ int roomsWithoutPalette() {
+ 	return n;
+ }
+ 
++static const Event *eventAt(int i) { return haveRead && i >= 0 && i < (int)reading.events.size() ? &reading.events[i] : nullptr; }
++int eventKind(int i) { const Event *e = eventAt(i); return e ? e->kind : 0; }
++unsigned eventTick(int i) { const Event *e = eventAt(i); return e ? e->tick : 0; }
++bool roomEvent(int i, int &room, int &camera) {
++	const Event *e = eventAt(i);
++	if (!e || e->kind != kRoom) return false;
++	room = e->room; camera = e->camera;
++	return true;
++}
++bool cameraEvent(int i, int &camera) {
++	const Event *e = eventAt(i);
++	if (!e || e->kind != kCamera) return false;
++	camera = e->camera;
++	return true;
++}
++bool actorEvent(int i, int &actor, int &costume, int &x, int &y, int &elevation, int &image) {
++	const Event *e = eventAt(i);
++	if (!e || e->kind != kActor) return false;
++	actor = e->actor; costume = e->costume; x = e->x; y = e->y; elevation = e->elevation; image = e->image;
++	return true;
++}
++bool textEvent(int i, int &color, int &x, int &y, char *text, int capacity) {
++	const Event *e = eventAt(i);
++	if (!e || e->kind != kText) return false;
++	color = e->color; x = e->x; y = e->y;
++	if (text && capacity > 0) {
++		const size_t n = std::min(e->text.size(), (size_t)capacity - 1);
++		memcpy(text, e->text.data(), n); text[n] = 0;
++	}
++	return true;
++}
++bool objectEvent(int i, int &object, int &picture) {
++	const Event *e = eventAt(i);
++	if (!e || e->kind != kObject) return false;
++	object = e->object; picture = e->picture;
++	return true;
++}
++
++// (A costume's images in the scene, in their order.)
++static std::vector<int> imagesOf(int costume) {
++	std::vector<bool> used(haveRead ? reading.images.size() : 0, false);
++	for (const Event &e : reading.events)
++		if (haveRead && e.kind == kActor && e.costume == costume && costume && e.image != kNoImage && e.image < (int)used.size()) used[e.image] = true;
++	std::vector<int> out;
++	for (size_t k = 0; k < used.size(); ++k) if (used[k]) out.push_back((int)k);
++	return out;
++}
++int frameOf(int costume, int image) {
++	const std::vector<int> own = imagesOf(costume);
++	for (size_t k = 0; k < own.size(); ++k) if (own[k] == image) return (int)k;
++	return -1;
++}
++int character(int costume, int roomEvent, unsigned char *out, int most) {
++	const Event *room = eventAt(roomEvent);
++	const std::vector<int> own = imagesOf(costume);
++	if (!room || room->kind != kRoom || own.empty() || own.size() > 0xFFFF) return 0;
++	std::vector<unsigned char> b = {'S', 'V', 'C', '1'};
++	put16(b, costume); put16(b, (int)own.size());
++	for (int k = 0; k < 768; ++k) b.push_back(k < (int)room->palette.size() ? room->palette[k] : 0);
++	for (size_t k = 0; k < own.size(); ++k) {
++		const Image &i = reading.images[own[k]];
++		b.push_back(0); b.push_back(1); b.push_back((unsigned char)(k & 0xFF)); b.push_back(0); // (facing left, a walk frame)
++		put16(b, i.dx); put16(b, i.dy); put16(b, i.width); put16(b, i.height);
++		b.insert(b.end(), i.pixels.begin(), i.pixels.end());
++		b.insert(b.end(), i.mask.begin(), i.mask.end());
++	}
++	if (out && (int)b.size() <= most) memcpy(out, b.data(), b.size());
++	return (int)b.size();
++}
++
+ int countOf(int kind) {
+ 	int n = 0;
+ 	for (const Event &e : reading.events) n += haveRead && e.kind == kind;
+diff --git a/common/scummverse_endscene_engine.h b/common/scummverse_endscene_engine.h
+index 81df8ce5..7f152442 100644
+--- a/common/scummverse_endscene_engine.h
++++ b/common/scummverse_endscene_engine.h
+@@ -50,6 +50,22 @@ int actorsWithoutImage();
+ int costumesWithoutImage();
+ // (From 0628b) its rooms recorded with no palette (all black, or SVE1's none).
+ int roomsWithoutPalette();
++// (From 0628c, for its player) its events one by one (false: not that kind,
++// or none such).
++int eventKind(int i);
++unsigned eventTick(int i);
++bool roomEvent(int i, int &room, int &camera);
++bool cameraEvent(int i, int &camera);
++bool actorEvent(int i, int &actor, int &costume, int &x, int &y, int &elevation, int &image);
++bool textEvent(int i, int &color, int &x, int &y, char *text, int capacity);
++bool objectEvent(int i, int &object, int &picture);
++// (From 0628c) a character file ("SVC1", common/scummverse_world.h's
++// parseSprite) of a costume's images in it, in the palette of its room event
++// `roomEvent`: each a walk frame facing left, in the images' order (its size;
++// written only where `out` holds it all; 0: none of its); frameOf an image's
++// frame there (-1: not one of the costume's).
++int character(int costume, int roomEvent, unsigned char *out, int most);
++int frameOf(int costume, int image);
+ // Its events of a kind (how many).
+ int countOf(int kind);
+ 
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 376f1c6c..46e024df 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6711,6 +6711,7 @@ void SandboxEngine::closeUpTap(int screenX, int screenY) {
+ 	// film: from its scene on, a tap skips to its end, as the original's key
+ 	// does (marked all the same); before, nothing, its cursor off.)
+ 	if (_closeUp.film) { if (_closeUp.inScene) filmEnd(); return; }
++	if (_closeUp.ending) return; // (from 0628c: no tap ends an end's closing scenes, as its game has no override)
+ 	if (_closeUp.view) { viewEnd(); return; }
+ 	if (_closeUp.screen) { screenTap(screenX, screenY); return; } // (from 0317)
+ 	int scene, left, keys, presses;
+@@ -6822,6 +6823,122 @@ void SandboxEngine::closeUpLeave() {
+ 	if (closeUpBack() && !_testing) saveState();
+ }
+ 
++// ---- An end's closing scenes (from 0628c; kWorldEndScenes, "<game>-end.svd") ----
++
++bool SandboxEngine::endSceneStart() {
++	const WorldEndScene *w = _game >= 0 && _player >= 0 && !_touring.on && _closeUp.index < 0 ? worldEndScene(_game) : nullptr;
++	Common::Array<byte> data;
++	if (!w || !read(Common::String::format("%s-end.svd", kWorldGames[_game].gameid), data) || !EndSceneBridge::read(data.data(), data.size()) || EndSceneBridge::version() < 2) return false;
++	CloseUp c;
++	c.index = kEndShown; c.game = _game; c.room = _room; c.ending = true;
++	StageBridge::position(_player, c.x, c.y);
++	c.stood = standing(); c.left = customLeft();
++	_closeUp = c;
++	_endActors.clear(); _endRoomEvent = -1;
++	endSceneStep(0);
++	return true; // (its first room not shown: back already, and the end told)
++}
++
++// Its events as their ticks come (its game's jiffies, the stage's ticks).
++void SandboxEngine::endSceneStep(int ticks) {
++	if (!_closeUp.ending) return;
++	_closeUp.clock += ticks;
++	for (const int count = EndSceneBridge::eventCount(); _closeUp.ending && _closeUp.event < count; ++_closeUp.event) {
++		const int i = _closeUp.event;
++		if ((int)EndSceneBridge::eventTick(i) > _closeUp.clock) return;
++		_dirty = true;
++		int room, camera, actor, costume, x, y, elevation, image, color, object, picture;
++		char text[256];
++		switch (EndSceneBridge::eventKind(i)) {
++		case EndScene::kRoom:
++			if (EndSceneBridge::roomEvent(i, room, camera) && !endSceneRoom(i, room, camera)) { endSceneEnd(); return; }
++			break;
++		case EndScene::kCamera:
++			if (EndSceneBridge::cameraEvent(i, camera)) StageBridge::lookAt(camera);
++			break;
++		case EndScene::kActor:
++			if (EndSceneBridge::actorEvent(i, actor, costume, x, y, elevation, image)) endSceneActor(actor, costume, x, y - elevation, image);
++			break;
++		case EndScene::kText:
++			if (!EndSceneBridge::textEvent(i, color, x, y, text, sizeof(text))) break;
++			if (*text) { _notice = text; _noticeColor = color; _noticeClock = 1 << 30; }
++			else { _notice.clear(); _noticeClock = 0; }
++			break;
++		case EndScene::kObject:
++			if (!EndSceneBridge::objectEvent(i, object, picture)) break;
++			for (int o = 0; o < StageBridge::objectCount(); ++o) {
++				int oid, ox, oy, w, h, wx, wy, state;
++				if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == object && picture < StageBridge::objectPictures(o)) StageBridge::showObject(o, picture);
++			}
++			break;
++		case EndScene::kEnd:
++			endSceneEnd();
++			return;
++		default:
++			break;
++		}
++	}
++}
++
++// A room it loads: its scene as a close-up's, nobody of it in view, the camera
++// where its game has it (false: not shown).
++bool SandboxEngine::endSceneRoom(int event, int room, int camera) {
++	Common::String problem;
++	_enteringCloseUp = true;
++	const bool shown = enter(_closeUp.game, room, 0, problem);
++	_enteringCloseUp = false;
++	if (!shown) {
++		warning("SCUMMVERSE sandbox: the closing scenes' room %s-%d not shown (%s)", kWorldGames[_closeUp.game].gameid, room, problem.c_str());
++		return false;
++	}
++	_aboard = true;
++	for (uint n = 0; n < _onStage.size(); ++n) { StageBridge::stop(n); StageBridge::hide(n, true); }
++	_endActors.clear(); _endRoomEvent = event;
++	StageBridge::lookAt(camera);
++	return true;
++}
++
++// One of its people: drawn as its game drew them then (its costume's images
++// of the scene as their own character, in the room's colours), standing
++// there (their feet less their elevation); none drawn, hidden.
++void SandboxEngine::endSceneActor(int actor, int costume, int x, int y, int image) {
++	EndActor &a = _endActors[actor];
++	if (!costume || image == EndScene::kNoImage) { if (a.stage >= 0) StageBridge::hide(a.stage, true); return; }
++	if (a.costume != costume) {
++		a.costume = costume; a.broken = false;
++		const int n = EndSceneBridge::character(costume, _endRoomEvent, nullptr, 0);
++		Common::Array<byte> data;
++		data.resize(MAX(n, 0));
++		char error[128] = "no images";
++		const bool made = n > 0 && EndSceneBridge::character(costume, _endRoomEvent, data.data(), n) == n;
++		if (made && a.stage < 0) a.stage = StageBridge::addActor(data.data(), n, 1.0, pixelAspect(_closeUp.game), error, sizeof(error));
++		else if (made && !StageBridge::dress(a.stage, data.data(), n, error, sizeof(error))) { StageBridge::hide(a.stage, true); a.stage = -1; }
++		if (!made || a.stage < 0) {
++			a.broken = true;
++			warning("SCUMMVERSE sandbox: the closing scenes' actor %d (costume %d) not shown (%s)", actor, costume, error);
++		}
++	}
++	if (a.broken || a.stage < 0) return;
++	StageBridge::seat(a.stage, x, y);
++	StageBridge::pose(a.stage, 0, 1, MAX(0, EndSceneBridge::frameOf(costume, image)));
++	StageBridge::hide(a.stage, false);
++}
++
++// Its end (or let go): back where it was played from, as they stood; that
++// place not shown again, somewhere else as a launch would start.
++void SandboxEngine::endSceneEnd() {
++	if (!_closeUp.ending) return;
++	const CloseUp c = _closeUp;
++	_notice.clear(); _noticeClock = 0; _endActors.clear(); _endRoomEvent = -1;
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(c.game, c.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after the closing scenes (%s)", problem.c_str());
++	}
++	_dirty = true;
++	if (!_testing) saveState();
++}
++
+ // ---- Films (from 0248; kWorldCloseUps, the things file's "SVO8") ----
+ 
+ // Its scene instead of the place, as a keypad's: nobody of the place in
+@@ -8967,6 +9084,7 @@ void SandboxEngine::gameEndAfter(int id, int kind) {
+ 	_kept[_game * 65536 + e->ends] = e->value;
+ 	_dirty = true;
+ 	_endToTell = true; // (told once its lines are said: see step)
++	_endPlayed = false; // (from 0628c its closing scenes first)
+ }
+ 
+ // ---- An ending (from 0482; kWorldEndings) ----
+@@ -11836,7 +11954,13 @@ void SandboxEngine::step(int ticks) {
+ 	if (_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) goThere(); // (from 0283, its lines said)
+ 	if (_talkAfter.person >= 0 && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) talkAfterBegin(); // (from 0491)
+ 	if (_noteToTell && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) { tellNote(_noteToTell); _noteToTell = 0; } // (from 0348: after the lines of the answer that taught it)
+-	if (_endToTell && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) { _endToTell = false; announce("The end. (The original's closing scenes after these lines are not played here.)"); } // (from 0624: gameEndAfter; once a line told over the place is done too, as a note is)
++	if (_closeUp.ending) endSceneStep(ticks); // (from 0628c)
++	// (From 0628c its closing scenes played first, where its game has them
++	// recorded; once back, the end told.)
++	if (_endToTell && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0 && _closeUp.index < 0) { // (from 0624: gameEndAfter; once a line told over the place is done too, as a note is)
++		if (!_endPlayed && endSceneStart()) _endPlayed = true;
++		else { _endToTell = false; announce(_endPlayed ? "The end." : "The end. (The original's closing scenes after these lines are not played here.)"); _endPlayed = false; }
++	}
+ 	if (!_touring.on) timedStep(ticks);
+ 	if (!_touring.on) laterStep(ticks); // (from 0282)
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
+@@ -32143,7 +32267,7 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		++c.cases;
+ 		const int transcendence = 15, healingDraft = 11;
+ 		const char *const told = "The end.";
+-		auto ended = [&]() { for (int t = 0; t < 4000 && _endToTell; ++t) step(1); return _notice.hasPrefix(told); };
++		auto ended = [&]() { for (int t = 0; t < 30000 && _endToTell; ++t) step(1); return _notice.hasPrefix(told); }; // (from 0628c after its closing scenes: 30000, was 4000)
+ 		auto ending = [&](int notes) {
+ 			fresh();
+ 			_endToTell = false;
+@@ -32196,6 +32320,96 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		// then: costume 5's blinks).)
+ 		ok = ok && check(worldExportVersion("loom") < 60 || (EndSceneBridge::version() >= 2 && EndSceneBridge::imageCount() > 0 && EndSceneBridge::costumesWithoutImage() == 0 && EndSceneBridge::roomsWithoutPalette() == 0 &&
+ 			EndSceneBridge::actorsWithoutImage() * 10 < EndSceneBridge::countOf(EndScene::kActor)), "the end scene's people not drawn (SVE2: a costume never drawn, a tenth of its steps or more with no picture, or a room without its palette)");
++		// (From 0628c played: Transcendence on 833 with eight notes known; once
++		// its lines are said, its rooms in the row's turn, every costume of it
++		// drawn, each of its lines told in turn, a tap not ending it, a save
++		// meanwhile keeping room 66; at its end back in room 66, the end told
++		// ("The end.", no note of scenes not played). Then again, saved and
++		// loaded while in its second room: room 66, its end kept, no scene.)
++		if (ok && EndSceneBridge::version() >= 2) {
++			int lines = 0, drawnCostumes = 0;
++			Common::HashMap<int, bool> costumes;
++			for (int i = 0; i < EndSceneBridge::eventCount(); ++i) {
++				int color, tx, ty, actor, costume, ax, ay, elevation, image;
++				char text[256];
++				if (EndSceneBridge::textEvent(i, color, tx, ty, text, sizeof(text)) && *text) ++lines;
++				if (EndSceneBridge::actorEvent(i, actor, costume, ax, ay, elevation, image) && costume && image != EndScene::kNoImage) costumes[costume] = true;
++			}
++			auto playEnd = [&]() {
++				fresh();
++				_endToTell = false; _endPlayed = false;
++				_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++				for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, kWorldDraftHeard + 11}) _kept[g * 65536 + v] = 1;
++				return enter(g, 66, 0, problem) && shown(833) && chosen(833) && spun(15) && _room == 66 && _endToTell;
++			};
++			ok = ok && check(playEnd(), "Transcendence on 833 not played in room 66 for the closing scenes");
++			Common::Array<int> endRooms;
++			Common::HashMap<int, bool> drawnCostume;
++			Common::String last;
++			int told = 0, steps = 0, placedChecks = 0, misplaced = 0;
++			bool tapped = false, keptThere = false;
++			for (int t = 0; t < 30000 && _endToTell; ++t) {
++				step(1);
++				if (!_closeUp.ending) continue;
++				++steps;
++				if (endRooms.empty() || endRooms.back() != _room) endRooms.push_back(_room);
++				for (Common::HashMap<int, EndActor>::const_iterator e = _endActors.begin(); e != _endActors.end(); ++e)
++					if (e->_value.stage >= 0 && !e->_value.broken && !StageBridge::hidden(e->_value.stage)) drawnCostume[e->_value.costume] = true;
++				// (Where each of them stands, now and then: their last step's
++				// feet less elevation.)
++				if (steps % 250 == 0)
++					for (Common::HashMap<int, EndActor>::const_iterator e = _endActors.begin(); e != _endActors.end(); ++e) {
++						if (e->_value.stage < 0 || e->_value.broken) continue;
++						for (int i = _closeUp.event - 1; i >= 0; --i) {
++							int actor, costume, ax, ay, elevation, image;
++							if (!EndSceneBridge::actorEvent(i, actor, costume, ax, ay, elevation, image) || actor != e->_key) continue;
++							// (Shown while their last step has a picture, else hidden.)
++							const bool shownNow = !StageBridge::hidden(e->_value.stage), wanted = costume && image != EndScene::kNoImage;
++							++placedChecks;
++							misplaced += shownNow != wanted;
++							if (!shownNow || !wanted) break;
++							double px, py;
++							StageBridge::position(e->_value.stage, px, py);
++							misplaced += fabs(px - ax) > 0.5 || fabs(py - (ay - elevation)) > 0.5;
++							break;
++						}
++					}
++				if (!_notice.empty() && _notice != last) ++told;
++				last = _notice;
++				if (!tapped && endRooms.size() == 2) { tapped = true; closeUpTap(screenWidthOf(g) / 2, 60); }
++				if (!keptThere && endRooms.size() == 3) {
++					int kg = -1, kr = -1;
++					double kx, ky;
++					keptThere = keptPlace(kg, kr, kx, ky) && kg == g && kr == 66;
++				}
++			}
++			drawnCostumes = (int)drawnCostume.size();
++			bool playedInTurn = (int)endRooms.size() == want;
++			for (int k = 0; playedInTurn && k < want; ++k) playedInTurn = endRooms[k] == closing->rooms[k];
++			ok = ok && check(steps > 0 && playedInTurn, "the closing scenes' rooms not entered in the row's turn");
++			ok = ok && check(tapped && keptThere, "a tap ending the closing scenes, or a save during them not keeping room 66");
++			ok = ok && check(drawnCostumes == (int)costumes.size() && drawnCostumes > 0, "the closing scenes' people not each drawn");
++			ok = ok && check(placedChecks > 0 && !misplaced, "the closing scenes' people not where their game has them, or shown or hidden otherwise");
++			ok = ok && check(told == lines && lines > 0, "the closing scenes' lines not each told in turn");
++			ok = ok && check(!_endToTell && !_closeUp.ending && _game == g && _room == 66 && _notice == "The end." && keptValue(g, theEnd->ends) == theEnd->value && !shown(833),
++				"the closing scenes not ending back in room 66 with the end told (bit 215.2 kept, 833 untouchable)");
++			// (Saved and loaded during them.)
++			ok = ok && check(playEnd(), "Transcendence on 833 not played in room 66 again");
++			int rooms2 = 0, prev = -1;
++			for (int t = 0; t < 30000 && _endToTell && rooms2 < 2; ++t) { step(1); if (_closeUp.ending && _room != prev) { prev = _room; ++rooms2; } }
++			// (As a launch: the place a save keeps read back, then entered.)
++			const bool during = _closeUp.ending && rooms2 == 2;
++			saveState();
++			fresh();
++			int sg = -1, sr = -1;
++			double sx, sy;
++			const bool loaded = loadState(sg, sr, sx, sy) && sg == g && sr == 66;
++			_endToTell = false; _endPlayed = false; // (a launch's: none to tell)
++			ok = ok && check(during && loaded && enter(sg, sr, 0, problem) && _game == g && _room == 66 && !_closeUp.ending && keptValue(g, theEnd->ends) == theEnd->value && !shown(833),
++				"the closing scenes saved in their second room and launched again not back in room 66 with the end kept");
++			for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, theEnd->ends, kWorldDraftHeard + 11}) _kept.erase(g * 65536 + v);
++			_endToTell = false; _endPlayed = false;
++		}
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
+ 	// (From 0626 the view from room 4: 177 tapped twice before the owls have
+@@ -43415,6 +43629,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (StageBridge::objectPictures(n) > 1) showPicture(n, p->object, found);
+ 				else _pictures[thingKey(g, room, p->object)] = found;
+ 			}
++			// (From 0628c an end's closing scenes a thing before began
++			// (Transcendence on room 66's 833) let go, and its end not told:
++			// this walk tests answers, not ends; the end's own cases play them.)
++			if (_closeUp.ending) closeUpLeave();
++			_endToTell = false; _endPlayed = false;
+ 			// (From 0626 a kept value a row of Loom's reads too, of the thing's own
+ 			// class (kWorldValueAlsos, kWorldClassValue), let go as its plain record
+ 			// is played: room 4's 177 tapped twice, its first time's line and its
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f2980412..6701bb0d 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -224,6 +224,23 @@ private:
+ 	int thingSets(int id, int kind);        // another shown so by this one on this verb (1; 2: itself too, done)
+ 	bool effectOf(int id, int kind, int from, int target); // as its own script answers this verb from this picture (done)
+ 	void gameEndAfter(int id, int kind); // (from 0624: kWorldGameEnds)
++	// (From 0628c an end's closing scenes ("<game>-end.svd", kWorldEndScenes),
++	// once its lines are said: each room it loads entered as a close-up's
++	// scene, nobody of it in view, its camera where its game moves it, its
++	// people each drawn as its game drew them then where they stood, its lines
++	// told over it in their colour, its things in their pictures, each when
++	// its game had them; no tap ends it (its game has no override); then back
++	// where it was played from, the end told. A save meanwhile keeps that
++	// place, as a close-up's does; one loaded is after it.)
++	bool endSceneStart();
++	void endSceneStep(int ticks);
++	bool endSceneRoom(int event, int room, int camera);
++	void endSceneActor(int actor, int costume, int x, int y, int image);
++	void endSceneEnd();
++	struct EndActor { int stage = -1, costume = 0; bool broken = false; };
++	Common::HashMap<int, EndActor> _endActors; // (by its game's actor)
++	int _endRoomEvent = -1;
++	bool _endPlayed = false;
+ 	bool ownAnswer(int id, int kind, int target, bool onlyFound = false, const int *keyed = nullptr); // (Sam & Max's, from 0247: as its game's own sentence answers it; done. From 0312 `onlyFound`: whether it has one, nothing done. From 0379 `keyed`: the answer filed under that key, {need, value}, instead)
+ 	int pictureNow(int object, int id) const; // the picture it is in now (stage, kept, else where its game puts it)
+ 	bool walkGoes(int target) const; // (from 0382: a thing whose own walk goes elsewhere, see tap)
+@@ -359,6 +376,7 @@ private:
+ 		Common::String typed;
+ 		Common::Array<Left> stood, left;
+ 		int screen = 0; // (from 0317 a screen a thing's own tap shows, kWorldOwnTaps: its room; index kScreenShown then)
++		bool ending = false; // (from 0628c an end's closing scenes played, kWorldEndScenes: index kEndShown, `event` its next, `clock` its ticks)
+ 	};
+ 	struct Turned { int value = -1, paid = 0; }; // (value -1: the turn its game starts at)
+ 	Common::HashMap<int, Turned> _turned;       // by the view's thing's thingKey
+@@ -371,6 +389,7 @@ private:
+ 	// own answer, kWorldOwnTaps: its screen shown as a close-up (false: none
+ 	// so, or not shown); a tap there, a call of it, kWorldCalls.)
+ 	static const int kScreenShown = 0x7FFF;
++	static const int kEndShown = 0x7FFE; // (from 0628c: an end's closing scenes)
+ 	bool ownTap(int item);
+ 	bool screenShow(int screen, int id);
+ 	// (From 0530 a book read on a screen of its own, kWorldReadings: its

@@ -1,0 +1,380 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b9924b86..6ce95f2a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -801,6 +801,10 @@ static const int kWorldExportVersion = 25;
+ // fruit and a drink given to him, 98 and 99 kept, kWorldValueReaders):
+ // "maniac-v53". The same patch: the arcade's other machines taking the
+ // quarter with its wires fixed (kWorldPictureValues, kWorldValueReaders).
++// From 0492 the mansion's again (the glass jar of water given to the Green
++// Tentacle as a drink, kWorldValueReaders, its water used up; his lines at
++// his post in room 12 and Bernard's near him, kWorldPostLines):
++// "maniac-v54".
+ // From 0473 Monkey Island's again (the meat drugged with the yellow petal,
+ // kWorldClassValue + 56, and the poodles asleep by it, bit 15, the mansion's
+ // door clear, kWorldValueReaders; the panel its lines are printed on not
+@@ -853,7 +857,7 @@ static const int kWorldExportVersion = 25;
+ // kWorldWalkNones; and his growing back, kWorldValueClocks): "tentacle-v62".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 21 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 18 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483)
+ 		same(gameid, "dig") ? 35 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487)
+@@ -4098,6 +4102,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 96, 0, 0, 0, 98, 0, 0, 0}, {10, 20, kWorldPersonThing + 14, kWorldVerbGive, 97, 0, 0, 0, 98, 0, 0, 0},
+ 	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 198, 0, 0, 0, 0, 0, 0, 0},
+ 	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 130, 0, 0, 0, 98, 0, 0, 0},
++	// (From 0492 the glass jar (room 36, 132) given to him, by 98 and by the
++	// water in it (kWorldMarks' 166 at 1), read with descumm, nothing copied:
++	// its own Give hands a jar with something in it to script 104 as a
++	// drink, which empties it (166 at 0) and keeps the jar with the kid; an
++	// empty one is not given.)
++	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 132, 0, 0, 0, 98, 0, 0, kManiacMarkWater},
+ 	// (From 0467 the arcade's other machines used with the quarter, by its
+ 	// wires fixed: 0x7000 is kWorldThingPicture, kWorldPictureValues below.)
+ 	{10, 18, 438, kWorldVerbUse, 221, 0, 0, 0, 0x7000 + 225, 0, 0, 0}, {10, 18, 439, kWorldVerbUse, 221, 0, 0, 0, 0x7000 + 225, 0, 0, 0},
+@@ -9825,6 +9835,25 @@ inline int worldVarMark(int game, int var, int value) {
+ // units), the one played's line.
+ struct WorldLaterLine { short game, room, object, script, x0, x1; };
+ static const WorldLaterLine kWorldLaterLines[] = {{10, 3, 228, 21, 34 * 8, 46 * 8 - 1}};
++// From 0492 the lines one of a game's cast says at a door they keep
++// (kManiacGuards' posts), as its script there has them for a kid come up to
++// them: the export plays `script` in `room` with them at their post (where
++// it walks them, the kid away) and then the kid `near` them (in its own
++// units), with `reads` at each value it keeps (0 and kWorldKeptValues'; 0:
++// none), and files the first line said as an answer of the door (Walk, from
++// its picture 0, nothing with it) under `need` kWorldPersonThing and their
++// costume, or for `kid` (the game's actor; 0: anyone) under kWorldKidsNeed
++// and that kid's bit, worldPostLineNeed. The new engine says it at the door
++// barred. The mansion's Green Tentacle (room 12's entry and its script 51,
++// read with descumm, nothing copied): within 3 of a kid, his line while 98 is
++// under 7 and his other while he waits for a drink (99 at 0, as he is only
++// at his post then); Bernard within 10 of him, Bernard's own line (script
++// 51 then walks him out to room 13 by 456). `also`, a script `script`
++// starts (its walk back of a kid past him, 161): both played, though the
++// export's runs otherwise leave them out (Explore mode's own safety).
++struct WorldPostLine { short game, room; int door; short costume, script, also, kid; int reads; short near; };
++static const WorldPostLine kWorldPostLines[] = {{10, 12, 457, 14, 51, 161, 0, 98, 3}, {10, 12, 457, 14, 51, 161, 5, 0, 5}};
++inline int worldPostLineNeed(const WorldPostLine &p) { return p.kid ? kWorldKidsNeed + ((1 << p.kid) & 0xFF) : kWorldPersonThing + p.costume; }
+ // (start: a global script that sets the verbs up, run instead of the game's
+ // own start: the mansion's, as the original engine's sandbox does; the
+ // oldest games' sentence line and inventory are the engine's own.)
+diff --git a/engines/scumm/script.cpp b/engines/scumm/script.cpp
+index 9fa0e9b5..47103f7f 100644
+--- a/engines/scumm/script.cpp
++++ b/engines/scumm/script.cpp
+@@ -43,7 +43,10 @@ void ScummEngine::runScript(int script, bool freezeResistant, bool recursive, in
+ 	// while exporting (its frames take no time).
+ 	if (_scummverseExporting)
+ 		scummverseTimedSpot(script);
+-	if (_scummverseRoaming) {
++	// (From 0492 the export playing a keeper's lines at their post,
++	// kWorldPostLines: their scripts let run, as the game runs them.)
++	const bool postPlayed = _scummverseExporting && script > 0 && (script == _scummversePostScripts[0] || script == _scummversePostScripts[1]);
++	if (_scummverseRoaming && !postPlayed) {
+ 		// Boot has finished initializing the selected kids. Replace its intro
+ 		// with a playable sandbox; keep the original character picker.
+ 		if (script == 131) {
+@@ -57,7 +60,7 @@ void ScummEngine::runScript(int script, bool freezeResistant, bool recursive, in
+ 	// Caller-side decisions are handled in v2 readVar so controls/patrols are
+ 	// not stopped before reaching this guard. Requires a fresh game; it does
+ 	// not unwind a capture or death already in progress in an older save.
+-	if (_scummverseExplorationSafety) {
++	if (_scummverseExplorationSafety && !postPlayed) {
+ 		switch (script) {
+ 		case 7: case 12: // Reactor countdown (two indexed copies).
+ 		case 37:        // Edna's imprisonment sequence.
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index c4853b2c..643c648d 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1633,6 +1633,7 @@ protected:
+ 	bool _copyProtection = false;
+ 	bool _scummverseExplorationDoors = false;
+ 	bool _scummverseExplorationSafety = false;
++	int _scummversePostScripts[2] = {0, 0}; // (from 0492: the export playing kWorldPostLines' scripts, let run)
+ 	bool _scummverseRoaming = false;
+ 	bool _scummverseRoamingReady = false;
+ 	bool _scummverseZakMounted = false, _scummverseAirportMounted = false;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 983e512a..485f51a7 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -3946,6 +3946,15 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 						if ((marksNow() & ~marksWere & 1 << k) && !marks[k]->bit && !worldKeptValue(gameIndex, marks[k]->var) && b.leaves.size() < 2 * Scummverse::PanelBridge::kMostLeaves) {
+ 							b.leaves.push_back(marks[k]->var); b.leaves.push_back(marks[k]->value);
+ 						}
++					// (From 0492 a mark it clears too, its variable at its value now, once:
++					// the glass jar's water drunk by the Green Tentacle, 166 at 0.)
++					for (uint k = 0; k < marks.size(); ++k) {
++						bool left = false;
++						for (uint n = 0; n < b.leaves.size(); n += 2) left = left || b.leaves[n] == marks[k]->var;
++						if ((marksWere & ~marksNow() & 1 << k) && !left && !marks[k]->bit && !worldKeptValue(gameIndex, marks[k]->var) && b.leaves.size() < 2 * Scummverse::PanelBridge::kMostLeaves) {
++							b.leaves.push_back(marks[k]->var); b.leaves.push_back(scummverseVar(marks[k]->var));
++						}
++					}
+ 					stopTalk(); _sound->stopAllSounds();
+ 					// (Its later script on by its own waits.)
+ 					Common::Array<byte> then(_objectStateTable, _numGlobalObjects);
+@@ -4005,8 +4014,85 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					}
+ 				}
+ 		}
++		// (From 0492 the lines one of the cast says at their post,
++		// kWorldPostLines: their script played with them walked to it by it,
++		// the kid away at the place's other side, then the kid put near them;
++		// the first line said filed as the door's Walk under
++		// worldPostLineNeed, by the value it reads. Told where none is said.)
++		int postLines = 0;
++		for (uint pn = 0; pn < ARRAYSIZE(kWorldPostLines); ++pn) {
++			const WorldPostLine &p = kWorldPostLines[pn];
++			if (p.game != gameIndex || shouldQuit() || !booted) continue;
++			Common::Array<int> values;
++			values.push_back(0);
++			for (const WorldKeptValue &k : kWorldKeptValues)
++				for (short x : k.values) if (k.game == gameIndex && k.var == p.reads && x && p.reads) values.push_back(x);
++			for (uint xn = 0; xn < values.size() && !shouldQuit(); ++xn) {
++				const uint xi = scummverseRunAt(xn, values.size(), reversed);
++				const int value = values[xi];
++				restore(started);
++				_rnd.setSeed(0x5C0BE + p.room);
++				arriving = p.kid ? p.kid : 3;
++				const bool there = arrive(p.room);
++				arriving = 3;
++				const int ego = VAR(VAR_EGO);
++				int guard = 0;
++				for (int n = 1; n < _numActors && !guard; ++n) if (n != ego && _actors[n]->_costume && worldSpeakerCostume(gameIndex, n, _actors[n]->_costume) == p.costume) guard = n;
++				if (!there || !guard || !_actors[guard]->isInCurrentRoom()) {
++					warning("SCUMMVERSE world things: %s room %d's post at %d: its keeper (costume %d) not there as its entry puts them (kWorldPostLines)", kWorldGames[gameIndex].gameid, p.room, p.door, p.costume);
++					continue;
++				}
++				Actor *g = _actors[guard], *k = _actors[ego];
++				const int units = _game.version <= 2 ? V12_X_MULTIPLIER : 1, wide = _roomWidth / units;
++				if (p.reads > 0 && p.reads < _numVariables) scummverseVar(p.reads) = value;
++				k->putActor(g->getRealPos().x < wide / 2 ? wide - 8 / units : 8 / units, g->getRealPos().y, p.room);
++				k->adjustActorPos();
++				int args[NUM_SCRIPT_LOCAL];
++				memset(args, 0, sizeof(args));
++				_charsetBuffer[0] = 0; VAR(VAR_HAVE_MSG) = 0;
++				_scummversePostScripts[0] = p.script; _scummversePostScripts[1] = p.also;
++				runScript(p.script, false, false, args);
++				auto frame = [&]() {
++					for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++					checkAndRunSentenceScript();
++					VAR(VAR_HAVE_MSG) = 0; runAllScripts(); walkActors(); _sound->stopAllSounds();
++				};
++				// (Walked to their post by their script, nobody near.)
++				for (int n = 0; n < 600 && _currentRoom == p.room && (n < 4 || g->_moving); ++n) frame();
++				stopTalk(); _charsetBuffer[0] = 0;
++				k->putActor(g->getRealPos().x + p.near, g->getRealPos().y, p.room);
++				Line heard;
++				bool said = false;
++				for (int n = 0; n < 300 && !said && _currentRoom == p.room; ++n) {
++					frame();
++					if (!VAR(VAR_HAVE_MSG) || !_charsetBuffer[0] || lineOf().empty()) continue;
++					said = true;
++					heard.text = lineOf();
++					const int actor = getTalkingActor();
++					if (actor == ego) heard.speaker = 0;
++					else if (actor <= 0 || actor >= _numActors || actor > 254) { heard.speaker = 255; heard.color = _string[0].color; }
++					else { heard.speaker = actor; heard.costume = worldSpeakerCostume(gameIndex, actor, _actors[actor]->_costume); heard.color = _actors[actor]->_talkColor; }
++				}
++				_scummversePostScripts[0] = _scummversePostScripts[1] = 0;
++				quiet();
++				stopTalk(); _sound->stopAllSounds();
++				if (!said) {
++					warning("SCUMMVERSE world things: %s room %d's post at %d: no line said with %d at %d (kWorldPostLines)", kWorldGames[gameIndex].gameid, p.room, p.door, p.reads, value);
++					continue;
++				}
++				Valued b;
++				b.room = p.room; b.id = p.door; b.kind = kWorldVerbWalk; b.from = 0; b.with = 0; b.need = worldPostLineNeed(p); b.value = value;
++				Effect &e = b.answer;
++				e.room = p.room; e.id = p.door; e.kind = kWorldVerbWalk; e.from = 0; e.with = 0; e.after = 0; e.taken = false;
++				e.lines.push_back(heard);
++				if ((int)valued.size() < Scummverse::PanelBridge::kMostValued) {
++					valued.push_back(b); valuedOrder.push_back((uint32)(ARRAYSIZE(kWorldValueReaders) + pn) << 20 | xi << 8);
++					++postLines;
++				}
++			}
++		}
+ 		if (reversed) scummverseRunOrder(valued, 0, valuedOrder);
+-		debug(1, "SCUMMVERSE world things: %s %d answers played with a value kept, %d later steps (%d lines)", kWorldGames[gameIndex].gameid, (int)valued.size(), valuedSteps, valuedLines);
++		debug(1, "SCUMMVERSE world things: %s %d answers played with a value kept, %d later steps (%d lines), %d lines at a post", kWorldGames[gameIndex].gameid, (int)valued.size(), valuedSteps, valuedLines, postLines);
+ 		// (From 0250: each timed event's first wait (kWorldTimed) as the
+ 		// script that waits it counts, from the game's own start, the place it
+ 		// is left for (else one of the game's not to be in), as it leaves
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index bfe93a3c..380db7c6 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1877,7 +1877,10 @@ bool SandboxEngine::guardStops(int door, int kind) {
+ 		}
+ 		int guard = -1;
+ 		for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == worldAppearanceKey(_game, g.costume)) guard = n;
+-		if (guard >= 0 && !g.home) sayAs(guard, "No one goes past me."); else say("I can't get past."); // (from 0467 the Green Tentacle's: the kid's)
++		// (From 0467 the Green Tentacle's: the kid's. From 0492 his own line
++		// there as recorded, kWorldPostLines: by 98, or the kid's own.)
++		if (guard >= 0 && !g.home) sayAs(guard, "No one goes past me.");
++		else if (!postLineSaid(_room, door)) say("I can't get past.");
+ 		return true;
+ 	}
+ 	return false;
+@@ -1906,6 +1909,32 @@ bool SandboxEngine::guardGone(int key) const {
+ 	return false;
+ }
+ 
++// From 0492 the line the one keeping a door says there as its script has it
++// for the one played come up to them (kWorldPostLines, as recorded): the one
++// played's own where they have a row, else by the value it reads now. False:
++// none recorded (an older export).
++bool SandboxEngine::postLineSaid(int room, int door) {
++	if (_game < 0) return false;
++	loadThings(_game);
++	const int kid = playedKid(_game);
++	const WorldPostLine *own = nullptr, *any = nullptr;
++	for (const WorldPostLine &p : kWorldPostLines) {
++		if (p.game != _game || p.room != room || p.door != door) continue;
++		if (p.kid && p.kid == kid) own = &p;
++		if (!p.kid) any = &p;
++	}
++	for (const WorldPostLine *p : {own, any}) {
++		if (!p) continue;
++		const int valued[2] = {worldPostLineNeed(*p), p->reads ? keptValue(_game, p->reads) & 0xFF : 0};
++		int after, flags, others[4 * 64], count, lines;
++		if (!PanelBridge::valueAnswered(_game, room, door, kWorldVerbWalk, 0, 0, valued[0], valued[1]) ||
++			!PanelBridge::thingAnswer(_game, room, door, kWorldVerbWalk, 0, 0, after, flags, others, count, 64, lines, valued) || !lines) continue;
++		sayAnswer(_game, room, door, kWorldVerbWalk, 0, 0, lines, valued);
++		return true;
++	}
++	return false;
++}
++
+ // (Given to one of the cast as kManiacGivenLeaves has it: kept so.)
+ void SandboxEngine::givenLeaves(int game, int room, int costume, int with, int value) {
+ 	if (game < 0 || game >= worldGameCount() || !sameId(kWorldGames[game].gameid, "maniac")) return;
+@@ -9259,7 +9288,7 @@ void SandboxEngine::keptThingAfter(int game, int var, int value) {
+ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, const int *valued) {
+ 	int leaves[2 * PanelBridge::kMostLeaves], steps[5];
+ 	const int left = PanelBridge::valueLeaves(game, v.room, v.object, v.kind, from, v.with, valued[0], valued[1], leaves, PanelBridge::kMostLeaves);
+-	int sets = 0;
++	int sets = 0, clears = 0;
+ 	bool paid = false;
+ 	for (int k = 0; k < left; ++k) {
+ 		// (From 0399 the money it adds or pays, kWorldMoneys (its 16 bits, as
+@@ -9284,13 +9313,19 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 			keptThingAfter(game, var, value); // (from 0478)
+ 			continue;
+ 		}
++		// (From 0492 a mark of that variable at another value no longer so:
++		// the glass jar's water drunk.)
+ 		int mark = 0;
+ 		for (const WorldMark &m : kWorldMarks) {
+ 			if (m.game != game) continue;
+ 			if (!m.bit && m.var == var && m.value == value && mark < 31) sets |= 1 << mark;
++			else if (!m.bit && m.var == var && mark < 31) clears |= 1 << mark;
+ 			++mark;
+ 		}
+ 	}
++	for (int k = 0; clears && k < PanelBridge::markCount(game); ++k)
++		for (uint n = _marks.size(); (clears & 1 << k) && !(sets & 1 << k) && n-- > 0;)
++			if (_marks[n].game == game && _marks[n].mark == k && _marks[n].key == 0) _marks.remove_at(n);
+ 	leaveMarks(game, sets);
+ 	if (paid) moneyShown(game);
+ 	// (From 0488 an answer that begins a clock of its value, kWorldValueClocks:
+@@ -28394,6 +28429,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int routePolice = 0, routePoliceSteps = 0, routeBook = 0, routeBookSteps = 0, routeSpace = 0, routeSpaceSteps = 0; // (from 0286)
+ 	int edselEmpty = 0, edselEmptySteps = 0, edselShut = 0; // (from 0461)
+ 	int greenFed = 0, greenSteps = 0, arcadeOthers = 0; // (from 0467)
++	int greenJar = 0, greenJarSteps = 0, greenLines = 0; // (from 0492)
+ 	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
+ 	Common::String walkedStuck[2][3];
+ 	int labInner = 0, labWires = 0, labFred = 0, labScore = 0, labCode = 0, labGuard = 0, labBadge = 0, labContract = 0, labFriend = 0, labCard = 0, labSlab = 0; // (from 0287)
+@@ -30624,7 +30660,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 				{15, 225}, {16, 152}, {7, 84}, {8, 157}, {18, 442}, {26, 104}, {31, 166}, {31, 168}, {30, 255}, {30, 415}, {51, 267}, {51, 177}, {16, 59}, // (from 0287)
+ 				{16, 151}, {16, 268}, {16, 340}, {16, 134}, {16, 186}, {20, 215}, // (from 0288 the Edsel's)
+ 				{6, 138}, {16, 143}, {52, 108}, // (from 0461 the ways into the garage)
+-				{14, 198}, {36, 130}, {7, 90}, {12, 457}, {38, 229}}; // (from 0467 the Green Tentacle's food and drink, room 12's way up)
++				{14, 198}, {36, 130}, {7, 90}, {12, 457}, {38, 229}, // (from 0467 the Green Tentacle's food and drink, room 12's way up)
++				{36, 132}, {7, 88}}; // (from 0492 the glass jar and the kitchen's tap)
+ 			const bool flashlightRoutes = _flashlight; // (from 0287)
+ 			const Common::Array<Carried> carriedRoutes = _carried; // (from 0287: what was carried before, the flashlight among it, carried again after, and the places as they were)
+ 			const Common::HashMap<int, int> picturesRoutes = _pictures, touchedRoutes = _touched;
+@@ -31064,6 +31101,53 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++greenFed;
+ 				else fail("the Green Tentacle not barring room 12's way up till fed and given a drink as his scripts have it", maniac);
+ 			}
++			// (6b) From 0492 the glass jar (room 36, 132) given to the Green
++			// Tentacle as a drink, as its own Give and his script 104 have it:
++			// empty, nothing given, the jar kept; filled at the kitchen's
++			// running tap (7, 88) and given to him unfed, his line, the water
++			// drunk (166 at 0: its mark gone), the jar kept, the way still
++			// barred; the wax fruit given, then the jar filled again and given:
++			// 99 at 1, the way up open, kept through a save.
++			if (endingsThere && installed(maniac, 7) && installed(maniac, 12) && installed(maniac, 14) && installed(maniac, 36) && installed(maniac, 38)) {
++				routeStart();
++				const int upLink = linkOf(12, 457);
++				auto filled = [&]() {
++					return go(7) && thingIn(88) >= 0 && (pictureOf(7, 88) == 0 || doAt(kWorldVerbTurnOn, thingIn(88))) && pictureOf(7, 88) == 0 && // (its picture 0 running)
++
++						with(kWorldVerbUse, carriedAt(36, 132), 88) && (marksNow(maniac) & kManiacMarkWater) && carriedAt(36, 132) >= 0;
++				};
++				bool ok = upLink >= 0 && as(dave) && take(36, 132) >= 0 && go(12) && person(greenKey) >= 0;
++				ok = ok && giveTo(greenKey, carriedAt(36, 132)) && carriedAt(36, 132) >= 0 && !keptValue(maniac, 98) && !keptValue(maniac, 99);
++				greenJarSteps += ok;
++				ok = ok && filled() && go(12) && giveTo(greenKey, carriedAt(36, 132)) && !_speech.empty() && !(marksNow(maniac) & kManiacMarkWater) &&
++					carriedAt(36, 132) >= 0 && !keptValue(maniac, 99) && !doorAllowed(12, 457);
++				greenJarSteps += ok;
++				ok = ok && giveTo(greenKey, take(14, 198)) && keptValue(maniac, 98) == 7 && !doorAllowed(12, 457);
++				greenJarSteps += ok;
++				ok = ok && filled() && go(12) && giveTo(greenKey, carriedAt(36, 132)) && keptValue(maniac, 99) == 1 && !(marksNow(maniac) & kManiacMarkWater) && carriedAt(36, 132) >= 0;
++				greenJarSteps += ok;
++				ok = ok && doorAllowed(12, 457) && travel(upLink) && _room == 38 && reload() && keptValue(maniac, 99) == 1;
++				greenJarSteps += ok;
++				if (ok) ++greenJar;
++				else fail("the glass jar not given to the Green Tentacle as a drink as its Give and his script 104 have it (empty: not given; of water: drunk, the jar kept)", maniac);
++			}
++			// (6c) From 0492 his lines at his post (kWorldPostLines, as
++			// recorded from room 12's script 51): the way up tried unfed, his
++			// line, said by him; fed (98 at 7) and waiting for a drink, his
++			// other; Bernard there, Bernard's own, said by Bernard.
++			if (endingsThere && installed(maniac, 12) && installed(maniac, 38)) {
++				routeStart();
++				const int upLink = linkOf(12, 457);
++				const Common::String unfed = recorded(12, 457, kWorldVerbWalk, 0, 0, kWorldPersonThing + 14, 0), thirsty = recorded(12, 457, kWorldVerbWalk, 0, 0, kWorldPersonThing + 14, 7),
++					own = recorded(12, 457, kWorldVerbWalk, 0, 0, kWorldKidsNeed + (1 << 5), 0);
++				bool ok = unfed != "(none)" && thirsty != "(none)" && own != "(none)" && unfed != thirsty && own != unfed && own != thirsty;
++				ok = ok && upLink >= 0 && as(dave) && go(12) && person(greenKey) >= 0 && !walkThrough(upLink) && _room == 12 && _speech == unfed && _speaker == person(greenKey);
++				if (ok) _kept[maniac * 65536 + 98] = 7;
++				ok = ok && !walkThrough(upLink) && _room == 12 && _speech == thirsty && _speaker == person(greenKey);
++				ok = ok && as(bernard) && go(12) && person(greenKey) >= 0 && !walkThrough(upLink) && _speech == own && _speaker == _player;
++				if (ok) ++greenLines;
++				else fail("the Green Tentacle's lines at his post not as room 12's script 51 has them (unfed, his line; fed, his other; Bernard's own)", maniac);
++			}
+ 			// (7) From 0467 the arcade's other machines (room 18's 438 to 441
+ 			// and 443) used with the quarter: with the wires unfixed, the line
+ 			// and the quarter kept; fixed (225 in its picture 1), the quarter
+@@ -35267,6 +35351,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0467 the Green Tentacle in room 12.)
+ 	warning("SCUMMVERSE sandbox selftest green tentacle: room 12's way up barred till he is fed %d (%d of 6 steps: there and barring it; a drink unfed refused, the cheese counted; "
+ 		"the wax fruit, fed at once; the drink, let by; up and down, kept through a save; then at home, not in room 12, another kid let by)", greenFed, greenSteps);
++	// (From 0492 the glass jar as a drink, and his lines at his post.)
++	warning("SCUMMVERSE sandbox selftest green jar: the glass jar given as a drink %d (%d of 5 steps: empty, nothing given, kept; filled at the running tap and given unfed, his "
++		"line, the water drunk, the jar kept, still barred; the wax fruit; filled again and given, let by; up, kept through a save)", greenJar, greenJarSteps);
++	warning("SCUMMVERSE sandbox selftest green lines: his own lines at his post %d (unfed, his line, said by him; fed, his other; Bernard there, Bernard's own)", greenLines);
+ 	warning("SCUMMVERSE sandbox selftest arcade: %d of 5 other machines taking the quarter once the wires are fixed (before, its line, the quarter kept)", arcadeOthers);
+ 	// (From 0291 a review of 0288's endings.)
+ 	warning("SCUMMVERSE sandbox selftest endings more: %d the Purple Meteor in the lab with everyone out while the meteor lies there (sent elsewhere, met nowhere else; the book "
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 3f9496c5..ef1ec190 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -248,6 +248,7 @@ private:
+ 	bool guardGone(int key) const;
+ 	void guardPosted(int game, int room, Common::Array<int> &keys) const; // (enter's: the keys of those put on the stage)
+ 	void givenLeaves(int game, int room, int costume, int with, int value);
++	bool postLineSaid(int room, int door); // (from 0492: kWorldPostLines)
+ 	Pair slotPair(const Pair &p) const;
+ 	void slotOpens(const Pair &q);
+ 	bool pairCloseUp(const Pair &p);

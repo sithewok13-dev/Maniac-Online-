@@ -1,0 +1,674 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3525bd87..9ec5b6f3 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -784,6 +784,11 @@ static const int kWorldExportVersion = 25;
+ // 51, and room 72's 178 to 181 places of their own, staged as its boot
+ // script maps them; 50, 51 and 72 no places, kWorldPlaceMoves):
+ // "atlantis-v57" as stacked ("atlantis-v65" as written).
++// From 0563 Fate of Atlantis's again (room 72 as 178: 985 unfolded and
++// folded, 988 shut and opened, 990 shown by it once the room's stone lock
++// is solved and taken, the pedestal 992 with the Sunstone, a second row of
++// kWorldStoneLocks; kWorldKeptClasses' + 249 to + 254): "atlantis-v58" as
++// stacked ("atlantis-v66" as written).
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -1112,7 +1117,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+-		same(gameid, "atlantis") ? 32 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562)
++		same(gameid, "atlantis") ? 33 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -3217,7 +3222,8 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
+ 	{7, 76, 400, 2}, // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
+ 	{1, 27, 263, 2}, // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
+ 	{4, 26, 277, 2}, {4, 26, 277, 3}, // (from 0465 Iceland's ice-obscured object: 2 with beads arrived with, 3 melted; a thing's rows are played from each of its rows here)
+-	{4, 67, 929, 2}, {4, 67, 929, 3}, {4, 67, 929, 4}}; // (from 0542 the desert dig's hatch open: shut from each)
++	{4, 67, 929, 2}, {4, 67, 929, 3}, {4, 67, 929, 4}, // (from 0542 the desert dig's hatch open: shut from each)
++	{4, 178, 992, 3}, {4, 178, 992, 4}}; // (from 0563 room 72's pedestal as 178: empty, 3, and with the Sunstone in it, 4, as the room's arrival draws it while 988 is shut)
+ inline int worldPastPicture(int game, int room, int object) {
+ 	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object) return p.picture;
+ 	return 0;
+@@ -3790,7 +3796,30 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{4, 863, -6},
+ 	// (+ 231 to + 236: rows other patches fill; none yet, a row of no game.)
+ 	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+-	{4, 863, -6}};
++	{4, 863, -6},
++	// (+ 238 to + 248: rows other patches fill; none yet, a row of no game.)
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	{-1, 0, 0},
++	// (From 0563 Fate of Atlantis's room 72 as 178 (its local scripts 200,
++	// 203, 205, 209 and 210, 985's, 988's, 990's and 992's verbs; read with
++	// descumm, nothing copied), each 1 while so, 0 as its game starts it:
++	// + 249 985 unfolded (its class 6 cleared by its
++	// Open, given back by its Close); + 250 the door 988 shut (its class 6:
++	// its Close gives it, its Open clears it); + 251 988 without its class 18
++	// (taken as 990 is taken out of it); + 252 990 taken (its class 6
++	// cleared); + 253 the room's stone lock solved (992's class 6 cleared by
++	// the arrival from the screen, room 81, with bit 653 and 990 not taken;
++	// given back by any other arrival from it and by 992's Pick up); + 254
++	// the Sunstone in the pedestal 992 (its class 18, given by 992 used with
++	// 934, taken by its Pick up). 988 open, 990 not taken and the lock solved: 990 shown
++	// (988's Open and the room's arrival, kWorldValueBits' fifty-fifth row,
++	// + 54); 992 drawn by 988 shut and the stone in (+ 55).)
++	{4, 985, -6},
++	{4, 988, 6},
++	{4, 988, -18},
++	{4, 990, -6},
++	{4, 992, -6},
++	{4, 992, 18}};
+ static const int kWorldClassValue = 0x5000;
+ static const int kWorldAtlantisClass863 = kWorldClassValue + 237; // (from 0556, provisional: the stacker renumbers it through this name)
+ // From 0331 a script session: a place one of its game's local scripts
+@@ -4118,6 +4147,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// 1010's Push read.)
+ 	{4, kWorldClassValue + 80, {1, 0, 0, 0}}, {4, kWorldClassValue + 81, {1, 0, 0, 0}}, {4, kWorldClassValue + 82, {1, 0, 0, 0}}, {4, 0x8000 + 352, {1, 0, 0, 0}},
+ 	{4, 0x8000 + 650, {1, 0, 0, 0}}, {4, 244, {1, 2, 3, 4, 5, 6, 7, 8}}, // (from 0531 the Sunstone in a pedestal, and the sun's dial: kWorldStoneLocks)
++	{4, kWorldClassValue + 249, {1, 0, 0, 0}}, {4, kWorldClassValue + 250, {1, 0, 0, 0}}, {4, kWorldClassValue + 251, {1, 0, 0, 0}}, // (from 0563 room 72 as 178: kWorldKeptClasses)
++	{4, kWorldClassValue + 252, {1, 0, 0, 0}}, {4, kWorldClassValue + 253, {1, 0, 0, 0}}, {4, kWorldClassValue + 254, {1, 0, 0, 0}},
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -4710,7 +4741,23 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// (+ 230: room 64's bargain), as the mask's Use reads it: then never worn
+ 	// (its game's plain line), here where the others would wear it (18, 22).)
+ 	{4, {211, kWorldClassValue + 226, kWorldClassValue + 227, kWorldClassValue + 228, 0, 0}, {1, 5, 2, 4, 6, 10, 0, 0}},
+-	{4, {211, kWorldClassValue + 226, kWorldClassValue + 227, kWorldClassValue + 228, kWorldClassValue + 230, 0}, {1, 5, 2, 4, 6, 10, 18, 22}}};
++	{4, {211, kWorldClassValue + 226, kWorldClassValue + 227, kWorldClassValue + 228, kWorldClassValue + 230, 0}, {1, 5, 2, 4, 6, 10, 18, 22}},
++	// (52 to 53: rows other patches fill; none yet, a row of no game.)
++	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
++	// (From 0563 Fate of Atlantis's room 72 as 178 (its local script 200,
++	// 988's and 992's verbs; read with descumm, nothing copied): + 54, 988
++	// shut (+ 250, bit 0), out of it (+ 251, bit 1), 990 taken (+ 252, bit 2)
++	// and the room's stone lock solved (+ 253, bit 3), as 988's Open and the
++	// room's arrival read them: 990 shown with 988 open only at 8. 990 is
++	// taken only with 988's class 18 taken too: bits 1 and 2 together. + 55,
++	// 988 shut (bit 0), the Sunstone in 992 (+ 254, bit 1), in a pedestal
++	// (bit 650, bit 2: with it in 992 always) and the lock solved (+ 253, bit
++	// 3: only with the stone in), as 988's Close and 992's verbs read them:
++	// 992 drawn empty (picture 3) or with the Sunstone (4) only while 988 is
++	// shut; its Use with 934 and its Pick up leave bit 650 so, its Pick up the
++	// lock unsolved (992's class 6 given back).)
++	{4, {kWorldClassValue + 250, kWorldClassValue + 251, kWorldClassValue + 252, kWorldClassValue + 253, 0, 0}, {1, 6, 7, 8, 9, 14, 15, 0}},
++	{4, {kWorldClassValue + 250, kWorldClassValue + 254, 0x8000 + 650, kWorldClassValue + 253, 0, 0}, {1, 4, 5, 6, 7, 14, 15, 0}}};
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
+@@ -4934,6 +4981,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{4, 67, 916}, {4, 73, 1007}, // (from 0512 the desert dig's 916, made touchable by 922 used with 1014; the generator's 1007, by 1002 opened)
+ 	{4, 73, 1003}, {4, 73, 1006}, // (from 0531 the Thera dig's pedestal, made touchable by 998 used with 1000; the Sunstone in it, by 1003 used with 934)
+ 	{4, 67, 917}, {4, 67, 924}, // (from 0542 the desert dig's 917 and 924, made touchable by 929 opened: see kWorldValueReaders)
++	{4, 178, 990}, {4, 178, 992}, // (from 0563 room 72's 990, made touchable by 988 opened with the stone lock solved; the pedestal 992, by 988 closed)
+ 	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
+ 	{5, 39, 377}, {5, 39, 381},
+ 	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
+@@ -5213,6 +5261,34 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{4, 67, 929, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 221, 0, 0, 0}, {4, 67, 929, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 221, 0, 0, 0},
+ 	{4, 67, 917, kWorldVerbUse, 1011, 0, 0, 0, 0x7000 + 929, 0, 0, 0}, {4, 67, 924, kWorldVerbUse, 1011, 0, 0, 0, 0x7000 + 929, 0, 0, 0},
+ 	{4, 67, 924, kWorldVerbPickUp, 0, 0, 0, 0, 0x7000 + 929, 0, 0, 0}, {4, 67, 924, kWorldVerbUse, 1013, 0, 0, 0, kWorldClassValue + 82, 0, 0, 0},
++	// (From 0563 room 72 as 178 (its local script 200; 985's, 988's, 990's
++	// and 992's verbs; read with descumm, nothing copied). 985 opened while
++	// folded (+ 249 at 0), there or carried: unfolded (the first time with
++	// 986's class 26 clear its local script 203, a cut-scene that gives it:
++	// not kept, so its lines come with each first Open); unfolded, its line;
++	// closed unfolded: folded; folded, its line. 988 opened shut (+ 54 bit 0):
++	// open (picture 1), 992 hidden in it (picture 0), and 990 shown (picture
++	// 0, touchable: kWorldValueRevealeds) only with it not out of 988 nor
++	// taken and the stone lock solved (+ 54 at 9); opened open, nothing but
++	// the quake's start (local 205, once: bit 417 not kept, its lines with
++	// each answer that starts it). 988 closed open (+ 55 bit 0 clear): shut
++	// (picture 0), 990 untouchable, 992 drawn empty (picture 3) or with
++	// the Sunstone in it (4, + 55 bit 1). 990 picked up or pulled: taken,
++	// 988's class 18 taken too (+ 251 and + 252 at 1). 992 (touchable once
++	// drawn, kWorldValueRevealeds) by 988 shut and the stone in it (+ 55):
++	// used with the Sunstone (934) empty (+ 55 at 1): the stone in it
++	// (+ 254 at 1, bit 650 and 244 at 2), used up; pushed, pulled, used or
++	// looked at with the stone in it (+ 55 at 7 or 15): the stone lock's screen
++	// (room 81, kWorldValueAways), else its line; picked up with the stone
++	// in it: the stone back, + 254 and + 253 at 0, bit 650 and 244 cleared
++	// (by 244 too, kWorldValueAlsos). See kWorldStoneLocks.)
++	{4, 178, 985, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 249, 0, 0, 0}, {4, 178, 985, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 249, 0, 0, 0},
++	{4, 178, 985, kWorldVerbOpen, 0, kWorldCarriedNeed, 0, 0, kWorldClassValue + 249, 0, 0, 0}, {4, 178, 985, kWorldVerbClose, 0, kWorldCarriedNeed, 0, 0, kWorldClassValue + 249, 0, 0, 0},
++	{4, 178, 988, kWorldVerbOpen, 0, 0, 0, 0, kWorldBitsValue + 54, 0, 0, 0}, {4, 178, 988, kWorldVerbClose, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
++	{4, 178, 990, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 252, 0, 0, 0}, {4, 178, 990, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 252, 0, 0, 0},
++	{4, 178, 992, kWorldVerbUse, 934, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0}, {4, 178, 992, kWorldVerbUse, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
++	{4, 178, 992, kWorldVerbPush, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0}, {4, 178, 992, kWorldVerbPull, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
++	{4, 178, 992, kWorldVerbLook, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0}, {4, 178, 992, kWorldVerbPickUp, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
+ 	// (From 0400 the Lost Dialogue given in Barnett College where Costa's
+ 	// talk has it lie (bits 217 to 219, kWorldTalkChances): the urn (68,
+ 	// room 4) taken once its case (65) is open, its class 6 cleared
+@@ -6750,7 +6826,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{4, 67, 924, kWorldVerbUse, 1013, kWorldClassValue + 82, 0x7000 + 929}, // (from 0542 the desert dig's hatch: see kWorldValueReaders)
+ 	{4, 28, 297, kWorldVerbPush, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 297, kWorldVerbPull, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 297, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 295, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 296, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 863, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 51}, // (from 0551 the seance's: see kWorldValueReaders)
+ 	{4, 28, 294, kWorldVerbPickUp, 0, kWorldClassValue + 229, kWorldAtlantisSeance},
+-	{4, 29, 308, kWorldVerbPush, 0, kWorldAtlantisSession29, 238}}; // (from 0556 the knife trick by the path too: see kWorldValueReaders)
++	{4, 29, 308, kWorldVerbPush, 0, kWorldAtlantisSession29, 238}, // (from 0556 the knife trick by the path too: see kWorldValueReaders)
++	{4, 178, 992, kWorldVerbPickUp, 0, kWorldBitsValue + 55, 244}}; // (from 0563 the Sunstone taken back from room 72's pedestal, by the dial too: cleared)
+ #undef SCUMMVERSE_LOOM_CORPSE_TOO
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+@@ -6806,7 +6883,8 @@ struct WorldDoorVerb { short game, room; int door; short kind; };
+ // run leaves them there; the new engine goes there.
+ struct WorldValueAway { short game, room; int object; short kind, to; };
+ static const WorldValueAway kWorldValueAways[] = {{3, 77, 847, kWorldVerbUse, 185}, {3, 77, 847, kWorldVerbTurnOn, 185},
+-	{4, 73, 1006, kWorldVerbPush, 81}, {4, 73, 1006, kWorldVerbPull, 81}, {4, 73, 1006, kWorldVerbUse, 81}, {4, 73, 1006, kWorldVerbLook, 81}}; // (from 0531 the Sunstone in its pedestal, with the dig lit: the stone lock's screen, kWorldStoneLocks)
++	{4, 73, 1006, kWorldVerbPush, 81}, {4, 73, 1006, kWorldVerbPull, 81}, {4, 73, 1006, kWorldVerbUse, 81}, {4, 73, 1006, kWorldVerbLook, 81}, // (from 0531 the Sunstone in its pedestal, with the dig lit: the stone lock's screen, kWorldStoneLocks)
++	{4, 178, 992, kWorldVerbPush, 81}, {4, 178, 992, kWorldVerbPull, 81}, {4, 178, 992, kWorldVerbUse, 81}, {4, 178, 992, kWorldVerbLook, 81}}; // (from 0563 room 72's pedestal with the Sunstone in it, 988 shut: the stone lock's screen, kWorldStoneLocks)
+ inline const WorldValueAway *worldValueAway(int game, int room, int object, int kind, int to) {
+ 	for (const WorldValueAway &w : kWorldValueAways) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.to == to) return &w;
+ 	return nullptr;
+@@ -7588,6 +7666,11 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// servant in: kWorldCastWhiles). Before, it was always as with none
+ 	// chosen.)
+ 	{4, 64, 0x8000 + 210, 1, 1, 0, 0, 0, 238, 0, 0},
++	// (From 0563 room 72 as 178 (its local script 200, read with descumm,
++	// nothing copied) with 988 open, 990 neither out of it nor taken and the
++	// stone lock solved (kWorldValueBits' fifty-fifth row, + 54, at 8): 990
++	// shown, picture 0, touchable.)
++	{4, 178, kWorldBitsValue + 54, 8, 8, 0, 0, 0, 0, 0, 0},
+ 	// (From 0481 the cathedral freed, its local script 202 by bit 3510, Cob's
+ 	// scene seen: 639 and 640 touchable, 650 and 641 not. With bit 218.3 too
+ 	// its 202 makes 642 untouchable: no row of its own, as the answers of the
+@@ -14238,12 +14321,31 @@ inline bool worldReadingValue(int game, int var, int value) {
+ // stones) and the labyrinth's pedestal (room 72's 992) are rows to come.
+ // Before, the stone could not be put in, the screen was not exported and
+ // the dig's way down (997) never opened.
++// From 0563 its second row: room 72's pedestal 992, as 178 (its local
++// scripts 200, 209 and 210, 992's verbs; read with descumm, nothing
++// copied). 992 is both the pedestal and the stone in it (`stone` the
++// pedestal: its picture 4 while the Sunstone is in, kWorldKeptClasses' +
++// 254; its Push, Pull, Use and Look then load the screen, no light needed:
++// `lit` 0), and its arrival is the room's local 200 (`arrival`), which
++// opens no door (`door` 0): `opens`, a value kept (kWorldKeptClasses' +
++// 253, 992's class 6 cleared) the arrival with `opened` sets (local 209,
++// points, then the class), unless `unless` (+ 252, 990 taken: then as
++// without it), and without it clears (local 210, a line). The
++// export files its arrival on each path, opened and not, by `unless` too
++// (worldValueKey's second byte: opened, and `unless` times 2), leaving
++// `opens` as it plays; the new engine keeps what it leaves. Its screen is room 73's: the rows are told apart by
++// the room the screen is shown from (worldStoneLockFrom), and its grid is
++// filed once. Before, room 72 was no place, and from 0562 178's pedestal
++// had only its plain answers.
+ static const int kWorldStoneDials = 3, kWorldStonePieces = 4, kWorldStoneSpots = 8;
+ struct WorldStoneLock { short game, room; int pedestal, stone; short screen; int stones[kWorldStoneDials], bits[kWorldStoneDials], dials[kWorldStoneDials]; short starts[kWorldStoneDials];
+ 	int targets[kWorldStoneDials], opened; short firstSun, firstMoon; int costumes[2]; int world, hole, back; short holeState, backState, code, gridLeft, gridTop, cellW, cellH, gridWide;
+-	int lit; short left, draw, aim, seat, pointer, taps, check, arrival; int path, door; };
++	int lit; short left, draw, aim, seat, pointer, taps, check, arrival; int path, door;
++	int opens, unless; }; // (from 0563: see above; 0 none)
+ static const WorldStoneLock kWorldStoneLocks[] = {{4, 73, 1003, 1006, 81, {934, 935, 936}, {0x8000 + 650, 0x8000 + 651, 0x8000 + 652}, {244, 245, 246}, {2, 2, 1},
+-	{218, 219, 220}, 0x8000 + 653, 5, 9, {119, 123}, 1092, 1093, 1094, 1, 2, 35, 53, 21, 16, 10, 13, kWorldClassValue + 72, 224, 200, 201, 202, 204, 205, 207, 211, 238, 997}};
++	{218, 219, 220}, 0x8000 + 653, 5, 9, {119, 123}, 1092, 1093, 1094, 1, 2, 35, 53, 21, 16, 10, 13, kWorldClassValue + 72, 224, 200, 201, 202, 204, 205, 207, 211, 238, 997, 0, 0},
++	{4, 178, 992, 992, 81, {934, 935, 936}, {0x8000 + 650, 0x8000 + 651, 0x8000 + 652}, {244, 245, 246}, {2, 2, 1},
++	{218, 219, 220}, 0x8000 + 653, 5, 9, {119, 123}, 1092, 1093, 1094, 2, 2, 35, 53, 21, 16, 10, 13, 0, 224, 200, 201, 202, 204, 205, 207, 200, 238, 0, kWorldClassValue + 253, kWorldClassValue + 252}};
+ // (The sun's ring: its eight spots, as 202 puts the pieces.)
+ static const short kWorldStoneRing[kWorldStoneSpots][2] = {{161, 172}, {225, 151}, {247, 103}, {222, 57}, {158, 35}, {103, 51}, {68, 100}, {92, 150}};
+ inline const WorldStoneLock *worldStoneLock(int game, int room) {
+@@ -14254,6 +14356,12 @@ inline const WorldStoneLock *worldStoneScreen(int game, int screen) {
+ 	for (const WorldStoneLock &l : kWorldStoneLocks) if (l.game == game && l.screen == screen) return &l;
+ 	return nullptr;
+ }
++// (From 0563 the row of a screen shown from a room: room 81 from 73 or 178.
++// By its fields, never its address: each unit has its own copy.)
++static inline const WorldStoneLock *worldStoneLockFrom(int game, int screen, int room) {
++	for (const WorldStoneLock &l : kWorldStoneLocks) if (l.game == game && l.screen == screen && l.room == room) return &l;
++	return nullptr;
++}
+ // (A piece, 0 to 3, at a value, 1 to 8: its spot, its pose.)
+ inline void worldStoneSeat(int piece, int value, int &x, int &y, int &pose) {
+ 	const int spot = ((value - 1 + 2 * piece) % kWorldStoneSpots + kWorldStoneSpots) % kWorldStoneSpots;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 9994c0f1..57b394aa 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2611,6 +2611,15 @@ void ScummEngine::scummverseExportReading(int gameIndex) {
+ // what the opened one leaves of the room's things that the other does not
+ // (their pictures, touches, those given), each one's lines the other has
+ // not. A mismatch told: tools/export_worlds.py fails.
++// From 0563 a row that opens no door (`opens`, a value kept: room 72's 992
++// as 178, kWorldKeptClasses' + 253), its arrival the room's local script
++// (`arrival`, 178's 200): checked by that value, not a door; each path's
++// arrival played opened and not and, by `unless` (+ 252, 990 taken), at
++// 0 and 1, each with `opens` at 0 and again at 1 before it: what it leaves
++// of it filed (where both leave it so; none where each leaves it as it
++// was), under worldValueKey's second byte opened and `unless` times 2: 1
++// opened with `unless` at 0, else 0 (told where not). The
++// grid of a screen an earlier row has filed is checked, not filed again.
+ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 	for (const WorldStoneLock &l : kWorldStoneLocks) {
+ 		if (l.game != gameIndex || _game.version != 5 || shouldQuit()) continue;
+@@ -2633,6 +2642,15 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 			args[0] = a; args[1] = b;
+ 			runScript(script, false, false, args);
+ 		};
++		// (From 0563 a value kept, a class of kWorldKeptClasses as such.)
++		auto keptOf = [&](int var) {
++			const WorldKeptClass *c = worldKeptClass(gameIndex, var);
++			return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(var);
++		};
++		auto keptSet = [&](int var, int value) {
++			if (const WorldKeptClass *c = worldKeptClass(gameIndex, var)) putClass(c->object, worldKeptClassNumber(*c), worldKeptClassHas(*c, value));
++			else writeVar(var, value);
++		};
+ 		// (The screen, from the room, its bits as the lock's stones are in:
+ 		// the first only, or each of `others` (bit k the k-th) too.)
+ 		Common::String why;
+@@ -2737,7 +2755,14 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 		scummverseKeep(there);
+ 		// (The targets by the picks.)
+ 		Common::Array<ScummverseValuedAnswer> filed;
+-		for (int r = 0; r < rows; ++r) {
++		// (From 0563 filed by the first row of its screen only: room 81's by
++		// room 73's. By the rows' fields, not their addresses.)
++		bool gridFiled = false;
++		for (const WorldStoneLock &o : kWorldStoneLocks) {
++			if (o.game == l.game && o.room == l.room && o.pedestal == l.pedestal) break;
++			gridFiled = gridFiled || (o.game == l.game && o.screen == l.screen);
++		}
++		for (int r = 0; r < rows && !gridFiled; ++r) {
+ 			ScummverseValuedAnswer a;
+ 			a.room = l.screen; a.id = l.pointer; a.kind = kWorldVerbLook; a.with = r + 1;
+ 			for (int c = 0; c < l.gridWide; ++c) { a.others.push_back(l.screen); a.others.push_back(c + 1); a.others.push_back(grid[r * l.gridWide + c] - '0'); }
+@@ -2776,6 +2801,7 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 			Common::Array<ScummverseValuedLine> lines;
+ 			bool boxesOpen = true, boxesShut = true;
+ 			Common::String how; // (where it stopped, where not there)
++			int opens = -1; // (from 0563 `opens` as it leaves it; -1 none)
+ 		};
+ 		auto lineOf = [&]() {
+ 			Common::String line;
+@@ -2791,11 +2817,13 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 			while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
+ 			return line;
+ 		};
+-		auto checked = [&](int path, int dial, int target, int k) {
++		auto checked = [&](int path, int dial, int target, int k, int unless, int opensAt) {
+ 			Arrived r;
+ 			if (!setUp(0)) return r;
+ 			writeVar(l.path, path);
+ 			writeVar(l.dials[0], dial); writeVar(l.targets[0], target); writeVar(l.targets[1], 0); writeVar(l.targets[2], 0); writeVar(l.opened, 0);
++			if (l.opens) keptSet(l.opens, opensAt); // (from 0563)
++			if (l.unless) keptSet(l.unless, unless);
+ 			auto hear = [&]() {
+ 				if (!VAR(VAR_HAVE_MSG) || !_charsetBuffer[0]) return;
+ 				ScummverseValuedLine line;
+@@ -2836,6 +2864,7 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 				if (o <= 0 || o >= _numGlobalObjects) continue;
+ 				r.objects.push_back(o); r.states.push_back(getState(o)); r.untouched.push_back(getClass(o, kObjectClassUntouchable) ? 1 : 0); r.owners.push_back(getOwner(o));
+ 			}
++			if (r.there && l.opens) r.opens = keptOf(l.opens); // (from 0563)
+ 			for (const WorldDoorBox &b : kWorldDoorBoxes)
+ 				if (r.there && b.game == gameIndex && b.room == l.room && b.box < getNumBoxes()) {
+ 					const bool open = !(getBoxFlags(b.box) & (kBoxLocked | kBoxInvisible));
+@@ -2845,6 +2874,7 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 			return r;
+ 		};
+ 		auto doorOf = [&](const Arrived &r) {
++			if (l.opens) return r.opens; // (from 0563 a lock that opens no door: its value)
+ 			for (uint i = 0; i < r.objects.size(); ++i) if (r.objects[i] == l.door) return r.states[i] == 1 && !r.untouched[i] ? 1 : r.states[i] == 0 ? 0 : -1;
+ 			return -1;
+ 		};
+@@ -2855,7 +2885,7 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 				const int target = c == 1 ? v % kWorldStoneSpots + 1 : v, k = c == 2 ? 0 : 1;
+ 				const int dials[kWorldStoneDials] = {v, 0, 0}, targets[kWorldStoneDials] = {target, 0, 0};
+ 				const bool opens = k && worldStoneOpens(l.room, dials, targets);
+-				const Arrived r = checked(start, v, target, k);
++				const Arrived r = checked(start, v, target, k, 0, 0);
+ 				const int door = doorOf(r);
+ 				if (!r.there || door != (opens ? 1 : 0) || !(opens ? r.boxesOpen : r.boxesShut))
+ 					tell(Common::String::format("checked (%d) at %d for %d: arrived %d, door %d, boxes %s%s%s", k, v, target, r.there, door, r.boxesOpen ? "open" : r.boxesShut ? "shut" : "neither", r.how.empty() ? "" : ": ", r.how.c_str()));
+@@ -2863,8 +2893,45 @@ void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
+ 			}
+ 		// (Each path's arrival, opened and not.)
+ 		int arrivals = 0;
+-		for (int p = 1; p <= 3; ++p) {
+-			const Arrived both[2] = {checked(p, l.starts[0], l.starts[0] % kWorldStoneSpots + 1, 1), checked(p, l.starts[0], l.starts[0], 1)};
++		// (From 0563 a row that opens no door: by `unless` too, each with
++		// `opens` at 0 and again at 1 before it.)
++		for (int p = 1; p <= 3 && l.opens; ++p)
++			for (int u = 0; u <= (l.unless ? 1 : 0); ++u) {
++				const Arrived both[2] = {checked(p, l.starts[0], l.starts[0] % kWorldStoneSpots + 1, 1, u, 0), checked(p, l.starts[0], l.starts[0], 1, u, 0)};
++				const Arrived was[2] = {checked(p, l.starts[0], l.starts[0] % kWorldStoneSpots + 1, 1, u, 1), checked(p, l.starts[0], l.starts[0], 1, u, 1)};
++				if (!both[0].there || !both[1].there || !was[0].there || !was[1].there || both[0].objects != both[1].objects) {
++					tell(Common::String::format("path %d's arrival by %d at %d: arrived %d, %d, %d and %d", p, l.unless, u, both[0].there, both[1].there, was[0].there, was[1].there));
++					continue;
++				}
++				for (int o = 0; o < 2; ++o) {
++					// (Left so by both: so; at 0 from 0 and 1 from 1: as it was.)
++					const int leaves = both[o].opens == was[o].opens ? both[o].opens : !both[o].opens && was[o].opens == 1 ? -1 : -2;
++					const int want = o && !u ? 1 : 0; // (with `unless` at 1 as not opened, as local 200 plays it)
++					if (leaves != want) tell(Common::String::format("path %d's arrival %s by %d at %d: leaves %d at %d (from 0) and %d (from 1), not %s", p, o ? "opened" : "not opened", l.unless, u, l.opens, both[o].opens, was[o].opens, want < 0 ? "as it was" : want ? "1" : "0"));
++					const Arrived &r = both[o], &other = both[1 - o];
++					ScummverseValuedAnswer a;
++					a.room = l.room; a.id = l.arrival; a.kind = kWorldVerbWalk; a.with = l.screen; a.value = worldValueKey(p ^ worldKeptStart(gameIndex, l.path), o | u << 1);
++					if (leaves >= 0) { a.leaves.push_back(l.opens); a.leaves.push_back(leaves); }
++					for (uint i = 0; o && i < r.objects.size(); ++i) {
++						const int obj = r.objects[i];
++						if (r.owners[i] == ego && other.owners[i] != ego) { a.others.push_back(l.room); a.others.push_back(obj); a.others.push_back(ScummverseAnswer::kGiven); continue; }
++						const bool gone = other.owners[i] == OF_OWNER_ROOM && r.owners[i] != OF_OWNER_ROOM;
++						if (!gone && r.states[i] == other.states[i] && r.untouched[i] == other.untouched[i]) continue;
++						a.others.push_back(l.room); a.others.push_back(obj);
++						a.others.push_back((gone ? 0 : r.states[i]) | (gone || r.untouched[i] ? kScummverseMadeUntouchable : kScummverseMadeTouchable));
++					}
++					for (const ScummverseValuedLine &line : r.lines) {
++						bool common = false;
++						for (const ScummverseValuedLine &x : other.lines) common = common || (x.speaker == line.speaker && x.text == line.text);
++						if (!common) a.lines.push_back(line);
++					}
++					if (!a.lines.empty()) a.line = a.lines[0].text;
++					filed.push_back(a);
++					++arrivals;
++				}
++			}
++		for (int p = 1; p <= 3 && !l.opens; ++p) {
++			const Arrived both[2] = {checked(p, l.starts[0], l.starts[0] % kWorldStoneSpots + 1, 1, 0, 0), checked(p, l.starts[0], l.starts[0], 1, 0, 0)};
+ 			if (!both[0].there || !both[1].there || both[0].objects != both[1].objects || doorOf(both[1]) != 1 || doorOf(both[0]) != 0) {
+ 				tell(Common::String::format("path %d's arrival: arrived %d and %d, door %d and %d", p, both[0].there, both[1].there, doorOf(both[0]), doorOf(both[1])));
+ 				continue;
+@@ -12904,6 +12971,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// place's own then, `here`.)
+ 	Common::HashMap<int, int> instanced;
+ 	auto here = [&](int room) { return instanced.contains(room) ? instanced[room] : room; };
++	Common::HashMap<int, bool> pseudoTold; // (from 0563: see arriveOnce)
+ 	// (From 0296 a value its game keeps at a value as the place is arrived at
+ 	// (its entry reads it: kWorldValueReaders, kWorldValueArrivals), and a
+ 	// thing of it in its picture 1 then (a value reader's `need`); none (0) as
+@@ -13337,6 +13405,23 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// kWorldTurnLocks.)
+ 		for (int sv : {valueSet.var, valueSet.also})
+ 			if (sv && worldTurnLockOf(gameIndex, sv) && _currentRoom == logical) keptWrite(sv, sv == valueSet.var ? valueSet.value : valueSet.alsoValue);
++		// (From 0563 a v5 or v6 game's pseudo room (worldMapPseudo) arrived at:
++		// its own rows (kWorldPresetInstanceVars, kWorldPresetInstanceClassesOn)
++		// as its entry leaves them, as 0562 sets them first; told once a room
++		// where not (tools/export_worlds.py fails). Fate of Atlantis's 178 as
++		// from 179 (Var 224), 169's shelf (641's class 19).)
++		if (_currentRoom == logical && room >= 0x80 && _game.version >= 5 && _game.version < 7 && worldMapPseudo(gameIndex, room) && !pseudoTold.contains(room)) {
++			for (const auto &p : kWorldPresetInstanceVars)
++				if (p.game == gameIndex && p.room == room && readVar(p.var) != p.value && !pseudoTold.contains(room)) {
++					pseudoTold[room] = true;
++					warning("SCUMMVERSE world things: %s pseudo room %d arrived at with %d at %d, not %d (kWorldPresetInstanceVars)", kWorldGames[gameIndex].gameid, room, p.var, readVar(p.var), p.value);
++				}
++			for (const auto &p : kWorldPresetInstanceClassesOn)
++				if (p.game == gameIndex && p.room == room && !getClass(p.object, p.cls) && !pseudoTold.contains(room)) {
++					pseudoTold[room] = true;
++					warning("SCUMMVERSE world things: %s pseudo room %d arrived at with %d without class %d (kWorldPresetInstanceVars)", kWorldGames[gameIndex].gameid, room, p.object, p.cls);
++				}
++		}
+ 		return _currentRoom == logical;
+ 	};
+ 	// (From 0285 where the place's own scripts take the one played standing
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index d9400092..be5a0352 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -10980,9 +10980,10 @@ bool SandboxEngine::goThere() {
+ 	_going = Going();
+ 	if (g.game < 0 || g.game != _game || g.from != _room || !g.room || _player < 0) return false;
+ 	// (From 0531 a stone lock's screen from its room, kWorldStoneLocks: shown
+-	// there, its sun's pieces at the dial kept.)
+-	if (const WorldStoneLock *l = worldStoneScreen(g.game, g.room))
+-		if (l->room == g.from && _closeUps.contains(g.game * 1024 + g.room)) return stoneShow(*l);
++	// there, its sun's pieces at the dial kept. From 0563 the row of that
++	// room, worldStoneLockFrom: room 81 from 73 or 178.)
++	if (const WorldStoneLock *l = worldStoneLockFrom(g.game, g.room, g.from))
++		if (_closeUps.contains(g.game * 1024 + g.room)) return stoneShow(*l);
+ 	if (!installed(g.game, g.room)) {
+ 		if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way isn't installed yet."));
+ 		return false;
+@@ -26709,7 +26710,9 @@ SandboxEngine::AtlantisSeance SandboxEngine::atlantisSeancePlayed() {
+ // ---- A lock of stone dials (from 0531; kWorldStoneLocks) ----
+ 
+ const WorldStoneLock *SandboxEngine::stoneHere() const {
+-	const WorldStoneLock *l = _game >= 0 && _closeUp.index == kScreenShown ? worldStoneScreen(_closeUp.game, _closeUp.screen) : nullptr;
++	// (From 0563 the row of the room it was shown from: room 81 is room 73's
++	// and 178's.)
++	const WorldStoneLock *l = _game >= 0 && _closeUp.index == kScreenShown ? worldStoneLockFrom(_closeUp.game, _closeUp.screen, _closeUp.room) : nullptr;
+ 	return l && _stoneScreen == _closeUp.game * 1024 + _closeUp.screen && (int)_stoneActors.size() == kWorldStonePieces ? l : nullptr;
+ }
+ 
+@@ -26794,6 +26797,9 @@ void SandboxEngine::stoneTurn(const WorldStoneLock &l) {
+ // screen by the path kept and opened or not, as filed (its things' pictures
+ // and touches, those given, its lines); `opened` not kept, as the arrival
+ // clears it.)
++// (From 0563 a lock that opens no door (`opens`): its arrival by `unless`
++// kept too, and the values kept it leaves (room 72's 992 as 178: the lock
++// solved, kWorldKeptClasses' + 253).)
+ void SandboxEngine::stoneLeave(const WorldStoneLock &l, bool check) {
+ 	bool opened = false;
+ 	if (check) {
+@@ -26823,9 +26829,12 @@ void SandboxEngine::stoneLeave(const WorldStoneLock &l, bool check) {
+ 		return;
+ 	}
+ 	_closeUp = CloseUp();
+-	const int key[2] = {0, worldValueKey(keptValue(l.game, l.path), opened ? 1 : 0)};
++	const int key[2] = {0, worldValueKey(keptValue(l.game, l.path), (opened ? 1 : 0) | (l.unless && keptValue(l.game, l.unless) ? 2 : 0))};
+ 	int after, flags, others[4 * 64], count, lines;
+ 	if (PanelBridge::thingAnswer(l.game, l.room, l.arrival, kWorldVerbWalk, 0, l.screen, after, flags, others, count, 64, lines, key)) {
++		int leaves[2 * PanelBridge::kMostLeaves];
++		const int left = PanelBridge::valueLeaves(l.game, l.room, l.arrival, kWorldVerbWalk, 0, l.screen, key[0], key[1], leaves, PanelBridge::kMostLeaves);
++		for (int k = 0; k < left; ++k) if (worldKeptValue(l.game, leaves[2 * k])) _kept[l.game * 65536 + leaves[2 * k]] = leaves[2 * k + 1];
+ 		sayAnswer(l.game, l.room, l.arrival, kWorldVerbWalk, 0, l.screen, lines, key);
+ 		for (int k = 0; k < count; ++k) {
+ 			const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
+@@ -27314,6 +27323,192 @@ SandboxEngine::AtlantisStoneLock SandboxEngine::atlantisStoneLockPlayed() {
+ 	return c;
+ }
+ 
++// From 0563 the "verbs" check's (see verbsTest): Fate of Atlantis's room
++// 72 as 178 (kWorldKeptClasses' + 249 to + 254, kWorldValueBits' + 54 and
++// + 55, the second row of kWorldStoneLocks), on the wits path (238 kept
++// 1), as a player plays it. 985 opened there: unfolded (+ 249), taken
++// with it (as its game's script 10 takes it); closed carried: folded;
++// opened carried: unfolded. 988 closed: shut
++// (+ 250), 992 empty (picture 3, touchable); 992 used with the Sunstone
++// (934): the stone in it (+ 254, bit 650 and the sun's dial at 2 kept,
++// picture 4), the Sunstone used up; 988 opened: 990 not shown (the lock
++// not solved); closed again. 992 pushed: the screen (room 81) shown from
++// 178, its row; the middle tapped at 2 (the target 1): back in 178, not
++// solved; a piece tapped (the dial at 1), the middle tapped: back in 178,
++// solved (+ 253). 988 opened: 990 shown (picture 0, touchable); picked up:
++// carried, + 251 and + 252. Through a save and a load all six kept. 988
++// closed and opened again: 990 not there. 992 picked up: the Sunstone
++// carried again, + 254 and + 253, bit 650 and the dial cleared.
++SandboxEngine::AtlantisRoom72 SandboxEngine::atlantisRoom72Played() {
++	AtlantisRoom72 c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_closeUp.index >= 0) { closeUpBack(); _closeUp = CloseUp(); }
++		_stoneActors.clear(); _stoneScreen = -1;
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's room 72: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto use = [&](int kind, int id, int with) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		if (with) {
++			Pair p;
++			p.kind = kind; p.item = carriedAt(with);
++			if (p.item < 0) return false;
++			_holding = p;
++		}
++		useOn(kind, -1, o);
++		settle();
++		step(1);
++		return true;
++	};
++	// (One carried: the verb on it as the panel's items take it.)
++	auto useCarried = [&](int kind, int id) {
++		const int n = carriedAt(id);
++		if (n < 0) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear();
++		useItem(n, kind);
++		settle();
++		step(1);
++		return true;
++	};
++	const int room = 178, path = 238, wits = 1;
++	const int folding = 985, door = 988, hidden = 990, pedestal = 992;
++	const int unfolded = kWorldClassValue + 249, shut = kWorldClassValue + 250, out = kWorldClassValue + 251, taken = kWorldClassValue + 252, solved = kWorldClassValue + 253, stoneIn = kWorldClassValue + 254;
++	const WorldStoneLock *l = g >= 0 ? worldStoneLockFrom(g, 81, room) : nullptr;
++	const WorldReading *rd = g >= 0 ? worldReadingOf(g, 937) : nullptr;
++	// (The lock by its fields, not its row's address: each unit that reads
++	// the catalog has its own copy of its tables.)
++	auto shown = [&]() { const WorldStoneLock *in = stoneHere(); return l && in && in->game == l->game && in->room == l->room && in->pedestal == l->pedestal && in->screen == l->screen; };
++	auto tapPiece = [&]() {
++		for (int y = 0; y < StageBridge::sceneHeight(); y += 2)
++			for (int x = 0; x < StageBridge::sceneWidth(); x += 2) {
++				int sx, sy;
++				StageBridge::toScreen(x, y, sx, sy);
++				for (int n : _stoneActors) if (StageBridge::drawnAt(n, sx, sy)) { screenTap(sx, sy); settle(); return true; }
++			}
++		return false;
++	};
++	auto tapMiddle = [&]() {
++		const int back = thingIn(l->back);
++		for (int y = 0; y < StageBridge::sceneHeight(); y += 2)
++			for (int x = 0; x < StageBridge::sceneWidth(); x += 2) {
++				if (stoneRegion(*l, x, y) != '4') continue;
++				int oid, ox, oy, ow, oh, wx, wy, state;
++				if (back >= 0 && StageBridge::object(back, oid, ox, oy, ow, oh, wx, wy, state) && x >= ox && x < ox + ow && y >= oy && y < oy + oh) continue;
++				int sx, sy;
++				StageBridge::toScreen(x, y, sx, sy);
++				bool piece = false;
++				for (int n : _stoneActors) piece = piece || StageBridge::drawnAt(n, sx, sy);
++				if (piece) continue;
++				screenTap(sx, sy);
++				settle();
++				return true;
++			}
++		return false;
++	};
++	auto hiddenShown = [&]() { return there(hidden) && pictureOf(room, hidden) == 0 && touchOf(g, room, hidden) == kTouchedTouchable; };
++	const bool playable = l && rd && installed(g, room) && _closeUps.contains(g * 1024 + l->screen) && l->opens == solved && l->unless == taken &&
++		PanelBridge::valueAnswered(g, room, l->arrival, kWorldVerbWalk, 0, l->screen, 0, worldValueKey(wits, 1));
++	if (playable) {
++		what = "985 opened there (taken with it), closed and opened carried (room 178)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + path] = wits;
++		bool ok = check(enter(g, room, 0, problem) && there(folding) && there(door) && pictureOf(room, door) == 1, "178 not entered, or 985 or 988 (open) not there");
++		ok = ok && check(use(kWorldVerbOpen, folding, 0) && keptValue(g, unfolded) == 1 && carriedAt(folding) >= 0, "opened: not unfolded, or not taken");
++		ok = ok && check(useCarried(kWorldVerbClose, folding) && keptValue(g, unfolded) == 0, "closed carried: not folded");
++		ok = ok && check(useCarried(kWorldVerbOpen, folding) && keptValue(g, unfolded) == 1, "opened carried: not unfolded");
++		if (ok) ++c.played;
++	}
++	bool placed = false;
++	if (playable) {
++		what = "988 closed, 992 used with the Sunstone, 988 opened: 990 not shown, closed again (room 178)";
++		++c.cases;
++		bool ok = check((_room == room || enter(g, room, 0, problem)) && carry(g, 68, l->stones[0], "", 0, false) && carriedAt(l->stones[0]) >= 0, "the Sunstone not carried");
++		ok = ok && check(use(kWorldVerbClose, door, 0) && keptValue(g, shut) == 1 && pictureOf(room, door) == 0 && there(pedestal) && pictureOf(room, pedestal) == 3, "closed: 988 not shut, or 992 not empty");
++		ok = ok && check(use(kWorldVerbUse, pedestal, l->stones[0]) && keptValue(g, stoneIn) == 1 && keptValue(g, l->bits[0]) == 1 && keptValue(g, l->dials[0]) == l->starts[0] && carriedAt(l->stones[0]) < 0 && pictureOf(room, pedestal) == 4,
++			"used: the stone not in 992, bit 650 or the dial not kept, the Sunstone still carried, or 992 not at picture 4");
++		placed = ok;
++		ok = ok && check(use(kWorldVerbOpen, door, 0) && keptValue(g, shut) == 0 && pictureOf(room, door) == 1 && !hiddenShown(), "opened unsolved: 988 not open, or 990 shown");
++		ok = ok && check(use(kWorldVerbClose, door, 0) && keptValue(g, shut) == 1 && pictureOf(room, pedestal) == 4, "closed again: 992 not the Sunstone");
++		if (ok) ++c.played;
++	}
++	if (playable && placed) {
++		what = "992 pushed: room 81 from 178; the middle at 2, then a piece and the middle at 1: solved (rooms 178 and 81)";
++		++c.cases;
++		// (Picks that draw no other target: 241 at 3, the sun's target 1.)
++		const int picks[kWorldReadingPicks] = {worldReadingValueAt(0, 0), 1, 3, 1, 1};
++		for (int k = 0; k < kWorldReadingPicks; ++k) _kept[g * 65536 + rd->vars[k]] = picks[k];
++		bool ok = check(use(kWorldVerbPush, pedestal, 0) && shown() && _stoneActors.size() == (uint)kWorldStonePieces, "992 pushed: the screen not shown from 178, or not its pieces");
++		if (ok) ++c.shown;
++		ok = ok && check(keptValue(g, l->dials[0]) == 2 && tapMiddle() && !shown() && _room == room && !keptValue(g, solved) && !keptValue(g, l->opened), "the middle tapped at 2: not back in 178, or solved");
++		ok = ok && check(use(kWorldVerbLook, pedestal, 0) && shown() && keptValue(g, l->dials[0]) == 2, "looked at again: not shown, or the dial not kept");
++		ok = ok && check(tapPiece() && shown() && keptValue(g, l->dials[0]) == 1, "a piece tapped: the dial not at 1");
++		ok = ok && check(tapMiddle() && !shown() && _room == room && keptValue(g, solved) == 1 && !keptValue(g, l->opened), "the middle tapped at 1: not back in 178, or not solved");
++		if (ok) { ++c.solved; ++c.played; }
++	}
++	if (playable && keptValue(g, solved) == 1) {
++		what = "988 opened solved: 990 shown, picked up; through a save and a load (room 178)";
++		++c.cases;
++		bool ok = check(use(kWorldVerbOpen, door, 0) && keptValue(g, shut) == 0 && hiddenShown(), "opened solved: 990 not shown");
++		ok = ok && check(use(kWorldVerbPickUp, hidden, 0) && carriedAt(hidden) >= 0 && keptValue(g, taken) == 1 && keptValue(g, out) == 1 && !there(hidden), "picked up: 990 not carried, or + 251 or + 252 not kept");
++		if (ok) ++c.taken;
++		ok = ok && check(saved() && enter(g, room, 0, problem) && keptValue(g, unfolded) == 1 && keptValue(g, shut) == 0 && keptValue(g, out) == 1 && keptValue(g, taken) == 1 && keptValue(g, solved) == 1 && keptValue(g, stoneIn) == 1 &&
++			carriedAt(hidden) >= 0 && carriedAt(folding) >= 0 && !there(hidden), "through a save and a load: a value or a thing carried not kept");
++		if (ok) { ++c.kept; ++c.played; }
++	}
++	if (playable && keptValue(g, taken) == 1) {
++		what = "988 closed and opened again: 990 not there; 992 picked up: the Sunstone back (room 178)";
++		++c.cases;
++		bool ok = check(use(kWorldVerbClose, door, 0) && keptValue(g, shut) == 1 && pictureOf(room, pedestal) == 4, "closed: 988 not shut, or 992 not the Sunstone");
++		ok = ok && check(use(kWorldVerbOpen, door, 0) && keptValue(g, shut) == 0 && !there(hidden), "opened again: 990 there");
++		ok = ok && check(use(kWorldVerbClose, door, 0) && use(kWorldVerbPickUp, pedestal, 0) && carriedAt(l->stones[0]) >= 0 && !keptValue(g, stoneIn) && !keptValue(g, solved) && !keptValue(g, l->bits[0]) && !keptValue(g, l->dials[0]) && pictureOf(room, pedestal) == 3,
++			"992 picked up: the Sunstone not carried, the stone, the lock, bit 650 or the dial still kept, or 992 not empty");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
++
+ SandboxEngine::AtlantisDigWits SandboxEngine::atlantisDigWitsPlayed() {
+ 	AtlantisDigWits c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -41998,6 +42193,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's template places: %d of %d played as a player plays them (the labyrinth's and the catacombs' cells and room 72's 178 to 181 places of their own: 149 to 169, 141 to 52 and back, 179 to 178 and back, 59 to 180, 33 to 181; saves in the old 72 and 50 loaded at 178 and 161), %d doors, %d moved, %d kept through saves and loads; %d failed",
+ 		templates.played, templates.cases, templates.doors, templates.moved, templates.kept, templates.failed);
+ 	failed += templates.failed;
++	// (From 0563) Its room 72 as 178: see atlantisRoom72Played.
++	const AtlantisRoom72 room72 = atlantisRoom72Played();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's room 72: %d of %d played as a player plays them (178 on the wits path: 985 unfolded there, taken with it, folded and unfolded carried; 988 shut, the Sunstone in 992, 988 opened without 990 shown; the stone lock solved from 992, back in 178; 988 opened, 990 shown and taken; shut and opened again, 990 not shown; the Sunstone taken back), %d shown, %d solved, %d taken, %d kept through saves and loads; %d failed",
++		room72.played, room72.cases, room72.shown, room72.solved, room72.taken, room72.kept, room72.failed);
++	failed += room72.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 2a1556dd..66132cf5 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1394,6 +1394,8 @@ private:
+ 	AtlantisReading atlantisReadingPlayed();
+ 	struct AtlantisStoneLock { int cases = 0, played = 0, shown = 0, opened = 0, kept = 0, failed = 0; }; // (from 0531)
+ 	AtlantisStoneLock atlantisStoneLockPlayed();
++	struct AtlantisRoom72 { int cases = 0, played = 0, shown = 0, solved = 0, taken = 0, kept = 0, failed = 0; }; // (from 0563)
++	AtlantisRoom72 atlantisRoom72Played();
+ 	struct AtlantisMonteCarlo { int cases = 0, played = 0, gave = 0, asked = 0, setUp = 0, kept = 0, failed = 0; }; // (from 0550)
+ 	AtlantisMonteCarlo atlantisMonteCarloPlayed();
+ 	struct AtlantisSeance { int cases = 0, played = 0, quiz = 0, seance = 0, ghost = 0, lost = 0, near = 0, kept = 0, failed = 0; }; // (from 0551)

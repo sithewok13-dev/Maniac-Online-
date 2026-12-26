@@ -1,0 +1,265 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 5aa4aa67..e9c98e30 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1257,10 +1257,14 @@ static const int kWorldExportVersion = 25;
+ // From 0614 Day of the Tentacle's (the zoo, room 51: 577 given to the guard,
+ // bit 17; the cat used there, bit 19; its arrivals by bits 19, 17 and 16):
+ // "tentacle-v71" (provisional: the stacker renumbers).
++// From 0648 (provisional number) Zak's again (Kathmandu's crystal, 59, in
++// room 17: the guard's way past (359's state bit 4, kWorldThingStates) and
++// 59's Pick up reading it, global script 124 begun for it,
++// kWorldValueStarts): "zak-v51".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+-		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 25 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644, 23 from 0645, 24 from 0646, 25 from 0647)
++		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 26 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644, 23 from 0645, 24 from 0646, 25 from 0647, 26 from 0648)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+@@ -4786,6 +4790,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{11, 147, {1, 0, 0, 0}}, // (from 0447 Seattle's squirrel fed: see kWorldValueReaders)
+ 	{11, 0x8000 + 1456, {1, 0, 0, 0}}, {11, 193, {1, 2, 0, 0}}, {11, 194, {1, 2, 0, 0}}, // (from 0460 the crystals' map seen and drawn: see kWorldValueReaders)
+ 	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
++	{11, kWorldThingCharged + 359, {1, 0, 0, 0}}, // (from 0648 Kathmandu's way past the guard taken: see kWorldValueStarts)
+ 	{11, kWorldThingCharged + 169, {1, 0, 0, 0}}, // (from 0640 the mail box locked, Annie joined: kWorldSwitchGates)
+ 	{11, kWorldThingOwned + 44, {1, 0, 0, 0}}, // (from 0643 the golf club the shaman's, global script 70: see kWorldThingOwners)
+ 	{11, 0x7000 + 647, {1, 0, 0, 0}}, {11, 0x7000 + 653, {1, 0, 0, 0}}, // (from 0646 Stonehenge's altar's crystal's place (647) and both shards (653), which the scroll read reads)
+@@ -7465,6 +7470,14 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// nothing changed. By anyone else, or elsewhere, a line (its plain
+ 	// answer; read with descumm, nothing copied).)
+ 	{11, 134, 79, kWorldVerbRead, 0, kWorldCarriedNeed, 0, 0, 0x7000 + 647, 0, 1 << 2, 0},
++	// (From 0648 Kathmandu (room 17; read with descumm, nothing copied).
++	// 49 used with 359, reading its state bit 4 (kWorldThingCharged + 359,
++	// kWorldThingStates): 0, its code sets it, 360's code and global script
++	// 114, the guard drawn off; 1, a line. 59 picked up reading it: at 1, as
++	// global script 124 keeps the guard off (kWorldValueStarts), 358's code,
++	// 59 carried; at 0 the guard's chase (global script 112).)
++	{11, 17, 359, kWorldVerbUse, 49, 0, 0, 0, kWorldThingCharged + 359, 0, 0, 0},
++	{11, 17, 59, kWorldVerbPickUp, 0, 0, 0, 0, kWorldThingCharged + 359, 0, 0, 0},
+ 	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
+ 	// its things' code and global script 35, read with descumm, nothing
+ 	// copied), by 153 (kept): its fireplace (273) used with one of the room's
+@@ -7856,6 +7869,25 @@ struct WorldHeldStart { short game, room; int object; short kind, script; };
+ // From 0571 one with a second thing too (any): the Last Crusade's kitchen's
+ // 401 used with a stamped pass, global 47 (kWorldTimed's, 1200 ticks).
+ static const WorldHeldStart kWorldHeldStarts[] = {{11, 129, 55, kWorldVerbPickUp, 147}, {5, 23, 161, kWorldVerbUse, 205}, {5, 23, 159, kWorldVerbUse, 205}, {3, 26, 401, kWorldVerbUse, 47}}; // (from 0571)
++// From 0648 (provisional number) a value kept whose game keeps a global
++// script running while it holds (`script`), which the scripts a row of
++// kWorldValueReaders reading it plays test (isScriptRunning): begun by the
++// export before that row is played at `value` (in its place), and kept at
++// its waits as kWorldHeldStarts' are in every row reading it (the row that
++// sets the value starts it too). At any other value, the play cut
++// where its `caught` script begins (the one played caught, after `chase`):
++// both stopped, every owner put back as it was before the play, its
++// cut-scene let go, the lines said until then filed and nothing else (no
++// catch is played here). Zak's Kathmandu (room 17, read with descumm,
++// nothing copied): 59 picked up runs 358's code, which starts the guard's
++// chase (global script 112, the catch 113) unless global script 124 runs,
++// the guard drawn off by 49 used with 359 (its state bit 4).
++struct WorldValueStart { short game, room; int var; short value, script, chase, caught; };
++static const WorldValueStart kWorldValueStarts[] = {{11, 17, kWorldThingCharged + 359, 1, 124, 112, 113}};
++static inline const WorldValueStart *worldValueStart(int game, int room, int var) {
++	for (const WorldValueStart &w : kWorldValueStarts) if (w.game == game && w.room == room && w.var == var && var) return &w;
++	return nullptr;
++}
+ inline int worldHeldStart(int game, int room, int object, int kind) {
+ 	for (const WorldHeldStart &h : kWorldHeldStarts) if (h.game == game && h.room == room && h.object == object && h.kind == kind) return h.script;
+ 	return 0;
+@@ -9133,7 +9165,7 @@ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
+ // the shaman (global script 45 sets it), which its trips need (global
+ // script 60, kWorldTripThings). Read with descumm, nothing copied.
+ struct WorldThingState { short game; int object; };
+-static const WorldThingState kWorldThingStates[] = {{11, 81}, {11, 169}, {11, 162}}; // (from 0640 the Society's mail box locked once Annie joins: kWorldSwitchGates; from 0641 its door locked till then)
++static const WorldThingState kWorldThingStates[] = {{11, 81}, {11, 169}, {11, 162}, {11, 359}}; // (from 0640 the Society's mail box locked once Annie joins: kWorldSwitchGates; from 0641 its door locked till then)
+ inline const WorldThingState *worldThingState(int game, int var) {
+ 	for (const WorldThingState &t : kWorldThingStates) if (t.game == game && var == kWorldThingCharged + t.object) return &t;
+ 	return nullptr;
+@@ -10135,7 +10167,8 @@ struct WorldAwayAnswer { short game, room; int object; short kind; int with; sho
+ static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive, 940, 44}, {0, 37, 486, kWorldVerbOpen, 0, 50}, {0, 37, 486, kWorldVerbPickUp, 0, 0},
+ 	{3, 19, 278, kWorldVerbWalk, 0, 180}, // (from 0338)
+ 	{3, 179, 68, kWorldVerbOpen, 0, 75}, {3, 180, 68, kWorldVerbOpen, 0, 75}, {3, 181, 68, kWorldVerbOpen, 0, 75}, {3, 182, 68, kWorldVerbOpen, 0, 75}, {3, 183, 68, kWorldVerbOpen, 0, 75}, // (from 0340 the diary's page)
+-	{3, 58, 718, kWorldVerbLook, 0, 78}}; // (from 0340 the knight's shield)
++	{3, 58, 718, kWorldVerbLook, 0, 78}, // (from 0340 the knight's shield)
++	{11, 17, 359, kWorldVerbUse, 49, 18}}; // (from 0648 Kathmandu's guard drawn off, 49 used with 359: through room 18 and back, global script 114's cut-scene loading room 17 again)
+ inline const WorldAwayAnswer *worldAwayAnswer(int game, int room, int object, int kind, int with) {
+ 	for (const WorldAwayAnswer &w : kWorldAwayAnswers) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.with == with) return &w;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 4f415d8f..f48b8510 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -20251,6 +20251,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					const WorldValueClock *clockAfter = worldValueClockAfter(gameIndex, v.room, v.object, v.with);
+ 					const int clockWhere = clockAfter && worldValueClockLocal(*clockAfter) ? WIO_LOCAL : WIO_GLOBAL;
+ 					const bool clockWas = clockAfter && worldValueClockLocal(*clockAfter) && keptRead(clockAfter->var);
++					// (From 0648 a script its value holds running, kWorldValueStarts:
++					// kept at its waits in any row reading it (the one that sets it
++					// starts it too), at its `value` begun before the play; at any
++					// other the play cut where its catch begins.)
++					const WorldValueStart *valueStart = old ? worldValueStart(gameIndex, v.room, v.reads) : nullptr;
++					const bool valueStarted = valueStart && x == valueStart->value;
+ 					auto held = [&](uint slot) {
+ 						const WorldValueClock *clockHere = worldValueClockIn(gameIndex, _currentRoom);
+ 						if (heldStart && (vm.slot[slot].where == WIO_GLOBAL || vm.slot[slot].where == WIO_LOCAL) && vm.slot[slot].number == heldStart) return true; // (from 0516 a room's local script too: its numbers are past the global scripts')
+@@ -20260,6 +20266,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// counts it; let go, an answer's frames would pass all its waits and
+ 		// board.)
+ 		if (const WorldCockpit *ck = worldCockpit(gameIndex, _currentRoom)) if (vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == ck->clock) return true;
++						if (valueStart && vm.slot[slot].where == WIO_GLOBAL && vm.slot[slot].number == valueStart->script) return true; // (from 0648, begun by it or by the row that sets it)
+ 						return session && session->clock && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == session->clock && _currentRoom == session->room;
+ 					};
+ 					Common::Array<int> varsWere;
+@@ -20295,6 +20302,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					bool padPress = !controls && pad && pad->screen == v.room && v.object == pad->gate && v.kind == kWorldVerbHand && !v.with && v.reads == pad->outcome && _currentRoom == v.room;
+ 					int padCodes[2][kWorldDialPadMost];
+ 					bool padOpen = false; // (its gate as it is pressed: else nothing compared, nothing done)
++					if (valueStarted && !isScriptRunning(valueStart->script)) runScript(valueStart->script, false, false, nullptr); // (from 0648)
++					const int userStateWas = _userState, userPutWas = _userPut, cursorStateWas = _cursor.state, cursorWas = VAR_CURSORSTATE != 0xFF ? (int)VAR(VAR_CURSORSTATE) : 0; // (from 0648: see cutCaught)
++					bool cutCaught = false;
++					const Common::Array<byte> statesWere = valueStart && !valueStarted && _objectStateTable ? Common::Array<byte>(_objectStateTable, _numGlobalObjects) : Common::Array<byte>(); // (from 0648: see cutCaught)
+ 					if (controls) { if (v.kind >= kWorldVerbDraft) spin(v.kind - kWorldVerbDraft); else click(cx, cy); }
+ 					else if (heldThing && v.with) { // (from 0327)
+ 						if (heldThing->held > 0 && heldThing->held < _numVariables) scummverseVar(heldThing->held) = v.with;
+@@ -20444,6 +20455,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 						_talkDelay = 0; _drawObjectQueNr = 0;
+ 						runAllScripts();
++						if (valueStart && !valueStarted && valueStart->caught && isScriptRunning(valueStart->caught)) { cutCaught = true; break; } // (from 0648)
+ 						if (sentenceAfter) checkAndRunSentenceScript(); // (from 0457: kWorldSentenceAfters)
+ 						for (uint sl = 0; sceneAgain && sl < NUM_SCRIPT_SLOT; ++sl) // (from 0484: see sceneAgain)
+ 							if (vm.slot[sl].number == sceneAgain->waits && vm.slot[sl].where == WIO_LOCAL && vm.slot[sl].status == ssRunning) { vm.slot[sl].status |= 0x80; ++vm.slot[sl].freezeCount; }
+@@ -20487,6 +20499,22 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							padPress = false;
+ 						} else ++padPressed;
+ 					}
++					// (From 0648 caught, kWorldValueStarts: cut there, its chase and its
++					// catch stopped, every owner and state put back as before the play,
++					// its cut-scene let go as its end lets it go; its lines kept.)
++					if (cutCaught) {
++						stopScript(valueStart->caught);
++						if (valueStart->chase) stopScript(valueStart->chase);
++						for (int o = 0; o < _numGlobalObjects && o < (int)owned.size(); ++o) _objectOwnerTable[o] = owned[o];
++						for (int o = 0; o < _numGlobalObjects && o < (int)statesWere.size(); ++o) if (_objectStateTable[o] != statesWere[o]) putState(o, statesWere[o]); // (its states too, as each was)
++						set.clear();
++						VAR(VAR_EGO) = ego;
++						vm.cutSceneStackPointer = 0; vm.cutSceneScript[0] = 0; vm.cutScenePtr[0] = 0;
++						if (VAR_OVERRIDE != 0xFF) VAR(VAR_OVERRIDE) = 0;
++						if (VAR_CURSORSTATE != 0xFF) VAR(VAR_CURSORSTATE) = cursorWas;
++						_userState = userStateWas; _userPut = userPutWas; _cursor.state = cursorStateWas;
++						debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d from %d at %d: caught (script %d), cut there, its owners put back (kWorldValueStarts)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, from, x, valueStart->caught);
++					}
+ 					if (waited && waitedFrames) {
+ 						if (waitedEarly || waitedFrames < 3 || isScriptRunning(waited->script))
+ 							warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d: script %d not waiting on %d until %d, as named (kWorldWaitedOns)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, waited->script, waited->clock, waited->ticks);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index a8694d56..89091dac 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -44406,7 +44406,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+ 	int zakPairsWhy[6] = {0, 0, 0, 0, 0, 0}; // (from 0644: by who is played; nothing carryable to use it with; already carried; no answer filed; not shown here; not carried)
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0, zakJoins = 0, zakJoinsAll = 0, zakHenge = 0, zakHengeAll = 0, zakShaman = 0, zakShamanAll = 0, zakOthers = 0, zakOthersAll = 0, zakAltar = 0, zakAltarAll = 0, zakScroll = 0, zakScrollAll = 0, zakBum = 0, zakBumAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0, zakJoins = 0, zakJoinsAll = 0, zakHenge = 0, zakHengeAll = 0, zakShaman = 0, zakShamanAll = 0, zakOthers = 0, zakOthersAll = 0, zakAltar = 0, zakAltarAll = 0, zakScroll = 0, zakScrollAll = 0, zakBum = 0, zakBumAll = 0, zakGuard = 0, zakGuardAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -45701,6 +45701,73 @@ Common::Error SandboxEngine::verbsTest() {
+ 				_playerKey = keyWas;
+ 				forget(); bumForget();
+ 			}
++			// (From 0648 Kathmandu's crystal (room 17, 59; kWorldValueStarts,
++			// kWorldThingStates, kWorldAwayAnswers): as Zak with 49, 59 picked up
++			// with the guard not drawn off: his lines, 59 not carried, still
++			// there; 49 used with 359: 359's state bit 4 kept (the way past); 59
++			// picked up then: carried, 357 and 358 hidden; 49 used again: a
++			// line, still kept; 59 and the way past kept through a save and a
++			// load. Wherever Zak's export is of this version.)
++			if (exported && installed(zak, 17)) {
++				++zakGuardAll;
++				ok = true; missed.clear();
++				const int keyWas = _playerKey;
++				int zakKey = -1;
++				for (const WorldSwitch &w : kWorldSwitches) if (w.game == zak && w.actor == 1) zakKey = worldAppearanceKey(zak, w.costume);
++				const int pastKey = zak * 65536 + kWorldThingCharged + 359;
++				auto guardForget = [&]() {
++					_kept.erase(pastKey);
++					for (int id : {59, 350, 353, 354, 355, 357, 358, 359, 360, 361, 362}) { _pictures.erase(thingKey(zak, 17, id)); _touched.erase(thingKey(zak, 17, id)); }
++					_pictures.erase(thingKey(zak, 18, 363)); _touched.erase(thingKey(zak, 18, 363));
++					for (int k = 0; k < 16; ++k) _kept.erase(zak * 65536 + kWorldPlayerAt + k);
++					for (int k = 0; k < 0x400; ++k) _kept.erase(zak * 65536 + kWorldPlayerHeld + k);
++				};
++				forget(); guardForget();
++				auto carriedAt = [&](int id) { for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].id == id) return (int)c; return -1; };
++				bool said = false;
++				auto after = [&]() {
++					settled();
++					said = !_speech.empty();
++					for (int t = 0; t < 30000 && (_door >= 0 || _action || StageBridge::moving(_player) || !_speech.empty()); ++t) step(1);
++					settled();
++				};
++				auto take59 = [&]() {
++					const int at = thingIn(59);
++					if (at < 0) return false;
++					_speech.clear();
++					doAt(kWorldVerbPickUp, at);
++					after();
++					return true;
++				};
++				auto use49 = [&]() {
++					Pair q;
++					q.kind = kWorldVerbUse; q.item = carriedAt(49); q.withThing = thingIn(359);
++					if (q.item < 0 || q.withThing < 0) return false;
++					_speech.clear();
++					pairUp(q);
++					after();
++					return true;
++				};
++				so(zakKey >= 0, "no row of Zak in kWorldSwitches");
++				if (ok) _playerKey = zakKey;
++				so(carry(zak, 11, 49, "", 0, false), "49 not carried");
++				so(enter(zak, 17, 0, problem) && thingIn(59) >= 0 && thingIn(359) >= 0, "room 17 not entered, or 59 or 359 not there");
++				so(take59() && said && carriedAt(59) < 0 && thingIn(59) >= 0 && _room == 17 && !keptValue(zak, kWorldThingCharged + 359), "59 picked up with the guard not drawn off: no line, carried, gone, or not in room 17");
++				so(use49() && keptValue(zak, kWorldThingCharged + 359) == 1 && carriedAt(49) >= 0 && _room == 17, "49 used with 359: the way past not kept, 49 not carried still, or not back in room 17");
++				so(take59() && carriedAt(59) >= 0 && pictureOf(17, 357) == 0 && pictureOf(17, 358) == 0 && _room == 17, "59 picked up past the guard: not carried, 357 or 358 shown, or not in room 17");
++				so(use49() && said && keptValue(zak, kWorldThingCharged + 359) == 1, "49 used with 359 again: no line, or the way past not kept");
++				if (ok) {
++					saveState();
++					guardForget();
++					int sg, sr;
++					double sx, sy;
++					so(loadState(sg, sr, sx, sy) && carriedAt(59) >= 0 && keptValue(zak, kWorldThingCharged + 359) == 1, "59 and the way past not kept through a save and a load");
++				}
++				if (ok) ++zakGuard;
++				else fail(Common::String::format("Kathmandu's crystal not had past its guard as its game has it: %s", missed.c_str()).c_str(), zak);
++				_playerKey = keyWas;
++				forget(); guardForget();
++			}
+ 		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+@@ -45903,8 +45970,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+ 		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
+-		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between; %d of %d of Annie joining; %d of %d of Stonehenge; %d of %d of the shaman charging the crystal; %d of %d of the shaman's other things; %d of %d of Stonehenge's altar; %d of %d of the scroll read at the altar; %d of %d of the airports' bum and seller",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll, zakJoins, zakJoinsAll, zakHenge, zakHengeAll, zakShaman, zakShamanAll, zakOthers, zakOthersAll, zakAltar, zakAltarAll, zakScroll, zakScrollAll, zakBum, zakBumAll);
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between; %d of %d of Annie joining; %d of %d of Stonehenge; %d of %d of the shaman charging the crystal; %d of %d of the shaman's other things; %d of %d of Stonehenge's altar; %d of %d of the scroll read at the altar; %d of %d of the airports' bum and seller; %d of %d of Kathmandu's crystal past its guard",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll, zakJoins, zakJoinsAll, zakHenge, zakHengeAll, zakShaman, zakShamanAll, zakOthers, zakOthersAll, zakAltar, zakAltarAll, zakScroll, zakScrollAll, zakBum, zakBumAll, zakGuard, zakGuardAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the
+@@ -47252,6 +47319,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 					for (int kind : kinds)
+ 						for (int from = 0; from < pictures; ++from) {
+ 							if (recorded(g, room, id, kind, from) || valuedNow(g, room, id, kind, from, 0)) continue; // (from 0297 nor one a value kept answers)
++							// (From 0648 nor, in a home game (valuedNow answers none there), one
++							// a row of kWorldValueReaders answers now: Zak's 59 in Kathmandu,
++							// whose Pick up has no plain record, only its valued ones.)
++							int homeValued[2];
++							if (worldHome(g) && valueReader(g, room, id, kind, from, 0, homeValued)) continue;
+ 							if (!strcmp(kWorldGames[g].gameid, "comi") && dialogLoad(g) && dialogOf(id, kind, -1) >= 0) continue; // (from 0445 nor, in The Curse, one that begins its own talk: the Voodoo Lady's, the alligator's tongue's hand)
+ 							const bool there = played(g, room, id, from) || (from <= 1 && answersNothing(g, room, id));
+ 							if (!there && from != now && !(from < 32 && reached.contains(thingKey(g, room, id)) && (reached[thingKey(g, room, id)] & 1u << from))) continue;

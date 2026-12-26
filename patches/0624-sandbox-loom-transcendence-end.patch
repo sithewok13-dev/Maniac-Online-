@@ -1,0 +1,237 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a418d4e0..1b5dd3cd 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -712,7 +712,8 @@ static const int kWorldExportVersion = 25;
+ // room 51, a place now, bit 221.1 kept, the eighth note): "loom-v53"; from
+ // 0623 again (room 51 arrived at, 743 and global script 105, 742's
+ // drafts, 741 and global script 102 on to room 66, a place now):
+-// "loom-v54".
++// "loom-v54"; from 0624 again (Transcendence on room 66's 833, global
++// script 106 played to its end's lines, kWorldGameEnds): "loom-v55".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -1217,7 +1218,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+-		same(gameid, "loom") ? 29 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623)
++		same(gameid, "loom") ? 30 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -4494,6 +4495,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// script 105, 274's tap); 275's class 3: see kWorldKeptClasses.)
+ 	{2, 0x8000 + 3502, {1, 0, 0, 0}}, {2, 0x8000 + 3503, {1, 0, 0, 0}}, {2, 0x8000 + 3531, {1, 0, 0, 0}},
+ 	{2, kWorldDraftHeard + 13, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 14, {1, 0, 0, 0}}, {2, kWorldClassValue + 310, {1, 0, 0, 0}},
++	{2, 0x8000 + 3442, {1, 0, 0, 0}}, // (from 0624 the end: bit 215.2 as global script 106 leaves it, kWorldGameEnds)
+ 	{2, 0x8000 + 3537, {1, 0, 0, 0}}, // (from 0622 Unmaking on the sanctuary's 272, global script 104, bit 221.1, on to room 51: see kWorldComesBacks)
+ 	{2, kWorldClassValue + 127, {1, 0, 0, 0}}, {2, kWorldClassValue + 128, {1, 0, 0, 0}}, // (from 0523 room 47's vision seen, 697's class 3, and 703 touchable: see kWorldKeptClasses)
+ 	{2, kWorldClassValue + 40, {1, 0, 0, 0}}, // (from 0414 the dark path's 828 given class 24 by Night Vision, global script 78: see kWorldValueWays)
+@@ -12673,6 +12675,25 @@ struct WorldEnding { short game, room; int on, thing; short near, keeper, taker,
+ 	short down, downX, downY; int ledge, with, up; short lines, credits; }; // (from 0494 `down` to `credits`)
+ static const int kWorldEndGiven = 1, kWorldEndCarried = 2, kWorldEndWatched = 3, kWorldEndWithout = 4;
+ static const WorldEnding kWorldEndings[] = {{3, 82, 0x8000 + 1504, 873, 50, 84, 12, 863, 872, 864, 0x8000 + 1497, 300, 99, 93, 136, 101, 945, 202, 944, 65, 94}};
++// From 0624 an answer that ends its game (read with descumm, nothing
++// copied). Loom's room 66: Transcendence spun on 833 sets bit 214.8 and
++// starts global 106, with no override, which freezes scripts, puts the user
++// off, gives 833 class 24 (setClass(833,[152]) before `at`), says its three
++// lines there, and at `at` (0x354, putActorInRoom(1,0)) takes Bobbin off;
++// then sets 215.2 (`ends` to `value`) and plays a wordless epilogue through
++// rooms 2, 23, 34 and 2, which ends with only F5 answered (verb script 115).
++// The export plays the answer until `script` reaches `at` (its byte there
++// made stopObjectCode while it plays, put back after; the bytes there as its
++// script has them, else told, no answer, and tools/export_worlds.py fails):
++// filed as staying in the place, its lines heard. The sandbox keeps `ends`
++// at `value` after it and tells the end in its own words; the epilogue is
++// not played.
++struct WorldGameEnd { short game, room; int object; short kind, script, at; int ends; short value; }; // (`kind` a draft, 32 + its index: kWorldVerbDraft)
++static const WorldGameEnd kWorldGameEnds[] = {{2, 66, 833, 32 + 15, 106, 0x0354, 0x8000 + 3442, 1}};
++static inline const WorldGameEnd *worldGameEnd(int game, int room, int object, int kind) {
++	for (const WorldGameEnd &e : kWorldGameEnds) if (e.game == game && e.room == room && e.object == object && e.kind == kind) return &e;
++	return nullptr;
++}
+ inline const WorldEnding *worldEnding(int game, int room) {
+ 	for (const WorldEnding &e : kWorldEndings) if (e.game == game && e.room == room) return &e;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 97a7649e..097593e0 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -15034,6 +15034,40 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		for (const WorldKeptValue &k : kWorldKeptValues) if (distaff && valueSet.var && (kinds[v] < kWorldVerbDraft || worldDraftHeard(k.var) != ((kinds[v] - kWorldVerbDraft) & 15)) && k.game == gameIndex && worldDraftHeard(k.var) >= 0) keptWrite(k.var, 0); // (from 0356 a tap's only: a draft spun needs to be in the book)
+ 		const Common::Array<int> keptBefore = (distaff || worldArrivalLeave(gameIndex, room, obj)) && valueSet.var ? keptNow() : Common::Array<int>(); // (from 0334: see arrivalLeaves; from 0423 one of kWorldArrivalLeaves)
+ 		const int usedBefore = draftsUsed(); // (from 0339: see draftUsesSeen)
++		// (From 0624 an answer that ends its game, kWorldGameEnds: its
++		// script's bytes at `at` as its script has them (the one played taken
++		// off, `ends` set to `value`, then the first loadRoom) and its thing
++		// given class 24 before it, else told and no answer; while it plays,
++		// stopObjectCode at `at`, put back after: its lines said in the place,
++		// the epilogue not played. Loom's Transcendence on 833, global 106.)
++		const WorldGameEnd *gameEnd = worldGameEnd(gameIndex, room, obj, kinds[v]);
++		byte *endCode = nullptr;
++		const int heldEnd = distaff ? readVar(0x8000 | distaff->held) : 0, userEnd = _userPut, cursorEnd = _cursor.state;
++		if (gameEnd) {
++			const int s = gameEnd->script;
++			byte *p = nullptr;
++			int size = 0;
++			if (s > 0 && s < (int)_res->_types[rtScript].size()) {
++				ensureResourceLoaded(rtScript, s);
++				p = getResourceAddress(rtScript, s);
++				size = getResourceSize(rtScript, s) - _resourceHeaderSize;
++				if (p) p += _resourceHeaderSize;
++			}
++			const int at = gameEnd->at;
++			bool as = p && at > 7 && at + 9 <= size && p[at] == 0x2D && p[at + 1] == 1 && p[at + 2] == 0 && p[at + 3] == 0x1A && p[at + 4] == (gameEnd->ends & 0xFF) &&
++				p[at + 5] == ((gameEnd->ends >> 8) & 0xFF) && p[at + 6] == gameEnd->value && p[at + 7] == 0 && p[at + 8] == 0x72;
++			bool classed = false;
++			for (int k = 0; as && k + 7 <= at && !classed; ++k)
++				classed = p[k] == 0x5D && p[k + 1] == (obj & 0xFF) && p[k + 2] == ((obj >> 8) & 0xFF) && p[k + 3] == 1 && p[k + 4] == 128 + 24 && p[k + 5] == 0 && p[k + 6] == 0xFF;
++			if (!as || !classed) {
++				warning("SCUMMVERSE world things: %s room %d: %d's verb %d: global script %d at %d not as its script has it (kWorldGameEnds)", kWorldGames[gameIndex].gameid, room, obj, kinds[v], s, at);
++				_scummverseStepBudget = -1;
++				return;
++			}
++			_res->lock(rtScript, s);
++			endCode = p + at;
++			*endCode = 0xA0;
++		}
+ 		Common::Array<int> set;
+ 		_scummverseStatesSet = &set;
+ 		_charsetBuffer[0] = 0;
+@@ -15073,6 +15107,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+ 			scummverseDropAnimCommands(); dropTexts();
+ 		}
++		// (From 0624 its end's script stopped: its byte put back, the scripts it
++		// froze let go, the user and cursor as before, the distaff in hand as
++		// its scripts left it before: an answer that stays.)
++		if (endCode) {
++			*endCode = 0x2D;
++			_res->unlock(rtScript, gameEnd->script);
++			unfreezeScripts();
++			_userPut = userEnd; _cursor.state = cursorEnd;
++			if (distaff) writeVar(0x8000 | distaff->held, heldEnd);
++			debug(1, "SCUMMVERSE world things: %s room %d: %d's verb %d: global script %d played to %d, its end", kWorldGames[gameIndex].gameid, room, obj, kinds[v], gameEnd->script, gameEnd->at);
++		}
+ 		// (From 0334 Loom's, for a thing a value's arrival shows: a draft spun
+ 		// on it that leaves the place in a cut-scene, skipped as a player skips
+ 		// it (its override) and played on until it settles back in the place,
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 829389c0..a6168ec4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6232,7 +6232,7 @@ void SandboxEngine::act() {
+ 		// Mandible and Master Crucible stand in front of them.)
+ 		const bool asNear = kind == kWorldVerbWalk && worldValueTap(_game, _room, id) && !StageBridge::moving(_player);
+ 		if (!near && !asNear) { if (kind != kWorldVerbWalk) say("I can't reach that."); return; }
+-		if (!door && effectOf(id, kind, thingBit(target, id), target)) { if (!_testing) saveState(); return; }
++		if (!door && effectOf(id, kind, thingBit(target, id), target)) { gameEndAfter(id, kind); if (!_testing) saveState(); return; }
+ 		if (kind != kWorldVerbWalk) say("Nothing happens.");
+ 		return;
+ 	}
+@@ -8955,6 +8955,19 @@ bool SandboxEngine::trialChose(const Pair &p) {
+ 	return true;
+ }
+ 
++// ---- An answer that ends its game (from 0624; kWorldGameEnds) ----
++
++// After its answer here (its lines, as filed): `ends` kept at `value` and,
++// once its lines are said, the end told in this engine's own words; the original's epilogue is not played,
++// and the one played stays where they are.
++void SandboxEngine::gameEndAfter(int id, int kind) {
++	const WorldGameEnd *e = _game >= 0 && !_touring.on ? worldGameEnd(_game, _room, id, kind) : nullptr;
++	if (!e) return;
++	_kept[_game * 65536 + e->ends] = e->value;
++	_dirty = true;
++	_endToTell = true; // (told once its lines are said: see step)
++}
++
+ // ---- An ending (from 0482; kWorldEndings) ----
+ 
+ // The ending of the place here while its `on` is kept and none has ended
+@@ -11822,6 +11835,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) goThere(); // (from 0283, its lines said)
+ 	if (_talkAfter.person >= 0 && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) talkAfterBegin(); // (from 0491)
+ 	if (_noteToTell && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) { tellNote(_noteToTell); _noteToTell = 0; } // (from 0348: after the lines of the answer that taught it)
++	if (_endToTell && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) { _endToTell = false; announce("The end. (The original's closing scenes after these lines are not played here.)"); } // (from 0624: gameEndAfter; once a line told over the place is done too, as a note is)
+ 	if (!_touring.on) timedStep(ticks);
+ 	if (!_touring.on) laterStep(ticks); // (from 0282)
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
+@@ -32081,6 +32095,46 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone}) _kept.erase(g * 65536 + v);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0624 the end, kWorldGameEnds: in room 66 with seven notes known,
++	// Transcendence cannot be spun on 833; with eight, global script 106's
++	// three lines there (as filed), the end told, bit 215.2 kept, 833
++	// untouchable, Bobbin still in room 66; so through a save and a load. On
++	// a fresh run, Healing on 833: local script 208's answer, no end.)
++	const WorldGameEnd *theEnd = worldGameEnd(g, 66, 833, kWorldVerbDraft + 15);
++	if (installed(g, 66) && theEnd && worldKeptValue(g, theEnd->ends)) {
++		what = "the end: Transcendence on room 66's 833, global script 106 (room 66)";
++		++c.cases;
++		const int transcendence = 15, healingDraft = 11;
++		const char *const told = "The end.";
++		auto ended = [&]() { for (int t = 0; t < 4000 && _endToTell; ++t) step(1); return _notice.hasPrefix(told); };
++		auto ending = [&](int notes) {
++			fresh();
++			_endToTell = false;
++			_kept[g * 65536 + kWorldNotesKnown] = notes - worldNotesFirst(g);
++			for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, kWorldDraftHeard + healingDraft}) _kept[g * 65536 + v] = 1; // (as global scripts 104 and 105 leave them)
++		};
++		ending(7);
++		bool ok = check(enter(g, 66, 0, problem) && shown(833) && notesKnown(g) == 7, "room 66 not showing 833, or other than seven notes");
++		ok = ok && check(chosen(833), "833 not chosen by a tap in room 66");
++		// (Its notes tapped as a player taps them: the eighth not known yet, no
++		// draft spun.)
++		int transcendenceNotes[4];
++		ok = ok && check(PanelBridge::draftNotes(transcendence, transcendenceNotes) && (transcendenceNotes[0] == 7 || transcendenceNotes[1] == 7 || transcendenceNotes[2] == 7 || transcendenceNotes[3] == 7), "Transcendence's notes without the eighth");
++		ok = ok && check(spun(transcendence) && _room == 66 && !ended() && keptValue(g, theEnd->ends) == 0 && shown(833), "Transcendence on 833 ending the game with seven notes known");
++		ending(8);
++		int after = 0, flags = 0, others[3 * 8], count = 0, lines = 0;
++		ok = ok && check(PanelBridge::thingAnswer(g, 66, 833, kWorldVerbDraft + transcendence, 0, 0, after, flags, others, count, 8, lines) && lines == 3, "Transcendence on 833 not answered with global script 106's three lines");
++		ok = ok && check(enter(g, 66, 0, problem) && shown(833) && chosen(833) && spun(transcendence) && _game == g && _room == 66, "Transcendence on 833 not played in room 66 with eight notes known");
++		ok = ok && check(keptValue(g, theEnd->ends) == theEnd->value, "Transcendence on 833 not keeping bit 215.2");
++		ok = ok && check(ended(), "Transcendence on 833 not telling the end");
++		ok = ok && check(!shown(833), "Transcendence on 833 leaving 833 touchable");
++		ok = ok && check(saved() && _game == g && _room == 66 && keptValue(g, theEnd->ends) == theEnd->value && !shown(833), "the end not kept through a save and a load (room 66, bit 215.2, 833 untouchable)");
++		ending(8);
++		ok = ok && check(PanelBridge::thingAnswer(g, 66, 833, kWorldVerbDraft + healingDraft, 0, 0, after, flags, others, count, 8, lines) && lines > 0, "Healing on 833 not answered (local script 208)");
++		ok = ok && check(enter(g, 66, 0, problem) && chosen(833) && spun(healingDraft) && _room == 66 && !ended() && keptValue(g, theEnd->ends) == 0 && shown(833), "Healing on 833 ending the game, or not played in room 66");
++		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, theEnd->ends}) _kept.erase(g * 65536 + v);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -44797,7 +44851,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43; the cage opened, Cob's scene, room 44's ritual, on to room 46; room 46's holes gone through and sealed, the seventh note; room 49 through 682, 707's scene; room 47's vision, 703's lines, its way on; the way home; the sanctuary at the end, Silence heard; its stages, Shaping and Unmaking heard, 274 tapped, 275's lines; the eighth note, Unmaking on 272, on to room 51; room 51's 743, Healing on 742, 741 on to room 66), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43; the cage opened, Cob's scene, room 44's ritual, on to room 46; room 46's holes gone through and sealed, the seventh note; room 49 through 682, 707's scene; room 47's vision, 703's lines, its way on; the way home; the sanctuary at the end, Silence heard; its stages, Shaping and Unmaking heard, 274 tapped, 275's lines; the eighth note, Unmaking on 272, on to room 51; room 51's 743, Healing on 742, 741 on to room 66; the end, Transcendence on 833), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index c88e99c3..f2980412 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -223,6 +223,7 @@ private:
+ 	void thingFollows(int id, int picture);
+ 	int thingSets(int id, int kind);        // another shown so by this one on this verb (1; 2: itself too, done)
+ 	bool effectOf(int id, int kind, int from, int target); // as its own script answers this verb from this picture (done)
++	void gameEndAfter(int id, int kind); // (from 0624: kWorldGameEnds)
+ 	bool ownAnswer(int id, int kind, int target, bool onlyFound = false, const int *keyed = nullptr); // (Sam & Max's, from 0247: as its game's own sentence answers it; done. From 0312 `onlyFound`: whether it has one, nothing done. From 0379 `keyed`: the answer filed under that key, {need, value}, instead)
+ 	int pictureNow(int object, int id) const; // the picture it is in now (stage, kept, else where its game puts it)
+ 	bool walkGoes(int target) const; // (from 0382: a thing whose own walk goes elsewhere, see tap)
+@@ -1722,6 +1723,7 @@ private:
+ 	int _chosen = -1, _noteClock = 0;       // (Loom's: the thing chosen; a note lit so long)
+ 	int _noteGap = 0;                       // (ticks till a note begins a draft again)
+ 	int _noteToTell = 0;                    // (from 0339: notes known its answer taught, told once there where it goes)
++	bool _endToTell = false;                // (from 0624: an end, told once its lines are said; gameEndAfter)
+ 	static const int kNoteGap = 150;
+ 	struct Carried { int game, room, id, picture; Common::String name; bool aside = false; }; // (from 0442 `aside`: another player's, switchBox)
+ 	Common::Array<Carried> _carried;        // things carried, in order

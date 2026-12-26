@@ -1,0 +1,156 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 5cdedd13..d2d94bb6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -507,7 +507,9 @@ static const int kWorldExportVersion = 25;
+ // whip and the diary, kWorldEntryTakes; room 38's bowl no door): "indy3-v52";
+ // from 0442 the Last Crusade's again (its verbs 33 and 34 on its panel,
+ // drawn only where offered, and Henry's coins carried as his,
+-// kWorldSwitches): "indy3-v53".
++// kWorldSwitches): "indy3-v53"; from 0454 the Last Crusade's again (room
++// 38's bowl's talk, its local 202, begun by Henry's coins used on it, its
++// four questions kept, bits 1477 to 1480): "indy3-v54".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -709,7 +711,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
+ 		same(gameid, "comi") ? 15 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446)
+ 		same(gameid, "dig") ? 33 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453)
+-		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
++		same(gameid, "indy3") ? 29 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454)
+ 		same(gameid, "samnmax") ? 15 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449)
+ 		same(gameid, "atlantis") ? 15 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448)
+ 		same(gameid, "loom") ? 19 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444)
+@@ -3226,7 +3228,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{11, 147, {1, 0, 0, 0}}, // (from 0447 Seattle's squirrel fed: see kWorldValueReaders)
+ 	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}, // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
+ 	{3, kWorldClassValue + 42, {1, 0, 0, 0}}, // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
+-	{3, 116, {1, 2, 3, 0}}}; // (from 0427 the zeppelin's alarm, which room 71's car reads: see kWorldEntryValues)
++	{3, 116, {1, 2, 3, 0}}, // (from 0427 the zeppelin's alarm, which room 71's car reads: see kWorldEntryValues)
++	{3, 0x8000 + 1477, {1, 0, 0, 0}}, {3, 0x8000 + 1478, {1, 0, 0, 0}}, {3, 0x8000 + 1479, {1, 0, 0, 0}}, {3, 0x8000 + 1480, {1, 0, 0, 0}}}; // (from 0454 the bowl's four questions asked, room 38's local 202: see kWorldScriptTalks)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -6757,7 +6760,22 @@ static const WorldScriptTalk kWorldScriptTalks[] = {{3, 1, 10, 32, 12, 172, 112,
+ 	{3, 0, 11, 79, 12, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
+ 	{3, 0, 11, 79, 3, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
+ 	{3, 0, 11, 79, 5, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
+-	{3, 0, 11, 79, 7, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}}};
++	{3, 0, 11, 79, 7, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	// (From 0454 the Last Crusade's zeppelin's bowl (room 38, 582; read with
++	// descumm, nothing copied): its Use with the coins (843, Henry's: room
++	// 76's entry gives them to actor 2) starts room 38's local 202, a
++	// cut-scene: the pianist (actor 10, costume 75, talk colour 13, at 92,72,
++	// as the room's entry puts him) says a line, then, unless bits 1477 to
++	// 1480 are all set, its menu (verbs 120 to 123, each while its bit is
++	// clear, by verb script 18 into 114); the choice's line, its bit set, the
++	// verb script given back. As it ends it sets 119 to 29 and, unless all
++	// four were set as it began, starts global 66, the radioman's walk to the
++	// music (rooms 40 and 39 to 38) and, chained, 67, his walk back: played
++	// on to their end, each step's end there (they set no value kept). The
++	// one played at the bowl's walk-to spot, 129,88, carrying the coins.
++	// It sets no value as it ends (`ends` 0). Begun here by its Use:
++	// kWorldTalkUses.)
++	{3, 0, 10, 75, 13, 92, 72, 129, 88, {202, 0, 0}, {0, 0, 0}, 0, {843, 0}, {76, 0}, {0, 0}}};
+ inline const WorldScriptTalk *worldScriptTalk(int game, int object) {
+ 	const int k = object - kWorldScriptTalk;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0]))) return nullptr;
+@@ -6999,6 +7017,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{3, 188, kWorldScriptTalk + 14, kWorldVerbWalk, 0, 0, 0, {}}, {3, 189, kWorldScriptTalk + 15, kWorldVerbWalk, 0, 0, 0, {}},
+ 	{3, 190, kWorldScriptTalk + 16, kWorldVerbWalk, 0, 0, 0, {}}, {3, 191, kWorldScriptTalk + 17, kWorldVerbWalk, 0, 0, 0, {}},
+ 	{3, 192, kWorldScriptTalk + 18, kWorldVerbWalk, 0, 0, 0, {}},
++	{3, 38, kWorldScriptTalk + 19, kWorldVerbWalk, 0, 0, 0, {0x8000 + 1477, 0x8000 + 1478, 0x8000 + 1479, 0x8000 + 1480}}, // (from 0454 the zeppelin's bowl's, over room 38 itself, by its four questions asked)
+ 	{3, 46, kWorldScriptTalk + 10, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0425 Berlin's, over room 46, its rally, reading nothing; played in room 45 too, kWorldTalksElsewhere)
+ 	// (From 0397 Fate of Atlantis's Sternhart before his temple (room 76: its
+ 	// local scripts 209 and 211, read with descumm, nothing copied; begun
+@@ -7337,7 +7356,12 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	// 92 gives it as it begins, before his talk), written so by the export
+ 	// only: room 39's entry then neither puts him nor starts 92 again, whose
+ 	// cut-scene would hold the verbs his show menu shows.)
+-	{3, 39, kWorldScriptTalk + 11, kWorldClassValue + 42, 1, 0, 0}};
++	{3, 39, kWorldScriptTalk + 11, kWorldClassValue + 42, 1, 0, 0},
++	// (From 0454 the zeppelin's bowl's, the ticket taker met (583's class 6),
++	// as he is whenever room 38 is reached (by room 39 alone, whose entry
++	// starts global 92 until then), written so by the export only: else 92,
++	// started as 66 loads room 39, holds the radioman's walk.)
++	{3, 38, kWorldScriptTalk + 19, kWorldClassValue + 42, 1, 0, 0}};
+ // From 0406 a value a talk reads that its game writes as it names a thing by
+ // it (`object`, a thing of room `from`, held by `owner` and named by its
+ // game's global script `script` played with the thing and the value): the
+@@ -9521,7 +9545,9 @@ inline const WorldAnswerScene *worldAnswerScene(int game, int room) {
+ // 19, 191): global script 99's cut-scene, then his talk (room 19's local
+ // script 203). Before, that answer was filed "a cut-scene", none.
+ struct WorldTalkUse { short game, room; int object; short kind; int with, talk; };
+-static const WorldTalkUse kWorldTalkUses[] = {{1, 19, 191, kWorldVerbUse, 229, kWorldScriptTalk + 8}};
++// From 0454 the Last Crusade's coins (843) used on room 38's bowl (582):
++// its local 202, the bowl's talk.
++static const WorldTalkUse kWorldTalkUses[] = {{1, 19, 191, kWorldVerbUse, 229, kWorldScriptTalk + 8}, {3, 38, 582, kWorldVerbUse, 843, kWorldScriptTalk + 19}};
+ inline const WorldTalkUse *worldTalkUse(int game, int room, int object, int kind, int with) {
+ 	for (const WorldTalkUse &t : kWorldTalkUses) if (t.game == game && t.room == room && t.object == object && t.kind == kind && t.with == with) return &t;
+ 	return nullptr;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6ac8b60a..71e778f1 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -15651,6 +15651,51 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		_playerKey = was;
+ 		_carriedAway = awayKept;
+ 	}
++	// (From 0454 the zeppelin's bowl (room 38, 582), kWorldTalkUses: as Henry
++	// (34 chosen there), his coins used on it begin its talk (room 38's local
++	// 202), its menu its four questions (120 to 123); 120 asked, the talk over
++	// there, bit 1477 kept, still Henry in room 38 with the coins; kept
++	// through a save and a load; the coins used again: its menu without 120.
++	// Then all four asked: the coins used once more begin only its opening,
++	// no menu. As Indy the coins are aside: nothing to use.)
++	what = "the zeppelin's bowl's talk by Henry's coins (room 38)";
++	const int bowlTalk = installed(g, 38) && installed(g, 2) && hasCharacter(indy) && hasCharacter(henry) && dialogLoad(g) ? TalksBridge::find(g, 38, kWorldScriptTalk + 19, kWorldVerbWalk, 0) : -1;
++	if (bowlTalk >= 0) {
++		++c.cases;
++		fresh();
++		const int was = _playerKey;
++		const Common::Array<Carried> awayKept = _carriedAway;
++		_carriedAway.clear();
++		_playerKey = indy;
++		auto bSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto bOffered = [&](int number) {
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return k;
++			}
++			return -1;
++		};
++		auto bAsk = [&](int number) { const int k = bOffered(number); if (k < 0) return false; dialogChoose(k); bSettle(); return true; };
++		auto bUsed = [&]() { const bool used = useWith(carriedAt(76, 843), 582); bSettle(); return used; };
++		auto asked = [&](int k) { return keptValue(g, 0x8000 + 1477 + k); };
++		int switchVerb = -1;
++		for (int v = 0; v < PanelBridge::verbCount(); ++v) if (PanelBridge::verbId(v) == 34) switchVerb = v;
++		bool ok = check(enter(g, 38, 0, problem) && (startCarried(g, 38), switchBox(), switchStep(), switchVerb >= 0) && (chooseVerb(switchVerb), _playerKey == henry) && carriedAt(76, 843) >= 0,
++			"in room 38: Henry not played by 34, or his coins not his");
++		ok = ok && check(bUsed() && _dialog.phase == kDialogChoosing && bOffered(120) >= 0 && bOffered(121) >= 0 && bOffered(122) >= 0 && bOffered(123) >= 0,
++			"the coins used on the bowl: its talk not begun, or not its four questions");
++		ok = ok && check(bAsk(120) && !_dialog.phase && asked(0) == 1 && !asked(1) && _room == 38 && _playerKey == henry && carriedAt(76, 843) >= 0,
++			"120 asked: the talk not over, bit 1477 not kept, or Henry or his coins not there still");
++		ok = ok && check(saved() && enter(g, 38, 0, problem) && asked(0) == 1 && _playerKey == henry, "1477 not kept through a save and a load");
++		ok = ok && check(bUsed() && _dialog.phase == kDialogChoosing && bOffered(120) < 0 && bOffered(121) >= 0, "the coins used again: 120 offered still, or 121 not");
++		ok = ok && check(bAsk(121) && bUsed() && bAsk(122) && bUsed() && bAsk(123) && asked(1) == 1 && asked(2) == 1 && asked(3) == 1, "the other three not asked in turn");
++		ok = ok && check(bUsed() && _dialog.phase != kDialogChoosing && (bSettle(), !_dialog.phase) && _room == 38, "all four asked: a menu still, or not over");
++		for (int k = 0; k < 4; ++k) _kept.erase(g * 65536 + 0x8000 + 1477 + k);
++		if (ok) { ++c.played; ++c.kept; }
++		_playerKey = was;
++		_carriedAway = awayKept;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -31736,7 +31781,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box; from 0454 the bowl's talk by his coins, its four questions kept), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used

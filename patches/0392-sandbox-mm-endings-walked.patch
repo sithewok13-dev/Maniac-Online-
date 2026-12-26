@@ -1,0 +1,348 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 00836894..ccdf1286 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1170,6 +1170,19 @@ static const WorldCloseUp kWorldCloseUps[] = {{10, 9, 219, 43, 68, 255, 63, 4, 0
+ // has him only there. Before, he stood on beside what was left of him.
+ struct WorldCastThing { short game, costume, room, object; };
+ static const WorldCastThing kWorldCastThings[] = {{10, 16, 51, 45}, {0, 31, 41, 378}, {1, 73, 14, 135}, {5, 107, 26, 191}};
++// From 0392 one of a game's cast its game keeps at home (by the costume its
++// cast knows them by): with everyone out put first on the stage there,
++// wherever the wanderers had them, and on no other stage, as the Purple
++// Meteor in the lab while the meteor lies there (kWorldCastThings). The
++// mansion's Green Tentacle (14) in his room (20): its start's script 108
++// puts him there, and only room 12's entry and exit (while he bars its way)
++// and the walks of the way up to the lab take him elsewhere, none of them
++// played in the new engine (read with descumm, nothing copied). Before, he
++// was hardly ever home, so the piano's tape played on his stereo was heard
++// by nobody: no demo tape, no reply for him, no friend, and the Edsel's way
++// past the Purple Tentacle lost.
++struct WorldCastHome { short game, costume, room; };
++static const WorldCastHome kWorldCastHomes[] = {{10, 14, 20}};
+ // From 0308 a thing its game draws as an actor in a costume
+ // while it is touchable in its place, never in an image of its own (one it
+ // has is no picture of it): the export draws its picture 1 as that costume
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index fac5d7da..008fc5f2 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -4613,6 +4613,15 @@ void SandboxEngine::castThingPosted(int game, int room, Common::Array<int> &keys
+ 		if (at != keys.end()) keys.erase(at);
+ 		keys.insert_at(0, key);
+ 	}
++	// (From 0392 also one its game keeps at home, kWorldCastHomes: the
++	// mansion's Green Tentacle in his room.)
++	for (const WorldCastHome &h : kWorldCastHomes) {
++		const int key = h.game == game && h.room == room && h.game < worldGameCount() ? worldAppearanceKey(h.game, h.costume) : 0;
++		if (!key || !hasCharacter(key) || takenAway(key)) continue;
++		const Common::Array<int>::iterator at = Common::find(keys.begin(), keys.end(), key);
++		if (at != keys.end()) keys.erase(at);
++		keys.insert_at(0, key);
++	}
+ }
+ 
+ // From 0342 those of kWorldCastWhiles here while their value is so (and
+@@ -4640,6 +4649,9 @@ bool SandboxEngine::castThingAway(int key) const {
+ 	if (!key || key == _playerKey) return false;
+ 	for (const WorldCastThing &t : kWorldCastThings)
+ 		if (t.game >= 0 && t.game < worldGameCount() && worldAppearanceKey(t.game, t.costume) == key && !(_game == t.game && _room == t.room) && !takenAway(key)) return true;
++	// (From 0392 one kept at home, kWorldCastHomes, anywhere else.)
++	for (const WorldCastHome &h : kWorldCastHomes)
++		if (h.game >= 0 && h.game < worldGameCount() && worldAppearanceKey(h.game, h.costume) == key && !(_game == h.game && _room == h.room) && !takenAway(key)) return true;
+ 	return false;
+ }
+ 
+@@ -19916,6 +19928,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int musicPianoOthers = 0, musicPiano = 0, musicPianoVictrola = 0, musicHeard = 0, musicDemoRefused = 0, musicGiven = 0, musicAway = 0, musicHanded = 0; // (from 0286)
+ 	int musicMailed = 0, musicContract = 0, musicKidContract = 0, musicNoReply = 0, musicChandelier = 0; // (from 0286)
+ 	int routePolice = 0, routePoliceSteps = 0, routeBook = 0, routeBookSteps = 0, routeSpace = 0, routeSpaceSteps = 0; // (from 0286)
++	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
++	Common::String walkedStuck[2][3];
+ 	int labInner = 0, labWires = 0, labFred = 0, labScore = 0, labCode = 0, labGuard = 0, labBadge = 0, labContract = 0, labFriend = 0, labCard = 0, labSlab = 0; // (from 0287)
+ 	int labTwin = 0, labNamesake = 0, labUnshown = 0, labAway = 0, labUse = 0; // (from 0287)
+ 	int labUnlock = 0, labBlank = 0; // (from 0289)
+@@ -22517,6 +22531,245 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++routeSpace;
+ 				else fail("the Edsel's ending not reached as a player plays it from afresh (the way up, Dr Fred's other film, the meteor taken, the key, the trunk, the launch's films)", maniac);
+ 			}
++			// (4) From 0392 each ending walked as a player walks it, from the
++			// front yard: no place come to but through the doors of the
++			// mansion's map (the shortest way open, each gone through as a tap
++			// takes the one played; the hall's secret door by its gargoyle
++			// pushed first), no thing carried but picked up where it lies or
++			// given by what it is used on, every code tapped on its keypad, the
++			// package, the mail and Dr Fred waited for. Where one is stuck,
++			// `walkedStuck` says where (the survey's dead ends).
++			if (endingsThere) {
++				Common::String stuck;
++				auto halt = [&](const Common::String &what) { if (stuck.empty()) stuck = what; return false; };
++				auto walkTo = [&](int room) {
++					if (_game == maniac && _room == room && _closeUp.index < 0) return true;
++					if (_game != maniac || _closeUp.index >= 0) return halt(Common::String::format("not free to walk to room %d", room));
++					Common::HashMap<int, int> via;
++					Common::Array<int> queue;
++					queue.push_back(_room); via[_room] = -1;
++					for (uint q = 0; q < queue.size() && !via.contains(room); ++q)
++						for (int i = 0; i < routeMap->linkCount; ++i) {
++							const WorldLink &l = routeMap->links[i];
++							const bool secretDoor = l.room == 10 && l.object == 69;
++							if (l.room == queue[q] && !via.contains(l.target) && installed(maniac, l.target) && (secretDoor || doorAllowed(l.room, l.object))) { via[l.target] = i; queue.push_back(l.target); }
++						}
++					if (!via.contains(room)) return halt(Common::String::format("no way open from room %d to room %d", _room, room));
++					Common::Array<int> path;
++					for (int r = room; via[r] >= 0; r = routeMap->links[via[r]].room) path.insert_at(0, via[r]);
++					for (int i : path) {
++						const WorldLink &l = routeMap->links[i];
++						if (l.room == 10 && l.object == 69 && pictureOf(10, 69) != 1 && (thingIn(351) < 0 || !doAt(kWorldVerbPush, thingIn(351))))
++							return halt("the hall's gargoyle not pushed");
++						if (!travel(i) || _room != l.target) return halt(Common::String::format("room %d's door %d to room %d not gone through", l.room, l.object, l.target));
++					}
++					return true;
++				};
++				auto onThing = [&](int kind, int room, int id) {
++					return walkTo(room) && (thingIn(id) >= 0 || halt(Common::String::format("room %d's thing %d not there", room, id))) && doAt(kind, thingIn(id));
++				};
++				auto pickUp = [&](int room, int id) {
++					if (carriedAt(room, id) >= 0) return carriedAt(room, id);
++					if (!onThing(kWorldVerbPickUp, room, id) || carriedAt(room, id) < 0) { halt(Common::String::format("room %d's thing %d not picked up", room, id)); return -1; }
++					return carriedAt(room, id);
++				};
++				auto check = [&](bool ok, const char *what) { return ok || halt(what); };
++				// (Waited for, a minute at a time: the package come (0), a reply in
++				// the mailbox (1), Dr Fred's play (2), the Meteor Police's (3).)
++				auto waited = [&](int what) {
++					auto done = [&]() {
++						if (what == 0) return pictureIn(maniac, 1, 57) == kWorldTimed[0].sets[0][1];
++						if (what == 1) return pictureIn(maniac, 1, 60) == 1;
++						return timedHappened(maniac, what == 2 ? 101 : 42);
++					};
++					for (int k = 0; k < 200 && !done(); ++k) stepFor(600);
++					static const char *const what4[] = {"the package not come", "no reply in the mailbox", "Dr Fred not come to play", "the Meteor Police not come"};
++					return check(done(), what4[what]);
++				};
++				int walkedSafe = -1, safeKeys = 0, safePresses = 0, walkedTv = -1, walkedTvRoom = 0, walkedTvThing = 0, walkedTvOn = 0;
++				for (int i = 0; i < PanelBridge::closeUpCount(maniac); ++i) {
++					int r, thing, kinds, scene, left, padKeys, padPresses;
++					if (!PanelBridge::closeUpThing(maniac, i, r, thing, kinds) || !PanelBridge::closeUpScene(maniac, i, scene, left, padKeys, padPresses)) continue;
++					if (r == 9 && thing == 219 && padPresses) { walkedSafe = i; safeKeys = padKeys; safePresses = padPresses; }
++					int f[12] = {0};
++					bool on;
++					char off[8];
++					if (walkedTv < 0 && PanelBridge::closeUpFilm(maniac, i, f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], on, off, sizeof(off))) {
++						walkedTv = i; walkedTvRoom = r; walkedTvThing = thing;
++						for (int k = 1; k < 16 && !walkedTvOn; ++k) if (kinds & 1 << k) walkedTvOn = k;
++					}
++				}
++				const int syd = worldAppearanceKey(maniac, 1);
++				auto codeIn = [&](int pad, int padKeys, int padPresses) {
++					bool ok = check(_closeUp.index == pad, "a keypad not shown");
++					for (int i = 0; ok && i < padPresses; ++i) ok = check(tapIn(pad, padKeys, PanelBridge::closeUpCode(maniac, pad, i)), "a keypad's code not tapped");
++					return ok && check(_closeUp.index != pad, "a keypad not closed by its code");
++				};
++				// (A film's lead and scene, skipped by a tap; true: over.)
++				auto filmOver = [&](int index) { return check(skipFilm(index) && _closeUp.index != index, "a film not shown or not over"); };
++				// (The main power off or on at its circuit breakers.)
++				auto mainPower = [&](bool on) {
++					int room, breakers, off;
++					return PanelBridge::mainPower(maniac, room, breakers, off) && onThing(on ? kWorldVerbTurnOn : kWorldVerbTurnOff, room, breakers) &&
++						check((pictureOf(room, breakers) == off) == !on, "the main power not turned off or on");
++				};
++				// (The wall safe's envelope: the painting, the safe's code.)
++				auto envelopeTaken = [&]() {
++					return onThing(kWorldVerbOpen, 9, 218) && onThing(kWorldVerbOpen, 9, 219) && codeIn(walkedSafe, safeKeys, safePresses) && pickUp(9, 222) >= 0;
++				};
++				// (The envelope steamed open in the kitchen's microwave with the
++				// pantry's jar filled at the running tap, opened carried: the
++				// quarter; the TV watched and the address typed.)
++				auto envelopeReady = [&]() {
++					const int jar = pickUp(36, 132);
++					bool ok = jar >= 0 && onThing(kWorldVerbOpen, 7, 85) && onThing(kWorldVerbTurnOn, 7, 88) && with(kWorldVerbUse, carriedAt(36, 132), 88) &&
++						check(marksNow(maniac) & kManiacMarkWater, "the jar not filled");
++					ok = ok && with(kWorldVerbUse, carriedAt(36, 132), 85) && with(kWorldVerbUse, carriedAt(9, 222), 85) && onThing(kWorldVerbClose, 7, 85) &&
++						onThing(kWorldVerbTurnOn, 7, 85) && check(marksNow(maniac) & kManiacMarkSteamed, "the envelope not steamed") && onThing(kWorldVerbOpen, 7, 85) &&
++						onThing(kWorldVerbPickUp, 7, 31) && check(carriedAt(9, 222) >= 0, "the envelope not taken out of the microwave");
++					if (ok) { _speech.clear(); useItem(carriedAt(9, 222), kWorldVerbOpen); }
++					ok = ok && check((marksNow(maniac) & kManiacMarkOpened) && carriedAt(9, 221) >= 0, "the envelope not opened carried, or no quarter");
++					ok = ok && onThing(walkedTvOn, walkedTvRoom, walkedTvThing) && check(_closeUp.index == walkedTv, "the TV's film not shown");
++					for (int k = 0; ok && k < 2000 && _closeUp.index == walkedTv && !_closeUp.inScene; ++k) step(1);
++					if (ok && _closeUp.index == walkedTv) tap(_width / 2, _height / 3);
++					for (int k = 0; ok && k < 2000 && _closeUp.index >= 0; ++k) step(1);
++					return ok && check(_closeUp.index < 0, "the TV's film not over") && walkTo(27) && with(kWorldVerbUse, carriedAt(9, 222), 416) &&
++						check(marksNow(maniac) & kManiacMarkAddressed, "the address not typed");
++				};
++				// (The package come, its stamps on the envelope, what is sent put
++				// in, posted with the flag up and collected; its reply in the
++				// mailbox, taken.)
++				auto mailed = [&](int room, int id) {
++					bool ok = waited(0) && onThing(kWorldVerbOpen, 1, 57) &&
++						check(carriedAt(1, 165) >= 0, "the package's stamps not given") && both(carriedAt(1, 165), carriedAt(9, 222)) &&
++						check(marksNow(maniac) & kManiacMarkStamped, "the envelope not stamped") && both(carriedAt(room, id), carriedAt(9, 222)) &&
++						check(carriedAt(room, id) < 0, "what is sent not put in the envelope");
++					ok = ok && onThing(kWorldVerbOpen, 1, 276) && with(kWorldVerbUse, carriedAt(9, 222), 276) && check(carriedAt(9, 222) < 0, "the envelope not posted") &&
++						onThing(kWorldVerbClose, 1, 276) && onThing(kWorldVerbPull, 1, 51) && walkTo(10);
++					ok = ok && waited(1) && onThing(kWorldVerbOpen, 1, 276) && pickUp(1, 60) >= 0;
++					return ok;
++				};
++				// (The pool drained by the water valve, the glowing key at its
++				// bottom, the valve shut; the dungeon's outer door by it, its two
++				// padlocks (the inner door is behind it).)
++				auto poolKey = [&]() {
++					return onThing(kWorldVerbOpen, 29, 66) && check(pictureOf(6, 139) == 1, "the pool not drained") && pickUp(2, 141) >= 0 && onThing(kWorldVerbClose, 29, 66);
++				};
++				auto outerOpen = [&]() {
++					return walkTo(4) && with(kWorldVerbUnlock, carriedAt(2, 141), 161) && with(kWorldVerbUnlock, carriedAt(2, 141), 162) && doAt(kWorldVerbOpen, thingIn(160)) &&
++						check(pictureOf(4, 160) == 1, "the dungeon's outer door not open");
++				};
++				// (The way up to room 31: the paint blotch's door, the tools and the flashlight, the main
++				// power off, the arcade's wires fixed in its light, the power on;
++				// Dr Fred's play waited for, his score by the quarter; the inner
++				// door's code.)
++				auto wayUp = [&]() {
++					bool ok = pickUp(14, 200) >= 0 && walkTo(27) && with(kWorldVerbUse, carriedAt(14, 200), 101) && check(pictureOf(27, 101) == 1, "the paint blotch not removed");
++					ok = ok && pickUp(16, 152) >= 0 && pickUp(7, 84) >= 0 && mainPower(false);
++					if (ok) useItem(carriedAt(7, 84), kWorldVerbTurnOn);
++					ok = ok && check(_flashlight, "the flashlight not on") && walkTo(15) && with(kWorldVerbFix, carriedAt(16, 152), 225) && check(pictureOf(15, 225) == 1, "the wires not fixed") &&
++						mainPower(true);
++					ok = ok && walkTo(15) && waited(2) && walkTo(18) &&
++						with(kWorldVerbUse, carriedAt(9, 221), 442) && filmOver(scoreFilm);
++					ok = ok && (pictureOf(4, 160) == 1 || (poolKey() && outerOpen()));
++					return ok && onThing(kWorldVerbOpen, 4, 163) && codeIn(innerPad, innerKeys, innerPresses) && check(pictureOf(4, 163) == 1, "the inner door not open") && walkTo(31);
++				};
++				// (Past the Purple Tentacle (`way`: the badge given him, the book
++				// contract shown him, the Green Tentacle's friend), the card key from
++				// Weird Ed's room on its slot, into the lab.)
++				auto intoLab = [&](int way) {
++					return check(!travel(guardLink) && _room == 31, "the Purple Tentacle not guarding") &&
++						(way == 2 ? onThing(kWorldVerbOpen, 31, 168) : giveTo(guardKey, way ? carriedAt(1, 60) : carriedAt(4, 214))) && check(keptValue(maniac, 151) == 1, "the Purple Tentacle not gone") &&
++						pickUp(26, 104) >= 0 && walkTo(30) && with(kWorldVerbUse, carriedAt(26, 104), 415) && check(pictureOf(30, 255) == 1, "the lab's door not opened") && walkTo(51);
++				};
++				// (Each from afresh: nothing carried, the things it uses as their
++				// game starts them.)
++				static const int walkedThings[][2] = {{9, 218}, {9, 219}, {7, 31}, {7, 83}, {7, 85}, {7, 88}, {36, 132}, {14, 200}, {27, 101}, {27, 102}, {5, 189}, {17, 191}, {17, 192},
++					{20, 164}, {20, 33}, {20, 216}, {4, 159}, {8, 155}, {10, 69}};
++				auto walkedFresh = [&]() {
++					routeFresh();
++					for (const int (&t)[2] : walkedThings) { putBack(t[0], t[1]); forgetThing(thingKey(maniac, t[0], t[1])); }
++					if (walkedTv >= 0) { putBack(walkedTvRoom, walkedTvThing); forgetThing(thingKey(maniac, walkedTvRoom, walkedTvThing)); }
++					_carried.clear(); _carriedAway.clear(); PanelBridge::clearItems();
++					stuck.clear();
++				};
++				// (Twice: as the verbs check has them, then with everyone out, as
++				// a launch has them.)
++				const bool wanderersWalked = _wanderers;
++				for (int pass = 0; pass < 2; ++pass) {
++					if (pass) { _wanderers = true; buildWanderers(); }
++					// (a) The Meteor Police, Bernard.
++					walkedFresh();
++					bool ok = as(bernard) && enter(maniac, 1, 0, problem);
++					ok = ok && onThing(kWorldVerbOpen, 3, 72) && pickUp(3, 73) >= 0;
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && walkTo(21) && with(kWorldVerbFix, carriedAt(3, 73), 398) && onThing(kWorldVerbTurnOn, 21, 399) && onThing(kWorldVerbRead, 21, 397) && onThing(kWorldVerbUse, 21, 399) &&
++						codeIn(radioKeypad, radioKeys, radioPresses) && check(!_timed.empty() && _timed.back().event == policeEvent, "the police not called") && filmOver(radioFilm);
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && poolKey();
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && outerOpen();
++					walkedPoliceSteps[pass] += ok;
++					// (The quarter: the safe's envelope torn open.)
++					ok = ok && envelopeTaken();
++					if (ok) useItem(carriedAt(9, 222), kWorldVerbOpen);
++					ok = ok && check(carriedAt(9, 221) >= 0, "no quarter from the envelope");
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && wayUp();
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && walkTo(4) && waited(3) && check(takenAway(meteorKey), "the meteor not taken");
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && pickUp(4, 214) >= 0 && walkTo(31) && intoLab(0);
++					walkedPoliceSteps[pass] += ok;
++					ok = ok && onThing(kWorldVerbTurnOff, 51, 176) && filmOver(fredFilm) && filmOver(endFilm) && check(_seen.size() == 1, "the ending not seen");
++					walkedPoliceSteps[pass] += ok;
++					if (ok) ++walkedPolice[pass];
++					else { walkedStuck[pass][0] = stuck; fail(Common::String::format("the Meteor Police's ending not reached walked as a player walks it%s", pass ? " with everyone out" : "").c_str(), maniac); }
++					// (b) The book contract, Wendy.
++					walkedFresh();
++					ok = as(wendy) && enter(maniac, 1, 0, problem);
++					ok = ok && pickUp(22, 210) >= 0 && walkTo(27) && with(kWorldVerbUse, carriedAt(22, 210), 416) && check(keptValue(maniac, 160) == 2, "the manuscript not retyped by Wendy");
++					walkedBookSteps[pass] += ok;
++					ok = ok && envelopeTaken() && envelopeReady();
++					walkedBookSteps[pass] += ok;
++					ok = ok && mailed(22, 210) && check(keptValue(maniac, 101) == 1, "the reply not a book contract");
++					walkedBookSteps[pass] += ok;
++					ok = ok && wayUp() && intoLab(1);
++					walkedBookSteps[pass] += ok;
++					ok = ok && check(person(meteorKey) >= 0, "the Purple Meteor not in the lab") && giveTo(meteorKey, carriedAt(1, 60)) && check(skipShown(bookFilm) && skipShown(bookEnd) && _closeUp.index < 0, "the book contract's films not shown") &&
++						check(_seen.size() == 1, "the ending not seen");
++					walkedBookSteps[pass] += ok;
++					if (ok) ++walkedBook[pass];
++					else { walkedStuck[pass][1] = stuck; fail(Common::String::format("the book contract's ending not reached walked as a player walks it%s", pass ? " with everyone out" : "").c_str(), maniac); }
++					// (c) The Edsel, Syd: the piano recorded, the Green Tentacle's
++					// demo tape mailed, his contract given him, his friend saved.
++					walkedFresh();
++					ok = as(syd) && enter(maniac, 1, 0, problem);
++					ok = ok && pickUp(5, 189) >= 0 && walkTo(17) && with(kWorldVerbUse, carriedAt(5, 189), 191) && onThing(kWorldVerbTurnOn, 17, 191) && onThing(kWorldVerbUse, 17, 365) &&
++						check(keptValue(maniac, 157) == 50, "the piano not recorded") && onThing(kWorldVerbTurnOff, 17, 191) && onThing(kWorldVerbPickUp, 17, 192) && check(carriedAt(5, 189) >= 0, "the cassette not back");
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && walkTo(20) && check(person(greenKey) >= 0, "the Green Tentacle not in his room") && with(kWorldVerbUse, carriedAt(5, 189), 164) && onThing(kWorldVerbTurnOn, 20, 164) &&
++						onThing(kWorldVerbPickUp, 20, 33) && check(carriedAt(5, 189) >= 0 && keptValue(maniac, 157) == 55, "his demo tape not had");
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && envelopeTaken() && envelopeReady() && mailed(5, 189) && check(keptValue(maniac, 101) == 3, "the reply not his contract");
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && walkTo(20) && check(person(greenKey) >= 0, "the Green Tentacle not in his room") && giveTo(greenKey, carriedAt(1, 60)) && check(keptValue(maniac, 2960) & 1 << 1, "not his friend");
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && wayUp() && intoLab(2);
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && onThing(kWorldVerbTurnOff, 51, 176) && filmOver(otherFilm) && pickUp(51, 45) >= 0;
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && pickUp(20, 215) >= 0 && walkTo(16) && with(kWorldVerbUnlock, carriedAt(20, 215), 151) && check(pictureOf(16, 151) == 1, "the trunk not open") &&
++						with(kWorldVerbUse, carriedAt(51, 45), 151) && check(keptValue(maniac, 162) == 2, "the meteor not in the trunk") && onThing(kWorldVerbClose, 16, 151);
++					walkedSpaceSteps[pass] += ok;
++					ok = ok && with(kWorldVerbUse, carriedAt(20, 215), 340) && check(_closeUp.index == skyFilm && skipFilm(skyFilm) && _closeUp.index == spaceFilm && skipShown(spaceFilm) &&
++						_closeUp.index == spaceEnd && skipShown(spaceEnd) && _closeUp.index < 0, "the launch's films not shown") && check(_seen.size() == 1, "the ending not seen");
++					walkedSpaceSteps[pass] += ok;
++					if (ok) ++walkedSpace[pass];
++					else { walkedStuck[pass][2] = stuck; fail(Common::String::format("the Edsel's ending not reached walked as a player walks it%s", pass ? " with everyone out" : "").c_str(), maniac); }
++				}
++				_wanderers = wanderersWalked;
++			}
+ 			// (5) From 0291 (a review of 0288): (a) with everyone out (the
+ 			// wanderers, as a launch has them) the Purple Meteor in the lab all
+ 			// the same while the meteor lies there, sent elsewhere by them, and
+@@ -22761,9 +23014,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++labUnshown; else fail("the Purple Tentacle's door barred with him not to be shown (nobody there to give the badge to)", maniac);
+ 				_kept.erase(maniac * 65536 + 2960);
+ 				_kept[maniac * 65536 + 101] = 3;
+-				ok = ok && WanderBridge::send(greenKey, place(maniac, 13)) && go(12) && go(13) && shownHere(greenKey) && giveTo(greenKey, take(1, 60)) && (keptValue(maniac, 2960) & 1 << 5) &&
+-					carriedAt(1, 60) < 0 && go(31) && walkThrough(guardLink) && keptValue(maniac, 151) == 1 && _room == 30;
+-				if (ok) ++labAway; else fail("the Green Tentacle met away from his room not taking his contract as his script (Bernard his friend), nor then saving him from the Purple Tentacle", maniac);
++				// (From 0392 sent elsewhere by the wanderers, he is met only at
++				// home, kWorldCastHomes: not there, in his room all the same.)
++				ok = ok && WanderBridge::send(greenKey, place(maniac, 13)) && go(12) && go(13) && !shownHere(greenKey) && go(20) && shownHere(greenKey) && giveTo(greenKey, take(1, 60)) &&
++					(keptValue(maniac, 2960) & 1 << 5) && carriedAt(1, 60) < 0 && go(31) && walkThrough(guardLink) && keptValue(maniac, 151) == 1 && _room == 30;
++				if (ok) ++labAway; else fail("the Green Tentacle sent elsewhere by the wanderers met there, or not at home, or not taking his contract there as his script (Bernard his friend), nor then saving him from the Purple Tentacle", maniac);
+ 				_wanderers = wanderersWere;
+ 				// (m) From 0287 the tools used on the arcade's wires (Use) in the
+ 				// dark, the flashlight on: fixed as with Fix (the tools' own Use
+@@ -25700,6 +25955,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest endings more: %d the Purple Meteor in the lab with everyone out while the meteor lies there (sent elsewhere, met nowhere else; the book "
+ 		"contract's film given there; once it is taken, neither there nor elsewhere); %d the Green Tentacle given the book contract or the kid's own refusing it, kept (his own "
+ 		"taken); %d a state of before 0288 with the lab's switch off letting the meteor be taken (with it on, refused)", endMeteorPosted, endGreenRefused, endOlderSwitch);
++	// (From 0392 the same walked as a player walks them; where one is stuck.)
++	for (int pass = 0; pass < 2; ++pass)
++		warning("SCUMMVERSE sandbox selftest endings walked%s: the Meteor Police's %d (%d of 9 steps%s%s), the book contract's %d (%d of 5 steps%s%s), the Edsel's %d (%d of 8 steps%s%s), "
++			"each from the front yard through the mansion's doors, its things picked up where they lie", pass ? " with everyone out" : "", walkedPolice[pass], walkedPoliceSteps[pass],
++			walkedStuck[pass][0].empty() ? "" : "; stuck: ", walkedStuck[pass][0].c_str(), walkedBook[pass], walkedBookSteps[pass], walkedStuck[pass][1].empty() ? "" : "; stuck: ",
++			walkedStuck[pass][1].c_str(), walkedSpace[pass], walkedSpaceSteps[pass], walkedStuck[pass][2].empty() ? "" : "; stuck: ", walkedStuck[pass][2].c_str());
+ 	// (From 0287 the way up to the lab.)
+ 	warning("SCUMMVERSE sandbox selftest lab: %d the dungeon's inner door shut and locked as its game starts it (no way through, its keypad, its code wrong before Dr Fred has played); "
+ 		"%d the arcade's wires fixed only in the dark with the flashlight on (his time started); %d his time waiting with the power off, in the arcade and Weird Ed's room, kept, then come; "
+@@ -25710,8 +25971,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 		labFriend, labCard, labSlab);
+ 	// (From 0287 the same with everyone out, and the wires by Use.)
+ 	warning("SCUMMVERSE sandbox selftest lab more: %d the Purple Tentacle at his post with everyone out, given the badge there (%d with one of his name the wanderers had there "
+-		"stepping aside for him, and no guard for that one played); %d no guard where he cannot be shown (the way on open); %d the Green Tentacle given his contract away from his "
+-		"room (his friend made, then saved); %d the arcade's wires fixed with the tools used on them, as with Fix (his time started)",
++		"stepping aside for him, and no guard for that one played); %d no guard where he cannot be shown (the way on open); %d the Green Tentacle given his contract with them sending him "
++		"elsewhere (met only in his room, from 0392; his friend made, then saved); %d the arcade's wires fixed with the tools used on them, as with Fix (his time started)",
+ 		labTwin, labNamesake, labUnshown, labAway, labUse);
+ 	// (From 0289 the inner door's Unlock, and the score screen before Dr Fred has played.)
+ 	warning("SCUMMVERSE sandbox selftest lab keypad and score: %d Unlock on the dungeon's inner door showing its keypad as Open does (with any thing, shut only; its code wrong "

@@ -1,0 +1,445 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index c06d6b89..d1fbf846 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -439,7 +439,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 21 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+-		same(gameid, "comi") ? 9 : // (from 0344; 9 from 0369)
++		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 22 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368)
+ 		same(gameid, "indy3") ? 14 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+@@ -2056,7 +2056,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{1, 231}, // (from 0347 the juju bag, given by the voodoo lady's talk by 341)
+ 	{1, 700}, // (from 0359 the dog's piece, given only by room 62's maps by 43)
+ 	{1, 600}, // (from 0359 the dog, its pick up refused while the gardener is there)
+-	{9, 280}, {9, 281}}; // (from 0369 The Curse's Wally's hook, taken only once his talk shows it, kWorldTalkShowns, and the gaff it makes with the ramrod, kWorldValueReaders)
++	{9, 280}, {9, 281}, // (from 0369 The Curse's Wally's hook, taken only once his talk shows it, kWorldTalkShowns, and the gaff it makes with the ramrod, kWorldValueReaders)
++	{9, 335}, {9, 336}}; // (from 0370 the cutlass and the skeleton's arm outside the hull, given only by the gaff on the debris, kWorldValueReaders)
+ // From 0343 a thing carried with no name of its own and no picture in any
+ // place, named for its things file's icon as another thing of its game is
+ // named in `room` (read there by the export, nothing copied): carried by that
+@@ -2414,7 +2415,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{2, 372, 24}, // (from 0348 Loom's room 18 once Mandible and Crucible are gone: see kWorldValueReaders)
+ 	{3, 337, 10}, {3, 520, 10}, // (from 0352 the Last Crusade's passes stamped or signed, read by its guards' talks: see kWorldScriptTalks)
+ 	{2, 422, -24}, {2, 419, -24}, // (from 0366 Loom's shepherds out, the meadow's way open: see kWorldWalkPasts)
+-	{8, 257, 17}, {8, 255, 24}}; // (from 0368 The Dig's canister used on the dead creature, and the creature alive)
++	{8, 257, 17}, {8, 255, 24}, // (from 0368 The Dig's canister used on the dead creature, and the creature alive)
++	{9, 282, -6}}; // (from 0370 The Curse's cannon's rope cut, kept as its negative: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2615,7 +2617,9 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 210, {1, 0, 0, 0}}, // (from 0363)
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+-	{9, 0x8000 + 193, {1, 0, 0, 0}}, {9, 0x8000 + 197, {1, 0, 0, 0}}}; // (from 0369 his questions asked once: kWorldTalkOnces)
++	{9, 0x8000 + 193, {1, 0, 0, 0}}, {9, 0x8000 + 197, {1, 0, 0, 0}}, // (from 0369 his questions asked once: kWorldTalkOnces)
++	{9, 0x8000 + 159, {1, 0, 0, 0}}, // (from 0370 the cannon's four hit: kWorldTalkBoxesTable)
++	{9, kWorldClassValue + 32, {1, 0, 0, 0}}, {9, 0x8000 + 168, {1, 0, 0, 0}}}; // (from 0370 its rope cut with the cutlass, kWorldKeptClasses, and so marked)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -3131,7 +3135,26 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// as it leaves them: see kWorldTalkShowns.)
+ 	{9, 9, 280, kWorldVerbHand, 0, 0, 0, 0, 0, 0, 0, 0}, {9, 9, 280, kWorldVerbLook, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	{9, 9, 288, kWorldVerbLook, 0, 0, 0, 0, 0, 0, 0, 0}, {9, 9, 288, kWorldVerbTalk, 0, 0, 0, 0, 0, 0, 0, 0}, {9, 9, 288, kWorldVerbHand, 0, 0, 0, 0, 0, 0, 0, 0},
+-	{9, 9, 280, kWorldVerbUse, 279, 0, 0, 0, 0, 0, 0, 0}, {9, 9, 279, kWorldVerbUse, 280, 0, 0, 0, 0, 0, 0, 0}};
++	{9, 9, 280, kWorldVerbUse, 279, 0, 0, 0, 0, 0, 0, 0}, {9, 9, 279, kWorldVerbUse, 280, 0, 0, 0, 0, 0, 0, 0},
++	// (From 0370 outside the hull (room 11, by room 9's gunport, 278; its
++	// entry's local script 2004, read with descumm, nothing copied): the
++	// debris (334) and the floating skull (337) touchable only once the
++	// cannon's four are hit (bit 159); the gaff (281) used on the debris
++	// (its verb, local script 2010) fetches the cutlass (335) and the
++	// skeleton's arm (336) caught on it.)
++	{9, 11, 334, kWorldVerbUse, 281, 0, 0, 0, 0x8000 + 159, 0, 0, 0},
++	// (From 0370 Part I's end, on the deck (room 9; read with descumm,
++	// nothing copied): the cutlass (335) used on the cannon's rope (282; its
++	// local script 2016) cuts it (282's class 6 cleared, kept as its negative,
++	// kWorldKeptClasses; bit 168). The cannon (289) by the hand, its door
++	// (kWorldDoorVerbs), by the rope and the four hit (kWorldValueAlsos): cut,
++	// global script 131, the ship sunk (its film), into room 12 at its
++	// middle. With the rope tied its answers are filed not (they leave
++	// nothing): the map's way into room 10, its aiming only while 159 is
++	// clear (kWorldTalkBegins). Its game's, with 159 set, is a while in the
++	// cannon and back on the deck (local script 2010), and 131 takes the
++	// cutlass and the gaff (the export's run carries neither): not played.)
++	{9, 9, 282, kWorldVerbUse, 335, 0, 0, 0, kWorldClassValue + 32, 0, 0, 0}, {9, 9, 289, kWorldVerbHand, 0, 0, 0, 0, kWorldClassValue + 32, 0, 0, 0}};
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+ // kWorldValueReaders played with the thing touchable, as the talk's end
+@@ -3139,7 +3162,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ // Curse of Monkey Island's small pirate's talk's end (room 9, local script
+ // 2009; read with descumm, nothing copied): Wally (288) and his hook (280).
+ struct WorldTalkShown { short game, room; int object; };
+-static const WorldTalkShown kWorldTalkShowns[] = {{9, 9, 280}, {9, 9, 288}};
++static const WorldTalkShown kWorldTalkShowns[] = {{9, 9, 280}, {9, 9, 288}, {9, 9, 289}}; // (from 0370 the cannon he leaves too: its rows of kWorldValueReaders)
+ inline bool worldTalkShown(int game, int room, int object) {
+ 	for (const WorldTalkShown &w : kWorldTalkShowns) if (w.game == game && w.room == room && w.object == object) return true;
+ 	return false;
+@@ -3156,6 +3179,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{7, 91, 456, kWorldVerbHand, 0, 0x8000 + 101, 0x8000 + 280}, // (from 0355 the parts pile, its forks once had)
+ 	{7, 76, 400, kWorldVerbTalk, 0, 0x8000 + 72, 0x8000 + 73}, // (from 0365 the siphon by the forks and the torch brought)
+ 	{7, 25, 167, kWorldVerbHand, 0, 0x8000 + 71, 0x8000 + 72}, // (from 0365 the torch by the gas and the forks brought: the third part, the bike fixed, global 87)
++	{9, 9, 289, kWorldVerbHand, 0, kWorldClassValue + 32, 0x8000 + 159}, // (from 0370 The Curse's cannon by its rope and its four hit)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
+ 	{5, 29, 233, kWorldVerbUse, 197, 0x8000 + 36, 0x8000 + 45}, // (from 0351 the coffee on Dr. Fred asleep, his mouth open or not)
+ 	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
+@@ -3193,7 +3217,7 @@ struct WorldDoorVerb { short game, room; int door; short kind; };
+ // the flight to Austria (84), at Castle Brunwald's gate (room 12, at 156).
+ // Before, the manhole led onto the piazza for good, and Brunwald was
+ // reached by the scene menu alone.
+-static const WorldDoorVerb kWorldDoorVerbs[] = {{3, 51, 669, kWorldVerbPull}};
++static const WorldDoorVerb kWorldDoorVerbs[] = {{3, 51, 669, kWorldVerbPull}, {9, 9, 289, kWorldVerbHand}}; // (from 0370 The Curse's cannon by the hand: see kWorldValueReaders)
+ inline int worldDoorVerb(int game, int room, int door) {
+ 	for (const WorldDoorVerb &d : kWorldDoorVerbs) if (d.game == game && d.room == room && d.door == door) return d.kind;
+ 	return kWorldVerbWalk;
+@@ -3682,7 +3706,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// then gone down (local script 2012). Before, the hole stayed untouchable
+ 	// and the first chamber's group had no way out.)
+ 	{8, 15, 0x8000 + 45, 1, 1, 0, 0, 0, 0x8000 + 37, 1, 0},
+-	{2, 23, kWorldClassValue + 29, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 23, kWorldClassValue + 28, 1, 1, 0, 0, 0, 0, 0, 422}}; // (from 0366 the meadow's way open, first; the shepherds out, at one)
++	{2, 23, kWorldClassValue + 29, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 23, kWorldClassValue + 28, 1, 1, 0, 0, 0, 0, 0, 422}, // (from 0366 the meadow's way open, first; the shepherds out, at one)
++	{9, 11, 0x8000 + 159, 1, 1, 0, 0, 0, 0, 0, 0}}; // (from 0370 outside the hull once the cannon's four are hit: the debris and the floating skull touchable, its entry's local script 2004)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -4430,6 +4455,26 @@ inline const WorldTalkIcons *worldTalkIcons(int game) {
+ // local script 2024 waits before the dog's chase (global 109, the one
+ // played chased out to room 91: `timer`); before that, the dog runs
+ // about the cab's yard at random, not played here (no way of beginning).
++// From 0370 one whose controls are a cannon aimed with the pointer and fired
++// with the button, `aimer` its actor: each of its buttons (`boxes`) a walk
++// box its shot falls in, fired at as a player fires there: the pointer held
++// left or right of the screen's middle until the cannon (`aimVars[0]`, its
++// left to right) is at `aims[k][0]`, and as high as its up and down
++// (`aimVars[1]`, the pointer's height by 30) turns it to `aims[k][1]`, held
++// there until the cannon is still, the button pressed (its verb script reads
++// it), the pointer back on the middle at that height. Its menus are up with
++// the player's hold taken (its entry takes it: no pointer), told apart by
++// `state` and `stacks` as the crane's (no `held`, nothing set aside), and no
++// `leave` of its own (none: its game has none but its end). The Curse of
++// Monkey Island's cannon on LeChuck's ship (room 10; its entry, its verb
++// script 2004 and its local scripts 2006 to 2012 and 2017, read with
++// descumm, nothing copied): 2007 turns it by the pointer (234, 140 to 520 by
++// 10; 235, 0 to 15), 2008 fires it, its shot falling where those two send
++// it, into one of its walk boxes; one of the four ships' boxes (1, 4, 2 and
++// 3: array 467's 0 to 3, each hit once) hit (2012), else missed (2011);
++// each shot a line of the crew's by 496 (its count, to 10: 2011, 2017); the
++// four hit, global script 132 (bit 159, the one played back on the deck,
++// where it walks them to its gunport, room 9's 278).
+ static const int kWorldTalkBoxesMost = 8;
+ struct WorldTalkBoxes {
+ 	short game, room; int verbScript;
+@@ -4438,11 +4483,15 @@ struct WorldTalkBoxes {
+ 	int busyFirst, busyLast, busyAlso[2];
+ 	int state[6], stacks[4];
+ 	int held, dogVar, footBit, meat, meatRoom, meatVerb, timer;
++	int aimer, aimVars[2]; short aims[kWorldTalkBoxesMost][2]; // (from 0370)
+ };
+ static const WorldTalkBoxes kWorldTalkBoxesTable[] = {{7, 28, 2009, {1, 2, 3, 4, 5, 6, 7, 0},
+ 	{"Magnet one row back", "Magnet one column right", "Magnet one row forward", "Magnet one column left", "Raise the magnet", "Lower the magnet", "Magnet on or off", nullptr},
+ 	192, "Leave the cab", 2000, 2008, {2018, 2019}, {404, 405, 408, 409, 0x8000 + 103, 0x8000 + 101}, {417, 418, 419, 420},
+-	409, 392, 0x8000 + 95, 155, 23, 7, 2024}};
++	409, 392, 0x8000 + 95, 155, 23, 7, 2024, 0, {0, 0}, {}},
++	{9, 10, 2004, {1, 4, 2, 3, 0, 0, 0, 0}, {"Fire low on the left", "Fire low on the right", "Fire high in the middle", "Fire high on the right", nullptr, nullptr, nullptr, nullptr}, // (from 0370)
++	0, nullptr, 2008, 2015, {2006, 2017}, {496, 0, 0, 0, 0, 0}, {467, 0, 0, 0},
++	0, 0, 0, 0, 0, 0, 0, 3, {234, 235}, {{230, 4}, {470, 1}, {290, 6}, {400, 7}}}};
+ // From 0360 a talk begun by arriving that the new engine begins only when
+ // the one played arrives by one door of its map (`from`'s `door`), its game
+ // entering the place otherwise by the others: Full Throttle's cab (room 28)
+@@ -4664,7 +4713,8 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{3, 132, kWorldScriptTalk + 4, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
+ 	{3, 132, kWorldScriptTalk + 5, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
+ 	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 0, 392, 0, {}}, // (from 0355 the crane cab, by the dog's car: kWorldTalkBoxesTable)
+-	{9, 9, 277, kWorldVerbTalk, 25, 0x8000 + 495, 0, {0x8000 + 117}}}; // (from 0369 The Curse's small pirate)
++	{9, 9, 277, kWorldVerbTalk, 25, 0x8000 + 495, 0, {0x8000 + 117}}, // (from 0369 The Curse's small pirate)
++	{9, 10, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, 0, {}}}; // (from 0370 The Curse's cannon: kWorldTalkBoxesTable)
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -4800,7 +4850,8 @@ struct WorldTalkBegin { short game, room; int object, var, value; short x, y; };
+ // global scripts 44 and 64 leave it) and the lab's entry placing him there
+ // (256 not 29: its local script 206), read with descumm, nothing copied.
+ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120},
+-	{5, 29, 222, 223, 29, 0, 0}, {5, 29, 222, 256, 0, 0, 0}}; // (from 0346)
++	{5, 29, 222, 223, 29, 0, 0}, {5, 29, 222, 256, 0, 0, 0}, // (from 0346)
++	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}}; // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
+ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
+ 	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
+ 	return nullptr;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index fb4751f8..88b693dc 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -415,7 +415,7 @@ static const WorldArea kWorldMap_digAreas[] = {
+ 	{58, "Tomb"},
+ };
+ static const WorldRoom kWorldMap_comiRooms[] = {
+-	{9, 0, 9}, {10, 0, 10}, {12, 0, 12}, {13, 1, 13}, {14, 0, 14}, {15, 0, 15}, {16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20},
++	{9, 0, 9}, {10, 0, 10}, {11, 0, 11}, {12, 0, 12}, {13, 1, 13}, {14, 0, 14}, {15, 0, 15}, {16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20},
+ 	{21, 0, 21}, {22, 0, 22}, {23, 0, 23}, {26, 0, 26}, {27, 0, 27}, {28, 0, 28}, {29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {33, 0, 33},
+ 	{34, 0, 34}, {35, 0, 35}, {36, 0, 36}, {37, 0, 37}, {39, 1, 39}, {44, 0, 44}, {52, 0, 52}, {53, 1, 53}, {54, 0, 54}, {55, 0, 55},
+ 	{56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {59, 0, 59}, {60, 0, 60}, {61, 0, 61}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65}, {66, 0, 66},
+@@ -423,7 +423,7 @@ static const WorldRoom kWorldMap_comiRooms[] = {
+ 	{81, 0, 81}, {86, 0, 86},
+ };
+ static const WorldLink kWorldMap_comiLinks[] = {
+-	{9, 289, 10, 0, 0}, {10, 290, 9, 276, 0}, {12, 342, 14, 376, 0}, {13, 366, 28, 687, 0}, {13, 367, 33, 767, 0}, {13, 368, 29, 701, 0},
++	{9, 289, 10, 0, 0}, {9, 278, 11, 333, 0}, {10, 290, 9, 276, 0}, {11, 333, 9, 278, 0}, {12, 342, 14, 376, 0}, {13, 366, 28, 687, 0}, {13, 367, 33, 767, 0}, {13, 368, 29, 701, 0},
+ 	{13, 369, 26, 664, 0}, {13, 370, 15, 406, 0}, {13, 371, 15, 0, 0}, {13, 372, 15, 417, 0}, {13, 373, 14, 378, 0}, {14, 375, 13, 373, 0},
+ 	{14, 378, 13, 373, 0}, {15, 397, 16, 0, 0}, {15, 401, 21, 544, 0}, {15, 402, 18, 469, 0}, {15, 406, 13, 370, 0}, {15, 407, 13, 370, 0},
+ 	{15, 415, 22, 582, 0}, {15, 416, 13, 371, 0}, {15, 417, 13, 372, 0}, {16, 440, 15, 397, 0}, {18, 469, 15, 402, 0}, {18, 470, 20, 0, 0},
+@@ -553,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 155, kWorldMap_digAreas, 3},
+-	{kWorldMap_comiRooms, 52, kWorldMap_comiLinks, 143, kWorldMap_comiAreas, 6},
++	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 145, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+ };
+diff --git a/engines/scumm/script_v8.cpp b/engines/scumm/script_v8.cpp
+index e15c2600..77b72027 100644
+--- a/engines/scumm/script_v8.cpp
++++ b/engines/scumm/script_v8.cpp
+@@ -411,6 +411,7 @@ void ScummEngine_v8::readArrayFromIndexFile() {
+ 			defineArray(num, kIntArray, b, a);
+ 		else
+ 			defineArray(num, kIntArray, a, b);
++		_scummverseIndexArrays.push_back(num); _scummverseIndexArrays.push_back(readVar(num)); // (SCUMMVERSE, from 0370: see scummverseExportTalks)
+ 	}
+ }
+ 
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index f70fe57c..20ffafe5 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1700,6 +1700,7 @@ protected:
+ 	bool _scummverseNoEntryScript = false; // (Exporting a room without its entry script.)
+ 	Common::Array<int> *_scummverseStatesSet = nullptr; // (Exporting: the objects whose state a script sets.)
+ 	Common::Array<uint> *_scummverseVarsRead = nullptr; // (From 0369, exporting a version 8 game's talks: the variables its scripts read.)
++	Common::Array<int> _scummverseIndexArrays; // (From 0370 a version 8 game's arrays its index file makes: each one's variable and number, as made.)
+ 	Common::Array<Common::String> *_scummverseDrawn = nullptr; // (From 0340, exporting: the strings a script draws in room _scummverseDrawnRoom, as drawString draws them, not the verbs.)
+ 	int _scummverseDrawnRoom = 0;
+ 	int32 _scummverseStepBudget = -1; // (Exporting: the script steps a pass's run has left, nested scripts' too; -1 none, 0 spent: see executeScript.)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1f255262..ec6afdc5 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6431,7 +6431,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		return false;
+ 	};
+ 	auto shownUp = [&]() {
+-		if (boxed) return _currentRoom == boxed->room && VAR(VAR_VERB_SCRIPT) == boxed->verbScript && !vm.cutSceneStackPointer && !_sentenceNum && _userPut > 0 && !boxesBusy();
++		if (boxed) return _currentRoom == boxed->room && VAR(VAR_VERB_SCRIPT) == boxed->verbScript && !vm.cutSceneStackPointer && !_sentenceNum && (_userPut > 0 || boxed->aimer) && !boxesBusy(); // (from 0370 a cannon's with the hold taken)
+ 		if (icons) {
+ 			Common::Array<int> ids, slots;
+ 			bool paged = false;
+@@ -6448,7 +6448,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		Shown m;
+ 		if (boxed) {
+ 			for (int k = 0; k < kWorldTalkBoxesMost && boxed->boxes[k]; ++k) { m.ids.push_back(boxed->boxes[k]); m.texts.push_back(boxed->labels[k]); }
+-			m.ids.push_back(boxed->leave); m.texts.push_back(boxed->leaveLabel);
++			if (boxed->leave) { m.ids.push_back(boxed->leave); m.texts.push_back(boxed->leaveLabel); } // (from 0370 none of a cannon's)
+ 			return m;
+ 		}
+ 		if (icons) {
+@@ -6743,8 +6743,22 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// tapped at, kWorldTalkResumes, where there is one: none of its start
+ 		// played again.)
+ 		const Common::String snapKey = path.empty() ? Common::String() : pathKey(path, path.size() - 1);
+-		const Snap *snap = resumable && !path.empty() && t.object != kWorldArrivalAnswer && !worldScriptTalk(gameIndex, t.object) && snaps.contains(snapKey) ? &snaps[snapKey] : nullptr;
++		// (From 0370 a cannon's, kWorldTalkBoxesTable's `aimer`, begun by
++		// arriving, so too.)
++		const WorldTalkBoxes *aimed = t.object == kWorldArrivalAnswer ? worldTalkBoxes(gameIndex, t.room) : nullptr;
++		if (aimed && !aimed->aimer) aimed = nullptr;
++		const Snap *snap = resumable && !path.empty() && (t.object != kWorldArrivalAnswer || aimed) && !worldScriptTalk(gameIndex, t.object) && snaps.contains(snapKey) ? &snaps[snapKey] : nullptr;
+ 		if (!snap) fresh(seed + t.room);
++		// (From 0370 a cannon's: the arrays its game's index file makes, whose
++		// variables the export's start has lost (its coin's export begins its
++		// game afresh: kWorldCoins' `start`), each named again as its game's
++		// start names it, where it is still made; its scripts' tables (array
++		// 467, its hits; 468, its walk boxes' order) else none, every shot a
++		// miss.)
++		for (uint k = 0; aimed && !snap && k + 1 < _scummverseIndexArrays.size(); k += 2) {
++			const int var = _scummverseIndexArrays[k], id = _scummverseIndexArrays[k + 1];
++			if (!readVar(var) && id > 0 && id < (int)_res->_types[rtString].size() && _res->_types[rtString][id]._address) writeVar(var, id);
++		}
+ 		const int verb = verbOf(t.kind);
+ 		// (From 0355 a place of walk boxes, kWorldTalkBoxesTable: begun by its
+ 		// dog's car as a player puts the dog in it, the meat used on it on
+@@ -6858,7 +6872,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// game's.)
+ 		const int verbScript = snap ? snap->verbScript : VAR(VAR_VERB_SCRIPT);
+ 		bool tookHold = snap ? snap->tookHold : false;
+-		if (arrival) {
++		if (arrival && !snap) { // (from 0370 not a cannon's gone on from a saved state)
+ 			_EXCD_offs = 0;
+ 			if (worldScrollStart(gameIndex) && VAR_SCROLL_SCRIPT != 0xFF && VAR(VAR_SCROLL_SCRIPT) >= _numGlobalScripts) VAR(VAR_SCROLL_SCRIPT) = 0;
+ 			const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
+@@ -7018,7 +7032,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					r.has = hasNow();
+ 					// (From 0369 saved there, before the frames below, as a run to
+ 					// one of its choices taps it at once.)
+-					if (resumable && !arrival && !scripted) {
++					if (resumable && (!arrival || aimed) && !scripted) { // (from 0370 a cannon's too)
+ 						saveWhole(r.snap.state); r.snap.seed = _rnd.getSeed(); r.snap.steps = r.steps; r.snap.verbScript = verbScript;
+ 						r.snap.budget = _scummverseStepBudget; r.snap.tookHold = tookHold; r.snap.heldOff = heldOff; r.snap.fed = fed; r.snapped = true;
+ 					}
+@@ -7049,6 +7063,32 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					VAR(VAR_VIRT_MOUSE_Y) = icons->stripY + (_screenHeight - icons->stripY) / 2;
+ 					runInputScript(kSceneClickArea, 0, 1);
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
++				} else if (boxed && boxed->aimer) {
++					// (From 0370 a cannon fired where its button's walk box is: the
++					// pointer held left or right of the screen's middle until its
++					// left to right is there, at the height that turns it as high,
++					// until it is still (three frames as it was: it stops a pixel
++					// short of its aim); the button pressed for that turn of its verb
++					// script; the pointer back on the middle at that height.)
++					int k = 0;
++					while (k < kWorldTalkBoxesMost - 1 && boxed->boxes[k] != id) ++k;
++					const int x = boxed->aims[k][0], high = boxed->aims[k][1], middle = _screenWidth / 2;
++					Actor *aimer = boxed->boxes[k] == id && boxed->aimer < _numActors ? _actors[boxed->aimer] : nullptr;
++					VAR(VAR_VIRT_MOUSE_Y) = high * 30 + 15;
++					int f = 0, still = 0, was = aimer ? aimer->getRealPos().x : 0;
++					for (; f < 600 && aimer && still < 3 && _currentRoom == boxed->room && !shouldQuit(); ++f) {
++						const int at = readVar(boxed->aimVars[0]);
++						VAR(VAR_VIRT_MOUSE_X) = at < x ? middle + 20 : at > x ? middle - 20 : middle;
++						frame(); heard(s);
++						const int now = aimer->getRealPos().x;
++						still = readVar(boxed->aimVars[0]) == x && readVar(boxed->aimVars[1]) == high && now == was ? still + 1 : 0;
++						was = now;
++					}
++					VAR(VAR_VIRT_MOUSE_X) = middle;
++					if (!aimer || f >= 600) mismatch("a cannon not turned where its button fires (kWorldTalkBoxesTable)", t.room, id);
++					if (VAR_LEFTBTN_DOWN != 0xFF) VAR(VAR_LEFTBTN_DOWN) = 1;
++					runInputScript(kSceneClickArea, 0, 1);
++					if (VAR_LEFTBTN_DOWN != 0xFF) VAR(VAR_LEFTBTN_DOWN) = 0;
+ 				} else if (boxed) {
+ 					// (From 0355 a walk box tapped as a player taps it, the pointer on
+ 					// its middle, the button let go (one move); its thing to leave by
+@@ -7205,7 +7245,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		int heldAt = -1, states = 0;
+ 		for (int k = 0; boxed && k < 6 && boxed->state[k]; ++k) { if (boxed->state[k] == boxed->held) heldAt = k; ++states; }
+ 		auto modelled = [&](const Run &run) {
+-			if (!boxed || run.ended) return true;
++			if (!boxed || run.ended || boxed->aimer) return true; // (from 0370 nothing of a cannon's set aside)
+ 			const Common::Array<int32> &now = run.has.crane;
+ 			if (now.size() != startCrane.size() || heldAt < 0) return false;
+ 			const int held = now[heldAt];
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 8e88ac90..88b611b9 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -13714,6 +13714,98 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		ok = ok && check(carriedCount(deck, gaff) == 1 && carriedCount(deck, hook) == 0 && !there(ramrod), "the hook used on the ramrod: the gaff not carried, or the hook and the ramrod not let go");
+ 		ok = ok && check(saved() && carriedCount(deck, gaff) == 1, "the gaff not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
++		// (From 0370 the cannon he leaves (289) by the hand, its door: its
++		// aiming (room 10, its talks file's arrival, kWorldTalkBoxesTable),
++		// its buttons tapped where its list shows them, the four ships' boxes
++		// fired at, one twice (missed: its target hit already); the fourth
++		// hit, back on the deck (bit 159), kept through a save and a load; its
++		// hand again, no aiming (only while 159 is clear: kWorldTalkBegins).
++		// Before, room 10 was a place of nothing but its way back.)
++		const int sunk = 0x8000 + 159, aiming = 10;
++		if (ok && installed(g, aiming) && TalksBridge::find(g, aiming, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0) {
++			what = "the cannon's aiming (rooms 9 and 10, 289)";
++			++c.cases;
++			auto door = [&](int from, int object, int to) {
++				const WorldMap *map = worldMap(g);
++				int index = -1;
++				for (int i = 0; map && i < map->linkCount; ++i) if (map->links[i].room == from && map->links[i].object == object) index = i;
++				if (index < 0 || !enter(g, from, 0, problem) || !travel(index)) return false;
++				for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1);
++				return _game == g && _room == to;
++			};
++			auto through = [&]() { return door(deck, cannon, aiming); };
++			auto offers = [&]() {
++				Common::Array<int> ids;
++				for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++					int id;
++					char text[8];
++					if (TalksBridge::choice(k, id, text, sizeof(text))) ids.push_back(id);
++				}
++				return ids;
++			};
++			auto settle = [&]() { for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++			static const int kTargets[] = {1, 4, 2, 3};
++			// (Outside the hull (room 11) by the gunport (278) first: its debris
++			// and its floating skull untouchable while 159 is clear.)
++			const int hull = 11, gunport = 278, debris = 334, skull = 337, cutlass = 335, arm = 336;
++			const bool outside = installed(g, hull);
++			bool aimed = check(!outside || (door(deck, gunport, hull) && !there(debris) && !there(skull)), "outside the hull before the cannon's four are hit: the debris or the skull touchable, or no way there by the gunport");
++			aimed = aimed && check(through() && _dialog.phase == kDialogChoosing && keptValue(g, sunk) == 0, "the cannon's hand not its aiming, or no menu of its buttons");
++			const Common::Array<int> first = offers();
++			aimed = aimed && check(first.size() == 4 && Common::find(first.begin(), first.end(), 3) != first.end(), "its buttons not the four ships' boxes");
++			for (int k = 0; aimed && k < 3; ++k)
++				aimed = check(choose(kTargets[k]) && _dialog.phase == kDialogChoosing && _room == aiming && keptValue(g, sunk) == 0 && offers() == first, "a ship hit: not its aiming still, the same buttons, 159 clear");
++			aimed = aimed && check(choose(2) && _dialog.phase == kDialogChoosing && _room == aiming && keptValue(g, sunk) == 0, "a ship hit already fired at again: not a miss, its aiming still");
++			aimed = aimed && check(choose(3) && (settle(), !_dialog.phase) && _game == g && _room == deck && keptValue(g, sunk) == 1, "the fourth hit: not back on the deck with bit 159 set");
++			aimed = aimed && check(saved() && keptValue(g, sunk) == 1, "bit 159 not kept through a save and a load");
++			aimed = aimed && check(through() && _dialog.phase != kDialogChoosing, "the cannon's hand once its four are hit: its aiming again");
++			if (aimed) { ++c.played; ++c.kept; }
++			// (Outside the hull once they are: the debris and the skull
++			// touchable (kWorldValueArrivals), the gaff held from the chest
++			// and tapped on the debris: the cutlass and the skeleton's arm
++			// carried, kept through a save and a load; back on the deck by its
++			// way back (333). Before, room 11 was in no map: never reached.)
++			if (aimed && outside) {
++				what = "outside the hull (room 11): the gaff on the debris";
++				++c.cases;
++				bool hulled = check(door(deck, gunport, hull) && there(debris) && there(skull) && carriedCount(deck, gaff) == 1, "outside the hull with 159 set: the debris or the skull not touchable, or the gaff not carried");
++				if (hulled) {
++					Pair p;
++					p.kind = kWorldVerbUse;
++					for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == deck && _carried[n].id == gaff) p.item = (int)n;
++					_holding = p;
++					useOn(kWorldVerbUse, -1, thingIn(debris));
++					settle();
++				}
++				hulled = hulled && check(carriedCount(hull, cutlass) == 1 && carriedCount(hull, arm) == 1 && _room == hull, "the gaff on the debris: the cutlass and the skeleton's arm not carried");
++				hulled = hulled && check(saved() && carriedCount(hull, cutlass) == 1 && carriedCount(hull, arm) == 1, "the cutlass and the arm not kept through a save and a load");
++				hulled = hulled && check(door(hull, 333, deck), "outside the hull: its way back not onto the deck");
++				if (hulled) { ++c.played; ++c.kept; }
++				// (Part I's end: the cutlass held from the chest and tapped on
++				// the cannon's rope (282): cut (its class 6 cleared, kept as its
++				// negative; bit 168), kept through a save and a load; the
++				// cannon's hand then into room 12 (global script 131: the ship
++				// sunk), not its aiming. Before, the rope could not be cut.)
++				const int rope = 282, wreck = 12, cut = kWorldClassValue + 32;
++				if (hulled && installed(g, wreck)) {
++					what = "Part I's end: the rope cut, the cannon into room 12";
++					++c.cases;
++					bool sunk2 = check(enter(g, deck, 0, problem) && there(rope) && carriedCount(hull, cutlass) == 1 && keptValue(g, cut) == 0, "the deck not shown with the rope, or the cutlass not carried");
++					if (sunk2) {
++						Pair p;
++						p.kind = kWorldVerbUse;
++						for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == hull && _carried[n].id == cutlass) p.item = (int)n;
++						_holding = p;
++						useOn(kWorldVerbUse, -1, thingIn(rope));
++						settle();
++					}
++					sunk2 = sunk2 && check(keptValue(g, cut) == 1 && keptValue(g, 0x8000 + 168) == 1 && _room == deck, "the cutlass on the rope: not cut (282's class 6 kept cleared, bit 168)");
++					sunk2 = sunk2 && check(saved() && keptValue(g, cut) == 1, "the rope cut not kept through a save and a load");
++					sunk2 = sunk2 && check(door(deck, cannon, wreck) && _dialog.phase != kDialogChoosing, "the cannon's hand with the rope cut: not into room 12");
++					if (sunk2) { ++c.played; ++c.kept; }
++				}
++			}
++		}
+ 	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+@@ -24387,7 +24479,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see

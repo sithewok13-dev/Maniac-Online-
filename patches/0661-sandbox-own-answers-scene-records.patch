@@ -1,0 +1,58 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 2c07a513..d31e7471 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -46704,6 +46704,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		int game = -1, all = 0, seen = 0, away = 0, lines = 0, pictures = 0, taken = 0, given = 0, unpictured = 0, controls = 0, hidden = 0, shown = 0, refused = 0, rcRefused = 0, keptAll = 0, kept = 0, several = 0, bySomeone = 0, past = 0, unshown = 0;
+ 		int count = 0, pairs = 0, pairsSeen = 0, pairsAway = 0, pairsUsual = 0, pairsPeople = 0, pairsUsedUp = 0, pairsBoth = 0, pairsUnpictured = 0, pairsNobody = 0, pairsThingAway = 0, pairsNoPicture = 0;
+ 		int pairsCast = 0, pairsPast = 0; // (from 0265)
++		int scened = 0, scenedSkipped = 0; Common::String scenedThings, scenedSkippedThings; // (from 0661: kWorldRowScenes' records, left out of all, and those skipped so)
+ 		int pairsTalks = 0, pairsTalksSeen = 0, pairsTalksUncarried = 0; // (from 0387)
+ 		int offStage = 0, overThem = 0, pairsBySomeone = 0, pairsOverThem = 0, pairsOffStage = 0; // (from 0270)
+ 		int madeAll = 0, made = 0, later = 0, unmadeAll = 0, unmade = 0, touchesKept = 0, touchesAll = 0;
+@@ -46774,9 +46775,14 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// played with its screen, digThingsPlayed.)
+ 			// (From 0321 nor an inside's, kWorldInsides, nor a door's tap gone
+ 			// through, kWorldDoorTaps: played with them, digThingsPlayed.)
+-			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id) && !worldInsideScreen(g, room) && !worldDoorTap(g, room, id) && !worldCompletion(g, room, id) && !worldOwnTapPlace(g, id, room) && // (from 0345 nor an own tap where tapped; from 0336 nor a place's completion, kWorldCompletions)
+-				!goesValued(room, id, kind, from) && !sceneValued(room, id, kind) && !worldCockpitControl(g, room, id) && // (from 0424; from 0484 nor one sceneValued skips below; from 0575 nor a cockpit's controls)
++			const bool counted = PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id) && !worldInsideScreen(g, room) && !worldDoorTap(g, room, id) && !worldCompletion(g, room, id) && !worldOwnTapPlace(g, id, room) && // (from 0345 nor an own tap where tapped; from 0336 nor a place's completion, kWorldCompletions)
++				!goesValued(room, id, kind, from) && !worldCockpitControl(g, room, id) && // (from 0424; from 0575 nor a cockpit's controls)
+ 				!(kind == kWorldVerbHand && worldTimedStarter(g, room, id)); // (from 0634 nor a timed check's starter's hand, kWorldTimedChecks: told apart below, ftCorleyPlayed's)
++			// (From 0661 nor 0484's, sceneValued: played in its place's scene
++			// instead, mi2LargoPlayed. Counted and listed, a skip tallied.)
++			const bool scened = counted && sceneValued(room, id, kind);
++			c->all += counted && !scened;
++			if (scened) { ++c->scened; c->scenedThings += Common::String::format(" %d/%d/%d", room, id, kind); }
+ 		}
+ 		// (From 0271 Loom's records as its game answers its drafts: on most of
+ 		// the things with any answer, and told apart: on some thing one draft
+@@ -47004,8 +47010,14 @@ Common::Error SandboxEngine::verbsTest() {
+ 			int room, id, kind, from, with = 0;
+ 			// (From 0321 not a door's tap gone through, kWorldDoorTaps: digThingsPlayed.)
+ 			for (const WorldRcDrive &rc : kWorldRcDrives) if (rc.game == g) { _rc = RcState(); _kept.erase(g * 65536 + rc.keep); _kept.erase(g * 65536 + rc.ended); } // (from 0630 no drive a record before began goes on, kWorldRcDrives)
+-			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id) || worldCompletion(g, room, id) || worldOwnTapPlace(g, id, room) || // (from 0336 nor a completion; from 0345 nor an own tap where tapped)
+-				goesValued(room, id, kind, from) || sceneValued(room, id, kind) || worldCockpitControl(g, room, id)) continue; // (from 0424; from 0484 sceneValued; from 0575 a cockpit's controls, played by their own case)
++			const bool effected = PanelBridge::effectAt(g, k, room, id, kind, from, &with);
++			if (!effected || with || !installed(g, room) || worldDoorTap(g, room, id) || worldCompletion(g, room, id) || worldOwnTapPlace(g, id, room) || // (from 0336 nor a completion; from 0345 nor an own tap where tapped)
++				goesValued(room, id, kind, from) || sceneValued(room, id, kind) || worldCockpitControl(g, room, id)) { // (from 0424; from 0484 sceneValued; from 0575 a cockpit's controls, played by their own case)
++				if (effected && !with && installed(g, room) && !worldDoorTap(g, room, id) && !worldCompletion(g, room, id) && !worldOwnTapPlace(g, id, room) && !goesValued(room, id, kind, from) && !worldCockpitControl(g, room, id) && sceneValued(room, id, kind)) {
++					++c->scenedSkipped; c->scenedSkippedThings += Common::String::format(" %d/%d/%d", room, id, kind); // (from 0661)
++				}
++				continue;
++			}
+ 			// (From 0634 nor a timed check's starter's hand, kWorldTimedChecks: its
+ 			// answer its clock's end, ftCorleyPlayed's; counted.)
+ 			if (kind == kWorldVerbHand && worldTimedStarter(g, room, id)) { ++_corleyLeft[0]; continue; }
+@@ -47463,6 +47475,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 			"whole: %d of several lines said in turn, %d lines by someone else, %d from or to a picture past the second (%d in a picture their places have not)",
+ 			title, c->seen, c->all, (int)c->things.size(), c->away, c->lines, c->pictures, c->taken, c->given, c->unpictured, kinds.empty() ? "none" : kinds.c_str(), c->controls, c->shown, c->hidden, c->kept, c->keptAll,
+ 			c->several, c->bySomeone, c->past, c->unshown);
++		// (From 0661 the records left out of all for their place's scene,
++		// kWorldRowScenes: exactly those the records' play skipped so.)
++		if (c->scened != c->scenedSkipped || c->scenedThings != c->scenedSkippedThings) fail("its records played in their place's scene not exactly those skipped (kWorldRowScenes)", g);
++		if (c->scened) warning("SCUMMVERSE sandbox selftest %s: %d records of one thing played in their place's scene instead, not among them (kWorldRowScenes; room/thing/verb:%s), %d skipped so",
++			title, c->scened, c->scenedThings.c_str(), c->scenedSkipped);
+ 		// (From 0270 who says them: someone else's over them where they are
+ 		// here, else told over the place in their colour, never by the one
+ 		// played; and two things' first lines likewise, as recorded.)

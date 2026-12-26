@@ -1,0 +1,348 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b981377d..43f1651f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -322,7 +322,9 @@ static const int kWorldExportVersion = 25;
+ // kWorldPairPictures): "dig-v43"; from 0357 every game's pictures asked for
+ // between its answers of one and of two played (Day of the Tentacle's Oozo's
+ // shreds, room 26, 191): "tentacle-v48"; and The Dig's again (the nexus's way
+-// up into the canyon, kWorldGoesOn): "dig-v44".
++// up into the canyon, kWorldGoesOn): "dig-v44"; from 0361 The Dig's again
++// (the MU spire's light bridge's controls, room 35, kWorldInsides,
++// kWorldLightBridges): "dig-v45".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -414,7 +416,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 20 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 13 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+-		same(gameid, "dig") ? 19 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357)
++		same(gameid, "dig") ? 20 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361)
+ 		same(gameid, "indy3") ? 13 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -1796,7 +1798,10 @@ inline int worldKeeper(int game) {
+ // (the first, ending in room 62) and 58 (the second) are set; its things'
+ // answers read 58.
+ struct WorldArrivalVar { short game, room; int var, value; };
+-static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2}, {7, 65, 0x8000 + 56, 1}, {7, 65, 0x8000 + 58, 1}};
++// From 0361 The Dig's MU spire (room 31): its first arrival's cut-scene
++// (local scripts 2004, 2001, as the one played walks in) seen, bit 58.
++static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2}, {7, 65, 0x8000 + 56, 1}, {7, 65, 0x8000 + 58, 1},
++	{8, 31, 0x8000 + 58, 1}}; // (from 0361)
+ // From 0333 a game whose places' things are listed, for its things' export,
+ // with the one played already in the place as its entry runs, as a door
+ // leaves them (0293's arrival as a player arrives). The Last Crusade's start
+@@ -2483,6 +2488,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, kWorldClassValue + 15, {1, 0, 0, 0}}, {8, 0x8000 + 193, {1, 0, 0, 0}}, {8, 0x8000 + 194, {1, 0, 0, 0}},
+ 	{8, kWorldClassValue + 16, {1, 0, 0, 0}}, {8, kWorldClassValue + 17, {1, 0, 0, 0}}, {8, 315, {1, 2, 0, 0}}, // (from 0327)
+ 	{8, 0x8000 + 45, {1, 0, 0, 0}}, // (from 0354 The Dig's wreck's hanging wire tapped: see kWorldValueArrivals)
++	{8, 336, {1, 2, 3, 0}}, {8, 281, {1, 2, 3, 4, 5}}, // (from 0361 the light bridges' setting, one past it, and their devices' count: kWorldLightBridges)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+ 	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
+@@ -4983,7 +4989,7 @@ inline bool worldAskedBetween(int game) {
+ // nothing copied); before, its runs were arrived at with the one played
+ // still in the cockpit, the camera taking them back there.
+ struct WorldPlayerArrival { short game, room; };
+-static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}};
++static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}, {8, 31}}; // (from 0361 the MU spire's, room 31: its strange device's tap walks them to it)
+ inline bool worldPlayerArrival(int game, int room) {
+ 	for (const WorldPlayerArrival &w : kWorldPlayerArrivals) if (w.game == game && w.room == room) return true;
+ 	return false;
+@@ -5141,11 +5147,40 @@ inline const WorldPairPicture *worldPairPicture(int game, int room, int object,
+ 	return nullptr;
+ }
+ struct WorldInside { short game, room; int object; short screen; };
+-static const WorldInside kWorldInsides[] = {{8, 4, 58, 17}};
++static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
++	{8, 31, 250, 35}}; // (from 0361 the light bridge's controls: see kWorldLightBridges)
+ inline const WorldInside *worldInside(int game, int room, int object) {
+ 	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.room == room && i.object == object) return &i;
+ 	return nullptr;
+ }
++// From 0361 a light bridge as its game opens it (The Dig's; read with
++// descumm, nothing copied): its strange device (`device`) tapped shows its
++// controls (`screen`, kWorldInsides) and, the first time, keeps its setting
++// (`setting`, global 336: the lens's picture then and the count of devices
++// used before, `count`, global 281, modulo 3; global script 182); the
++// controls' switch (`sw`) tapped on, held as a player holds it, opens the
++// bridge (`light`, touchable: its way to the map) only while the lens
++// (`lens`) is in the picture the setting names (global script 185, then the
++// controls' local script 2000), else it goes off again (2001); tapped while
++// on, it goes off and the bridge shuts (2002). The lens turned (183, its
++// pictures 0, 1, 2 in turn) checks it again (185): out of line, the bridge
++// shuts and the switch goes off. Kept: the setting and the count (values
++// kept, setting + 1, 0 none yet), the switch's and the lens's pictures; the
++// bridge as they leave it. The export checks scripts 182 and 185 against
++// this, each lens picture with each setting (tools/export_worlds.py fails
++// on a mismatch). The MU spire's (room 31): device 250, lens 253, bright
++// light 252 (its way to the map's spire 527), controls room 35, switch 275,
++// its lamp there (`lamp`, 281: lit while the bridge is open, as the
++// controls' entry and scripts 2000 to 2002 draw it).
++// Not modelled: a fourth device's setting (its lens's class 156, bit 17).
++// Before, the bridge was open from the start (kWorldPresetClassesOff, as
++// every bridge is drawn) and the lens shut it for good.
++struct WorldLightBridge { short game, room; int device, lens, light; short screen; int sw, lamp, setting, count; };
++static const WorldLightBridge kWorldLightBridges[] = {{8, 31, 250, 253, 252, 35, 275, 281, 336, 281}};
++inline const WorldLightBridge *worldLightBridge(int game, int room) {
++	for (const WorldLightBridge &b : kWorldLightBridges) if (b.game == game && (b.room == room || b.screen == room)) return &b;
++	return nullptr;
++}
+ inline const WorldInside *worldInsideScreen(int game, int screen) {
+ 	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.screen == screen) return &i;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index a7fc7624..0e214cd5 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8665,7 +8665,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 			_talkDelay = 0; _drawObjectQueNr = 0;
+-			runAllScripts(); walkActors(); _sound->stopAllSounds(); scummverseDropAnimCommands(); dropTexts();
++			runAllScripts(); walkActors(); _sound->stopAllSounds();
++			// (From 0361 its costumes animated, as a frame does: a turn waited
++			// for ends. The Dig's MU spire's strange device, walked up to.)
++			for (int n = 1; n < _numActors; ++n)
++				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++			scummverseDropAnimCommands(); dropTexts();
+ 		}
+ 	};
+ 	int insides = 0, doorTaps = 0;
+@@ -8686,6 +8691,49 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (shown) { ++insides; debug(1, "SCUMMVERSE world things: %s room %d: %d's tap shows its inside %d, as named", kWorldGames[gameIndex].gameid, w.room, w.object, w.screen); }
+ 		else warning("SCUMMVERSE world things: %s room %d: %d's tap does not show its inside %d: not as named (kWorldInsides)", kWorldGames[gameIndex].gameid, w.room, w.object, w.screen);
+ 	}
++	// (From 0361 each light bridge's scripts against kWorldLightBridges: its
++	// setting's script (182) with each lens picture and count, its check
++	// (185) with each lens picture, setting and switch; told where one is not
++	// as named, tools/export_worlds.py failing.)
++	for (const WorldLightBridge &b : kWorldLightBridges) {
++		if (b.game != gameIndex || old || shouldQuit()) continue;
++		putBack();
++		int wrong = 0;
++		auto runToEnd = [&](int script, std::initializer_list<int> a) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			int n = 0;
++			for (int v : a) args[n++] = v;
++			_scummverseStepBudget = kRunSteps;
++			runScript(script, false, false, args);
++			for (int frame = 0; frame < 60 && _scummverseStepBudget && !shouldQuit(); ++frame) {
++				bool running = false;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) running = running || (vm.slot[k].number == script && vm.slot[k].status != ssDead);
++				if (!running) break;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				runAllScripts(); _sound->stopAllSounds(); dropTexts();
++			}
++			_scummverseStepBudget = -1;
++		};
++		for (int lens = 0; lens < 3; ++lens)
++			for (int count = 0; count < 3; ++count) {
++				putState(b.lens, lens); putClass(b.lens, 156, false); writeVar(b.count, count);
++				runToEnd(182, {b.lens});
++				wrong += readVar(222) != (lens + count) % 3 || readVar(b.count) != count + 1;
++			}
++		for (int lens = 0; lens < 3; ++lens)
++			for (int setting = 0; setting < 3; ++setting)
++				for (int on = 0; on < 2; ++on) {
++					putState(b.lens, lens); putClass(b.lens, 156, false); putState(b.sw, on); putClass(b.light, kObjectClassUntouchable, true);
++					runToEnd(185, {b.sw, b.lens, setting, b.light});
++					const bool open = on && lens == setting;
++					wrong += getClass(b.light, kObjectClassUntouchable) == open || getState(b.sw) != (open ? 1 : 0);
++				}
++		quiet();
++		putBack();
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's light bridge %d: %d of 27 not as its scripts open it (kWorldLightBridges)", kWorldGames[gameIndex].gameid, b.room, b.light, wrong);
++		else debug(1, "SCUMMVERSE world things: %s room %d's light bridge %d opened as named", kWorldGames[gameIndex].gameid, b.room, b.light);
++	}
+ 	for (const WorldDoorTap &d : kWorldDoorTaps) {
+ 		if (d.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
+ 		++tapsTried;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index c11bb36e..b652cc9b 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -554,6 +554,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 			if (kWorldSessions[k].game == game && kWorldSessions[k].room != room) _kept.erase(game * 65536 + kWorldSessionValue + k);
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _seatedActors.clear(); _dressed.clear();
+ 	arrivalShown(); // (from 0296)
++	bridgeStep(); // (from 0361: a light bridge as its scripts leave it, on entering)
+ 	if (!_enteringCloseUp && !_touring.on && (!_testing || _startGiving)) startCarried(game, room); // (from 0303; from 0314 the place too)
+ 	_going = Going(); // (from 0283: somewhere else now, an answer's way let go)
+ 	// (From 0298 a duel let go; the master back from her house.)
+@@ -1983,7 +1984,12 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 		const int thing = StageBridge::objectAt(x, y, things.data(), things.size(), 2);
+ 		// (Sam & Max's use pointer and The Dig's tap on a door go through it, as
+ 		// their games' do.)
+-		if (thing >= 0 && !(PanelBridge::over() && (kind == kWorldVerbUse || kind == kWorldVerbAct) && isDoor(thing))) { useOn(kind, verb, thing); return; }
++		// (From 0361 a light bridge open, kWorldLightBridges: its way, gone
++		// along at a tap, as its own tap's script takes them, loadRoomWithEgo.)
++		int tid = -1, tx, ty, tw, th, twx, twy, tstate;
++		const WorldLightBridge *bridge = thing >= 0 && _game >= 0 && StageBridge::object(thing, tid, tx, ty, tw, th, twx, twy, tstate) ? worldLightBridge(_game, _room) : nullptr;
++		const bool bridgeWay = bridge && bridge->room == _room && bridge->light == tid && kind == kWorldVerbAct && isDoor(thing);
++		if (thing >= 0 && !bridgeWay && !(PanelBridge::over() && (kind == kWorldVerbUse || kind == kWorldVerbAct) && isDoor(thing))) { useOn(kind, verb, thing); return; }
+ 	}
+ 	sentence("");
+ 	// (A ride waited for goes on unless they walk off from it, in rideStep;
+@@ -2023,7 +2029,10 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 		}
+ 		// On a map, a place is a tap away; on foot (floor plans too), they walk
+ 		// to the door first (its walk-to point, else where it was tapped).
+-		if (worldRoomKind(_game, _room) == kWorldMapRoom || !StageBridge::boxCount()) { travel(index); return; }
++		// (From 0361 so too a light bridge open, kWorldLightBridges: its own
++		// tap's script takes them at once, loadRoomWithEgo.)
++		const WorldLightBridge *bridge = worldLightBridge(_game, _room);
++		if (worldRoomKind(_game, _room) == kWorldMapRoom || !StageBridge::boxCount() || (bridge && bridge->room == _room && bridge->light == id)) { travel(index); return; }
+ 		_door = index; _doorTapX = x; _doorTapY = y;
+ 		char name[80], walk[40];
+ 		PanelBridge::verbName(-1, walk, sizeof(walk));
+@@ -2944,6 +2953,18 @@ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	const int hit = StageBridge::objectAt(x, y, objects.data(), objects.size(), 0);
+ 	int button = 0;
+ 	for (uint i = 0; i < objects.size(); ++i) if (objects[i] == hit) button = ids[i];
++	// (From 0361 a light bridge's controls' switch, kWorldLightBridges: as
++	// its game turns it, the screen still shown.)
++	if (const WorldLightBridge *b = worldLightBridge(_closeUp.game, _closeUp.screen)) {
++		Common::Array<int> things;
++		for (int o = 0; o < StageBridge::objectCount(); ++o) if (isThing(o)) things.push_back(o);
++		const int thing = StageBridge::objectAt(x, y, things.data(), things.size(), 0);
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (b->screen == _closeUp.screen && thing >= 0 && StageBridge::object(thing, oid, ox, oy, w, h, wx, wy, state) && bridgeSwitch(oid)) {
++			if (!_testing) saveState();
++			return;
++		}
++	}
+ 	// (From 0321 an inside's things, kWorldInsides: one its tap takes, taken
+ 	// as its answer has it (carried; its lines), the screen still shown.)
+ 	if (worldInsideScreen(_closeUp.game, _closeUp.screen)) {
+@@ -3052,6 +3073,48 @@ void SandboxEngine::completionStep() {
+ 	}
+ }
+ 
++// From 0361 a light bridge's device tapped (kWorldLightBridges): the first
++// time, its setting kept as its game's script 182 leaves it (the lens's
++// picture then and the devices used before, modulo 3; kept one past it),
++// the count of devices used one more.
++void SandboxEngine::bridgeDevice(int id) {
++	const WorldLightBridge *b = _game >= 0 && !_touring.on ? worldLightBridge(_game, _room) : nullptr;
++	if (!b || b->room != _room || b->device != id || keptValue(_game, b->setting)) return;
++	_kept[_game * 65536 + b->setting] = 1 + (pictureIn(_game, b->room, b->lens) + keptValue(_game, b->count)) % 3;
++	_kept[_game * 65536 + b->count] = keptValue(_game, b->count) + 1;
++}
++
++// (From 0361 its controls' switch tapped, as its game turns it: off, on, as
++// held, the bridge open with the lens in line (script 185, then 2000), else
++// off again (2001); on, off and the bridge shut (2002). False: not it.)
++bool SandboxEngine::bridgeSwitch(int id) {
++	const WorldLightBridge *b = _game >= 0 ? worldLightBridge(_game, _room) : nullptr;
++	if (!b || b->screen != _room || b->sw != id) return false;
++	const int setting = keptValue(_game, b->setting);
++	const bool on = pictureIn(_game, b->screen, b->sw) == 1;
++	const bool open = !on && setting && pictureIn(_game, b->room, b->lens) == setting - 1;
++	setPicture(b->screen, b->sw, open ? 1 : 0);
++	setPicture(b->screen, b->lamp, open ? 1 : 0);
++	_touched[thingKey(_game, b->room, b->light)] = open ? kTouchedTouchable : kTouchedUntouchable;
++	_dirty = true;
++	return true;
++}
++
++// (From 0361 in its place each step, as its scripts leave it: the bridge
++// open only while the switch is on and the lens in line (the lens turned
++// out of line, script 185 shuts it, the switch off); not while touring.)
++void SandboxEngine::bridgeStep() {
++	const WorldLightBridge *b = _game >= 0 && !_touring.on && _closeUp.index < 0 ? worldLightBridge(_game, _room) : nullptr;
++	if (!b || b->room != _room) return;
++	const int setting = keptValue(_game, b->setting);
++	const bool on = pictureIn(_game, b->screen, b->sw) == 1;
++	const bool open = on && setting && pictureIn(_game, b->room, b->lens) == setting - 1;
++	if (on && !open) _pictures[thingKey(_game, b->screen, b->sw)] = 0;
++	_pictures[thingKey(_game, b->screen, b->lamp)] = open ? 1 : 0;
++	const int key = thingKey(_game, b->room, b->light), touch = open ? kTouchedTouchable : kTouchedUntouchable;
++	if (!_touched.contains(key) || _touched[key] != touch) { _touched[key] = touch; _dirty = true; }
++}
++
+ // From 0321 a door whose tap's answer its game plays as it is gone through
+ // (kWorldDoorTaps: The Dig's Flying Pig in the cockpit): as its things file
+ // has it from that picture, the things it sets (the door's own picture
+@@ -4115,7 +4178,10 @@ void SandboxEngine::act() {
+ 	// pig in room 4, reached: its inside shown.)
+ 	// (From 0327 only once its own answer has none for it: its hatch open,
+ 	// kWorldValueReaders.)
+-	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true) && screenShow(inside->screen, id)) return;
++	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true)) {
++		bridgeDevice(id); // (from 0361: a light bridge's device)
++		if (screenShow(inside->screen, id)) return;
++	}
+ 	// (From 0312 Loom's second tap on a thing (its double click, chosen
+ 	// already: chooseThing) with no answer of its own where its tap has one:
+ 	// that tap's, as the original's double click goes on with its click's
+@@ -6794,6 +6860,7 @@ void SandboxEngine::step(int ticks) {
+ 		}
+ 	}
+ 	if (PanelBridge::distaff() && PanelBridge::notesKnown() != notesKnown(_game)) { PanelBridge::setNotesKnown(notesKnown(_game)); _dirty = true; } // (from 0348: the others greyed)
++	bridgeStep(); // (from 0361)
+ 	chaseStep(); // (from 0319)
+ 	if (_noteClock > 0 && (_noteClock -= ticks) <= 0) { PanelBridge::select(-1); _dirty = true; }
+ 	if (_noteGap > 0) _noteGap -= ticks;
+@@ -13842,6 +13909,40 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										good = check(shownAsPlayed(77) && throughDoor(sp[0], sp[1]), "a spire of the map (room 77) not leading into its place");
+ 									}
+ 								}
++								// (From 0361 the MU spire's light bridge as its game opens it
++								// (kWorldLightBridges): shut at first; the lens turned once
++								// (its picture 1), its strange device tapped, its controls
++								// (room 35) shown and its setting kept (picture 1, the first
++								// device used); back out, the lens turned out of line, the
++								// switch tapped there: off still, the bridge shut; back, the
++								// lens in line again, the switch on, the bright light a way
++								// to the map (its spire 527); the lens turned on, the bridge
++								// shut again, the switch off. Kept through a save and a load.)
++								const WorldLightBridge *mu = worldLightBridge(g, 31);
++								if (good && current54 && mu && installed(g, mu->room) && installed(g, 77) && _closeUps.contains(g * 1024 + mu->screen)) {
++									auto lightWay = [&]() { const int o = thingIn(mu->light); return o >= 0 && isDoor(o); };
++									auto tapOnScreen = [&](int id) {
++										const int o = thingIn(id);
++										int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++										if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++										StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++										quiet(); tap(sx, sy); settle();
++										return true;
++									};
++									auto controls = [&]() { return tapIt(mu->device) && _room == mu->screen && _closeUp.screen == mu->screen; };
++									good = check(shownAsPlayed(mu->room) && !lightWay() && !keptValue(g, mu->setting), "the MU spire's light bridge open before its controls are used");
++									good = good && check(tapIt(mu->lens) && pictureIn(g, mu->room, mu->lens) == 1 && !lightWay(), "the lens not turned (its picture 1), or the bridge open");
++									good = good && check(controls() && keptValue(g, mu->setting) == 2 && keptValue(g, mu->count) == 1, "the strange device not showing its controls (room 35), or its setting not kept as its script leaves it");
++									good = good && check(tapOnScreen(277) && _room == mu->room && tapIt(mu->lens) && pictureIn(g, mu->room, mu->lens) == 2, "the controls not left by an exit, or the lens not turned on");
++									good = good && check(controls() && keptValue(g, mu->setting) == 2 && tapOnScreen(mu->sw) && _room == mu->screen && pictureIn(g, mu->screen, mu->sw) == 0, "the switch going on with the lens out of line");
++									good = good && check(tapOnScreen(277) && _room == mu->room && !lightWay(), "the bridge open with the lens out of line");
++									good = good && check(tapIt(mu->lens) && tapIt(mu->lens) && pictureIn(g, mu->room, mu->lens) == 1 && controls() && tapOnScreen(mu->sw) && pictureIn(g, mu->screen, mu->sw) == 1 && pictureIn(g, mu->screen, mu->lamp) == 1,
++										"the switch not on with the lens in line, or its lamp not lit");
++									good = good && check(tapOnScreen(277) && _room == mu->room && lightWay() && saved() && _room == mu->room && lightWay(), "the bridge not open with the switch on and the lens in line, or not kept so");
++									good = good && check(throughDoor(mu->light, 77), "the bright light not a way to the map");
++									good = good && check(shownAsPlayed(mu->room) && lightWay(), "the bridge not kept open");
++									good = good && check(tapIt(mu->lens) && !lightWay() && pictureIn(g, mu->screen, mu->sw) == 0 && pictureIn(g, mu->screen, mu->lamp) == 0, "the lens turned out of line not shutting the bridge and turning the switch off");
++								}
+ 							}
+ 						}
+ 					}
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 876a3506..11eb52bc 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -343,6 +343,13 @@ private:
+ 	struct Completion { int place = -1; bool all = false; };
+ 	Completion _completion;
+ 	void completionStep();
++	// From 0361 a light bridge as its game opens it (kWorldLightBridges):
++	// the device's setting kept as it is first tapped, its controls' switch
++	// tapped there, and each step in its place, the bridge open only while
++	// the switch is on and the lens in line.
++	void bridgeDevice(int id);
++	bool bridgeSwitch(int id);
++	void bridgeStep();
+ 	int doorTapped(int game, int room, int id, int from); // (from 0321 kWorldDoorTaps: its tap's answer's things as it is gone through; its lines, -1 none)
+ 	void screenTap(int screenX, int screenY);
+ 	bool screenCall(const CloseUp &c, int button);

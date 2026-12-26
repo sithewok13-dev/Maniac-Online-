@@ -1,0 +1,790 @@
+diff --git a/common/scummverse_duel.cpp b/common/scummverse_duel.cpp
+index b47232c4..faf54531 100644
+--- a/common/scummverse_duel.cpp
++++ b/common/scummverse_duel.cpp
+@@ -483,6 +483,160 @@ void Bout::turn(int move) {
+ 	if (_b > _h) _b = _h;
+ }
+ 
++
++// From 0388 the road's fights (Full Throttle's INSANE).
++bool Road::valid() const {
++	if (limit < 1 || limit > 30000 || probability < 2 || probability > 100 || playedX < 0 || enemyX > 320 || playedX >= enemyX) return false;
++	for (int w = 0; w <= kWeapons; ++w) {
++		const RoadWeapon &x = w < kWeapons ? weapons[w] : bare;
++		if (x.damage < 1 || x.damage > 30000 || x.least < 0 || x.least > x.most || x.most > 320) return false;
++	}
++	for (const RoadEnemy &e : enemies) if (e.limit < 1 || e.limit > 30000 || e.weapon < -1 || e.weapon >= kWeapons) return false;
++	return true;
++}
++
++bool parseRoad(const uint8_t *data, size_t size, Road &out, std::string &error) {
++	out = Road();
++	if (!data || size < 4 || std::memcmp(data, "SVR1", 4)) { error = "not a road file"; return false; }
++	Reader r = {data + 4, data + size, true};
++	for (int *f : {&out.limit, &out.probability, &out.playedX, &out.enemyX}) *f = r.u16();
++	for (int w = 0; w <= Road::kWeapons; ++w) {
++		RoadWeapon &x = w < Road::kWeapons ? out.weapons[w] : out.bare;
++		for (int *f : {&x.damage, &x.least, &x.most}) *f = r.u16();
++	}
++	for (RoadEnemy &e : out.enemies) { e.limit = r.u16(); e.weapon = r.u8() - 1; }
++	if (!r.ok) { error = "cut short"; out = Road(); return false; }
++	if (r.p != r.end) { error = "more after its end"; out = Road(); return false; }
++	if (!out.valid()) { error = "its numbers"; out = Road(); return false; }
++	return true;
++}
++
++std::vector<uint8_t> writeRoad(const Road &d) {
++	std::vector<uint8_t> o = {'S', 'V', 'R', '1'};
++	auto u8 = [&](int v) { o.push_back((uint8_t)v); };
++	auto u16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
++	for (int v : {d.limit, d.probability, d.playedX, d.enemyX}) u16(v);
++	for (int w = 0; w <= Road::kWeapons; ++w) {
++		const RoadWeapon &x = w < Road::kWeapons ? d.weapons[w] : d.bare;
++		for (int v : {x.damage, x.least, x.most}) u16(v);
++	}
++	for (const RoadEnemy &e : d.enemies) { u16(e.limit); u8(e.weapon + 1); }
++	return o;
++}
++
++// (enemy0handler to enemy4handler, a frame: actor1 the enemy, actor2 the
++// one played; not defunct; field_54 set, so no taunt is drawn.)
++bool roadFrame(const Road &road, int n, int v[9][9], const RoadActors &a, RoadFrame &out, RoadDraw draw, void *context) {
++	if (n < 0 || n >= Road::kGeneral || !draw) return false;
++	const int p = road.probability;
++	int *e = v[n], ret = 0;
++	out.buttons = 0; out.swingBlock = false;
++	if (e[1] > e[2]) {
++		if (a.ownDamage - a.otherDamage >= 30) e[0] = draw(context, p - 1) != 1 ? 0 : 1;
++		else if (n != 0) e[0] = 1;
++		e[1] = 0;
++		e[2] = draw(context, p * 2 - 1);
++	}
++	const int dist = a.ownX > a.otherX ? a.ownX - a.otherX : a.otherX - a.ownX;
++	const RoadWeapon &own = road.weapon(a.ownWeapon), &other = road.weapon(a.otherWeapon);
++	const int toward = a.otherX < a.ownX ? -101 : 101;
++	if (e[3] > e[4]) {
++		if (e[0] == 1) out.cursorX = own.most < dist ? toward : own.least > dist ? -toward : 0;
++		else out.cursorX = other.most >= dist ? -toward : 0;
++		e[3] = 0;
++		e[4] = draw(context, p - 1);
++	}
++	if (e[5] > e[6]) {
++		out.swingBlock = true;
++		if (n == 3) {
++			if (e[0] == 1) { if (other.most + 40 >= dist && draw(context, p - 1) == 1) ret = 1; }
++			else if (a.ownKicking && other.most >= dist && draw(context, p - 1) <= 1) ret = 1;
++		} else {
++			if (other.most + 40 >= dist && draw(context, p - 1) == 1) ret = 1;
++			if (a.otherKicking && (n == 2 ? other.most <= dist : other.most >= dist) && draw(context, p * 2 - 1) <= 1) ret = 1;
++		}
++		int *slot = n == 1 ? v[0] : e;
++		slot[5] = 0;
++		slot[6] = draw(context, p - 1) / 2;
++	}
++	if (a.ownWeapon == -1) ret = 2;
++	++e[1]; ++e[3]; ++e[5];
++	if (a.ownX > 310) out.cursorX = -320;
++	else if (a.ownX < 10) out.cursorX = 320;
++	else if (a.ownX > 280) out.cursorX = -160;
++	out.buttons = ret;
++	return true;
++}
++
++int Brawl::drawn(void *self, int n) {
++	Brawl *b = (Brawl *)self;
++	++b->_drawn;
++	return b->_draws.upTo(n);
++}
++
++bool Brawl::start(const Road &road, int enemy, unsigned carried, uint32_t seed) {
++	*this = Brawl();
++	if (!road.valid() || enemy < 0 || enemy >= Road::kGeneral) return false;
++	_road = &road; _enemy = enemy;
++	_carried = (carried & 0xFF) | 1u << 5 | 1u << 6; // (the boot and the hand always: readState)
++	_bx = road.playedX; _ex = road.enemyX;
++	_draws.reseed(seed);
++	_result = kOn;
++	return true;
++}
++
++std::vector<int> Brawl::weapons() const {
++	std::vector<int> w;
++	for (int i = 0; !over() && i < Road::kWeapons; ++i) if (_carried >> i & 1) w.push_back(i);
++	return w;
++}
++
++bool Brawl::play(int weapon) {
++	const std::vector<int> offered = weapons();
++	if (std::find(offered.begin(), offered.end(), weapon) == offered.end()) return false;
++	const Road &road = *_road;
++	_round = Round();
++	_round.weapon = weapon;
++	++_turns;
++	// (His swing: to the weapon's reach, then calcEnemyDamage.)
++	const RoadWeapon &w = road.weapon(weapon);
++	if (_ex - _bx > w.most) _bx = _ex - w.most;
++	if (_ex - _bx < w.least) _bx = _ex - w.least;
++	if (_bx < 0) _bx = 0;
++	if (_ex - _bx >= w.least && _ex - _bx <= w.most) { _ed += w.damage; _round.dealt = w.damage; }
++	if (_ed >= road.enemies[_enemy].limit) {
++		_result = kWon;
++		const int taken = road.enemies[_enemy].weapon;
++		if (taken >= 0 && taken <= 3 && !(_carried >> taken & 1)) { _carried |= 1u << taken; _round.weaponTaken = true; }
++		return true;
++	}
++	bool kicking = false;
++	for (int f = 0; f < 64; ++f) {
++		RoadActors a;
++		a.ownDamage = _ed; a.otherDamage = _bd; a.ownX = _ex; a.otherX = _bx; a.ownWeapon = _ew; a.otherWeapon = weapon;
++		a.ownKicking = kicking; a.otherKicking = true;
++		RoadFrame out;
++		out.cursorX = _cursor;
++		roadFrame(road, _enemy, _v, a, out, &Brawl::drawn, this);
++		_cursor = out.cursorX;
++		++_round.frames;
++		kicking = out.buttons == 1;
++		if (out.buttons == 2) _ew = road.enemies[_enemy].weapon;
++		else if (out.buttons == 1) {
++			// (calcBenDamage: within its weapon's reach.)
++			++_round.swings;
++			const RoadWeapon &x = road.weapon(_ew);
++			if (_ex - _bx >= x.least && _ex - _bx <= x.most) { _bd += x.damage; _round.taken += x.damage; }
++		}
++		_ex += _cursor > 0 ? 8 : _cursor < 0 ? -8 : 0;
++		if (_ex < 0) _ex = 0;
++		if (_ex > 320) _ex = 320;
++		if (_bd >= road.limit) { _result = kLost; return true; }
++		if (out.swingBlock) break;
++	}
++	return true;
++}
++
+ } // End of namespace Duel
+ 
+ // ---- The engine's bridge (scummverse_duel_engine.h) ----
+@@ -538,7 +692,6 @@ bool load(int game, const unsigned char *data, size_t size, char *error, int cap
+ 
+ bool loaded(int game) { return file(game) != nullptr; }
+ 
+-void clear() { files().clear(); under() = Under(); boxings().clear(); boxed() = Boxed(); }
+ 
+ int rule(int game, const char *name) {
+ 	const Duel::Data *d = file(game);
+@@ -786,5 +939,104 @@ int boxingWritten(unsigned char *out, int capacity) {
+ 	return (int)bytes.size();
+ }
+ 
++
++// From 0388 the road's file and its fight under way.
++namespace {
++std::map<int, Duel::Road> &roads() { static std::map<int, Duel::Road> r; return r; }
++struct Brawled { int game = -1; Duel::Road road; Duel::Brawl brawl; };
++Brawled &brawled() { static Brawled b; return b; }
++}
++
++bool loadRoad(int game, const unsigned char *data, size_t size, char *error, int capacity) {
++	Duel::Road r;
++	std::string why;
++	if (brawled().game == game) brawled() = Brawled();
++	if (!Duel::parseRoad(data, size, r, why)) { roads().erase(game); copy(why, error, capacity); return false; }
++	roads()[game] = r;
++	return true;
++}
++
++// (From 0388 the roads and their fight let go too.)
++void clear() { files().clear(); under() = Under(); boxings().clear(); boxed() = Boxed(); roads().clear(); brawled() = Brawled(); }
++
++bool roadLoaded(int game) { return roads().count(game) != 0; }
++
++int road(int game, const char *name, int which) {
++	auto it = roads().find(game);
++	if (it == roads().end() || !name) return -1;
++	const Duel::Road &r = it->second;
++	const struct { const char *name; int value; } own[] = {{"limit", r.limit}, {"probability", r.probability}, {"playedX", r.playedX}, {"enemyX", r.enemyX}};
++	for (const auto &n : own) if (!std::strcmp(n.name, name)) return n.value;
++	if (which >= -1 && which < Duel::Road::kWeapons) {
++		const Duel::RoadWeapon &w = r.weapon(which);
++		const struct { const char *name; int value; } weapon[] = {{"damage", w.damage}, {"least", w.least}, {"most", w.most}};
++		for (const auto &n : weapon) if (!std::strcmp(n.name, name)) return n.value;
++	}
++	if (which >= 0 && which < Duel::Road::kEnemies) {
++		if (!std::strcmp(name, "enemyLimit")) return r.enemies[which].limit;
++		if (!std::strcmp(name, "enemyWeapon")) return r.enemies[which].weapon;
++	}
++	return -1;
++}
++
++bool brawlStart(int game, int enemy, unsigned carried, unsigned seed) {
++	brawled() = Brawled();
++	auto it = roads().find(game);
++	if (it == roads().end()) return false;
++	Brawled &b = brawled();
++	b.road = it->second;
++	if (!b.brawl.start(b.road, enemy, carried, seed)) { brawled() = Brawled(); return false; }
++	b.game = game;
++	return true;
++}
++
++int brawlWeapons(int *out, int capacity) { return brawled().game < 0 ? 0 : listed(brawled().brawl.weapons(), out, capacity); }
++
++bool brawlPlay(int weapon) { return brawled().game >= 0 && brawled().brawl.play(weapon); }
++
++int brawl(const char *name) {
++	if (brawled().game < 0 || !name) return -1;
++	const Duel::Brawl &t = brawled().brawl;
++	const Duel::Brawl::Round &r = t.round();
++	const struct { const char *name; int value; } values[] = {{"result", t.result() == Duel::Brawl::kWon ? kBoutWon : t.result() == Duel::Brawl::kLost ? kBoutLost : kBoutOn},
++		{"playedDamage", t.playedDamage()}, {"enemyDamage", t.enemyDamage()}, {"distance", t.distance()}, {"enemyWeapon", t.enemyWeapon()},
++		{"carried", (int)t.carried()}, {"turns", t.turns()}, {"weapon", r.weapon}, {"dealt", r.dealt}, {"taken", r.taken}, {"swings", r.swings},
++		{"frames", r.frames}, {"weaponTaken", r.weaponTaken}};
++	for (const auto &v : values) if (!std::strcmp(v.name, name)) return v.value;
++	return -1;
++}
++
++void brawlEnd() { brawled() = Brawled(); }
++
++int roadWritten(const int *played, const int *weapons, const int *enemies, unsigned char *out, int capacity) {
++	if (!played || !weapons || !enemies) return 0;
++	Duel::Road r;
++	r.limit = played[0]; r.probability = played[1]; r.playedX = played[2]; r.enemyX = played[3];
++	for (int w = 0; w <= Duel::Road::kWeapons; ++w) {
++		Duel::RoadWeapon &x = w < Duel::Road::kWeapons ? r.weapons[w] : r.bare;
++		x.damage = weapons[w * 3]; x.least = weapons[w * 3 + 1]; x.most = weapons[w * 3 + 2];
++	}
++	for (int e = 0; e < Duel::Road::kEnemies; ++e) { r.enemies[e].limit = enemies[e * 2]; r.enemies[e].weapon = enemies[e * 2 + 1]; }
++	const std::vector<uint8_t> bytes = Duel::writeRoad(r);
++	Duel::Road check;
++	std::string why;
++	if (!Duel::parseRoad(bytes.data(), bytes.size(), check, why)) return 0;
++	if (out && capacity >= (int)bytes.size()) std::memcpy(out, bytes.data(), bytes.size());
++	return (int)bytes.size();
++}
++
++bool roadFrameOf(int game, int enemy, int v[9][9], const int *actors, int *got, int (*draw)(void *, int), void *context) {
++	auto it = roads().find(game);
++	if (it == roads().end() || !actors || !got) return false;
++	Duel::RoadActors a;
++	a.ownDamage = actors[0]; a.otherDamage = actors[1]; a.ownX = actors[2]; a.otherX = actors[3]; a.ownWeapon = actors[4]; a.otherWeapon = actors[5];
++	a.ownKicking = actors[6] != 0; a.otherKicking = actors[7] != 0;
++	Duel::RoadFrame out;
++	out.cursorX = got[1];
++	if (!Duel::roadFrame(it->second, enemy, v, a, out, draw, context)) return false;
++	got[0] = out.buttons; got[1] = out.cursorX;
++	return true;
++}
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+diff --git a/common/scummverse_duel.h b/common/scummverse_duel.h
+index de96aab1..8a739667 100644
+--- a/common/scummverse_duel.h
++++ b/common/scummverse_duel.h
+@@ -278,6 +278,120 @@ private:
+ 	Draws _draws;
+ };
+ 
++// From 0388 Full Throttle's bike fights by its own rules and numbers (its
++// INSANE, engines/scumm/insane: the road's fights, real time over its
++// films), played a turn at a time.
++//
++// What a road file holds ("<game>-road.svd", "SVR1", written by the game's
++// own SCUMM engine as it exports its places, from INSANE's own tables: see
++// ScummEngine::scummverseExportRoad) is read by parseRoad(): the one
++// played's damage limit (`limit`: its actor 0's maxdamage), the handlers'
++// `probability` (both actors' 5), where each stands as a fight begins
++// (100 and 250), each weapon's damage and reach (weaponDamage,
++// weaponMinRange, weaponMaxRange; INV_CHAIN to INV_DUST, then `bare`, a
++// weapon of -1), and each of the nine enemies' (EN_ROTT1 to EN_TORQUE)
++// damage limit and the weapon it fights with (init_enemyStruct's).
++//
++// An enemy's handler, a frame (roadFrame, enemies 0 to 4: the three
++// Rottwheelers, the two Vultures of the hand and the chain; enemy0handler
++// to enemy4handler as INSANE has them, its own variables `v` as its
++// _enHdlVar): three timed blocks, each run when its count passes its
++// draw:
++// - its mood (v[1] past v[2]): its own damage 30 or more past the other's,
++//   it keeps away but on a draw of 1 in `probability`; otherwise 1 to 4
++//   want a fight again (v[0] 1), 0 keeps its mood; then v[2] a draw of 0
++//   to 2p - 1;
++// - its way (v[3] past v[4]): wanting a fight, into its own weapon's reach
++//   (cursorX 101 toward, -101 away, 0); else away while within the other's
++//   reach; then v[4] a draw of 0 to p - 1;
++// - its swing (v[5] past v[6]): 0, 1, 2 and 4 swing on a draw of 1 in p
++//   within the other's reach + 40, and on a draw of at most 1 in 2p while
++//   the other swings within its reach (2: at its reach or past it, as
++//   INSANE has it); 3 wanting a fight the first, else on its own swing a
++//   draw of at most 1 in p; then v[6] a draw of 0 to p - 1, halved. 1
++//   writes these last two to enemy 0's v[5] and v[6], as INSANE does.
++// A weapon of -1 swings for its weapon (2). Its edge: past 310 back
++// (-320), short of 10 on (320), past 280 back (-160). Its taunts (the
++// scene props drawn when its actor's field_54 is 0) are not played. The
++// export runs INSANE's own handlers headless against this, draw for draw.
++//
++// A fight, as the road plays it (Brawl), each turn:
++// - The one played's weapon, one he carries (the hand and the boot always):
++//   he goes to its reach (within its least and most, the enemy to his
++//   right) and swings (kicking): the enemy takes its damage
++//   (calcEnemyDamage: within reach, every state of INSANE's
++//   actor1StateFlags being one it is hit in). Its damage at its limit:
++//   won.
++// - The enemy's handler frame by frame (each frame it moves 8 by its
++//   cursorX, within 0 to 320), the one played swinging, until its swing's
++//   block has run (at most 64 frames): a swing (1) lands within its own
++//   weapon's reach (calcBenDamage); a 2 takes up its weapon. The one
++//   played's damage at his limit: lost.
++// Won, the one played takes the enemy's weapon if he has not got it
++// (postCase10: the chain, the chainsaw, the mace and the 2x4; the others
++// none). Lost, he is knocked down and rides on, his damage 0 (postCase8),
++// the enemy not beaten. Enemies 5 to 8 (the chainsaw's Vulture, the
++// nitro's, the cavefish, Father Torque) have handlers of their own, ended
++// by INSANE's scenes, not played here.
++struct RoadWeapon { int damage = 0, least = 0, most = 0; };
++struct RoadEnemy { int limit = 0, weapon = -1; };
++struct Road {
++	static const int kWeapons = 8, kEnemies = 9, kGeneral = 5;
++	int limit = 0, probability = 0, playedX = 0, enemyX = 0;
++	RoadWeapon weapons[kWeapons], bare;
++	RoadEnemy enemies[kEnemies];
++	const RoadWeapon &weapon(int w) const { return w >= 0 && w < kWeapons ? weapons[w] : bare; }
++	bool valid() const;
++};
++bool parseRoad(const uint8_t *data, size_t size, Road &out, std::string &error);
++std::vector<uint8_t> writeRoad(const Road &r);
++
++// A frame's actors as the handler reads them (actor1 the enemy, actor2 the
++// one played), and what it gives back.
++struct RoadActors {
++	int ownDamage = 0, otherDamage = 0, ownX = 0, otherX = 0, ownWeapon = -1, otherWeapon = -1;
++	bool ownKicking = false, otherKicking = false;
++};
++struct RoadFrame { int buttons = 0, cursorX = 0; bool swingBlock = false; };
++// One frame of enemy `enemy`'s handler (0 to 4; others false): `v` is
++// INSANE's _enHdlVar (all nine enemies', as enemy 1 writes enemy 0's),
++// `out.cursorX` its actor's, kept between frames (passed in as it was);
++// `draw(context, n)` its getRandomNumber (0 to n).
++typedef int (*RoadDraw)(void *context, int n);
++bool roadFrame(const Road &road, int enemy, int v[9][9], const RoadActors &a, RoadFrame &out, RoadDraw draw, void *context);
++
++class Brawl {
++public:
++	enum Result { kOn, kWon, kLost };
++	struct Round { int weapon = -1, dealt = 0, taken = 0, swings = 0, frames = 0; bool weaponTaken = false; };
++	// Begun against enemy `enemy` (0 to 4), the one played carrying
++	// `carried` (bit w for weapon w; the hand and the boot always), seeded.
++	bool start(const Road &road, int enemy, unsigned carried, uint32_t seed);
++	// The weapons he may swing now (those carried, INV_CHAIN first).
++	std::vector<int> weapons() const;
++	bool play(int weapon);
++	const Round &round() const { return _round; }
++	Result result() const { return _result; }
++	bool over() const { return _result != kOn; }
++	int playedDamage() const { return _bd; }
++	int enemyDamage() const { return _ed; }
++	int distance() const { return _ex - _bx; }
++	int enemyWeapon() const { return _ew; }
++	unsigned carried() const { return _carried; }
++	int turns() const { return _turns; }
++	int draws() const { return _drawn; }
++
++private:
++	static int drawn(void *self, int n);
++	const Road *_road = nullptr;
++	Result _result = kWon;
++	Round _round;
++	int _enemy = 0, _bd = 0, _ed = 0, _bx = 0, _ex = 0, _ew = -1, _cursor = 0, _turns = 0, _drawn = 0;
++	int _v[9][9] = {};
++	unsigned _carried = 0;
++	Draws _draws;
++};
++
+ } // End of namespace Duel
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_duel_engine.h b/common/scummverse_duel_engine.h
+index bd75fdf8..b6120086 100644
+--- a/common/scummverse_duel_engine.h
++++ b/common/scummverse_duel_engine.h
+@@ -147,6 +147,35 @@ void boxingBegin(const int *played);
+ void boxingAdd(const int *numbers, int flags);
+ int boxingWritten(unsigned char *out, int capacity);
+ 
++// From 0388 a game's road file (bytes of its "-road.svd": Duel::Road),
++// kept per game as its boxing file is. A number of it by name ("limit",
++// "probability", "playedX", "enemyX"; with `which` a weapon's "damage",
++// "least", "most" (-1 bare), an enemy's "enemyLimit", "enemyWeapon"); -1
++// none.
++bool loadRoad(int game, const unsigned char *data, size_t size, char *error, int capacity);
++bool roadLoaded(int game);
++int road(int game, const char *name, int which);
++// The road's fight under way (one at a time): against enemy 0 to 4, the
++// one played carrying `carried` (bit w for weapon w), seeded. The weapons
++// he may swing, a turn played, and what it holds by name: "result" (as a
++// bout's), "playedDamage", "enemyDamage", "distance", "enemyWeapon",
++// "carried", "turns", and the last turn's "weapon", "dealt", "taken",
++// "swings", "frames", "weaponTaken"; -1 none.
++bool brawlStart(int game, int enemy, unsigned carried, unsigned seed);
++int brawlWeapons(int *out, int capacity);
++bool brawlPlay(int weapon);
++int brawl(const char *name);
++void brawlEnd();
++// The export's: the one played's four numbers (limit, probability, where
++// each stands), each weapon's three (INV_CHAIN to INV_DUST, then bare) and
++// each enemy's two, written into `out` (its size; 0: not a whole file).
++int roadWritten(const int *played, const int *weapons, const int *enemies, unsigned char *out, int capacity);
++// One frame of an enemy's handler (Duel::roadFrame) for the export's check
++// against INSANE's, by the file loaded for `game`: `actors` as
++// Duel::RoadActors lists them (eight), `got` its buttons and cursorX (the
++// cursorX in as its actor's); false when not a handler played here.
++bool roadFrameOf(int game, int enemy, int v[9][9], const int *actors, int *got, int (*draw)(void *, int), void *context);
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b1010b59..d037ff12 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -488,10 +488,12 @@ static const int kWorldExportVersion = 25;
+ // the lab's cord and the generator, the Chron-o-John's cord's end and its
+ // plug, by bit 22 and a thing's picture read as a value, kWorldPictureValues):
+ // "tentacle-v49".
++// From 0388 Full Throttle's again (its road's fights, kWorldRoads:
++// "ft-road.svd", from INSANE's own tables): "ft-v40".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 24 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385) */
+-		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
++		same(gameid, "ft") ? 15 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+@@ -5612,6 +5614,18 @@ inline const WorldBoxing *worldBoxing(int game) {
+ 	for (const WorldBoxing &b : kWorldBoxings) if (b.game == game) return &b;
+ 	return nullptr;
+ }
++// From 0388 a game's road fights (Full Throttle's INSANE; "<game>-road.svd",
++// "SVR1": common/scummverse_duel.h's Duel::Road), written from INSANE's own
++// tables, each enemy's handler that is played (`handlers`, the first ones)
++// run headless against the module's for `frames` frames of each of `seeds`
++// seeds. The road is global `script` (82), its numbers in array `array`
++// (233).
++struct WorldRoad { short game, script, array, handlers, seeds, frames; };
++static const WorldRoad kWorldRoads[] = {{7, 82, 233, 5, 8, 400}};
++inline const WorldRoad *worldRoad(int game) {
++	for (const WorldRoad &r : kWorldRoads) if (r.game == game) return &r;
++	return nullptr;
++}
+ inline bool worldCatchScreen(int game, int room) {
+ 	for (const WorldCatch &c : kWorldCatches) {
+ 		const WorldTalk *t = c.game == game ? worldScriptTalkRow(game, c.talk) : nullptr;
+diff --git a/engines/scumm/insane/insane.cpp b/engines/scumm/insane/insane.cpp
+index 8d3deaa4..c8d13269 100644
+--- a/engines/scumm/insane/insane.cpp
++++ b/engines/scumm/insane/insane.cpp
+@@ -38,6 +38,7 @@
+ #include "scumm/smush/smush_font.h"
+ 
+ #include "scumm/insane/insane.h"
++#include "common/scummverse_duel_engine.h"
+ 
+ // TODO (in no particular order):
+ // o Code review/cleanup
+@@ -1500,4 +1501,68 @@ void Insane::syncCurrentSanFlags() {
+ 	_player->setCurVideoFlags(_smush_curSanFlags);
+ }
+ 
++
++// (From 0388: where each stands as a fight begins is the fight's setup's,
++// setEnemyCostumes; the probability both actors' (initvars); a weapon of
++// -1 is each table's own.)
++void Insane::scummverseRoadNumbers(int *played, int *weapons, int *enemies) {
++	initvars();
++	played[0] = _actor[0].maxdamage;
++	played[1] = _actor[1].probability;
++	played[2] = 100;
++	played[3] = 250;
++	for (int w = 0; w <= 8; ++w) {
++		_actor[0].weapon = w < 8 ? w : -1;
++		weapons[w * 3] = weaponDamage(0);
++		weapons[w * 3 + 1] = weaponMinRange(0);
++		weapons[w * 3 + 2] = weaponMaxRange(0);
++	}
++	for (int n = 0; n < 9; ++n) {
++		enemies[n * 2] = _enemy[n].maxdamage;
++		enemies[n * 2 + 1] = _enemy[n].weapon;
++	}
++	initvars();
++}
++
++static int scummverseDraw(void *rnd, int n) { return (int)((Common::RandomSource *)rnd)->getRandomNumber(n); }
++
++// (Each frame's actors drawn from the seed by a draw source of their own;
++// the enemy's taunts skipped by its field_54, as Duel::roadFrame skips
++// them.)
++int Insane::scummverseRoadCheck(int game, int enemy, uint32 seed, int frames) {
++	const uint32 kept = _vm->_rnd.getSeed();
++	Common::RandomSource mine("scummverse road");
++	_vm->_rnd.setSeed(seed);
++	mine.setSeed(seed);
++	Common::RandomSource frames_("scummverse road frames");
++	frames_.setSeed(seed ^ 0x5EED5EEDu);
++	auto upTo = [&](int n) { return (int)frames_.getRandomNumber(n); };
++	initvars();
++	enemyInitializer(enemy, _actor[1].damage, _actor[0].damage, _actor[1].probability);
++	int v[9][9];
++	for (int i = 0; i < 9; ++i) for (int j = 0; j < 9; ++j) v[i][j] = _enHdlVar[i][j];
++	int bad = 0, cursorX = 0;
++	_actor[1].cursorX = 0;
++	for (int f = 0; f < frames && !bad; ++f) {
++		const int actors[8] = {upTo(200), upTo(80), upTo(320), upTo(320), upTo(8) - 1, upTo(8) - 1,
++			upTo(1), upTo(1)};
++		_actor[1].damage = actors[0]; _actor[0].damage = actors[1];
++		_actor[1].x = actors[2]; _actor[0].x = actors[3];
++		_actor[1].weapon = actors[4]; _actor[0].weapon = actors[5];
++		_actor[1].kicking = actors[6] != 0; _actor[0].kicking = actors[7] != 0;
++		_actor[1].defunct = 0; _actor[1].field_54 = 1;
++		_actor[0].lost = _actor[1].lost = false;
++		const int theirs = enemyHandler(enemy, 1, 0, _actor[1].probability);
++		int got[2] = {0, cursorX};
++		if (!Scummverse::DuelBridge::roadFrameOf(game, enemy, v, actors, got, &scummverseDraw, &mine)) { bad = f + 1; break; }
++		cursorX = got[1];
++		bool same = theirs == got[0] && _actor[1].cursorX == got[1] && _vm->_rnd.getSeed() == mine.getSeed();
++		for (int i = 0; i < 9; ++i) for (int j = 0; j < 9; ++j) same = same && v[i][j] == _enHdlVar[i][j];
++		if (!same) bad = f + 1;
++	}
++	_vm->_rnd.setSeed(kept);
++	initvars();
++	return bad;
++}
++
+ }
+diff --git a/engines/scumm/insane/insane.h b/engines/scumm/insane/insane.h
+index 4ec46f83..1b00e5be 100644
+--- a/engines/scumm/insane/insane.h
++++ b/engines/scumm/insane/insane.h
+@@ -69,6 +69,17 @@ class Insane {
+ 	bool isInsaneActive() { return _insaneIsRunning; }
+ 	void syncCurrentSanFlags();
+ 
++	// From 0388 for the Scummverse export (ScummEngine::scummverseExportRoad,
++	// common/scummverse_duel.h's Duel::Road): the road's numbers as initvars
++	// and the fight's setup have them (the one played's four, each weapon's
++	// damage, least and most reach, INV_CHAIN to INV_DUST then -1, each
++	// enemy's damage limit and weapon); and enemy `enemy`'s handler run
++	// headless for `frames` frames against Duel::roadFrame, draw for draw
++	// (the engine's draws seeded `seed`, then put back): 0 as it, else the
++	// first frame not.
++	void scummverseRoadNumbers(int *played, int *weapons, int *enemies);
++	int scummverseRoadCheck(int game, int enemy, uint32 seed, int frames);
++
+  private:
+ 
+ 	ScummEngine_v7 *_vm;
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 20ffafe5..2d006b70 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1651,6 +1651,7 @@ protected:
+ 	bool scummverseExportDuel(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0364 a game's boxing, kWorldBoxings: "<game>-box.svd".)
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
++	bool scummverseExportRoad(int game, const Common::Path &file, Common::String &problem); // (from 0388)
+ 	// (From 0302 a game's conversations, kWorldTalks: "<game>-talks.svq".)
+ 	bool scummverseExportTalks(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0251, The Dig's and Full Throttle's things as their own verbs
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index c00e8246..0adea750 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2069,6 +2069,12 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportBoxing(gameIndex, box, problem)) warning("SCUMMVERSE_WORLD_BOXING %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s boxing skipped (%s)", game->gameid, problem.c_str()); empty(box); }
+ 			}
++			// (From 0388 its road's fights, kWorldRoads: "<game>-road.svd".)
++			const Common::Path road = dir.appendComponent(Common::String::format("%s-road.svd", game->gameid));
++			if (worldRoad(gameIndex)) {
++				if (scummverseExportRoad(gameIndex, road, problem)) warning("SCUMMVERSE_WORLD_ROAD %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s road skipped (%s)", game->gameid, problem.c_str()); empty(road); }
++			}
+ 			// (From 0302 its conversations, kWorldTalks, from the same start:
+ 			// "<game>-talks.svq".)
+ 			const Common::Path talks = dir.appendComponent(Common::String::format("%s-talks.svq", game->gameid));
+@@ -6115,6 +6121,59 @@ bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file
+ 	return true;
+ }
+ 
++// From 0388 a game's road fights (kWorldRoads; "<game>-road.svd", "SVR1":
++// see common/scummverse_duel.h): INSANE's own numbers (Insane, made for this
++// alone: a SCUMMVERSE export makes none), written, then each handler played
++// here run headless against the module's (Insane::scummverseRoadCheck) for
++// each seed. A handler not as the module's is told ("SCUMMVERSE world road:
++// ... not as INSANE's"), and tools/export_worlds.py fails on it. No script
++// runs and the engine's draws are put back as they were, so nothing else
++// exported changes.
++bool ScummEngine::scummverseExportRoad(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace DuelBridge = ::Scummverse::DuelBridge;
++	const WorldRoad *w = worldRoad(gameIndex);
++#ifndef ENABLE_SCUMM_7_8
++	(void)w; (void)file; problem = "no road";
++	return false;
++#else
++	if (!w || _game.id != GID_FT || (_game.features & GF_DEMO)) { problem = "no road"; return false; }
++	int played[4], weapons[27], enemies[18];
++	Insane *insane = new Insane((ScummEngine_v7 *)this);
++	insane->scummverseRoadNumbers(played, weapons, enemies);
++	const int size = DuelBridge::roadWritten(played, weapons, enemies, nullptr, 0);
++	Common::Array<byte> bytes;
++	if (size > 0) {
++		bytes.resize(size);
++		DuelBridge::roadWritten(played, weapons, enemies, bytes.data(), size);
++	}
++	char why[96] = "";
++	int mismatches = 0;
++	if (size > 0 && DuelBridge::loadRoad(gameIndex, bytes.data(), bytes.size(), why, sizeof(why))) {
++		for (int n = 0; n < w->handlers; ++n)
++			for (int seed = 1; seed <= w->seeds; ++seed) {
++				const int frame = insane->scummverseRoadCheck(gameIndex, n, (uint32)(n * 1000 + seed), w->frames);
++				if (frame) {
++					warning("SCUMMVERSE world road: %s enemy %d's handler, seed %d, frame %d not as INSANE's", kWorldGames[gameIndex].gameid, n, seed, frame);
++					++mismatches;
++				}
++			}
++	}
++	delete insane;
++	char gone[8];
++	DuelBridge::loadRoad(gameIndex, nullptr, 0, gone, sizeof(gone)); // (let go: none kept from the export)
++	if (size <= 0 || why[0]) { problem = size <= 0 ? "not a whole road file" : why; return false; }
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(bytes.data(), bytes.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	if (mismatches) warning("SCUMMVERSE world road: %s %d not as INSANE's", kWorldGames[gameIndex].gameid, mismatches);
++	debug(1, "SCUMMVERSE world road: %s %d bytes", kWorldGames[gameIndex].gameid, size);
++	return true;
++#endif
++}
++
+ // From 0365 the things a place has no object for but an actor its scripts
+ // take as one (kWorldActorObjects): each put among its objects as it is
+ // entered while exporting, an object of no image and no code of its own (its
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index be262122..ea255677 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -195,6 +195,7 @@ void SandboxEngine::scan() {
+ 	_rooms.clear(); _characters.clear(); _insides.clear(); _closeUps.clear();
+ 	_duelUnread.clear(); DuelBridge::clear(); // (from 0298: fight files read afresh)
+ 	_boxingUnread.clear(); // (from 0364: boxing files too, DuelBridge::clear)
++	_roadUnread.clear(); // (from 0388: road files too)
+ 	_dialogUnread.clear(); TalksBridge::clear(); // (from 0302: talks files likewise)
+ 	Common::FSList files;
+ 	_folder.getChildren(files, Common::FSNode::kListFilesOnly);
+@@ -6391,6 +6392,22 @@ bool SandboxEngine::boxingLoad(int game) {
+ 	return true;
+ }
+ 
++// From 0388 a game's road file (kWorldRoads), read once as its boxing file
++// is (none: no road fights played).
++bool SandboxEngine::roadLoad(int game) {
++	if (game < 0 || game >= worldGameCount() || !worldRoad(game) || _roadUnread.contains(game)) return false;
++	if (DuelBridge::roadLoaded(game)) return true;
++	Common::Array<byte> data;
++	char error[128];
++	if (!read(Common::String::format("%s-road.svd", kWorldGames[game].gameid), data)) { _roadUnread[game] = true; return false; }
++	if (!DuelBridge::loadRoad(game, data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s road not read (%s)", kWorldGames[game].gameid, error);
++		_roadUnread[game] = true;
++		return false;
++	}
++	return true;
++}
++
+ // A catch's talk ended in a fight: its bout against the guard's kind, the one
+ // played at his health as the castle's start sets it (global 54; not what
+ // fights before left him: not kept), over his talk's place (still shown);
+@@ -13139,6 +13156,44 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ // load, bit 44 kept; talked to again: her talk from its first menu (each
+ // her first), over by her goodbye (128). Before, her Talk was the first two
+ // lines of her talk and nothing more.
++// (From 0388) Full Throttle's road fights by its road file (none, an
++// export before 0388's: no cases): each of the five general enemies fought,
++// the one played carrying nothing but his hand and boot, a turn each with
++// the weapon offered of the most damage. Each must end within 500 turns:
++// won at the enemy's limit (its weapon taken when the chain, the chainsaw,
++// the mace or the 2x4, not carried), lost at his (none taken). A weapon not
++// carried is refused; the chainsaw carried ends any of them at its first
++// swing, its 300 past their limits. Then the brawl let go.
++SandboxEngine::FtRoad SandboxEngine::ftRoadPlayed() {
++	FtRoad c;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "ft")) g = k;
++	if (g < 0 || !roadLoad(g)) return c;
++	auto fail = [&](const char *what, int enemy) { warning("SCUMMVERSE sandbox selftest FAIL Full Throttle's road: %s (enemy %d)", what, enemy); ++c.failed; };
++	const int limit = DuelBridge::road(g, "limit", 0);
++	for (int n = 0; n < 5; ++n) {
++		++c.cases;
++		if (!DuelBridge::brawlStart(g, n, 0, 7001 + n)) { fail("not begun", n); continue; }
++		if (DuelBridge::brawlPlay(1)) { fail("the chainsaw swung, not carried", n); continue; }
++		for (int t = 0; t < 500 && DuelBridge::brawl("result") == DuelBridge::kBoutOn; ++t) {
++			int offered[8], best = -1;
++			const int count = MIN(DuelBridge::brawlWeapons(offered, 8), 8);
++			for (int k = 0; k < count; ++k) if (best < 0 || DuelBridge::road(g, "damage", offered[k]) > DuelBridge::road(g, "damage", best)) best = offered[k];
++			if (best < 0 || !DuelBridge::brawlPlay(best)) break;
++		}
++		const int result = DuelBridge::brawl("result"), weapon = DuelBridge::road(g, "enemyWeapon", n);
++		const bool taken = DuelBridge::brawl("weaponTaken") == 1;
++		if (result == DuelBridge::kBoutWon && DuelBridge::brawl("enemyDamage") >= DuelBridge::road(g, "enemyLimit", n) && taken == (weapon >= 0 && weapon <= 3)) { ++c.won; c.taken += taken; ++c.played; }
++		else if (result == DuelBridge::kBoutLost && DuelBridge::brawl("playedDamage") >= limit && !taken) { ++c.lost; ++c.played; }
++		else fail("not ended by its rules", n);
++	}
++	++c.cases;
++	if (DuelBridge::brawlStart(g, 1, 2, 7101) && DuelBridge::brawlPlay(1) && DuelBridge::brawl("result") == DuelBridge::kBoutWon && DuelBridge::brawl("weaponTaken") == 1 && DuelBridge::brawl("turns") == 1) ++c.played;
++	else fail("the chainsaw not ending it at a swing", 1);
++	DuelBridge::brawlEnd();
++	return c;
++}
++
+ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 	FtThings c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -25833,6 +25888,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
++	// (From 0388) Full Throttle's road fights by its road file: see
++	// ftRoadPlayed.
++	const FtRoad ftRoad = ftRoadPlayed();
++	warning("SCUMMVERSE sandbox selftest Full Throttle's road fights: %d of %d played by its road file (each general enemy fought a turn at a time with the weapon of the most damage carried, as its handler answers; a weapon not carried refused; the chainsaw at a swing), %d won, %d lost, %d weapons taken; %d failed",
++		ftRoad.played, ftRoad.cases, ftRoad.won, ftRoad.lost, ftRoad.taken, ftRoad.failed);
++	failed += ftRoad.failed;
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index b847b291..2d8846f5 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -571,7 +571,9 @@ private:
+ 	BoutPlay _bout;
+ 	int _boutEnded = 0;
+ 	Common::HashMap<int, bool> _boxingUnread; // (games whose boxing file could not be read, until scan)
++	Common::HashMap<int, bool> _roadUnread; // (from 0388: games whose road file could not be read, until scan)
+ 	bool boxingLoad(int game);
++	bool roadLoad(int game); // (from 0388: kWorldRoads, "<game>-road.svd")
+ 	bool boutBegin(const Catch &k);
+ 	void boutList();
+ 	void boutChoose(int index);
+@@ -989,6 +991,10 @@ private:
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
+ 	struct FtThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
+ 	FtThings ftThingsPlayed();
++	// (From 0388 the "verbs" check's: Full Throttle's road fights by its road
++	// file, each general enemy fought with the strongest weapon carried.)
++	struct FtRoad { int cases = 0, played = 0, won = 0, lost = 0, taken = 0, failed = 0; };
++	FtRoad ftRoadPlayed();
+ 	// (From 0344 the "verbs" check's: The Curse of Monkey Island's things as
+ 	// a player plays them: the Voodoo Lady's pin taken with its coin's hand
+ 	// through the cut-scene its answer shows; from 0369 the small pirate's

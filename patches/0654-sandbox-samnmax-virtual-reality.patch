@@ -1,0 +1,944 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4046bc46..ba89df28 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -970,6 +970,11 @@ static const int kWorldExportVersion = 25;
+ // the hot tub, 515, with the other three given, its local script 201, the
+ // game's end, kWorldEndGathers, kWorldEndTapValue + 6, its lines said):
+ // "samnmax-v55" (provisional).
++// From 0654 Sam & Max's again (virtual reality, rooms 48 and 49: the
++// helmet, 457, by bit 77 and its class 6; the sword, 458; the dragon's
++// fight, a session begun by a walk into box 2, kWorldSessionEnds; the
++// dragon beaten by the sword, the key, 459, picked up out to room 43):
++// "samnmax-v56" (provisional).
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -1277,7 +1282,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+-		same(gameid, "samnmax") ? 30 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651, 30 from 0652)
++		same(gameid, "samnmax") ? 31 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651, 30 from 0652, 31 from 0654)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 35 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a, 35 from 0628b)
+ }
+@@ -3322,7 +3327,10 @@ static const WorldGivesThrough kWorldGivesThrough[] = {{0, 80, 5}, {1, 80, 5}, {
+ // so where the row's thing or `need` is one, and the one used listed there
+ // as the answers of two list one.
+ struct WorldPutBack { short game, room; int thing; };
+-static const WorldPutBack kWorldPutBacks[] = {{0, 41, 331}, {1, 14, 132}, {1, 14, 133}, {1, 14, 134}};
++// From 0654 Sam & Max's sword (room 49, 458), put back lying there by the
++// dragon's fight lost (local script 210: its owner the place, its picture
++// 0, touchable), carried or not: kWorldSessionEnds.
++static const WorldPutBack kWorldPutBacks[] = {{0, 41, 331}, {1, 14, 132}, {1, 14, 133}, {1, 14, 134}, {6, 49, 458}};
+ inline bool worldPutBack(int game, int room, int thing) {
+ 	for (const WorldPutBack &p : kWorldPutBacks) if (p.game == game && p.room == room && p.thing == thing) return true;
+ 	return false;
+@@ -4205,7 +4213,16 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// script 54); after, nothing. Kept as its negative, 1 once taken:
+ 	// kWorldClassValue + 340. See kWorldValueReaders.)
+ 	{6, 547, -6},
+-	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	// (From 0654 Sam & Max's virtual reality (rooms 48 and 49; read with
++	// descumm, nothing copied): the dragon's heart (459), which its game
++	// starts with class 6 (the dragon to come: room 49's entry starts local
++	// script 203 while it has it) and class 32 (untouchable). Local 204, the
++	// dragon come, takes its 6; the fight lost (local 210) gives it back; the
++	// dragon beaten (local 211) takes its 32. The helmet (room 48, 457) given
++	// class 6 once the heart is taken (room 48's local 208), its use refused
++	// since. Kept as kWorldClassValue + 341 (459's 6 taken), + 342 (457's 6
++	// given) and + 343 (459's 32 taken).)
++	{6, 459, -6}, {6, 457, 6}, {6, 459, -32}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	// (From 0603 The Curse's room 15 (read with descumm, nothing copied):
+ 	// 413, given class 32 by global script 142's reveal (its menu's 501
+ 	// with 412 carried): + 370, 1 once given; 410, which its game starts
+@@ -4280,7 +4297,15 @@ struct WorldSession { short game, room, script, verbs, clock; int late, lateVar;
+ static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1, 0}, {6, 40, 204, 0, 0, 0, 0, 0, 0},
+ 	{4, 28, 205, 4, 205, 0, 212, 7, 0}, // (from 0551 + 2, Fate of Atlantis's seance: see above)
+ 	{-1, 0, 0, 0, 0, 0, 0, 0, 0}, // (+ 3 held for another patch's row, of no game)
+-	{4, 29, 207, 4, 0, 0, 0, 0, 308}}; // (from 0556 + 4, Fate of Atlantis's knife trick: see above)
++	{4, 29, 207, 4, 0, 0, 0, 0, 308}, // (from 0556 + 4, Fate of Atlantis's knife trick: see above)
++	// (+ 5 to + 24: rows other patches fill; none yet, rows of no game.)
++	{-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0},
++	{-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0},
++	// (From 0654 Sam & Max's dragon's fight (room 49; read with descumm,
++	// nothing copied): on while its local script 205 runs, begun by local 204
++	// (the dragon come, a walk into box 2); its verbs its game's own (room
++	// 49's entry makes local 200 its verb script). See kWorldSessionEnds.)
++	{6, 49, 205, 0, 0, 0, 0, 0, 0}}; // (from 0654 + 25, Sam & Max's dragon's fight: see above)
+ static const int kWorldSessionValue = 0x5800;
+ // (From 0551 Fate of Atlantis's seance by name, provisional: the stacker
+ // renumbers it through this name only.)
+@@ -4312,6 +4337,35 @@ inline const WorldSessionHold *worldSessionHold(int game, int var) {
+ 	for (const WorldSessionHold &h : kWorldSessionHolds) if (h.game == game && kWorldSessionValue + h.session == var) return &h;
+ 	return nullptr;
+ }
++// From 0654 a session (kWorldSessions' row `session`) its game ends lost by
++// its own `script` (a local script of its place): after `over` ticks (60 a
++// second) with nothing under way, and at once by a tap there on anything
++// but `person` (its verb script). Begun by `begins` (a local script of its
++// place), which brings `person` in as its `actor`: the export runs it where
++// it writes the session at 1, and checks it against the row of
++// kWorldBoxAnswers that begins it (the walk into its box from its `from`).
++// Played as `patrol`'s alarm leaves things (kWorldPatrolPanels' row of that
++// room: its `sets` at 1, its jack `halted`, the count less its `step`), as
++// the one played can come into it only so. The lost end is filed as the
++// answer of `thing` (the box row's) to Walk at the session's value 1, its
++// lines, the values it leaves (a patrol set up again, its `setup` run,
++// leaves `halted` at 0) and where it takes the one played; one of
++// kWorldPutBacks carried is put back there by it. The export checks `over`
++// against the run, and the verb script against a tap off `person` and on
++// him; a mismatch warns "(kWorldSessionEnds)" and tools/export_worlds.py
++// fails. Sam & Max's dragon's fight (room 49; read with descumm, nothing
++// copied): local 204 brings the dragon (actor 4, costume 248) in and starts
++// 205, which starts the dragon's taunts (207, not played), waits seven
++// seconds and starts 210, the fight lost (through room 48, its local 207,
++// the fights lost counted, 322, bit 77 0, the patrol set up again (global
++// 89), out by 456 to room 43); its verb script, 200, starts 210 on a left
++// click off the dragon while 205 runs.
++struct WorldSessionEnd { short game, session; int person; short actor, begins, script, over, patrol; int thing; };
++static const WorldSessionEnd kWorldSessionEnds[] = {{6, 25, kWorldPersonThing + 248, 4, 204, 210, 7 * 60, 50, 459}};
++inline const WorldSessionEnd *worldSessionEnd(int game, int var) {
++	for (const WorldSessionEnd &e : kWorldSessionEnds) if (e.game == game && kWorldSessionValue + e.session == var) return &e;
++	return nullptr;
++}
+ // From 0332 a session's clock (kWorldSessions' row `session`), as its
+ // scripts count a player's time in it: `late` ticks (60 a second) until its
+ // `late` thing's verbs are taken (before, each is a verb not taken), `over`
+@@ -4921,7 +4975,9 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, kWorldClassValue + 129, {1, 0, 0, 0}}, // (from 0574 the biplane boarded once, 537)
+ 	{8, kWorldClassValue + 280, {1, 0, 0, 0}}, {8, 0x7000 + 909, {1, 0, 0, 0}}, {8, 0x7000 + 910, {1, 0, 0, 0}}, // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+ 	{8, 0x8000 + 55, {1, 0, 0, 0}}, {8, 0x8000 + 78, {1, 0, 0, 0}}, {8, 0x8000 + 80, {1, 0, 0, 0}}, // (from 0591 The Dig's map spire's codes: 344's while, 360's, any but 364's: see kWorldDialScreens) // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+-	{6, kWorldClassValue + 340, {1, 0, 0, 0}}, {6, 267, {1, 2, 0, 0}}}; // (from 0651 Sam & Max's head taken from the display; the head piece's catches, room 45's local script 207, by kWorldKeptCounts)
++	{6, kWorldClassValue + 340, {1, 0, 0, 0}}, {6, 267, {1, 2, 0, 0}}, // (from 0651 Sam & Max's head taken from the display; the head piece's catches, room 45's local script 207, by kWorldKeptCounts)
++	{6, kWorldClassValue + 341, {1, 0, 0, 0}}, {6, kWorldClassValue + 342, {1, 0, 0, 0}}, {6, kWorldClassValue + 343, {1, 0, 0, 0}}, // (from 0654 Sam & Max's dragon come, helmet broken, heart touchable: see kWorldKeptClasses)
++	{6, kWorldSessionValue + 25, {1, 0, 0, 0}}, {6, 0x8000 + 217, {1, 0, 0, 0}}, {6, 322, {1, 0, 0, 0}}}; // (from 0654 its dragon's fight, kWorldSessions; the heart taken, bit 217; the fights lost, 322, by kWorldKeptCounts)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -5364,7 +5420,9 @@ struct WorldKeptCount { short game; int var; };
+ static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}, {3, 182}, {1, 532}, {9, 340}, {9, 341}, // (from 0604 The Curse's two after 0484's)
+ 	{7, 465}, // (from 0634 Full Throttle's times caught at Corley Motors' switches, global script 206)
+ 	{7, 463}, // (from 0635 its times thrown out of room 65 without bit 58, global script 201)
+-	{6, 267}}; // (from 0651 Sam & Max's catches at Bumpusville's head piece, room 45's local script 207)
++	{6, 267}, // (from 0651 Sam & Max's catches at Bumpusville's head piece, room 45's local script 207)
++	{6, 322}}; // (from 0654 Sam & Max's fights lost to the dragon (322: room 48's local
++	// script 207 adds one each time, its line by it).)
+ inline bool worldKeptCount(int game, int var) {
+ 	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -6647,6 +6705,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// the catches (267) and the alarm's count (268), 267 one more, room 42.
+ 	// Read by 267, a count (kWorldKeptCounts): its one more filed with it.)
+ 	{6, 45, 429, kWorldVerbUse, 0, 0, 0, 0, 267, 0, 0, 0},
++	// (From 0654 Sam & Max's virtual reality (read with descumm, nothing
++	// copied). The helmet (room 48, 457) picked up (its verb 3): with its
++	// class 6 (+ 342) its line; else with the attendant away (bit 77) its
++	// local script 205 into room 49; else his catch (local 200: the one
++	// played stopped, his lines). Read by bit 77, and + 342 (kWorldValueAlsos).
++	// The sword (room 49, 458) used (its verb 5): local 212, through room 48
++	// and back, the sword given (local 202). Read by the fight's session
++	// (kWorldSessionValue + 25). The dragon (costume 248) with the sword on
++	// him in the fight: local 206, through room 48 and back, beaten (local
++	// 211), the sword gone, the heart touchable (+ 343). The heart (459)
++	// used (its verb 5) once touchable: given, through room 48 (local 208:
++	// bit 217, the helmet's class 6, bit 77 0) out to room 43.)
++	{6, 48, 457, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 77, 0, 0, 0}, {6, 49, 458, kWorldVerbUse, 0, 0, 0, 0, kWorldSessionValue + 25, 0, 0, 0},
++	{6, 49, kWorldPersonThing + 248, kWorldVerbGive, 458, 0, 0, 0, kWorldSessionValue + 25, 0, 0, 0}, {6, 49, 459, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 343, 0, 0, 0},
+ 	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
+ 	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
+ 	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
+@@ -7738,6 +7810,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{3, 31, 466, kWorldVerbUse, 337, kWorldClassValue + 34, kWorldClassValue + 26}, {3, 31, 466, kWorldVerbUse, 520, kWorldClassValue + 34, kWorldClassValue + 27}, // (from 0375 a pass used with the alarm's 466: let go only while it is stamped or signed)
+ 	{6, 35, 324, kWorldVerbUse, 298, kWorldClassValue + 38, kWorldClassValue + 39}, {6, 35, 324, kWorldVerbUse, 35, kWorldClassValue + 38, kWorldClassValue + 39}, // (from 0402 Sam & Max's big fish: Sam on it too, see kWorldValueReaders;
+ 	{6, 35, 324, kWorldVerbUse, 0, kWorldClassValue + 39, kWorldClassValue + 38}, // his line as he climbs on, by the bolt's)
++	{6, 48, 457, kWorldVerbPickUp, 0, 0x8000 + 77, kWorldClassValue + 342}, // (from 0654 the helmet, by its class 6 too)
++	{6, 49, 459, kWorldVerbUse, 0, kWorldClassValue + 343, 0x8000 + 77}, // (from 0654 the heart, by bit 77 too, which its answer clears)
+ 	{6, 28, 285, kWorldVerbUse, 242, kWorldClassValue + 13, 0x8000 + 220}, // (from 0496 the ball of twine by the magnet on the retriever and the ring given once: see kWorldValueReaders)
+ 	// (From 0414 Loom's lair's gold turned to straw by the dragon asleep too,
+ 	// bit 217.4 (local script 200 leaves 474 untouchable then, and her
+@@ -9268,6 +9342,12 @@ static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5
+ struct WorldBoxAnswer { short game, room, box; int object; short kind; int var; short value, own, from; };
+ static const int kWorldBoxNeed = 0xFFE0;
+ static const WorldBoxAnswer kWorldBoxAnswers[] = {{2, 13, 2, 323, kWorldVerbWalk, kWorldClassValue + 23, 0, 0, 0},
++	// (From 0654 Sam & Max's VR attendant's catch (room 48; read with descumm,
++	// nothing copied): while bit 77 is clear, his watch (local script 200,
++	// started by the entry) stops the one played walking into box 2 or 3,
++	// where the helmet (457) is, his lines, and walks them back out to box 4.)
++	{6, 48, 2, 457, kWorldVerbWalk, 0x8000 + 77, 0, 1, 4}, {6, 48, 3, 457, kWorldVerbWalk, 0x8000 + 77, 0, 1, 4},
++	{6, 49, 2, 459, kWorldVerbWalk, kWorldClassValue + 341, 0, 1, 3}, // (from 0654 Sam & Max's dragon comes (room 49): the walk from box 3 into box 2 while the heart has its class 6, its local script 203 starting 204, the fight begun (kWorldSessionEnds))
+ 	{2, 25, 4, 447, kWorldVerbWalk, kWorldBitsValue + 0, 0, 1, 3}, {2, 25, 3, 447, kWorldVerbWalk, kWorldBitsValue + 0, 2, 1, 4}, {2, 25, 2, 447, kWorldVerbWalk, kWorldBitsValue + 0, 6, 1, 3}, // (from 0379)
+ 	// (From 0443 the Forge's halls (room 37; its entry, local script 200 and
+ 	// global script 86, read with descumm, nothing copied): while bit 217.10
+@@ -11107,6 +11187,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
+ 	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}, // (from 0397)
+ 	{5, 32, 145, 0x8000 + 354, 0}, // (from 0409)
+ 	{5, 31, 301, 0x8000 + 186, 0x8000 + 357}, // (from 0610 the lobby's guard in the finale, costume 301, while the ball lies in room 41: see kWorldLiveEntries)
++	{6, 49, 248, kWorldSessionValue + 25, 0}, // (from 0654 Sam & Max's dragon (room 49) only in his fight, as local 204 brings him and 210 or 211 takes him away)
+ 	{6, 55, 228, kWorldClassValue + 52, 0}, // (from 0449 room 55's person once its entry's local 201 has taken 482's class 6: see kWorldValueReaders)
+ 	{6, 53, 266, 0, 0}, {6, 54, 264, 0, 0}, // (from 0462 room 53's of costume 266 and room 54's of 264 always, as their entries dress them: their talks, kWorldTalks)
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+@@ -14536,6 +14617,7 @@ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
+ 	{6, 45, 429, 0}, // (from 0651 Sam & Max's head piece (room 45) picked up in its picture 1 (its verb 5, filed as its Use alone): its local script 207, a cut-scene of the alarm, the guard's line by the catches, 267, then room 42)
+ 	{6, 45, 429, 547}, // (from 0651 its head piece with the head (547) used on it: its local script 211, the swap, the piece (431) given, the head used up, then room 42)
++	{6, 48, 457, 0}, {6, 49, 458, 0}, {6, 49, kWorldPersonThing + 248, 458}, {6, 49, 459, 0}, // (from 0654 Sam & Max's helmet into room 49 (local 205); the sword and the dragon beaten, through room 48 and back (locals 212, 206); the heart out to room 43 (room 48's 208, then 210))
+ 	{6, 59, 570, 35}, // (from 0537 Sam & Max's string (room 59) with Max on it, its local script 208, into room 58, whose entry's local 201 (by bit 124) gives the tooth: its row of kWorldValueReaders, played on so, what that entry gives given)
+ 	{6, 37, 349, 0}, // (from 0504 Sam & Max's vortex's mirror (room 37), its pick up (verb 3), into room 38 by 355 through its cut-scene, local script 218: no door now; its things export's own, played on so)
+ 	{6, 32, 315, 35}, // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 858fc169..5f9668bb 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6845,6 +6845,22 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				const WorldSessionHold *h = worldSessionHold(gameIndex, var);
+ 				if (!value) { if (isScriptRunning(k->script)) stopScript(k->script); return; }
+ 				if (sessionOn(k) || _currentRoom != k->room) return;
++				// (From 0654 one its `begins` begins (kWorldSessionEnds): that run,
++				// played on until it is on and no cut-scene is. Sam & Max's dragon's
++				// fight, room 49's local script 204.)
++				if (const WorldSessionEnd *se = worldSessionEnd(gameIndex, var)) {
++					runScript(se->begins, false, false, nullptr);
++					for (int frame = 0; frame < 600 && (!sessionOn(k) || vm.cutSceneStackPointer > 0) && _currentRoom == k->room && !shouldQuit(); ++frame) {
++						followed();
++						checkAndRunSentenceScript();
++						decreaseScriptDelay(VAR_TIMER_NEXT != 0xFF && VAR(VAR_TIMER_NEXT) > 0 ? VAR(VAR_TIMER_NEXT) : 1); // (its waits counted down as its game counts them: the session's own clock not run out at once)
++						if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++						_talkDelay = 0; _drawObjectQueNr = 0;
++						runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++					}
++					if (!sessionOn(k)) warning("SCUMMVERSE world things: %s room %d: its session (%d) not begun by %d (kWorldSessionEnds)", kWorldGames[gameIndex].gameid, k->room, var, se->begins);
++					return;
++				}
+ 				if (!h || !heldThing || getObjectIndex(h->start) <= 0) { runScript(k->script, false, false, nullptr); return; }
+ 				doSentence(heldThing->verb, h->start, 0);
+ 				for (int frame = 0; frame < 600 && (!sessionOn(k) || vm.cutSceneStackPointer > 0) && _currentRoom == k->room && !shouldQuit(); ++frame) {
+@@ -6890,7 +6906,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (const WorldValueBits *b = worldValueBits(gameIndex, var)) { for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) keptWriteOne(b->vars[k], value >> k & 1); return; }
+ 			keptWriteOne(var, value);
+ 		};
+-		int preset = 0, presetValue = 0, presetAlso = 0, presetAlsoValue = 0, presetLook = 0;
++		int preset = 0, presetValue = 0, presetAlso = 0, presetAlsoValue = 0, presetLook = 0, presetKind = 0; // (from 0654 presetKind: a row alone's own verb)
+ 		Common::Array<int> presetLeaves;
+ 		auto useHeld = [&](const HeldOn &t, int first, Effect &e) {
+ 			putBack();
+@@ -6948,7 +6964,9 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// usual line, the head never given; the head piece's refusal. Every
+ 			// other row's thing has no verb 5, played as before.)
+ 			int useAlone = 0;
+-			for (const WorldVerb &w : kWorldVerbs) if (!first && !t.actor && !t.box && !presetLook && preset && !useAlone && w.game == gameIndex && w.kind == kWorldVerbUse) useAlone = w.verb;
++			// (From 0654 one of its PickUp (its row's kind, presetKind) by that
++			// verb likewise: Sam & Max's VR helmet (room 48, 457), its verb 3.)
++			for (const WorldVerb &w : kWorldVerbs) if (!first && !t.actor && !t.box && !presetLook && preset && !useAlone && w.game == gameIndex && w.kind == (presetKind == kWorldVerbPickUp ? kWorldVerbPickUp : kWorldVerbUse)) useAlone = w.verb;
+ 			if (useAlone && !getVerbEntrypoint(on, useAlone)) useAlone = 0;
+ 			if (t.box) {
+ 				// (From 0324 as its box's script plays it: the one tapped's own
+@@ -6964,7 +6982,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			} else if (presetLook) doSentence(presetLook, on, 0); // (from 0520 a place's thing looked at, kWorldValueReaders)
+ 			else if (useAlone) doSentence(useAlone, on, 0);
+ 			else if (heldThing->heldFirst) doSentence(heldThing->verb, first, on); else doSentence(heldThing->verb, on, first);
+-			e.room = t.room; e.id = t.id; e.kind = t.actor ? kWorldVerbGive : kWorldVerbUse; e.from = t.from; e.with = first;
++			e.room = t.room; e.id = t.id; e.kind = t.actor ? kWorldVerbGive : !first && presetKind == kWorldVerbPickUp ? kWorldVerbPickUp : kWorldVerbUse; e.from = t.from; e.with = first;
+ 			round = false;
+ 			// (From 0519 a run with a session it reads (kWorldSessions) off that
+ 			// begins it: ended once it is on and its cut-scene over, the rest its
+@@ -7079,6 +7097,12 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// one played standing still in that place, ten frames on end, at
+ 			// most 600; where their feet are then and the way they face.)
+ 			bool settles = false;
++			// (From 0654 a row of kWorldValueReaders of kWorldGoesOn played on
++			// through its game's cut-scenes, not skipped, their lines heard, as
++			// a player hears them: Sam & Max's heart (room 49, 459) through room
++			// 48's local 208, Sam's lines and the attendant's. Before, only its
++			// lines before it left were heard.)
++			const bool heardOn = preset && worldGoesOn(gameIndex, t.room, t.id, first);
+ 			if (going) {
+ 				_scummverseStepBudget = 4000000;
+ 				int stable = 0;
+@@ -7086,7 +7110,8 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					followed(); // (from 0314)
+ 					for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k)
+ 						if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
+-					scummverseSkipCutscene();
++					if (heardOn) heard(e);
++					else scummverseSkipCutscene();
+ 					checkAndRunSentenceScript();
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 					_talkDelay = 0; _drawObjectQueNr = 0;
+@@ -7134,7 +7159,10 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				// the string (room 59, 570), its local script 208, into room 58,
+ 				// whose entry's local 201 (by bit 124) gives it; read with descumm,
+ 				// nothing copied. Before, only what it gave before it left.)
+-				if (settles && first && worldGoesOn(gameIndex, t.room, t.id, first))
++				// (From 0654 of one alone too, its row of kWorldGoesOn's `with` 0:
++				// Sam & Max's sword (room 49, 458), through room 48 and back, given
++				// as room 49's entry (local 202) plays on.)
++				if (settles && (first || preset) && worldGoesOn(gameIndex, t.room, t.id, first))
+ 					for (int o = 1; o < (int)owned.size() && e.others.size() < most; ++o) {
+ 						if (o == t.id || o == first || owned[o] == ego || getOwner(o) != ego) continue;
+ 						bool listedGiven = false;
+@@ -7289,7 +7317,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// Throttle's 0501 rows of rooms 45 and 46, are its own answers'.)
+ 			const bool carriedLook = _game.id == GID_SAMNMAX && v.need == kWorldCarriedNeed && v.kind == kWorldVerbLook && !v.with;
+ 			const bool placeLook = _game.id == GID_SAMNMAX && !v.need && v.kind == kWorldVerbLook && !v.with;
+-			if (v.game != gameIndex || !heldThing || (!v.with && v.kind != kWorldVerbUse && !carriedLook && !placeLook) || !v.reads || (v.need && !carriedLook) || v.kids || v.marks || v.later || shouldQuit()) continue;
++			if (v.game != gameIndex || !heldThing || (!v.with && v.kind != kWorldVerbUse && v.kind != kWorldVerbPickUp && !carriedLook && !placeLook) || !v.reads || (v.need && !carriedLook) || v.kids || v.marks || v.later || shouldQuit()) continue;
+ 			int lookVerb = 0;
+ 			for (const WorldVerb &w : kWorldVerbs) if (!lookVerb && w.game == gameIndex && w.kind == kWorldVerbLook) lookVerb = w.verb;
+ 			if (carriedLook && (!boxUse || !lookVerb || !carryable.contains(v.object))) { warning("SCUMMVERSE world things: %s room %d: %d looked at carried not played (kWorldValueReaders: %s)", kWorldGames[gameIndex].gameid, v.room, v.object, !boxUse || !lookVerb ? "no box or look verb" : "never carried"); continue; }
+@@ -7343,21 +7371,33 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// Before, every value was filed under the picture it is found in.)
+ 			const WorldPictureValue *ownPicture = !box ? worldPictureValue(gameIndex, v.reads) : nullptr;
+ 			const bool own = ownPicture && ownPicture->object == v.object && ownPicture->room == v.room;
++			// (From 0654 one taken by an earlier row's own answer (its thing taken),
++			// carried from that place, as its export carries it into this row:
++			// Sam & Max's sword (room 49, 458) used on the dragon.)
++			for (const Valued &a : valued) if (v.with && !carryable.contains(v.with) && a.id == v.with && a.answer.taken) carryable[v.with] = a.room;
+ 			for (int pictured : froms) for (int value : values) for (int alsoValue : alsos) {
++				// (From 0654 a session's person (kWorldSessionEnds) only in it: its
++				// `begins` brings them, the session off they are not there.)
++				if (const WorldSessionEnd *se = worldSessionEnd(gameIndex, v.reads)) if (se->person == v.object && !value) continue;
+ 				HeldOn t = {v.room, v.object, box ? kWorldInBox : own ? value : pictured, 0, box ? 1 : 0};
+ 				// (From 0506 one of a person's (kWorldPersonThing and their
+ 				// costume): given to them where its people are found, as their
+ 				// answers of two are (heldOn's). Sam & Max's psychic repairman
+ 				// given the ice pick. Before, never played.)
+ 				for (const HeldOn &h : heldOn) if (!box && v.object >= kWorldPersonThing && h.actor && h.room == v.room && h.id == v.object) t = h;
++				// (From 0654 one a session's `begins` brings in (kWorldSessionEnds),
++				// not there as the place is entered: given to as its `actor`, the
++				// session begun by the value it reads. Sam & Max's dragon, actor 4.)
++				if (const WorldSessionEnd *se = !box && !t.actor ? worldSessionEnd(gameIndex, v.reads) : nullptr)
++					if (se->person == v.object && value) t.actor = se->actor;
+ 				Effect e;
+-				preset = v.reads; presetValue = value; presetAlso = also; presetAlsoValue = alsoValue; presetLook = carriedLook || placeLook ? lookVerb : 0;
++				preset = v.reads; presetValue = value; presetAlso = also; presetAlsoValue = alsoValue; presetLook = carriedLook || placeLook ? lookVerb : 0; presetKind = v.kind;
+ 				const int result = useHeld(t, v.with, e);
+-				preset = presetAlso = presetLook = 0;
++				preset = presetAlso = presetLook = presetKind = 0;
+ 				++valuedRuns;
+ 				if (result != 1) { warning("SCUMMVERSE world things: %s room %d: %d with %d at %d (and %d) not played (kWorldValueReaders)", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, value, alsoValue); continue; }
+ 				Valued a;
+-				a.room = v.room; a.id = v.object; a.kind = t.actor ? kWorldVerbGive : carriedLook || placeLook ? kWorldVerbLook : kWorldVerbUse; a.from = carriedLook ? 1 : t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = also ? worldValueKey(value, alsoValue) : value & 0xFF; // (from 0506 a person's: kWorldVerbGive; from 0519 one looked at carried: Look, from 1)
++				a.room = v.room; a.id = v.object; a.kind = t.actor ? kWorldVerbGive : carriedLook || placeLook ? kWorldVerbLook : !v.with && v.kind == kWorldVerbPickUp ? kWorldVerbPickUp : kWorldVerbUse; a.from = carriedLook ? 1 : t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = also ? worldValueKey(value, alsoValue) : value & 0xFF; // (from 0506 a person's: kWorldVerbGive; from 0519 one looked at carried: Look, from 1)
+ 				a.answer = e; a.leaves = presetLeaves;
+ 				if (carriedLook) { a.answer.kind = kWorldVerbLook; a.answer.from = 1; a.answer.after = 1; }
+ 				else if (placeLook) a.answer.kind = kWorldVerbLook;
+@@ -7398,6 +7438,273 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				warning("SCUMMVERSE world things: %s room %d: its session (%d) runs %d frames of %d ticks, not %d ticks (kWorldSessionHolds)", kWorldGames[gameIndex].gameid, k ? k->room : 0, var, frames, timer, h.over);
+ 			else debug(1, "SCUMMVERSE world things: %s room %d: its session (%d) runs %d frames of %d ticks (kWorldSessionHolds)", kWorldGames[gameIndex].gameid, k->room, var, frames, timer);
+ 		}
++		// (From 0654 a held-thing game's walk-box answers (kWorldBoxAnswers'
++		// `own`, as 0379's for the others), but one that begins a session of
++		// kWorldSessionEnds (below): the place arrived at, its value written
++		// and its entry run again (its watchers as they start then), the one
++		// played put in box `from` for two frames, where nothing may begin,
++		// then in the box, played on as a frame plays (its waits counted down
++		// as its game counts them) until no cut-scene is and they stand, ten
++		// frames on end (at most 3000); its lines and the values it leaves,
++		// filed under its thing, Walk, at kWorldBoxNeed and the box, its value.
++		// A mismatch told. Sam & Max's VR attendant's catch (room 48).)
++		for (const WorldBoxAnswer &b : kWorldBoxAnswers) {
++			if (b.game != gameIndex || !heldThing || !b.own || shouldQuit()) continue;
++			bool begins = false;
++			for (const WorldSessionEnd &se : kWorldSessionEnds) { const WorldSession *sk = worldSession(gameIndex, kWorldSessionValue + se.session); begins = begins || (se.game == gameIndex && sk && sk->room == b.room && se.thing == b.object); }
++			if (begins) continue;
++			const int timer = VAR_TIMER_NEXT != 0xFF && VAR(VAR_TIMER_NEXT) > 0 ? VAR(VAR_TIMER_NEXT) : 1;
++			auto frameOn = [&]() {
++				followed();
++				checkAndRunSentenceScript();
++				decreaseScriptDelay(timer);
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++			};
++			putBack();
++			_rnd.setSeed(0x5C0BE + b.room);
++			Common::String bad;
++			Effect e;
++			e.room = b.room; e.id = b.object; e.kind = b.kind; e.with = 0; e.taken = false;
++			Common::Array<int> leaves;
++			if (!arrive(b.room) || getObjectIndex(b.object) <= 0 || b.box >= getNumBoxes() || b.from >= getNumBoxes()) bad = "its place, thing or boxes not there";
++			else {
++				keptWrite(b.var, b.value);
++				runEntryScript();
++				for (int f = 0; f < 600 && vm.cutSceneStackPointer > 0 && !shouldQuit(); ++f) { if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0; frameOn(); } // (the entry's own cut-scenes over first)
++				for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++				round = false;
++				_charsetBuffer[0] = 0;
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				Actor *a = _actors[ego];
++				auto middle = [&](int box) {
++					const BoxCoords c = getBoxCoordinates(box);
++					return Common::Point((c.ul.x + c.ur.x + c.ll.x + c.lr.x) / 4, (c.ul.y + c.ur.y + c.ll.y + c.lr.y) / 4);
++				};
++				e.from = getState(b.object);
++				Common::Array<int> before;
++				for (const WorldKeptValue &kv : kWorldKeptValues) if (kv.game == gameIndex) before.push_back(keptRead(kv.var));
++				const Common::Point first = middle(b.from), in = middle(b.box);
++				a->putActor(first.x, first.y, _currentRoom);
++				for (int f = 0; f < 2; ++f) { heard(e); frameOn(); }
++				if (vm.cutSceneStackPointer > 0 || !e.lines.empty()) bad = Common::String::format("begun in box %d", b.from);
++				else {
++					a->putActor(in.x, in.y, _currentRoom);
++					int stable = 0, f = 0;
++					bool cut = false;
++					for (; f < 3000 && stable < 10 && _currentRoom == b.room && !shouldQuit(); ++f) {
++						heard(e);
++						frameOn();
++						cut = cut || vm.cutSceneStackPointer > 0;
++						stable = !vm.cutSceneStackPointer && !_sentenceNum && !a->_moving ? stable + 1 : 0;
++					}
++					heard(e);
++					if (!cut || e.lines.empty() || stable < 10 || _currentRoom != b.room) bad = Common::String::format("the walk into box %d from box %d: %s", b.box, b.from, !cut ? "no cut-scene" : e.lines.empty() ? "no lines" : "not settled there");
++					else {
++						uint n = 0;
++						for (const WorldKeptValue &kv : kWorldKeptValues) {
++							if (kv.game != gameIndex) continue;
++							const int now = keptRead(kv.var);
++							if (n < before.size() && now != before[n]) { leaves.push_back(kv.var); leaves.push_back(worldKeptCount(gameIndex, kv.var) ? now - before[n] : now); }
++							++n;
++						}
++						e.after = getState(b.object);
++						if (!e.lines.empty()) e.line = e.lines[0].text;
++					}
++				}
++				quiet();
++			}
++			putBack();
++			if (!bad.empty()) { warning("SCUMMVERSE world things: %s room %d: %s (kWorldBoxAnswers)", kWorldGames[gameIndex].gameid, b.room, bad.c_str()); continue; }
++			// (Its thing's rows of kWorldValueReaders alone reading its value, at
++			// that value, answered by it too: the walk to the thing caught on the
++			// way, as its game's watch catches it (its walk-to point in the box).
++			// The helmet picked up while the attendant is there.)
++			int caught = 0;
++			for (Valued &r : valued) {
++				if (r.room != b.room || r.id != b.object || r.with || r.need || r.kind == kWorldVerbWalk) continue;
++				const WorldValueReader *rv = nullptr;
++				for (const WorldValueReader &v : kWorldValueReaders) if (!rv && v.game == gameIndex && v.room == r.room && v.object == r.id && v.kind == r.kind && !v.with && v.reads == b.var) rv = &v;
++				if (!rv || (worldValueAlso(*rv) ? r.value & 0xFF : r.value) != b.value || r.answer.lines.size() == e.lines.size()) continue;
++				Effect c = e;
++				c.kind = r.kind; c.from = r.from; c.after = r.from;
++				r.answer = c; r.leaves = leaves;
++				++caught;
++			}
++			// (And at its value as its game starts (kept values start at 0),
++			// its thing's own records of one thing and of two, from any picture,
++			// but a walk: caught
++			// so, as its game catches the walk to it while the watch is on.)
++			for (Effect &o : effects) {
++				if (b.value || o.room != b.room || o.id != b.object || o.kind == kWorldVerbWalk) continue;
++				const int kind = o.kind, with = o.with, from = o.from;
++				o = e;
++				o.kind = kind; o.with = with; o.from = o.after = from;
++				++caught;
++			}
++			// (Filed from each picture its thing is answered from, as its game's
++			// watch catches the walk whatever it shows.)
++			Common::Array<int> froms;
++			froms.push_back(e.from);
++			for (const Effect &o : effects) if (o.room == b.room && o.id == b.object && Common::find(froms.begin(), froms.end(), o.from) == froms.end()) froms.push_back(o.from);
++			for (int from : froms) {
++				Valued a;
++				a.room = b.room; a.id = b.object; a.kind = b.kind; a.from = from; a.with = 0; a.need = kWorldBoxNeed + b.box; a.value = b.value; a.answer = e; a.leaves = leaves;
++				a.answer.from = a.answer.after = from;
++				valued.push_back(a);
++			}
++			debug(1, "SCUMMVERSE world things: %s room %d: the walk into box %d from box %d at %d: %d lines, %d values left, %d answers of its thing caught so (kWorldBoxAnswers)", kWorldGames[gameIndex].gameid, b.room, b.box, b.from, b.value, (int)e.lines.size(), (int)leaves.size() / 2, caught);
++		}
++		// (From 0654 each session its game ends lost (kWorldSessionEnds),
++		// played as its `patrol`'s alarm leaves things: begun by the walk of its
++		// row of kWorldBoxAnswers (the one played put in its box `from` for two
++		// frames, where it must not begin, then in its box, played on until it
++		// is on and no cut-scene is), filed under that row's thing, Walk, at
++		// kWorldBoxNeed and the box, its value (its lines, the values it
++		// leaves). Then nothing done: its clock, frame by frame at its game's
++		// timer, its scripts' waits counted down as its game counts them, until
++		// `script` runs (it must, within a frame of `over`), played on until it
++		// settles in another place, filed under the thing, Walk, at the session's
++		// value 1 (its lines, the values it leaves, a patrol set up again
++		// leaving `halted` at 0, where it takes the one played). Again with the
++		// place's thing of kWorldPutBacks carried, a tap off `person` (its verb
++		// script, a left click on no one): `script` must run at once, and the
++		// thing lie there again, its picture 0, touchable. A mismatch told.)
++		for (const WorldSessionEnd &se : kWorldSessionEnds) {
++			if (se.game != gameIndex || !heldThing || shouldQuit()) continue;
++			const int var = kWorldSessionValue + se.session;
++			const WorldSession *k = worldSession(gameIndex, var);
++			const WorldPatrolPanel *pp = worldPatrolPanel(gameIndex, se.patrol);
++			const WorldBoxAnswer *ba = nullptr;
++			for (const WorldBoxAnswer &b : kWorldBoxAnswers) if (!ba && k && b.game == gameIndex && b.room == k->room && b.object == se.thing && b.own) ba = &b;
++			int laidBack = 0;
++			for (const WorldPutBack &pb : kWorldPutBacks) if (!laidBack && k && pb.game == gameIndex && pb.room == k->room) laidBack = pb.thing;
++			Common::String bad = !k ? "no session" : !pp ? "no patrol" : !ba ? "no row of kWorldBoxAnswers" : "";
++			const int timer = VAR_TIMER_NEXT != 0xFF && VAR(VAR_TIMER_NEXT) > 0 ? VAR(VAR_TIMER_NEXT) : 1;
++			auto frameOn = [&](bool counted) {
++				followed();
++				checkAndRunSentenceScript();
++				if (counted) decreaseScriptDelay(timer);
++				else for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++			};
++			auto arrivedSo = [&](int carried) {
++				putBack();
++				_rnd.setSeed(0x5C0BE + k->room);
++				if (!arrive(k->room)) return false;
++				runEntryScript(); // (its watchers started again, as 0379's box answers play them)
++				keptWrite(pp->sets, 1); keptWrite(pp->halted, 1);
++				scummverseWriteArray(pp->counts, 0, pp->start - pp->step);
++				if (carried && !carryIn(carried)) return false;
++				for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++				round = false;
++				_charsetBuffer[0] = 0;
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				return true;
++			};
++			auto keptNow = [&]() {
++				Common::Array<int> now;
++				for (const WorldKeptValue &kv : kWorldKeptValues) if (kv.game == gameIndex) now.push_back(keptRead(kv.var));
++				return now;
++			};
++			auto leavesOf = [&](const Common::Array<int> &before) {
++				Common::Array<int> leaves;
++				uint n = 0;
++				for (const WorldKeptValue &kv : kWorldKeptValues) {
++					if (kv.game != gameIndex) continue;
++					const int now = keptRead(kv.var);
++					if (n < before.size() && now != before[n]) { leaves.push_back(kv.var); leaves.push_back(worldKeptCount(gameIndex, kv.var) ? now - before[n] : now); }
++					++n;
++				}
++				return leaves;
++			};
++			auto settleElsewhere = [&](Effect *e) {
++				const int startRoom = _currentRoom;
++				Actor *a = _actors[ego];
++				int stable = 0;
++				for (int f = 0; f < 6000 && stable < 10 && !shouldQuit(); ++f) {
++					if (e) heard(*e);
++					else if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					frameOn(false);
++					const bool settled = _currentRoom != startRoom && !vm.cutSceneStackPointer && !_sentenceNum && VAR(VAR_EGO) == ego && a->_room == _currentRoom && !a->_moving;
++					stable = settled ? stable + 1 : 0;
++				}
++				return stable >= 10;
++			};
++			Effect begin, lost;
++			Common::Array<int> beginLeaves, lostLeaves;
++			int beginFrom = 0, lostFrom = 0, clockFrames = -1, lostTo = 0;
++			if (bad.empty() && !arrivedSo(0)) bad = "its place not arrived at";
++			if (bad.empty()) {
++				Actor *a = _actors[ego];
++				auto middle = [&](int box) {
++					const BoxCoords c = getBoxCoordinates(box);
++					return Common::Point((c.ul.x + c.ur.x + c.ll.x + c.lr.x) / 4, (c.ul.y + c.ur.y + c.ll.y + c.lr.y) / 4);
++				};
++				begin.room = lost.room = k->room; begin.id = lost.id = se.thing; begin.kind = lost.kind = kWorldVerbWalk; begin.with = lost.with = 0; begin.taken = lost.taken = false;
++				beginFrom = getState(se.thing);
++				const Common::Array<int> before = keptNow();
++				const Common::Point first = middle(ba->from), in = middle(ba->box);
++				a->putActor(first.x, first.y, _currentRoom);
++				for (int f = 0; f < 2; ++f) { heard(begin); frameOn(true); }
++				if (isScriptRunning(se.begins) || sessionOn(k)) bad = Common::String::format("begun in box %d", ba->from);
++				else {
++					a->putActor(in.x, in.y, _currentRoom);
++					for (int f = 0; f < 600 && (!sessionOn(k) || vm.cutSceneStackPointer > 0) && _currentRoom == k->room && !shouldQuit(); ++f) { heard(begin); frameOn(true); }
++					heard(begin);
++					if (!sessionOn(k)) bad = Common::String::format("the walk into box %d from box %d: not begun", ba->box, ba->from);
++				}
++				if (bad.empty()) {
++					beginLeaves = leavesOf(before);
++					begin.from = beginFrom; begin.after = lostFrom = getState(se.thing);
++					if (!begin.lines.empty()) begin.line = begin.lines[0].text;
++					// (Its clock: nothing done.)
++					const Common::Array<int> during = keptNow();
++					int f = 0;
++					for (; f < 6000 && !isScriptRunning(se.script) && sessionOn(k) && !shouldQuit(); ++f) { if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0; frameOn(true); }
++					clockFrames = isScriptRunning(se.script) ? f : -1;
++					if (clockFrames < 0 || ABS(clockFrames * timer - se.over) > timer) bad = Common::String::format("%d frames of %d ticks before %d runs, not %d ticks", clockFrames, timer, se.script, se.over);
++					else if (!settleElsewhere(&lost)) bad = Common::String::format("%d not settled in another place", se.script);
++					else {
++						lostTo = _currentRoom;
++						lostLeaves = leavesOf(during);
++						const bool halted = keptRead(pp->halted) == 1;
++						if (halted && scummverseReadArray(pp->counts, 0) >= pp->start) { lostLeaves.push_back(pp->halted); lostLeaves.push_back(0); }
++						lost.from = lostFrom; lost.after = lostFrom;
++						if (!lost.lines.empty()) lost.line = lost.lines[0].text;
++						const Common::Point at = a->getRealPos();
++						const int dir = a->getFacing();
++						const int facing = dir >= 225 && dir < 315 ? 0 : dir >= 45 && dir < 135 ? 1 : dir >= 135 && dir < 225 ? 2 : 3;
++						lost.others.push_back(lostTo); lost.others.push_back(at.x); lost.others.push_back(kScummverseGoes | facing);
++						lost.others.push_back(lostTo); lost.others.push_back(at.y); lost.others.push_back(kScummverseGoesY);
++					}
++				}
++				quiet();
++			}
++			// (A tap off `person`, its thing of kWorldPutBacks carried.)
++			if (bad.empty() && laidBack && arrivedSo(laidBack)) {
++				keptWrite(var, 1);
++				if (!sessionOn(k)) bad = "not begun again";
++				else {
++					if (VAR_VIRT_MOUSE_X != 0xFF) VAR(VAR_VIRT_MOUSE_X) = 0;
++					if (VAR_VIRT_MOUSE_Y != 0xFF) VAR(VAR_VIRT_MOUSE_Y) = 0;
++					runInputScript(kSceneClickArea, 0, 1);
++					if (!isScriptRunning(se.script)) bad = Common::String::format("a tap off %d: %d not run", se.person, se.script);
++					else if (!settleElsewhere(nullptr)) bad = Common::String::format("%d after a tap not settled in another place", se.script);
++					else if (getOwner(laidBack) == ego || getState(laidBack) != 0 || getClass(laidBack, kObjectClassUntouchable)) bad = Common::String::format("%d carried not put back in its picture 0, touchable (kWorldPutBacks)", laidBack);
++				}
++				quiet();
++			}
++			putBack();
++			if (!bad.empty()) { warning("SCUMMVERSE world things: %s room %d: its session (%d) ended lost: %s (kWorldSessionEnds)", kWorldGames[gameIndex].gameid, k ? k->room : 0, var, bad.c_str()); continue; }
++			Valued b1, b2;
++			b1.room = b2.room = k->room; b1.id = b2.id = se.thing; b1.kind = b2.kind = kWorldVerbWalk; b1.with = b2.with = 0;
++			b1.from = beginFrom; b1.need = kWorldBoxNeed + ba->box; b1.value = ba->value; b1.answer = begin; b1.leaves = beginLeaves;
++			b2.from = lostFrom; b2.need = var; b2.value = 1; b2.answer = lost; b2.leaves = lostLeaves;
++			valued.push_back(b1); valued.push_back(b2);
++			debug(1, "SCUMMVERSE world things: %s room %d: its session (%d) begun by the walk into box %d from box %d (%d lines), ended lost after %d frames of %d ticks into room %d (%d lines, %d values left), and by a tap off %d, %d put back (kWorldSessionEnds)", kWorldGames[gameIndex].gameid, k->room, var, ba->box, ba->from, (int)begin.lines.size(), clockFrames, timer, lostTo, (int)lost.lines.size(), (int)lostLeaves.size() / 2, se.person, laidBack);
++		}
+ 		for (const WorldLeftSet &l : kWorldLeftSets) {
+ 			if (l.game != gameIndex || shouldQuit()) continue;
+ 			int got[2] = {-1, -1};
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 5812860e..50245fdc 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -785,6 +785,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	minesEnter(); // (from 0631: kWorldMines)
+ 	padStep(); // (from 0634: kWorldDialPads, a safe's place's box shut with its door open, as its entry shuts it)
+ 	switchesEnter(); // (from 0634: kWorldTimedChecks, a clock ended at once by the place come into)
++	castWhilesShown(); // (from 0654)
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -2243,6 +2244,12 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (_closeUp.index >= 0) { PanelBridge::select(-1); closeUpTap(screenX, screenY); return; }
+ 	// (The chat choosing whom to talk to: someone tapped, picked.)
+ 	if (_phone.pick(talkIdAt(screenX, screenY))) return;
++	// (From 0654 a session its game ends lost at a tap off its person
++	// (kWorldSessionEnds): ended so, the tap not played; one on them played as
++	// any. The box's controls above are not such a tap: a thing held is let
++	// go by a walk here, so the one used on the person is taken from the box
++	// in the session.)
++	if (sessionTapLost(screenX, screenY)) return;
+ 	// (No way back from here: a tap on the arrow at its left goes back the way
+ 	// they came.)
+ 	{
+@@ -2825,6 +2832,10 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		int target = -1, sid, sx, sy, sw, sh, swx, swy, sst;
+ 		if (p.withThing >= 0 && StageBridge::object(p.withThing, sid, sx, sy, sw, sh, swx, swy, sst)) target = sid;
+ 		else if (p.withItem >= 0 && p.withItem < (int)_carried.size()) target = _carried[p.withItem].id;
++		// (From 0654 given to someone in a session of kWorldSessionEnds: its
++		// person thing, kWorldPersonThing and their costume.)
++		else if (p.person >= 0 && p.person < (int)_onStage.size() && _game >= 0 && worldSessionEnd(_game, worldSessionIn(_game, _room)))
++			if (const WorldGuest *who = worldAppearance(_onStage[p.person])) target = kWorldPersonThing + who->costume;
+ 		if (sessionVerb(target, p.kind, p.item >= 0 && p.item < (int)_carried.size() ? _carried[p.item].id : 0, p.withThing < 0 && p.withItem >= 0)) return; // (from 0332 its talk begun; from 0519 `carried`: kWorldSessionHolds)
+ 		if (p.withThing >= 0 && runRefused(target)) return; // (from 0483: kWorldTouchRuns)
+ 		if (p.withThing >= 0 && blinkRefused(target)) return; // (from 0600: kWorldBlinks)
+@@ -6478,6 +6489,13 @@ bool SandboxEngine::sessionVerb(int id, int kind, int with, bool carried) {
+ 	const bool early = c && k && ((k->late && (id == k->late || with == k->late)) || worldSessionLate(_game, var, id, kind)) && _sessionTicks < c->late;
+ 	for (const WorldValueReader &v : kWorldValueReaders)
+ 		if (!early && v.game == _game && v.room == _room && v.object == id && v.kind == kind && v.with == with && (v.reads == var || worldValueAlso(v) == var)) return false;
++	// (From 0654 one its game ends lost (kWorldSessionEnds): a verb on its
++	// person played as any; on anything else, ended so.)
++	if (const WorldSessionEnd *se = worldSessionEnd(_game, var)) {
++		if (id == se->person) return false;
++		sessionLost(*se);
++		return true;
++	}
+ 	if (worldSessionHold(_game, var)) {
+ 		if (carried) return false;
+ 		sentence("");
+@@ -6679,13 +6697,15 @@ void SandboxEngine::sessionStep(int ticks) {
+ 	const int var = _game >= 0 && _player >= 0 ? worldSessionIn(_game, _room) : 0;
+ 	const WorldSessionClock *c = var ? worldSessionClock(_game, var) : nullptr;
+ 	const WorldSessionHold *h = var && !c ? worldSessionHold(_game, var) : nullptr;
+-	if ((!c && !h) || !keptValue(_game, var)) { _sessionTicks = -1; sessionNearOff(); return; }
++	const WorldSessionEnd *se = var && !c && !h ? worldSessionEnd(_game, var) : nullptr; // (from 0654)
++	if ((!c && !h && !se) || !keptValue(_game, var)) { _sessionTicks = -1; sessionNearOff(); return; }
+ 	if (_sessionTicks < 0) { _sessionTicks = 0; _sessionNears = 0; _sessionNear = false; } // (from 0551 its count from none)
+ 	if (c) sessionNearSeat(var); // (from 0551)
+ 	if (!nothingUnderWay()) return; // (from 0636 sessionStep's rule, nothingUnderWay)
+ 	if (c && sessionNearStep(var)) return; // (from 0551: ended so)
+-	if ((_sessionTicks += ticks) < (c ? c->over : h->over)) return;
++	if ((_sessionTicks += ticks) < (c ? c->over : h ? h->over : se->over)) return;
+ 	if (c) { sessionEnd(var); return; }
++	if (se) { sessionLost(*se); return; }
+ 	_kept.erase(_game * 65536 + var);
+ 	_sessionTicks = -1;
+ 	_dirty = true;
+@@ -6761,6 +6781,75 @@ void SandboxEngine::sessionEnd(int var) {
+ 	if (!_testing) saveState();
+ }
+ 
++// From 0654 a session its game ends lost (kWorldSessionEnds), here and on:
++// a tap off its person (not on them, nor the box's controls, above) ends it.
++// True: ended so, the tap not played.
++bool SandboxEngine::sessionTapLost(int screenX, int screenY) {
++	const int var = _game >= 0 ? worldSessionIn(_game, _room) : 0;
++	const WorldSessionEnd *se = var && keptValue(_game, var) ? worldSessionEnd(_game, var) : nullptr;
++	if (!se || _going.room || _dialog.phase) return false;
++	const int person = personAt(screenX, screenY);
++	const WorldGuest *who = person >= 0 && person < (int)_onStage.size() ? worldAppearance(_onStage[person]) : nullptr;
++	if (who && kWorldPersonThing + who->costume == se->person) return false;
++	sessionLost(*se);
++	return true;
++}
++
++// From 0654 a session ended lost as its game ends it (kWorldSessionEnds): a
++// walk or a thing held let go, the place's thing of kWorldPutBacks carried
++// put back where it lies (its picture 0, touchable, to be taken again), then
++// its end as its things file has it (filed under its `thing`, Walk, at the
++// session's value 1: its lines in turn, the values it leaves, the session's
++// among them, and where it takes the one played); none filed, just ended.
++void SandboxEngine::sessionLost(const WorldSessionEnd &se) {
++	const int var = kWorldSessionValue + se.session;
++	if (_holding.kind || _pairing.kind || PanelBridge::heldItem() >= 0) letGo();
++	if (_player >= 0) StageBridge::stop(_player);
++	_action = 0; _target = -1; _door = -1; _opening = 0;
++	for (const WorldPutBack &pb : kWorldPutBacks) {
++		if (pb.game != _game || pb.room != _room) continue;
++		for (uint i = 0; i < _carried.size(); ++i) {
++			if (_carried[i].game != _game || _carried[i].id != pb.thing) continue;
++			useUp(i);
++			_touched[thingKey(_game, _room, pb.thing)] = kTouchedTouchable;
++			setPicture(_room, pb.thing, 0);
++			break;
++		}
++	}
++	int object = -1;
++	for (int o = 0; o < StageBridge::objectCount() && object < 0; ++o) {
++		int oid, ox, oy, ow, oh, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == se.thing) object = o;
++	}
++	const int keyed[2] = {var, 1};
++	if (object < 0 || !ownAnswer(se.thing, kWorldVerbWalk, object, false, keyed)) _kept.erase(_game * 65536 + var);
++	_kept.erase(_game * 65536 + var);
++	_sessionTicks = -1;
++	_dirty = true;
++	if (!_testing) saveState();
++}
++
++// From 0654 one of the place's own cast that a row of kWorldCastWhiles has
++// here only while its value is so: hidden while it is not, shown once it is
++// (as its game's scripts bring them in and take them away while the one
++// played is there). Sam & Max's dragon (room 49), in his fight only.
++void SandboxEngine::castWhilesShown() {
++	if (_game < 0 || _closeUp.index >= 0) return;
++	for (uint n = 0; n < _onStage.size(); ++n) {
++		if ((int)n == _player) continue;
++		const WorldGuest *who = worldAppearance(_onStage[n]);
++		if (!who) continue;
++		for (const WorldCastWhile &w : kWorldCastWhiles) {
++			if (w.game != _game || w.room != _room || w.costume != who->costume || !w.var) continue;
++			bool own = false;
++			for (const WorldCastGuest &cast : kWorldCast) own = own || (cast.game == _game && cast.room == _room && cast.guest.costume == w.costume);
++			if (!own || castThingGone(_onStage[n])) continue;
++			const bool shown = valueNow(_game, w.var) && !(w.unless && valueNow(_game, w.unless));
++			if (StageBridge::hidden(n) == shown) { StageBridge::hide(n, !shown); if (!shown) StageBridge::stop(n); _dirty = true; }
++		}
++	}
++}
++
+ // From 0483 a thing its place's script makes untouchable in runs
+ // (kWorldTouchRuns): its clock counted while the one played is in that
+ // place with its value kept, from the thing touchable; each turn one of
+@@ -12841,6 +12930,7 @@ void SandboxEngine::step(int ticks) {
+ 	sessionStep(ticks); // (from 0332)
+ 	cockpitStep(ticks); // (from 0574)
+ 	deadlineStep(ticks); // (from 0636: kWorldDeadlines, by the same clock's rule)
++	castWhilesShown(); // (from 0654: kWorldCastWhiles of a place's own cast)
+ 	runStep(ticks); // (from 0483)
+ 	if (!_touring.on) valueClockStep(ticks); // (from 0488)
+ 	machineStep(ticks); // (from 0537)
+@@ -12933,7 +13023,14 @@ void SandboxEngine::boxStep() {
+ 	StageBridge::stop(_player);
+ 	_action = 0; _target = -1; _door = -1; _opening = 0;
+ 	const int keyed[2] = {kWorldBoxNeed + box, b->value};
+-	ownAnswer(b->object, b->kind, object, false, b->own ? keyed : nullptr);
++	const bool played = ownAnswer(b->object, b->kind, object, false, b->own ? keyed : nullptr);
++	// (From 0654 a held-thing game's, but one that begins a session of
++	// kWorldSessionEnds: walked back out to its box `from`, as its game's
++	// watch walks them. Sam & Max's VR attendant's catch, room 48.)
++	bool begins = false;
++	for (const WorldSessionEnd &se : kWorldSessionEnds) { const WorldSession *k = worldSession(_game, kWorldSessionValue + se.session); begins = begins || (se.game == _game && k && k->room == _room && se.thing == b->object); }
++	double bx, by;
++	if (played && heldThings() && b->own && !begins && b->from != box && StageBridge::sourceBoxMiddle(b->from, bx, by)) StageBridge::walkTo(_player, bx, by);
+ 	_dirty = true;
+ }
+ 
+@@ -25324,6 +25421,133 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && giveAll(secondOrder);
+ 		if (ok) { ++c.endPlayed; ++c.endKept; }
+ 	}
++	// (From 0654 Sam & Max's virtual reality as a player plays it (rooms 48,
++	// 49 and 43; read with descumm, nothing copied): bit 77 clear, the walk
++	// into the helmet's box: the attendant's catch, its lines in turn as
++	// recorded, walked back out to box 4, nothing kept; the helmet picked up
++	// then: caught again, not taken. Bit 77 set: the helmet picked up, on to
++	// room 49; the sword (458) taken there; no dragon; the walk from box 3
++	// into box 2: his session on (kWorldSessions' row 25), + 341 kept, the
++	// dragon there; through a save and a load: so still; the sword given
++	// to him: won, + 343 kept, the session off, the heart (459) shown, the
++	// sword used up. Again from a fresh state: the session left alone past
++	// its `over` (kWorldSessionEnds; not before): lost, to room 43, bit 77
++	// taken, 322 counted, the sword put back in room 49 (picture 0,
++	// touchable); and once more, a tap off the dragon in the session: lost
++	// at once, so too. Before, the helmet was taken past the attendant, and
++	// the fight neither began nor ended.)
++	auto vrFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.vrFailed; warning("SCUMMVERSE sandbox Sam & Max's virtual reality: %s: %s", what, how); }
++		return ok;
++	};
++	auto vrSaid = [&](int room, int id, int kind, int from, int with, int need, int key) {
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int valuedKey[2] = {need, key};
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines, valuedKey)) return -1;
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, room, id, kind, from, with, l, speaker, costume, color, text, sizeof(text), valuedKey) && said == text;
++			c.vrSaid += ok;
++		}
++		return ok ? lines : -1;
++	};
++	const int helmet = 457, sword = 458, heart = 459, dragon = 248, attendantGone = 0x8000 + 77, fought = kWorldClassValue + 341, won = kWorldClassValue + 343, losses = 322;
++	const int fight = kWorldSessionValue + 25;
++	const WorldSessionEnd *fightEnd = worldSessionEnd(g, fight);
++	const WorldSession *fightRow = worldSession(g, fight);
++	const WorldBoxAnswer *catchRow = worldBoxAnswer(g, 48, 2), *comeRow = worldBoxAnswer(g, 49, 2);
++	int vAfter, vFlags, vOthers[4 * 64], vCount, catchLines = 0, lostLines = 0;
++	const int catchKey[2] = {kWorldBoxNeed + 2, 0}, lostKey[2] = {fight, 1};
++	if (fightEnd && fightRow && fightRow->room == 49 && catchRow && catchRow->own && comeRow && comeRow->own && installed(g, 43) && installed(g, 48) && installed(g, 49) &&
++		worldKeptValue(g, attendantGone) && worldKeptValue(g, fought) && worldKeptValue(g, won) && worldKeptCount(g, losses) && hasCharacter(worldAppearanceKey(g, dragon)) &&
++		PanelBridge::thingAnswer(g, 48, helmet, kWorldVerbWalk, 0, 0, vAfter, vFlags, vOthers, vCount, 64, catchLines, catchKey) && catchLines > 0 &&
++		PanelBridge::thingAnswer(g, 49, heart, kWorldVerbWalk, pictureIn(g, 49, heart), 0, vAfter, vFlags, vOthers, vCount, 64, lostLines, lostKey) && lostLines > 0) {
++		what = "the VR helmet (room 48, 457) past the attendant, the dragon's fight (room 49) won and lost";
++		++c.vrCases;
++		auto walkBox = [&](int box) {
++			double bx, by;
++			if (!StageBridge::sourceBoxMiddle(box, bx, by)) return false;
++			_speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++			StageBridge::walkTo(_player, bx, by);
++			for (int t = 0; t < 40000 && StageBridge::moving(_player) && _saying.empty() && _speech.empty(); ++t) step(1);
++			return true;
++		};
++		auto boxNow = [&]() { double px, py; StageBridge::position(_player, px, py); return StageBridge::sourceBoxAt(px, py); };
++		auto fighting = [&]() { return _game == g && _room == 49 && keptValue(g, fight) == 1 && keptValue(g, fought) == 1; };
++		auto intoFight = [&]() {
++			fresh();
++			_kept[g * 65536 + attendantGone] = 1;
++			bool ok = vrFailed(shownAsPlayed(49) && personHere(dragon) < 0 && !keptValue(g, fight), "room 49 not shown, or the dragon there or his session on before");
++			ok = ok && vrFailed(tapOn(-1, sword, kWorldVerbUse) && (settle(), true) && carriedAny(sword) == 1, "the sword (458) not taken in room 49");
++			ok = ok && vrFailed(walkBox(3) && (settle(), true) && !keptValue(g, fight) && walkBox(2) && (settle(), true) && fighting(), "the walk from box 3 into box 2: the dragon's session not on, or + 341 not kept");
++			if (ok) step(1);
++			return ok && vrFailed(personHere(dragon) >= 0, "the dragon not there in his session");
++		};
++		auto lost = [&]() {
++			return vrFailed(_game == g && _room == 43 && !keptValue(g, fight) && !keptValue(g, fought) && !keptValue(g, attendantGone) && keptValue(g, losses) == 1 && !carriedAny(sword) &&
++				pictureIn(g, 49, sword) == 0 && touchOf(g, 49, sword) == kTouchedTouchable, "lost: not in room 43, the session or + 341 or bit 77 kept, 322 not counted, or the sword not put back in room 49");
++		};
++		fresh();
++		bool ok = vrFailed(shownAsPlayed(48) && !keptValue(g, attendantGone) && walkBox(4) && (settle(), true) && boxNow() == 4, "room 48 not shown with bit 77 clear, or box 4 not walked to");
++		const int helmetFrom = pictureIn(g, 48, helmet);
++		ok = ok && vrFailed(walkBox(2) && vrSaid(48, helmet, kWorldVerbWalk, helmetFrom, 0, kWorldBoxNeed + 2, 0) == catchLines, "the walk into the helmet's box: not the attendant's catch, its lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && vrFailed(_room == 48 && boxNow() == catchRow->from && !keptValue(g, attendantGone) && !carriedAny(helmet), "the catch: not walked back out to box 4, room 48 left, or the helmet taken");
++		ok = ok && vrFailed(tapOn(-1, helmet, kWorldVerbPickUp) && (settle(), true) && _room == 48 && !carriedAny(helmet), "the helmet picked up past the attendant");
++		if (ok) _kept[g * 65536 + attendantGone] = 1;
++		ok = ok && vrFailed(shownAsPlayed(48) && tapOn(-1, helmet, kWorldVerbPickUp) && (settle(), true) && _game == g && _room == 49, "bit 77 set, the helmet picked up: not on to room 49");
++		ok = ok && intoFight();
++		ok = ok && vrFailed(saved() && fighting(), "the dragon's session not kept through a save and a load");
++		if (ok) step(1);
++		int dx = -1, dy = -1;
++		const int n = ok ? personHere(dragon) : -1;
++		ok = ok && vrFailed(n >= 0 && personPoint(n, dx, dy) && holdIt(carriedItem(sword)), "after the load: the dragon not there, or the sword not held");
++		if (ok) { tap(dx, dy); settle(); }
++		ok = ok && vrFailed(_game == g && _room == 49 && keptValue(g, won) == 1 && !keptValue(g, fight) && !carriedAny(sword) && pictureIn(g, 49, heart) == 1, "the sword given to the dragon: not won (+ 343), the session on, the sword kept or the heart not shown");
++		ok = ok && vrFailed(saved() && keptValue(g, won) == 1 && !keptValue(g, fight), "the fight won not kept through a save and a load");
++		// (The heart, shown and touchable once won, used: its lines, carried,
++		// on to room 43; bit 217 kept, bit 77 taken, the helmet broken (+ 342);
++		// bit 77 set again, the helmet picked up broken: its line, not gone.)
++		const int heartKey = worldValueKey(keptValue(g, won), keptValue(g, attendantGone));
++		ok = ok && vrFailed(_room == 49 && touchOf(g, 49, heart) != kTouchedUntouchable && tapOn(-1, heart, kWorldVerbUse) && vrSaid(49, heart, kWorldVerbUse, pictureIn(g, 49, heart), 0, 0, heartKey) > 0,
++			"the heart used once won: not its lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && vrFailed(_game == g && _room == 43 && carriedAny(heart) == 1 && keptValue(g, 0x8000 + 217) == 1 && !keptValue(g, attendantGone) && keptValue(g, kWorldClassValue + 342) == 1,
++			"the heart used: not carried into room 43, bit 217 not kept, bit 77 kept or the helmet not broken (+ 342)");
++		if (ok) _kept[g * 65536 + attendantGone] = 1;
++		ok = ok && vrFailed(shownAsPlayed(48) && tapOn(-1, helmet, kWorldVerbPickUp) && vrSaid(48, helmet, kWorldVerbPickUp, pictureIn(g, 48, helmet), 0, 0, worldValueKey(1, 1)) > 0, "the helmet broken picked up: not its line as recorded");
++		if (ok) settle();
++		ok = ok && vrFailed(_game == g && _room == 48 && !carriedAny(helmet), "the helmet broken picked up: gone to room 49 or taken");
++		// (Lost by its clock: not before its `over`; the patrol halted (its
++		// jack 0 pulled, + 215) before, let go so.)
++		ok = ok && intoFight();
++		if (ok) _kept[g * 65536 + kWorldClassValue + 215] = 1;
++		int ran = 0;
++		for (; ok && ran < fightEnd->over - 60 && fighting(); ++ran) step(1);
++		ok = ok && vrFailed(fighting(), "the dragon's session ended before its clock ran out");
++		const int heartFrom = pictureIn(g, 49, heart);
++		for (; ok && ran < fightEnd->over + 6000 && keptValue(g, fight); ++ran) step(1);
++		ok = ok && vrFailed(vrSaid(49, heart, kWorldVerbWalk, heartFrom, 0, fight, 1) == lostLines, "the fight lost by its clock: not its end's lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && lost() && vrFailed(!keptValue(g, kWorldClassValue + 215), "lost: the patrol still halted (+ 215)");
++		ok = ok && vrFailed(saved() && keptValue(g, losses) == 1 && !keptValue(g, fight), "the fight lost not kept through a save and a load");
++		// (Lost by a tap off him.)
++		ok = ok && intoFight();
++		// (The floor where box 3 is, away from him.)
++		int hx = -1, hy = -1;
++		double fx = 0, fy = 0;
++		ok = ok && vrFailed(StageBridge::sourceBoxMiddle(3, fx, fy) && (StageBridge::lookAt(fx), StageBridge::toScreen(fx, fy, hx, hy), true) && hx >= 0 && hx < _width && hy >= 0 && hy < _height && personAt(hx, hy) != personHere(dragon),
++			"no point of box 3 off the dragon to tap in room 49");
++		if (ok) { _holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1); _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; tap(hx, hy); }
++		ok = ok && vrFailed(vrSaid(49, heart, kWorldVerbWalk, pictureIn(g, 49, heart), 0, fight, 1) == lostLines, "the fight lost by a tap off him: not its end's lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && lost();
++		if (ok) { ++c.vrPlayed; ++c.vrKept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -47997,6 +48221,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's head piece: %d of %d played as a player plays it (the display giving the head once, + 340 kept; the head piece picked up in its picture 1 into room 42, its catches counted; the head on it, the piece carried; in its picture 0 a line; through saves and loads), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.headPlayed, snmTalks.headCases, snmTalks.headSaid, snmTalks.headKept, snmTalks.headFailed);
+ 	failed += snmTalks.headFailed;
++	// (From 0654) Sam & Max's virtual reality: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's virtual reality: %d of %d played as a player plays it (the attendant's catch, the helmet refused past him; on to room 49, the dragon's fight begun by its box, through a save and a load, won with the sword; lost by its clock and by a tap off him, the sword put back), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.vrPlayed, snmTalks.vrCases, snmTalks.vrSaid, snmTalks.vrKept, snmTalks.vrFailed);
++	failed += snmTalks.vrFailed;
+ 	// (From 0521) Sam & Max's gourd: see samnmaxTalksPlayed.
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's gourd: %d of %d played as a player plays it (John Muir's portrait given to room 57's person, bit 135; out and back, 137; the gourd offered then only, taken, 136; given to the hot tub, 171; through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.gourdPlayed, snmTalks.gourdCases, snmTalks.gourdSaid, snmTalks.gourdKept, snmTalks.gourdFailed);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 8e5fbe23..924ef40b 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldDeadline; struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; struct WorldBlink; struct WorldRcDrive; struct WorldDialPad; struct WorldTimedCheck; struct WorldEndGather; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0652 WorldEndGather)
++namespace WorldCatalog { struct WorldDeadline; struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; struct WorldBlink; struct WorldRcDrive; struct WorldDialPad; struct WorldTimedCheck; struct WorldEndGather; struct WorldSessionEnd; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0652 WorldEndGather; from 0654 WorldSessionEnd)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -1499,6 +1499,7 @@ private:
+ 		int ballCases = 0, ballPlayed = 0, ballSaid = 0, ballKept = 0, ballFailed = 0; // (from 0539: the hand freed, the bowling ball)
+ 		int patrolCases = 0, patrolPlayed = 0, patrolSaid = 0, patrolKept = 0, patrolFailed = 0; // (from 0540: the patrol's panel)
+ 		int headCases = 0, headPlayed = 0, headSaid = 0, headKept = 0, headFailed = 0; // (from 0651: the head piece)
++		int vrCases = 0, vrPlayed = 0, vrSaid = 0, vrKept = 0, vrFailed = 0; // (from 0654: virtual reality)
+ 		int endCases = 0, endPlayed = 0, endSaid = 0, endKept = 0, endFailed = 0; // (from 0652: the end)
+ 		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; // (from 0520: the hot tub's gifts)
+ 		int gourdCases = 0, gourdPlayed = 0, gourdSaid = 0, gourdKept = 0, gourdFailed = 0; // (from 0521: the gourd)
+@@ -1745,6 +1746,9 @@ private:
+ 	bool sessionNearStep(int var);
+ 	bool nothingUnderWay() const; // (from 0636: sessionStep's rule, kWorldDeadlines' too)
+ 	void sessionEnd(int var); // (from 0332: its talk begun)
++	bool sessionTapLost(int screenX, int screenY); // (from 0654: kWorldSessionEnds)
++	void sessionLost(const WorldCatalog::WorldSessionEnd &se); // (from 0654: kWorldSessionEnds)
++	void castWhilesShown(); // (from 0654: kWorldCastWhiles of a place's own cast)
+ 	void tapEnds(int screenX, int screenY, double x, double y, int kind); // (from 0449: kWorldTapEnds)
+ 	// (From 0469 a pond of gators, kWorldGatorsRows: laid as its place is
+ 	// entered (_pondRoom: game * 1024 + room, -1 none), a lane tapped, its

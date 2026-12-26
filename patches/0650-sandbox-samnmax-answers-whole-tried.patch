@@ -1,0 +1,41 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 89091dac..ee87dc8d 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -44221,10 +44221,21 @@ Common::Error SandboxEngine::verbsTest() {
+ 				wantedOthers += PanelBridge::answerLine(snm, room, id, kind, from, 0, l, speaker, costume, color, text, sizeof(text)) && speaker != PanelBridge::kSpeakerPlayed;
+ 			}
+ 			for (int i = 0; i < count; ++i) wantedIcons += others[4 * i + 3] && !pictured(others[4 * i], others[4 * i + 1]);
+-			if ((_game != snm || _room != room) && !enter(snm, room, 0, problem)) { fail("a place of Sam & Max's not shown", snm); continue; }
++			// (From 0650 what each wants tallied only for one tried: one away
++			// there (its thing not a thing of its place as shown) is counted
++			// away, as the summary of its records counts it, not wanted. Before,
++			// its lines and pictures were wanted and never tried, so two answers
++			// of several lines and six lines by someone else of things away came
++			// short: from 0505 the snow globe's (room 26, 272), its Use from its
++			// pictures 0 and 1, exported touchable as the dunk booth's hatch
++			// leaves it (kWorldValueRevealeds) but untouchable as its place is
++			// first shown.)
++			auto wanted = [&]() { wantPast += from > 1 || after > 1; wantSeveral += lines > 1; wantOthers += wantedOthers; wantIcons += wantedIcons; }; // (from 0650, its tallies as the stack's 0505 counts them, above)
++			if ((_game != snm || _room != room) && !enter(snm, room, 0, problem)) { wanted(); fail("a place of Sam & Max's not shown", snm); continue; }
+ 			const int o = thingIn(id);
+ 			if (o < 0 || !isThing(o)) {
+ 				++ownAway;
++				debug(1, "SCUMMVERSE sandbox: Sam & Max's %d in room %d, verb %d from %d: away (%d lines)", id, room, kind, from, lines); // (from 0650)
+ 				// (From 0505, stacked: an away record that wants something,
+ 				// left out of the wanted totals above, is tallied with its
+ 				// reason, and is only one of a thing known away: room 26's
+@@ -44237,9 +44248,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 				}
+ 				continue;
+ 			}
+-			wantPast += from > 1 || after > 1; wantSeveral += lines > 1; wantOthers += wantedOthers; wantIcons += wantedIcons;
+-			// (A picture its place has not: not tried.)
+-			if (StageBridge::objectPictures(o) > 1 && (from >= StageBridge::objectPictures(o) || after >= StageBridge::objectPictures(o))) { ++ownUnshown; continue; }
++			// (A picture its place has not: not tried; its past-the-second counted
++			// as before.)
++			if (StageBridge::objectPictures(o) > 1 && (from >= StageBridge::objectPictures(o) || after >= StageBridge::objectPictures(o))) { wantPast += from > 1 || after > 1; ++ownUnshown; continue; }
++			wanted();
+ 			if (StageBridge::objectPictures(o) > 1) showPicture(o, id, from);
+ 			else _pictures[thingKey(snm, room, id)] = from;
+ 			if (!doAt(kind, o)) { fail("a thing of Sam & Max's not reached", snm); continue; }

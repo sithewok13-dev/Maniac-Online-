@@ -1,0 +1,127 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0908c5d0..b981377d 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -412,7 +412,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 20 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359; tentacle 23 from 0357) */
+-		same(gameid, "ft") ? 12 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355)
++		same(gameid, "ft") ? 13 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 19 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357)
+ 		same(gameid, "indy3") ? 13 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358)
+@@ -4211,6 +4211,17 @@ static const WorldTalkBoxes kWorldTalkBoxesTable[] = {{7, 28, 2009, {1, 2, 3, 4,
+ 	{"Magnet one row back", "Magnet one column right", "Magnet one row forward", "Magnet one column left", "Raise the magnet", "Lower the magnet", "Magnet on or off", nullptr},
+ 	192, "Leave the cab", 2000, 2008, {2018, 2019}, {404, 405, 408, 409, 0x8000 + 103, 0x8000 + 101}, {417, 418, 419, 420},
+ 	409, 392, 0x8000 + 95, 155, 23, 7, 2024}};
++// From 0360 a talk begun by arriving that the new engine begins only when
++// the one played arrives by one door of its map (`from`'s `door`), its game
++// entering the place otherwise by the others: Full Throttle's cab (room 28)
++// by room 91's crane (460, climbed: bit 95 clear), not by its yard's door
++// (462, on foot: bit 95 set), each as its own script sets bit 95.
++struct WorldTalkDoor { short game, room, from; int door; };
++static const WorldTalkDoor kWorldTalkDoors[] = {{7, 28, 91, 460}};
++inline const WorldTalkDoor *worldTalkDoor(int game, int room) {
++	for (const WorldTalkDoor &d : kWorldTalkDoors) if (d.game == game && d.room == room) return &d;
++	return nullptr;
++}
+ inline const WorldTalkBoxes *worldTalkBoxes(int game, int room) {
+ 	for (const WorldTalkBoxes &b : kWorldTalkBoxesTable) if (b.game == game && b.room == room) return &b;
+ 	return nullptr;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index ff2a7d1c..eb442f51 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -355,7 +355,7 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{60, 316, 51, 275, 0}, {61, 320, 51, 273, 0}, {61, 321, 62, 337, 0}, {62, 337, 61, 321, 0}, {62, 338, 64, 349, 0}, {62, 339, 63, 0, 0},
+ 	{64, 349, 62, 338, 0}, {64, 350, 65, 355, 0}, {64, 351, 65, 355, 0}, {64, 353, 66, 363, 0}, {65, 355, 64, 351, 0}, {65, 356, 66, 362, 0},
+ 	{65, 357, 62, 337, 0}, {65, 359, 62, 337, 0}, {65, 360, 62, 337, 0}, {66, 362, 65, 356, 0}, {66, 363, 64, 350, 0}, {70, 372, 99, 0, 0},
+-	{70, 373, 99, 0, 0}, {70, 374, 99, 0, 0}, {90, 452, 52, 0, 0}, {91, 454, 27, 187, 0}, {91, 462, 28, 195, 0},
++	{70, 373, 99, 0, 0}, {70, 374, 99, 0, 0}, {90, 452, 52, 0, 0}, {91, 454, 27, 187, 0}, {91, 460, 28, 192, 0}, {91, 462, 28, 195, 0},
+ 	{95, 467, 54, 0, 0}, {99, 487, 70, 0, 0}, {99, 488, 123, 0, 0}, {99, 493, 123, 0, 0}, {107, 499, 7, 63, 0}, {107, 500, 115, 515, 0},
+ 	{107, 501, 115, 515, 0}, {115, 510, 7, 63, 0}, {115, 514, 116, 517, 0}, {116, 517, 115, 514, 0}, {117, 524, 45, 0, 0}, {117, 526, 130, 0, 0},
+ 	{117, 528, 144, 0, 0}, {131, 561, 43, 214, 0}, {131, 569, 43, 0, 0}, {131, 572, 43, 0, 0}, {132, 575, 7, 0, 0}, {174, 667, 129, 0, 0},
+@@ -551,7 +551,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+-	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 94, kWorldMap_ftAreas, 10},
++	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 95, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 155, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 52, kWorldMap_comiLinks, 143, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 63519e5c..c11bb36e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -5958,6 +5958,10 @@ bool SandboxEngine::arrivalTalk() {
+ 	// Tentacle's Franklin's offer, with the rain's bit 8.)
+ 	const WorldTalkBegin *b = worldTalkBegin(_game, _room, kWorldArrivalAnswer);
+ 	if (b && keptValue(_game, b->var) != b->value) return false;
++	// (From 0360 one begun only by one door, kWorldTalkDoors: Full Throttle's
++	// cab by room 91's crane.)
++	const WorldTalkDoor *d = worldTalkDoor(_game, _room);
++	if (d && (_arrivedFrom != d->from || _arrivedDoor != d->door)) return false;
+ 	return dialogBegin(kWorldArrivalAnswer, kWorldVerbWalk, -1, -1);
+ }
+ 
+@@ -6547,7 +6551,7 @@ bool SandboxEngine::travel(int index) {
+ 	const int doorLines = doorTap && doorFrom == doorTap->from ? doorTapped(game, from, link.object, doorFrom) : -1;
+ 	if (ownWay) answerPlaceLeft(game, from); // (from 0338)
+ 	if (enter(game, link.target, arrival, problem)) {
+-		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); arrivalTalk(); }
++		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); _arrivedFrom = from; _arrivedDoor = link.object; arrivalTalk(); _arrivedFrom = _arrivedDoor = -1; }
+ 		if (doorLines > 0) sayAnswer(game, from, link.object, kWorldVerbAct, doorFrom, 0, doorLines);
+ 		if (walked) { // (from 0338)
+ 			if (walkElsewhere && _player >= 0) { StageBridge::walkable(walkX, walkY); placePlayer(walkX, walkY); } // (from 0340)
+@@ -12212,16 +12216,22 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 			talkSettle();
+ 			return true;
+ 		};
+-		auto cab = [&]() {
+-			if (!enter(g, 28, 0, problem)) return false;
+-			if (_dialog.phase == kDialogOff) arrivalTalk();
++		// (From 0360 by room 91's crane climbed (its door 460, kWorldTalkDoors),
++		// or its yard's door 462, on foot: the cab not begun so.)
++		auto through = [&](int from, int door) {
++			const WorldMap *map = worldMap(g);
++			int index = -1;
++			for (int i = 0; map && i < map->linkCount; ++i) if (map->links[i].room == from && map->links[i].object == door) index = i;
++			if (index < 0 || !enter(g, from, 0, problem) || !travel(index)) return false;
+ 			talkSettle();
+-			return _dialog.phase == kDialogChoosing;
++			return at(28) || _room == 28;
+ 		};
+-		bool ok = check(!cab(), "the cab played with the dog in no car (its game's dog runs about at random there: not played)");
++		auto cab = [&]() { return through(91, 460) && _dialog.phase == kDialogChoosing; };
++		bool ok = check(!cab() && _room == 28, "the cab played with the dog in no car (its game's dog runs about at random there: not played), or the crane not a way into it");
+ 		fresh();
+ 		_kept[g * 65536 + dogCar] = 11; // (as the meat used on car 11 on foot leaves it: no such answer in the new engine yet)
+-		ok = ok && check(cab() && offers(192) >= 0 && offers(7) >= 0, "the cab not begun with the dog in car 11, or its buttons not offered");
++		ok = ok && check(through(91, 462) && !_dialog.phase, "the yard entered on foot by its door (462) with the dog in a car: the cab begun");
++		ok = ok && check(cab() && offers(192) >= 0 && offers(7) >= 0, "the cab not begun by the crane with the dog in car 11, or its buttons not offered");
+ 		// (Over the dog's car, a row back and a column over from where the
+ 		// magnet starts (its buttons 1 and 4), lowered twice, switched on,
+ 		// lowered onto it (it holds it: bit 277), raised twice (bit 101): the
+@@ -23538,7 +23548,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car, its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 1174f5ca..876a3506 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -519,6 +519,7 @@ private:
+ 	bool catchBegin();
+ 	void catchOver(const Catch &k);
+ 	void dialogHidden();
++	int _arrivedFrom = -1, _arrivedDoor = -1; // (from 0360: the door just come through, kWorldTalkDoors; -1 none)
+ 	const WorldCatalog::WorldValueWay *valueWay(int game, int room, int door) const; // (from 0316)
+ 	// (From 0296 a place whose entry reads a value kept, kWorldValueArrivals:
+ 	// while it is so, the key its arrival is filed under; shown so.)

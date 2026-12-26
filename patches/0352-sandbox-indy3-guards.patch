@@ -1,0 +1,677 @@
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index d486004d..f3744a19 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -374,7 +374,7 @@ bool Play::choose(int index) {
+ namespace TalksBridge {
+ namespace {
+ std::map<int, Talks::Data> &files() { static std::map<int, Talks::Data> f; return f; }
+-struct Under { int game = -1; Talks::Play play; std::vector<int> own, set; }; // (from 0320 `own`, `set`: see ownValues)
++struct Under { int game = -1; Talks::Play play; std::vector<int> own, set, hidden; }; // (from 0320 `own`, `set`: see ownValues; from 0352 `hidden`, notShown)
+ Under &under() { static Under u; return u; }
+ Talks::Data &building() { static Talks::Data d; return d; }
+ bool &begun() { static bool b = false; return b; }
+@@ -396,7 +396,8 @@ std::vector<int> shown() {
+ 	std::vector<int> k;
+ 	const Talks::Menu *m = under().play.menu();
+ 	for (int i = 0; m && i < (int)m->choices.size(); ++i)
+-		if (!under().play.talk() || !Talks::setAside(*under().play.talk(), under().play.menuIndex(), i, under().set)) k.push_back(i);
++		if ((!under().play.talk() || !Talks::setAside(*under().play.talk(), under().play.menuIndex(), i, under().set)) &&
++			std::find(under().hidden.begin(), under().hidden.end(), m->choices[i].id) == under().hidden.end()) k.push_back(i);
+ 	return k;
+ }
+ Talks::Menu *buildingMenu(int talk, int menu) {
+@@ -493,6 +494,11 @@ void ownValues(const int *vars, const int *values, int count) {
+ 	}
+ }
+ 
++void notShown(const int *ids, int count) {
++	under().hidden.clear();
++	for (int k = 0; ids && k < count; ++k) under().hidden.push_back(ids[k]);
++}
++
+ bool active() { return under().play.active(); }
+ int stepLines() { return step() ? (int)step()->lines.size() : 0; }
+ 
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index be4fbc69..7d1e0a24 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -82,6 +82,11 @@ bool active();
+ // nor one leading on to a menu of only such choices; a menu of none, none
+ // (the talk over). Choosing a choice keeps what its step leaves of them.)
+ void ownValues(const int *vars, const int *values, int count);
++// (From 0352 the choices of these numbers not among their menus' choices
++// (things the one played does not carry, offered by a menu of things to
++// show), as their talk goes on, until set again (none as a talk begins);
++// a menu of none, none.)
++void notShown(const int *ids, int count);
+ int stepLines();
+ bool stepLine(int k, int &speaker, int &costume, int &color, char *text, int capacity);
+ int stepLeaves();
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 45b6f2e4..ca4a354e 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -384,14 +384,18 @@ static const int kWorldExportVersion = 25;
+ // From 0349 the Last Crusade's again
+ // (its talks exported, a v3 game's, kWorldTalks, kWorldTalkChoices: the
+ // butler at Brunwald's door, begun by a value its game starts set,
+-// kWorldKeptStarts): "indy3-v36".
++// kWorldKeptStarts): "indy3-v36"; from 0352 the Last Crusade's again (its
++// castle's guards: a talk begun by a global script with an argument,
++// kWorldScriptTalks, its show menu, kWorldTalkShows, a catch on a floor
++// plan, kWorldCatches; the outfit, the passes' class 10 and the guards
++// passed kept): "indy3-v37".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 22 :
+ 		same(gameid, "ft") ? 11 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 17 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345)
+-		same(gameid, "indy3") ? 11 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349)
++		same(gameid, "indy3") ? 12 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 6 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348)
+@@ -2300,7 +2304,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{2, 270, -24}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
+ 	{3, 203, 10}, {3, 669, -6}, // (from 0338 the Last Crusade's bottle's water, the catacombs' torch's mud washed away: see kWorldValueReaders)
+ 	{2, 325, 24}, {2, 322, -24}, // (from 0339 Loom's waterspout calm, its boat on the beach: see kWorldValueReaders)
+-	{2, 372, 24}}; // (from 0348 Loom's room 18 once Mandible and Crucible are gone: see kWorldValueReaders)
++	{2, 372, 24}, // (from 0348 Loom's room 18 once Mandible and Crucible are gone: see kWorldValueReaders)
++	{3, 337, 10}, {3, 520, 10}}; // (from 0352 the Last Crusade's passes stamped or signed, read by its guards' talks: see kWorldScriptTalks)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2469,7 +2474,14 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 341, {1, 0, 0, 0}}, {1, 0x8000 + 342, {1, 0, 0, 0}}, {1, 0x8000 + 259, {1, 0, 0, 0}}, // (from 0347)
+ 	{2, kWorldClassValue + 25, {1, 0, 0, 0}}, // (from 0348)
+ 	{3, 0x8000 + 1493, {1, 0, 0, 0}}, // (from 0349, kWorldKeptStarts)
+-	{7, 0x8000 + 44, {1, 0, 0, 0}}}; // (from 0350 Mo's talk's, the bike asked about: kWorldTalks)
++	{7, 0x8000 + 44, {1, 0, 0, 0}}, // (from 0350 Mo's talk's, the bike asked about: kWorldTalks)
++	// (From 0352 the Last Crusade's outfit (180, kWorldKeptStarts: 5 its
++	// uniform 406, 6 its 405), its passes' class 10 (kWorldKeptClasses) and
++	// its castle's guards passed (bits 1450 and their type): see
++	// kWorldCatches.)
++	{3, 180, {5, 6, 0, 0}}, {3, kWorldClassValue + 26, {1, 0, 0, 0}}, {3, kWorldClassValue + 27, {1, 0, 0, 0}},
++	{3, 0x8000 + 1451, {1, 0, 0, 0}}, {3, 0x8000 + 1452, {1, 0, 0, 0}}, {3, 0x8000 + 1453, {1, 0, 0, 0}}, {3, 0x8000 + 1454, {1, 0, 0, 0}},
++	{3, 0x8000 + 1455, {1, 0, 0, 0}}, {3, 0x8000 + 1457, {1, 0, 0, 0}}};
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2483,8 +2495,12 @@ inline bool worldKeptValue(int game, int var) {
+ // Crusade's castle not yet entered (bit 1493: its start's global script 118
+ // sets it, the castle chapter's start, global 54, clears it, room 22's entry
+ // reading it): kept 1 once entered.
++// From 0352 its outfit (180: its castle chapter's start, global 54, sets
++// it at 403, Indy's own clothes; global 52 changes it, to 405 or 406 as he
++// puts on one of the castle's uniforms in room 27): kept 0 in his own
++// clothes, 6 in 405, 5 in 406.
+ struct WorldKeptStart { short game; int var; short value; };
+-static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}};
++static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180, 403}};
+ inline int worldKeptStart(int game, int var) {
+ 	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
+ 	return 0;
+@@ -4105,6 +4121,66 @@ inline const WorldArrivalSpot *worldArrivalSpot(int game, int room) {
+ 	for (const WorldArrivalSpot &w : kWorldArrivalSpots) if (w.game == game && w.room == room) return &w;
+ 	return nullptr;
+ }
++// From 0352 a talk begun by a global script of its game with an argument
++// (kWorldTalks' `object` kWorldScriptTalk and its row here, `kind` Walk,
++// its `room` the screen it is played over): the script its row's `reads`
++// begins it by (`scripts`, at the values kept `at`), `arg` its first local
++// value, as its game's own catch starts it; `who` (its talks' speaker) put
++// in the place first in `costume` (talk colour `color`) at `whoX`, `whoY`,
++// the one played at `x`, `y`, carrying only `carries` (each of `from`: the
++// things its show menu, kWorldTalkShows, offers); its end the value its
++// scripts leave in `ends`, 0 as the talk begins, filed as its last step
++// leaves it (kept or not).
++// The Last Crusade's castle guards (read with descumm, nothing copied):
++// global 60 catches Indy, shows the corridor's close-up (room 132), Indy at
++// 140,112 dressed by his outfit (180), the guard (actor 10) at 172,112 in
++// the costume his floor's entry gives him (variable 131 on, talk colour
++// 12), then begins the outfit's talk with the guard's type, its local 0:
++// 403 (Indy's own clothes) global 71, 406 global 70, 405 global 103; each
++// ends with 115 at 2 (talked past) or 1 (a fight: global 35's boxing, not
++// played here). The guard of type 6 (room 32's second, his talk global 86,
++// begun without his type, its end putting Indy elsewhere) is not here.
++static const int kWorldScriptTalk = 0x6C00; // (not kWorldCarriedValue's 0x6800, nor kWorldThingPicture's 0x7000)
++static const int kWorldScriptTalkWays = 3, kWorldScriptTalkCarries = 2;
++struct WorldScriptTalk {
++	short game, arg, who, costume, color, whoX, whoY, x, y;
++	short scripts[kWorldScriptTalkWays];
++	int at[kWorldScriptTalkWays], ends;
++	int carries[kWorldScriptTalkCarries];
++	short from[kWorldScriptTalkCarries];
++};
++static const WorldScriptTalk kWorldScriptTalks[] = {{3, 1, 10, 32, 12, 172, 112, 140, 112, {71, 70, 103}, {0, 5, 6}, 115, {337, 520}, {23, 34}},
++	{3, 2, 10, 33, 12, 172, 112, 140, 112, {71, 70, 103}, {0, 5, 6}, 115, {337, 520}, {23, 34}},
++	{3, 3, 10, 33, 12, 172, 112, 140, 112, {71, 70, 103}, {0, 5, 6}, 115, {337, 520}, {23, 34}},
++	{3, 4, 10, 32, 12, 172, 112, 140, 112, {71, 70, 103}, {0, 5, 6}, 115, {337, 520}, {23, 34}},
++	{3, 5, 10, 33, 12, 172, 112, 140, 112, {71, 70, 103}, {0, 5, 6}, 115, {337, 520}, {23, 34}},
++	{3, 7, 10, 31, 12, 172, 112, 140, 112, {71, 70, 103}, {0, 5, 6}, 115, {337, 520}, {23, 34}}};
++inline const WorldScriptTalk *worldScriptTalk(int game, int object) {
++	const int k = object - kWorldScriptTalk;
++	if (k < 0 || k >= (int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0]))) return nullptr;
++	return kWorldScriptTalks[k].game == game ? &kWorldScriptTalks[k] : nullptr;
++}
++// (Its script at a value its talk reads; 0: none.)
++inline int worldScriptTalkScript(const WorldScriptTalk &s, int value) {
++	for (int k = 0; k < kWorldScriptTalkWays; ++k) if (s.scripts[k] && s.at[k] == value) return s.scripts[k];
++	return 0;
++}
++// From 0352 a game whose talks' menus include one of things carried to show
++// (its talks file's choices numbered as the things, its cancel's by its
++// verb): up while its cancel verb is shown and none of its menus' verbs
++// (kWorldTalkChoices) is; its choices the cancel and each slot verb `first`
++// to `last` whose thing (`slots` on, a variable each) is one, a tap on the
++// slot's verb as a player's. The Last Crusade's (read with descumm,
++// nothing copied): its talks' "show" choice (124) starts global 21 with 6,
++// which turns them off and its verb 14 (its cancel) on, its inventory's
++// slots (101 to 106, their things in variables 83 to 88, global 12) shown;
++// its verb script (18) puts the slot's thing (or 14) in 114.
++struct WorldTalkShow { short game, cancel, first, last, slots; };
++static const WorldTalkShow kWorldTalkShows[] = {{3, 14, 101, 106, 83}};
++inline const WorldTalkShow *worldTalkShow(int game) {
++	for (const WorldTalkShow &s : kWorldTalkShows) if (s.game == game) return &s;
++	return nullptr;
++}
+ struct WorldTalk { short game, room; int object; short kind, costume; int reads, gives; int also[kWorldTalkAlso]; };
+ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540, {}},
+ 	{1, 14, 124, kWorldVerbPickUp, 0, 0, 124, {}}, {1, 14, 124, kWorldVerbUse, 0, 0, 124, {}},
+@@ -4151,7 +4227,15 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// asked. Her visits' count (variable 234) is not read either: each talk
+ 	// is her first. Todd's three things of room 23 (156, 163, 164) answer no Talk
+ 	// (only Look and the hand or the boot): no talk of his.)
+-	{7, 17, 106, kWorldVerbTalk, 0, 0, 0, {}}};
++	{7, 17, 106, kWorldVerbTalk, 0, 0, 0, {}},
++	// (From 0352 the Last Crusade's castle guards', kWorldScriptTalks: by the
++	// outfit, the passes' class 10.)
++	{3, 132, kWorldScriptTalk + 0, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
++	{3, 132, kWorldScriptTalk + 1, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
++	{3, 132, kWorldScriptTalk + 2, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
++	{3, 132, kWorldScriptTalk + 3, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
++	{3, 132, kWorldScriptTalk + 4, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
++	{3, 132, kWorldScriptTalk + 5, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}}};
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -4265,6 +4349,41 @@ inline bool worldTalkGives(int game, int object) {
+ 	for (const WorldTalk &t : kWorldTalks) if (t.game == game && t.gives && t.gives == object) return true;
+ 	return false;
+ }
++// (From 0352 a talk begun by a script, its row's `object` kWorldScriptTalk:
++// see kWorldScriptTalks.)
++inline const WorldTalk *worldScriptTalkRow(int game, int object) {
++	for (const WorldTalk &t : kWorldTalks) if (t.game == game && t.object == object && worldScriptTalk(game, object)) return &t;
++	return nullptr;
++}
++// From 0352 a place a guard of its game catches the one played in
++// (reduced: the original's guards walk its floors, global 58 catching Indy
++// once one comes near, global 60 the catch): arrived at by a way of its
++// game, while the guard's `passed` is not kept set, the catch begins: its
++// talk's place (kWorldScriptTalks, `talk` its row's object) shown as a
++// screen, its talk begun there. Its talk's end at `passes` (115 at 2) sets
++// `passed` kept, as global 60 sets it then: that guard catches the one
++// played no more. Any other end (1: a fight, global 35's boxing, not played
++// here) is lost: back where the catch began, the guard not beaten (bit 1440
++// and the guard's type never set here), its talk begun again on the next
++// arrival. One catch an arrival, the first of its place's rows not passed.
++// The Last Crusade's castle floors (read with descumm, nothing copied):
++// their entries (local 200 of rooms 20, 28 and 32) set their guards, the
++// first floor's types 1 and 2, the second's 3 and 4, the third's 5, 6 and
++// 7 (6 not here: see kWorldScriptTalks), each guard's bit 1450 + its type
++// set once he is talked past. Not the original's: where the guards walk,
++// when they come near, the guard who first saw another outfit (variable
++// 169 on: a fight at once), the fight.
++struct WorldCatch { short game, room; int talk, passed; short passes; };
++static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000 + 1451, 2}, {3, 20, kWorldScriptTalk + 1, 0x8000 + 1452, 2},
++	{3, 28, kWorldScriptTalk + 2, 0x8000 + 1453, 2}, {3, 28, kWorldScriptTalk + 3, 0x8000 + 1454, 2},
++	{3, 32, kWorldScriptTalk + 4, 0x8000 + 1455, 2}, {3, 32, kWorldScriptTalk + 5, 0x8000 + 1457, 2}};
++inline bool worldCatchScreen(int game, int room) {
++	for (const WorldCatch &c : kWorldCatches) {
++		const WorldTalk *t = c.game == game ? worldScriptTalkRow(game, c.talk) : nullptr;
++		if (t && t->room == room) return true;
++	}
++	return false;
++}
+ // From 0302 a game's money as its scripts count it (`var`, a value kept, any
+ // count): its thing (`object`, of `room`) carried while there is any, named
+ // for its count by that thing's verb `names` as its game names it (the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1edfe651..d66d6ab8 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5967,6 +5967,15 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ // From 0350 a version 7 game's too (Full Throttle's: menus of verbs, as Day
+ // of the Tentacle's), a tap on a choice the pointer put on its verb as
+ // drawn, as its verb script reads it (see there).
++// From 0352 a talk begun by a global script with an argument (kWorldTalks'
++// `object` kWorldScriptTalk, kWorldScriptTalks): its place arrived at as on
++// arriving, nothing left running, the one who says its lines put there in
++// their costume, the one played carrying only its row's things, its end
++// value 0; the script its value read begins it by started with its
++// argument, as its game's catch starts it; played on as any talk, its end
++// value filed as its last step leaves it. And a menu of things carried to
++// show (kWorldTalkShows): its choices the things its slots show (numbered
++// as the things) and its cancel, each tapped as a player taps its slot.
+ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace Talks = ::Scummverse::Talks;
+ 	namespace TalksBridge = ::Scummverse::TalksBridge;
+@@ -6155,6 +6164,23 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			ids.push_back(id); slots.push_back(k);
+ 		}
+ 	};
++	// (From 0352 a menu of things carried to show, kWorldTalkShows: its
++	// cancel up, none of the menus' verbs; its slots' verbs by their things.)
++	const WorldTalkShow *shows = how ? worldTalkShow(gameIndex) : nullptr;
++	auto verbUp = [&](int id) {
++		const int slot = getVerbSlot(id, 0);
++		return slot > 0 && _verbs[slot].curmode == 1 && _verbs[slot].saveid == 0;
++	};
++	auto verbsUp = [&]() {
++		for (int i = 1; i < _numVerbs; ++i) if (_verbs[i].verbid >= how->first && _verbs[i].verbid <= how->last && _verbs[i].curmode == 1 && _verbs[i].saveid == 0) return true;
++		return false;
++	};
++	auto showUp = [&]() { return shows && verbUp(shows->cancel) && !verbsUp(); };
++	auto shownVerb = [&](int id) {
++		if (id == shows->cancel) return id;
++		for (int v = shows->first; v <= shows->last; ++v) if (verbUp(v) && readVar(shows->slots + v - shows->first) == id) return v;
++		return 0;
++	};
+ 	auto shownUp = [&]() {
+ 		if (icons) {
+ 			Common::Array<int> ids, slots;
+@@ -6162,8 +6188,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			slotted(ids, slots, paged);
+ 			return !ids.empty();
+ 		}
+-		for (int i = 1; i < _numVerbs; ++i) if (_verbs[i].verbid >= how->first && _verbs[i].verbid <= how->last && _verbs[i].curmode == 1 && _verbs[i].saveid == 0) return true;
+-		return false;
++		return verbsUp() || showUp();
+ 	};
+ 	auto menuUp = [&]() { return shownUp() && readVar(choiceVar) == 0; };
+ 	// (Its choices in the order shown: down the screen, as its script places
+@@ -6178,14 +6203,20 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			return m;
+ 		}
+ 		Common::Array<int> tops;
+-		for (int id = how->first; id <= how->last; ++id) {
+-			const int slot = getVerbSlot(id, 0);
++		const bool showing = showUp();
++		for (int id = showing ? shows->first - 1 : how->first; id <= (showing ? shows->last : how->last); ++id) {
++			// (From 0352 a show menu's: its cancel first, then each slot by its
++			// thing, numbered as it.)
++			const int verbId = showing && id < shows->first ? shows->cancel : id;
++			const int number = showing && verbId != shows->cancel ? readVar(shows->slots + id - shows->first) : verbId;
++			if (showing && (number <= 0 || number >= _numGlobalObjects) && verbId != shows->cancel) continue;
++			const int slot = getVerbSlot(verbId, 0);
+ 			if (!slot || _verbs[slot].curmode != 1) continue;
+ 			const byte *t = getResourceAddress(rtVerb, slot);
+ 			uint at = 0;
+ 			while (at < tops.size() && tops[at] <= _verbs[slot].curRect.top) ++at;
+ 			tops.insert_at(at, _verbs[slot].curRect.top);
+-			m.ids.insert_at(at, id); m.texts.insert_at(at, t ? printable(t, sizeOf(rtVerb, slot)) : Common::String());
++			m.ids.insert_at(at, number); m.texts.insert_at(at, t ? printable(t, sizeOf(rtVerb, slot)) : Common::String());
+ 		}
+ 		return m;
+ 	};
+@@ -6269,6 +6300,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (int o = 1; o < _numGlobalObjects; ++o) b.away[o] = getClass(o, kObjectClassUntouchable);
+ 		return b;
+ 	};
++	int endsVar = 0; // (from 0352: a script's talk's end value, kWorldScriptTalks)
+ 	auto after = [&](const Before &b, int room, Step &s) {
+ 		uint kv = 0;
+ 		for (const WorldKeptValue &k : kWorldKeptValues) {
+@@ -6276,6 +6308,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const int now = keptRead(k.var), was = b.values[kv++];
+ 			if (now != was && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) { s.leaves.push_back(k.var); s.leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - was : now); }
+ 		}
++		if (endsVar && !worldKeptValue(gameIndex, endsVar) && readVar(endsVar) && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) { s.leaves.push_back(endsVar); s.leaves.push_back(readVar(endsVar)); }
+ 		s.money = money ? readVar(money->var) - b.money : 0;
+ 		// (From 0318 one its scripts give the one played's things to, to keep
+ 		// for them (kWorldKeepers), as the things export files it: what was
+@@ -6394,6 +6427,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// it, nothing stopped: its entry's own scripts are the talk. From 0332
+ 		// a session's own talk so too, then the session begun there.)
+ 		const bool arrival = t.object == kWorldArrivalAnswer || endsClock;
++		// (From 0352 one begun by a script, kWorldScriptTalks.)
++		const WorldScriptTalk *scripted = worldScriptTalk(gameIndex, t.object);
++		endsVar = scripted ? scripted->ends : 0;
+ 		// (From 0316 one its game plays in other rooms too, kWorldTalksElsewhere.)
+ 		const WorldTalkElsewhere *elsewhere = worldTalkElsewhere(gameIndex, t.room, t.object, t.kind);
+ 		auto talkPlace = [&](int r) { return r == t.room || (elsewhere && r && (r == elsewhere->rooms[0] || r == elsewhere->rooms[1])); };
+@@ -6403,8 +6439,26 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (!arrival && icons && t.object >= kWorldPersonThing && arrive(t.room))
+ 			for (int n = 1; n < _numActors && !person; ++n)
+ 				if (n != ego && _actors[n]->isInCurrentRoom() && worldSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume) person = n;
+-		if (!arrival && (!verb || (person ? false : !arrive(t.room) || getObjectIndex(t.object) <= 0))) { r.failed = true; mismatch("a talk's place or thing not there", t.room, t.object); return; }
+-		if (!arrival) {
++		if (!arrival && !scripted && (!verb || (person ? false : !arrive(t.room) || getObjectIndex(t.object) <= 0))) { r.failed = true; mismatch("a talk's place or thing not there", t.room, t.object); return; }
++		const int scriptBegun = scripted ? worldScriptTalkScript(*scripted, value) : 0;
++		if (scripted && (!scriptBegun || !arrive(t.room) || scripted->who <= 0 || scripted->who >= _numActors || scripted->who == ego)) { r.failed = true; mismatch("a script's talk's place or script not there", t.room, value); return; }
++		if (scripted) {
++			// (Who says its lines there in their costume, the one played at
++			// their spot carrying only its things.)
++			Actor *who = _actors[scripted->who];
++			who->putActor(scripted->whoX, scripted->whoY, t.room);
++			if (scripted->costume) who->setActorCostume(scripted->costume);
++			who->_talkColor = scripted->color;
++			_actors[ego]->putActor(scripted->x, scripted->y, t.room);
++			for (int o = 1; o < _numGlobalObjects; ++o) if (getOwner(o) == ego) putOwner(o, 0);
++			for (int k = 0; k < kWorldScriptTalkCarries; ++k)
++				if (scripted->carries[k] > 0 && scripted->carries[k] < _numGlobalObjects) {
++					if (whereIsObject(scripted->carries[k]) != WIO_INVENTORY) addObjectToInventory(scripted->carries[k], scripted->from[k]);
++					putOwner(scripted->carries[k], ego);
++				}
++			if (scripted->ends) writeVar(scripted->ends, 0);
++		}
++		if (!arrival && !scripted) {
+ 			int x = 0, y = 0, dir = 0;
+ 			if (person) {
+ 				const Common::Point p = _actors[person]->getRealPos();
+@@ -6456,6 +6510,11 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			}
+ 			for (int o = 0; o < _numGlobalObjects; ++o) b.here[o] = false;
+ 			for (int i = 1; i < _numLocalObjects; ++i) if (_objs[i].obj_nr > 0 && _objs[i].obj_nr < _numGlobalObjects) b.here[_objs[i].obj_nr] = true;
++		} else if (scripted) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			args[0] = scripted->arg;
++			runScript(scriptBegun, false, false, args);
+ 		} else if (person) {
+ 			// (From 0318 a Talk to one of its cast as its verb script starts it:
+ 			// them in `with`, its place's talk script.)
+@@ -6612,7 +6671,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					VAR(VAR_VIRT_MOUSE_X) = at.left + MAX<int>(0, at.width() / 2); VAR(VAR_VIRT_MOUSE_Y) = at.top + MAX<int>(0, at.height() / 2);
+ 					runInputScript(kVerbClickArea, id, 1);
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+-				} else runInputScript(kVerbClickArea, id, 1);
++				} else runInputScript(kVerbClickArea, showUp() ? shownVerb(id) : id, 1); // (from 0352 a show menu's thing by its slot)
+ 				heard(s);
+ 				if (readVar(choiceVar) == id || !shownUp()) taken = true;
+ 				continue;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 744f1b20..edbfa887 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -86,6 +86,7 @@ static const uint32 kCoinHold = 250;
+ enum { kRideWalking = -2, kRideChoosing = -1 };
+ static const int kRideBoarded = 300, kRideTrip[] = {180, 180, 600, 600}; // (bus, tram, plane, van)
+ static const int kRideAsk = 60 * 60; // (its list of where to unanswered: withdrawn)
++static const int kCatchTicks = 60; // (from 0352 a guard's catch, a second after arriving: catchBegin)
+ // Where the van is parked (kept between launches: game * 1024 + room).
+ static const char *const kVanPlaceKey = "scummverse_sandbox_van_place";
+ static const char *const kTramParkedKey = "scummverse_sandbox_tram_parked";
+@@ -558,6 +559,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (From 0298 a duel let go; the master back from her house.)
+ 	PanelBridge::clearChoices(); _duel = DuelPlay(); _duelGone = false; _duelPirates.clear();
+ 	if (_dialog.phase) dialogEnd(false); // (from 0302: a talk let go)
++	_catchDue = 0; // (from 0352: a guard's catch due here let go)
+ 	_stepAway.row = -1; _stepAway.off = true; // (from 0292: a keeper sent away back, uncounted)
+ 	timedStart(leaving);
+ 	if (!_enteringCloseUp) _closeUp = CloseUp(); // (anywhere else: a close-up shown before let go unanswered)
+@@ -2861,8 +2863,10 @@ bool SandboxEngine::ownTapHere(int item) {
+ }
+ 
+ // (From 0321 ownTap's for any screen: kWorldOwnTaps' and kWorldInsides'.)
++// (From 0352 a guard's catch's too, kWorldCatches: its talk's place, a
++// place of its own besides, shown so.)
+ bool SandboxEngine::screenShow(int screen, int id) {
+-	if (_game < 0 || !_closeUps.contains(_game * 1024 + screen) || _player < 0 || _closeUp.index >= 0) return false;
++	if (_game < 0 || !(_closeUps.contains(_game * 1024 + screen) || (worldCatchScreen(_game, screen) && installed(_game, screen))) || _player < 0 || _closeUp.index >= 0) return false;
+ 	_holding = Pair(); _pairing = Pair();
+ 	sentence("");
+ 	CloseUp c;
+@@ -5614,6 +5618,8 @@ bool SandboxEngine::dialogBegin(int id, int kind, int person, int thing) {
+ 	int count = 1;
+ 	for (int a = 0; a < Talks::kMostAlso && TalksBridge::talkAlso(_game, t, a); ++a) values[count++] = valueNow(_game, TalksBridge::talkAlso(_game, t, a));
+ 	if (!TalksBridge::begin(_game, t, values, count, moneyNow(_game))) return false;
++	_dialog.game = _game; _dialog.talk = t;
++	dialogHidden(); // (from 0352)
+ 	// (From 0320 its game's own values, each a question asked once, as kept
+ 	// now: Mad Marty's questions not asked again.)
+ 	int once[ARRAYSIZE(kWorldTalkOnces)], onceNow[ARRAYSIZE(kWorldTalkOnces)], onceCount = 0;
+@@ -5659,7 +5665,9 @@ void SandboxEngine::dialogDoes() {
+ 	auto held = [](long long v) { return (int)(v < 0 ? 0 : v > 0x7FFFFFFFLL ? 0x7FFFFFFFLL : v); };
+ 	for (int k = 0; k < TalksBridge::stepLeaves(); ++k) {
+ 		int var, value;
+-		if (!TalksBridge::stepLeave(k, var, value) || !worldKeptValue(g, var)) continue;
++		if (!TalksBridge::stepLeave(k, var, value)) continue;
++		if (_catch.game == g && _catch.ends && var == _catch.ends) _catch.ended = value; // (from 0352 a guard's catch's end, kept or not)
++		if (!worldKeptValue(g, var)) continue;
+ 		const int as = worldKeptValueAs(g, var, worldKeptCount(g, var) ? held((long long)value + keptValue(g, var)) : value);
+ 		if (as >= 0) _kept[g * 65536 + var] = as;
+ 	}
+@@ -5726,6 +5734,7 @@ void SandboxEngine::dialogStep(int ticks) {
+ 	if (_dialog.phase != kDialogSaying) return;
+ 	if (_dialog.game != _game || !TalksBridge::active()) { dialogEnd(); return; }
+ 	if (!_saying.empty() || _speechClock > 0 || _noticeClock > 0) return;
++	dialogHidden(); // (from 0352: by what is carried now)
+ 	if (!TalksBridge::menuUp()) { dialogEnd(); return; }
+ 	Common::Array<Common::String> texts;
+ 	// (From 0318 each with its game's picture of it, where its talks file has
+@@ -5781,9 +5790,72 @@ void SandboxEngine::dialogEnd(bool keep) {
+ 	TalksBridge::end();
+ 	_dialog = DialogPlay();
+ 	_dirty = true;
++	// (From 0352 a guard's catch's talk over: the catch over, as its end
++	// has it; let go, nothing.)
++	if (_catch.game >= 0) {
++		const Catch k = _catch;
++		_catch = Catch();
++		if (keep) { catchOver(k); return; }
++	}
+ 	if (keep && !_testing) saveState();
+ }
+ 
++// From 0352 a talk begun by a script (kWorldScriptTalks): its things to show
++// (its show menu's, kWorldTalkShows) not carried now, not among its choices;
++// any other talk's choices all.
++void SandboxEngine::dialogHidden() {
++	int ids[kWorldScriptTalkCarries], count = 0, room, object, kind, costume, reads;
++	const WorldScriptTalk *s = _dialog.game >= 0 && TalksBridge::talk(_dialog.game, _dialog.talk, room, object, kind, costume, reads) ? worldScriptTalk(_dialog.game, object) : nullptr;
++	for (int k = 0; s && k < kWorldScriptTalkCarries; ++k) if (s->carries[k] && !isCarried(_dialog.game, s->from[k], s->carries[k])) ids[count++] = s->carries[k];
++	TalksBridge::notShown(ids, count);
++}
++
++// From 0352 a place a guard catches the one played in (kWorldCatches): the
++// first of its guards here not passed (null: none).
++const WorldCatch *SandboxEngine::catchHere() const {
++	for (const WorldCatch &c : kWorldCatches) if (c.game == _game && c.room == _room && !keptValue(_game, c.passed)) return &c;
++	return nullptr;
++}
++
++// From 0352 a place a guard catches the one played in, arrived at by a way of
++// its game a second before (arrivalTalk; kWorldCatches): the first of its
++// guards not passed, his talk's place shown as a screen (screenShow), his
++// talk begun there by the values it reads (the outfit, the passes' class).
++// False: none so, or his talk not there (none begun, the place as before).
++bool SandboxEngine::catchBegin() {
++	if (_game < 0 || _player < 0 || _closeUp.index >= 0 || _dialog.phase || _duel.phase) return false;
++	if (const WorldCatch *found = catchHere()) {
++		const WorldCatch &c = *found;
++		const WorldTalk *row = worldScriptTalkRow(_game, c.talk);
++		const WorldScriptTalk *s = worldScriptTalk(_game, c.talk);
++		if (!row || !s || !dialogLoad(_game) || TalksBridge::find(_game, row->room, c.talk, kWorldVerbWalk, 0) < 0 || !screenShow(row->room, 0)) return false;
++		Catch k;
++		k.game = _game; k.room = c.room; k.passed = c.passed; k.passes = c.passes; k.ends = s->ends;
++		_catch = k;
++		if (dialogBegin(c.talk, kWorldVerbWalk, -1, -1)) return true;
++		_catch = Catch();
++		if (!closeUpBack()) _closeUp = CloseUp();
++		return false;
++	}
++	return false;
++}
++
++// From 0352 a guard's catch over: back where it began (the place, the spot);
++// talked past (its end at `passes`), that guard passed for good (kept); else
++// (a fight, not played) nothing kept, the guard there still, his talk begun
++// again on the next arrival.
++void SandboxEngine::catchOver(const Catch &k) {
++	const bool passed = k.ended == k.passes;
++	if (passed) _kept[k.game * 65536 + k.passed] = 1;
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(k.game, k.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after a guard's catch %s-%d (%s)", kWorldGames[k.game].gameid, k.room, problem.c_str());
++	}
++	if (!passed && !_testing) announce("A fight: not played here. Back where the guard caught you.");
++	if (!_testing) saveState();
++}
++
+ // The money's thing carried while there is any, named by its count as its
+ // game names it (its talks file); none, not carried.
+ void SandboxEngine::moneyShown(int game) {
+@@ -5833,6 +5905,9 @@ const WorldValueWay *SandboxEngine::valueWay(int game, int room, int door) const
+ // ship, the sheriff's throw. Never as the app resumes there, the tour stops
+ // there or someone else is played there (as entryValues).
+ bool SandboxEngine::arrivalTalk() {
++	// (From 0352 a place a guard catches the one played in, kWorldCatches:
++	// his catch due a second on, as the guard comes up; none begun now.)
++	if (catchHere()) { _catchDue = kCatchTicks; return false; }
+ 	if (_game < 0 || _player < 0 || !worldArrivalTalk(_game, _room)) return false;
+ 	// (From 0332 one begun only with a value so, kWorldTalkBegins: Day of the
+ 	// Tentacle's Franklin's offer, with the rain's bit 8.)
+@@ -6642,6 +6717,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
+ 	duelStep(ticks); // (from 0298)
+ 	dialogStep(ticks); // (from 0302)
++	if (_catchDue > 0 && (_catchDue -= ticks) <= 0) { _catchDue = 0; catchBegin(); } // (from 0352)
+ 	sessionStep(ticks); // (from 0332)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
+@@ -11623,6 +11699,89 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			"the castle entered not kept through a save and a load, or the butler's talk again");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0352 the castle's guards, kWorldCatches: the first floor (room 20)
++	// arrived at from the hall (room 22, 318), a guard's catch due a second
++	// on (let go as Indy leaves before it), its first guard's catch (the
++	// corridor's close-up, room 132, a screen; his talk begun there, Indy in
++	// his own clothes, no pass carried); his show menu its cancel alone; his
++	// talk let go (125: a fight, not played) back where the catch began, the
++	// guard there still; caught again on the next arrival, three choices
++	// (120, 121, 121) as its game lets Indy past, that guard passed (bit
++	// 1451), kept through a save and a load; the next arrival the second
++	// guard's catch. Then the passes and the outfit: the pass of room 34
++	// (520) carried, the other (337, of room 23, no place here) never
++	// offered; shown to the second guard unsigned, a fight; signed (its class
++	// 10), shown again, back to his questions as his script has it (only 337
++	// stamped lets him wave Indy past); in the uniform 406 (180 kept 5) the
++	// first guard waves Indy past at once; in 405 (6) his talk begun.)
++	const int catchTalk = installed(g, 22) && installed(g, 20) && installed(g, 132) && dialogLoad(g) ? TalksBridge::find(g, 132, kWorldScriptTalk + 0, kWorldVerbWalk, 0) : -1;
++	if (catchTalk >= 0) {
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying || _catchDue > 0); ++t) step(1); };
++		auto offered = [&](int number) {
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return k;
++			}
++			return -1;
++		};
++		auto choose = [&](int number) {
++			const int index = offered(number);
++			if (index < 0) return false;
++			dialogChoose(index);
++			talkSettle();
++			return true;
++		};
++		double caughtX = 0, caughtY = 0;
++		auto caught = [&](int guard) {
++			talkSettle();
++			caughtX = _closeUp.x; caughtY = _closeUp.y;
++			return _closeUp.index == kScreenShown && _closeUp.screen == 132 && _closeUp.room == 20 && _room == 132 && _dialog.phase == kDialogChoosing &&
++				_dialog.talk == TalksBridge::find(g, 132, kWorldScriptTalk + guard, kWorldVerbWalk, 0);
++		};
++		auto back = [&]() {
++			double x = -1, y = -1;
++			if (_player >= 0) StageBridge::position(_player, x, y);
++			return _game == g && _room == 20 && _closeUp.index < 0 && !_dialog.phase && fabs(x - caughtX) < 1 && fabs(y - caughtY) < 1;
++		};
++		auto arrive = [&]() { return enter(g, 22, 0, problem) && through(22, 318); };
++		const int entered = 0x8000 + 1493, first = 0x8000 + 1451, second = 0x8000 + 1452, signed520 = kWorldClassValue + 27;
++		what = "a guard's catch on Castle Brunwald's first floor (rooms 22, 20 and 132)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + entered] = 1;
++		bool ok = check(arrive() && _room == 20 && _catchDue > 0 && !_dialog.phase && through(20, 309) && _room == 22 && !_catchDue && (talkSettle(), _room == 22 && _closeUp.index < 0),
++			"the first floor arrived at: a guard's catch not due a while on, or not let go as Indy leaves before it");
++		ok = ok && check(arrive() && caught(0), "the first floor arrived at: its first guard's catch not shown as a screen, or his talk not begun");
++		ok = ok && check(choose(124) && TalksBridge::choices() == 1 && offered(14) == 0 && choose(14) && offered(124) >= 0, "his show menu not its cancel alone with no pass carried, or not back to his questions");
++		ok = ok && check(choose(125) && back() && !keptValue(g, first), "his talk let go (a fight): not back where the catch began, or the guard passed");
++		ok = ok && check(through(20, 309) && _room == 22 && through(22, 318) && caught(0) && choose(120) && choose(121) && choose(121) && back() && keptValue(g, first) == 1,
++			"not caught again on the next arrival, or not let past as its game lets Indy past (120, 121, 121)");
++		ok = ok && check(saved() && keptValue(g, first) == 1 && arrive() && caught(1), "the first guard passed not kept through a save and a load, or the second's catch not begun");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++		what = "the passes shown to Castle Brunwald's guards and the outfit they read (rooms 22, 20, 132 and 34)";
++		if (installed(g, 34)) {
++			++c.cases;
++			fresh();
++			_kept[g * 65536 + entered] = 1; _kept[g * 65536 + first] = 1;
++			ok = check(carry(g, 34, 520, "pass", 0) && arrive() && caught(1) && choose(124) && TalksBridge::choices() == 2 && offered(14) == 0 && offered(520) == 1 && offered(337) < 0 &&
++				choose(520) && back() && !keptValue(g, second), "the pass (520) carried unsigned: not offered alone with the cancel, or shown not a fight");
++			_kept[g * 65536 + signed520] = 1;
++			ok = ok && check(through(20, 309) && through(22, 318) && caught(1) && choose(124) && choose(520) && _dialog.phase == kDialogChoosing && offered(124) >= 0 && choose(125) && back() &&
++				!keptValue(g, second) && keptValue(g, signed520) == 1 && isCarried(g, 34, 520), "the pass signed: shown, not back to the guard's questions as its script has it, or not a fight then");
++			_kept[g * 65536 + second] = 1;
++			ok = ok && check(saved() && keptValue(g, second) == 1 && through(20, 309) && through(22, 318) && (talkSettle(), _room == 20 && !_dialog.phase && _closeUp.index < 0),
++				"both guards passed not kept through a save and a load, or caught again");
++			fresh();
++			_kept[g * 65536 + entered] = 1; _kept[g * 65536 + 180] = 5;
++			ok = ok && check(arrive() && (talkSettle(), _room == 20 && !_dialog.phase && _closeUp.index < 0 && keptValue(g, first) == 1), "in the uniform 406: the first guard's talk not waving Indy past at once");
++			_kept.erase(g * 65536 + first); _kept[g * 65536 + 180] = 6;
++			ok = ok && check(through(20, 309) && through(22, 318) && caught(0) && !keptValue(g, first), "in the uniform 405: the first guard's talk not begun");
++			if (_dialog.phase) dialogEnd(false);
++			if (ok) { ++c.played; ++c.kept; }
++		}
++	}
+ 	// (From 0338 the castle's brick (room 13, 164) and the whip, on the ledge
+ 	// below (arrived at by room 155's window, at 162): as it starts, their
+ 	// line, the one played there still; the loose stone in the castle's room
+@@ -22814,7 +22973,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 2b3f7a7a..f47632b4 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -506,6 +506,17 @@ private:
+ 	void doorValues(int game, int room, int door);
+ 	void entryValues(int game, int room, int from); // (from 0316 `from`, the place left)
+ 	bool arrivalTalk(); // (from 0316)
++	// (From 0352 a guard's catch under way, kWorldCatches: its place, the
++	// value it sets once passed, its talk's end value and the one that passes,
++	// that end as its talk's steps leave it (0: not yet).)
++	// `_catchDue`: the ticks until a catch begins here, arrived at (0: none).
++	struct Catch { int game = -1, room = -1, passed = 0, passes = 0, ends = 0, ended = 0; };
++	Catch _catch;
++	int _catchDue = 0;
++	const WorldCatalog::WorldCatch *catchHere() const;
++	bool catchBegin();
++	void catchOver(const Catch &k);
++	void dialogHidden();
+ 	const WorldCatalog::WorldValueWay *valueWay(int game, int room, int door) const; // (from 0316)
+ 	// (From 0296 a place whose entry reads a value kept, kWorldValueArrivals:
+ 	// while it is so, the key its arrival is filed under; shown so.)

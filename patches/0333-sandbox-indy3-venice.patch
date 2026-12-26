@@ -1,0 +1,440 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 08d3d9b7..9bbc113f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -318,13 +318,18 @@ static const int kWorldExportVersion = 25;
+ // 0328's soap v42); from 0332 Day of the Tentacle's again (its session's
+ // clock, kWorldSessionClocks, kWorldSessionLates, the kite let go and
+ // Franklin's talk, his offer to try again, kWorldTalkBegins; the battery
+-// plugged in): "tentacle-v44".
++// plugged in): "tentacle-v44"; from 0333 the Last Crusade's again (its
++// places' things listed with the one played there, kWorldEntriesWithPlayed:
++// the Venice library's metal post and cordon taken; its slabs no doors,
++// each used with the post while the diary is carried filed going into the
++// catacombs or the pit, kWorldValueReaders; the whip carried from its
++// start, kWorldStartThings): "indy3-v33".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 13 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329)
+-		same(gameid, "indy3") ? 7 : // (from 0305)
++		same(gameid, "indy3") ? 8 : // (from 0305; 8 from 0333)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 3 : 0); // (from 0312)
+@@ -1631,11 +1636,23 @@ inline int worldPlayedIn(int game, int room) {
+ // descumm, nothing copied). Before, it was never carried: the Cone of
+ // Tragedy's ride (room 17, its operator given it: his local script 205
+ // starts 201), which gives the magnet (176, kWorldKeepers), was never played.
++// From 0333 an `entry` of kWorldEntryOwned: a thing its place's entry gives
++// the one played while it lies there, by its owner (no value its game keeps
++// tells), given so on entering `room` the first time as any row with its
++// `entry`; the export arrives there from its game put back and checks it
++// (scummverseExportOwnAnswers). The Last Crusade's whip (202), which
++// Venice's piazza's entry (room 15; read with descumm, nothing copied)
++// picks up for Indy while it lies there. Its Use hands on to a
++// thing with class 18 (the castle's brick, room 13, 164; the catacombs'
++// wooden plug, room 61, 749; the Grail, room 93), else the one played's
++// line. Before, it was never carried, and none of its uses could be played.
+ struct WorldStartThing { short game, room; int object; bool before0308; int entry; };
++static const int kWorldEntryOwned = -1;
+ static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true, 0}, {5, 61, 710, true, 0}, {5, 61, 711, true, 0},
+ 	{6, 1, 35, true, 0}, // (from 0306: Sam & Max's Max)
+ 	{8, 1, 40, false, 0}, {8, 2, 43, false, 0}, {8, 17, 139, false, 0}, // (from 0310: The Dig's three)
+-	{6, 16, 151, false, 0x8000 + 32}}; // (from 0314: Sam & Max's free ride pass)
++	{6, 16, 151, false, 0x8000 + 32}, // (from 0314: Sam & Max's free ride pass)
++	{3, 15, 202, false, kWorldEntryOwned}}; // (from 0333: the Last Crusade's whip)
+ static const int kWorldStartGiven = 0x4002, kWorldStartGivenRows = 0x4003;
+ inline const WorldStartThing *worldStartThing(int game, int object) {
+ 	for (const WorldStartThing &s : kWorldStartThings) if (s.game == game && s.object == object) return &s;
+@@ -1692,6 +1709,21 @@ inline int worldKeeper(int game) {
+ // answers read 58.
+ struct WorldArrivalVar { short game, room; int var, value; };
+ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2}, {7, 65, 0x8000 + 56, 1}, {7, 65, 0x8000 + 58, 1}};
++// From 0333 a game whose places' things are listed, for its things' export,
++// with the one played already in the place as its entry runs, as a door
++// leaves them (0293's arrival as a player arrives). The Last Crusade's start
++// (global script 1, read with descumm, nothing copied) leaves Indy in room
++// 73; an entry that plays a cut-scene ends it with global script 23, whose
++// camera follows him there, so twelve of its places (Henry's house, room 7,
++// and the Venice library's reading rooms, 179 to 183, among them) were
++// listed as drawn without their entry: in room 182 its metal post (272) and
++// red cordon (270), which that entry lets be touched in the room its start
++// chose (variable 120), untouchable, never played nor carried.
++static const short kWorldEntriesWithPlayed[] = {3};
++inline bool worldEntryWithPlayed(int game) {
++	for (short g : kWorldEntriesWithPlayed) if (g == game) return true;
++	return false;
++}
+ // From 0312 a value one of a place's own scripts holds only while it plays
+ // on, which the things export's arrival there stops (each arrival ends with
+ // the place's scripts stopped): let go, at `value`, as that script's turn
+@@ -2171,7 +2203,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{0, 597, 24}, {0, 486, -6}, // (from 0316 Meathook's island crossed, see kWorldEntriesFrom; his beast out, kWorldAwayAnswers)
+ 	{6, 221, 6}, {6, 242, 12}, {6, 242, 6}, {6, 242, 7}, // (from 0326 Sam & Max's things carried, kWorldBoxUses: see kWorldValueReaders)
+ 	{8, 58, 7}, {8, 63, 17}, {8, 68, 17}, // (from 0327 The Dig's pig's hatch open, its charges armed: see kWorldValueReaders)
+-	{5, 121, -32}}; // (from 0328 the maid's soap left out: see kWorldValueReaders)
++	{5, 121, -32}, // (from 0328 the maid's soap left out: see kWorldValueReaders)
++	{3, 749, 6}}; // (from 0333 the Last Crusade's hook screwed into the catacombs' plug: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2314,6 +2347,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+ 	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
+ 	{5, 0x8000 + 9, {1, 0, 0, 0}}, // (from 0332 the battery plugged in)
++	{3, kWorldClassValue + 19, {1, 0, 0, 0}}, // (from 0333)
+ 	{1, 0x8000 + 72, {1, 0, 0, 0}}, {1, 0x8000 + 62, {1, 0, 0, 0}}, {1, 0x8000 + 107, {1, 0, 0, 0}}, {1, 0x8000 + 509, {1, 0, 0, 0}}, // (from 0330)
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}}}; // (from 0328)
+ inline bool worldKeptValue(int game, int var) {
+@@ -2647,7 +2681,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// its variable as its input script puts it.)
+ 	{8, 4, 58, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 15, 0, 0, 0},
+ 	{8, 5, 63, kWorldVerbUse, 142, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 143, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
+-	{8, 5, 63, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 194, 0, 0, 0}};
++	{8, 5, 63, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
++	// (From 0333 the Last Crusade's library slabs, each used with the metal
++	// post while the diary is carried, and its catacombs' wooden plug, by the
++	// hook screwed into it: see below.)
++	{3, 61, 749, kWorldVerbUse, 676, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0}, {3, 61, 749, kWorldVerbUse, 202, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0},
++	{3, 61, 749, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0}, {3, 61, 749, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0},
++	{3, 61, 749, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0},
++#define SCUMMVERSE_INDY3_SLAB(room, slab) {3, room, slab, kWorldVerbUse, 272, kWorldAlsoCarried + 68, 0, 0, 0, 0, 0, 0}
++#define SCUMMVERSE_INDY3_SLABS(room) SCUMMVERSE_INDY3_SLAB(room, 253), SCUMMVERSE_INDY3_SLAB(room, 254), SCUMMVERSE_INDY3_SLAB(room, 255), \
++	SCUMMVERSE_INDY3_SLAB(room, 256), SCUMMVERSE_INDY3_SLAB(room, 257), SCUMMVERSE_INDY3_SLAB(room, 258), SCUMMVERSE_INDY3_SLAB(room, 259), \
++	SCUMMVERSE_INDY3_SLAB(room, 260), SCUMMVERSE_INDY3_SLAB(room, 261)
++	SCUMMVERSE_INDY3_SLABS(179), SCUMMVERSE_INDY3_SLABS(180), SCUMMVERSE_INDY3_SLABS(181), SCUMMVERSE_INDY3_SLABS(182), SCUMMVERSE_INDY3_SLABS(183)};
++#undef SCUMMVERSE_INDY3_SLABS
++#undef SCUMMVERSE_INDY3_SLAB
+ // (From 0322 the rows of kWorldValueReaders reading a second value, by
+ // their place, thing, verb and second thing: that value, `also`.)
+ struct WorldValueAlso { short game, room; int object; short kind, with; int reads, also; };
+@@ -2797,6 +2844,38 @@ inline int worldValueAlso(const WorldValueReader &v) {
+ // the tape and the package, 133 and 68; the bottle's water, class 10, from
+ // the fountains, rooms 15 and 1, read by the catacombs' torch, room 51, 669,
+ // whose way on is a door here.)
++// From 0333 the Last Crusade's Venice library (its reading rooms, 179 to 183,
++// the instances of room 18; read with descumm, nothing copied). Its start
++// (global script 119) chooses at random the reading room its metal post
++// (272) stands in behind a red cordon (270; variable 120), the one under
++// whose floor the catacombs lie (121) and which of its nine slabs (253 to
++// 261) is over them (122): the export's start, with its seed, has the post
++// in 182 and the catacombs under 180's slab 260. The post picked up (its
++// local script 200): the cordon taken off first, both carried. A slab used
++// with the post (its local script 204): without the diary (68) carried the
++// one played's line; with it (kWorldAlsoCarried, a row per slab) the slab
++// broken open (201), the guard's alarm, and the one played dropped into the
++// catacombs (50, at 668) under that one slab, else into the pit (19, at
++// 278): each filed going there (its things file's "goes"), played so by the
++// new engine. Before, the post and the cordon were never touched (the
++// reading rooms' things listed without their entry, kWorldEntriesWithPlayed),
++// each slab was a door into the pit, which no door leaves, and no way led
++// into the catacombs. (Not played: the guard's capture from the pit, global
++// script 53, which takes the one played back into the reading room and out
++// onto the piazza, room 15, the third time the game's end, script 83; the
++// new engine's way back from the pit is the arrow into the reading room.)
++// From 0333 the Last Crusade's catacombs' wooden plug (room 61, 749; read
++// with descumm, nothing copied), high over the water: the old pirate's hook
++// (room 52, 676, picked up) used with it is screwed in (class 6, kept as
++// kWorldKeptClasses' row of 749; the hook used up; its name the hook's,
++// local script 201); with class 6 looked at, the hook's line, else the
++// plug's; picked up or pulled, the one played's warning, else out of reach;
++// the whip (202, kWorldStartThings) used with it pulls it out (its Use hands
++// on to a thing of class 18), the water let out (751, global script 51; the
++// plug untouchable), else that wouldn't work. Before, the whip was never
++// carried and the hook screwed in was forgotten. (Not played: the water's
++// level, variable 118, which the catacombs' ways read, room 47's 638 into
++// room 56 once it is down, room 61's 758 across to 91 only while it is up.)
+ // From 0307 Fate of Atlantis's Tikal temple (rooms 76 and 77, read with
+ // descumm, nothing copied), the lamp's and the spiral's class 6 kept
+ // (kWorldKeptClasses, as their negatives). Its kerosene lamp (1050), carried,
+@@ -3175,6 +3254,21 @@ struct WorldStoryPlace { short game, room, from; };
+ // which is taller than the screen: no scene of it can be exported, so the
+ // story stops on the surface here.
+ static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}, {8, 8, 2}};
++// From 0333 places only an answer takes the one played to, no door of its
++// map leading in and none out: kept by tools/world_maps.py (its
++// ANSWER_PLACES), reached from `from` (one of the places whose answer goes
++// there). Unlike a story place, the way back into where the answer was
++// played is the new engine's arrow (worldNoWayBackInto none). The Last
++// Crusade's pit under the library's slabs (19), from its reading rooms (179
++// to 183): a wrong slab broken open with the metal post (kWorldValueReaders).
++// `back` (0: none), a thing its answer used up that its game puts back lying
++// in its place (`backRoom`) as the one played leaves it: left by the way
++// back, the new engine shows it there again, touchable. The metal post
++// (272), which the slab's script lets go and the guard's capture (global
++// script 53) puts back in its reading room (182, where the export's start
++// stands it: kWorldValueReaders), so that another slab can be tried.
++struct WorldAnswerPlace { short game, room, from; int back; short backRoom; };
++static const WorldAnswerPlace kWorldAnswerPlaces[] = {{3, 19, 180, 272, 182}};
+ // From 0316 a place whose entry reads where the one played came from (its
+ // game's variable `prev`, the room left): arriving from `from` keeps `var` at
+ // `value`, from anywhere else at 0, as the scripts it starts leave it; the
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 7e335721..3b1e28e8 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -180,40 +180,33 @@ static const WorldLink kWorldMap_indy3Links[] = {
+ 	{6, 123, 1, 20, 1}, {7, 130, 6, 126, 0}, {12, 153, 22, 320, 0}, {12, 155, 77, 845, 0}, {12, 154, 77, 846, 0}, {13, 157, 166, 501, 1},
+ 	{13, 158, 165, 501, 1}, {13, 159, 164, 501, 1}, {13, 160, 156, 336, 1}, {13, 161, 154, 334, 1}, {13, 162, 155, 336, 1}, {15, 178, 16, 208, 1},
+ 	{15, 179, 53, 680, 1}, {16, 208, 15, 178, 1}, {16, 210, 167, 225, 0}, {16, 211, 168, 225, 0}, {16, 212, 178, 224, 0}, {16, 213, 177, 224, 0},
+-	{179, 253, 19, 278, 0}, {179, 254, 19, 278, 0}, {179, 255, 19, 278, 0}, {179, 256, 19, 278, 0}, {179, 257, 19, 278, 0}, {179, 258, 19, 278, 0},
+-	{179, 259, 19, 278, 0}, {179, 260, 19, 278, 0}, {179, 261, 19, 278, 0}, {180, 253, 19, 278, 0}, {180, 254, 19, 278, 0}, {180, 255, 19, 278, 0},
+-	{180, 256, 19, 278, 0}, {180, 257, 19, 278, 0}, {180, 258, 19, 278, 0}, {180, 259, 19, 278, 0}, {180, 260, 19, 278, 0}, {180, 261, 19, 278, 0},
+-	{181, 253, 19, 278, 0}, {181, 254, 19, 278, 0}, {181, 255, 19, 278, 0}, {181, 256, 19, 278, 0}, {181, 257, 19, 278, 0}, {181, 258, 19, 278, 0},
+-	{181, 259, 19, 278, 0}, {181, 260, 19, 278, 0}, {181, 261, 19, 278, 0}, {182, 253, 19, 278, 0}, {182, 254, 19, 278, 0}, {182, 255, 19, 278, 0},
+-	{182, 256, 19, 278, 0}, {182, 257, 19, 278, 0}, {182, 258, 19, 278, 0}, {182, 259, 19, 278, 0}, {182, 260, 19, 278, 0}, {182, 261, 19, 278, 0},
+-	{183, 253, 19, 278, 0}, {183, 254, 19, 278, 0}, {183, 255, 19, 278, 0}, {183, 256, 19, 278, 0}, {183, 257, 19, 278, 0}, {183, 258, 19, 278, 0},
+-	{183, 259, 19, 278, 0}, {183, 260, 19, 278, 0}, {183, 261, 19, 278, 0}, {20, 296, 28, 428, 0}, {20, 297, 133, 323, 0}, {20, 298, 25, 361, 0},
+-	{20, 299, 27, 404, 0}, {20, 300, 134, 326, 0}, {20, 301, 135, 328, 0}, {20, 302, 136, 323, 0}, {20, 303, 137, 328, 0}, {20, 304, 138, 328, 0},
+-	{20, 305, 137, 323, 0}, {20, 306, 139, 323, 0}, {20, 307, 26, 373, 0}, {20, 308, 140, 328, 0}, {20, 309, 22, 318, 0}, {20, 310, 22, 317, 0},
+-	{22, 320, 12, 153, 0}, {22, 317, 20, 310, 0}, {22, 318, 20, 309, 0}, {22, 319, 133, 326, 0}, {25, 361, 20, 298, 1}, {25, 363, 77, 848, 1},
+-	{26, 373, 20, 307, 1}, {26, 396, 139, 326, 1}, {27, 404, 20, 299, 1}, {28, 428, 20, 296, 0}, {28, 429, 32, 488, 0}, {28, 430, 141, 328, 0},
+-	{28, 431, 142, 346, 0}, {28, 432, 143, 346, 0}, {28, 433, 29, 451, 0}, {28, 434, 144, 326, 0}, {28, 435, 145, 328, 0}, {28, 436, 146, 347, 0},
+-	{28, 437, 147, 346, 0}, {28, 438, 148, 346, 0}, {28, 439, 149, 346, 0}, {28, 440, 150, 343, 0}, {28, 441, 151, 326, 0}, {28, 442, 152, 346, 0},
+-	{28, 443, 153, 326, 0}, {28, 444, 154, 328, 0}, {28, 446, 31, 465, 0}, {29, 449, 30, 463, 1}, {29, 451, 28, 433, 1}, {30, 463, 29, 449, 0},
+-	{31, 465, 28, 446, 1}, {32, 488, 28, 429, 0}, {32, 489, 34, 516, 0}, {32, 490, 157, 346, 0}, {32, 491, 158, 354, 0}, {32, 492, 159, 328, 0},
+-	{32, 493, 160, 346, 0}, {32, 494, 161, 346, 0}, {32, 495, 162, 354, 0}, {32, 496, 163, 326, 0}, {32, 497, 129, 314, 0}, {32, 498, 130, 314, 0},
+-	{32, 499, 131, 314, 0}, {34, 516, 32, 489, 0}, {35, 522, 36, 536, 0}, {36, 536, 35, 522, 0}, {36, 538, 39, 583, 0}, {38, 575, 39, 583, 0},
+-	{38, 582, 36, 0, 0}, {39, 591, 41, 597, 1}, {39, 583, 38, 575, 0}, {39, 584, 40, 592, 1}, {39, 586, 41, 597, 1}, {40, 592, 39, 584, 1},
+-	{41, 597, 39, 586, 1}, {41, 598, 43, 602, 0}, {41, 599, 43, 605, 0}, {41, 600, 43, 609, 0}, {43, 602, 41, 598, 0}, {43, 603, 44, 610, 0},
+-	{43, 604, 44, 611, 0}, {43, 605, 41, 599, 0}, {43, 606, 44, 612, 0}, {43, 607, 44, 613, 0}, {43, 608, 44, 614, 0}, {43, 609, 41, 600, 0},
+-	{44, 610, 43, 603, 0}, {44, 611, 43, 604, 0}, {44, 612, 43, 606, 0}, {44, 613, 43, 607, 0}, {44, 614, 43, 608, 0}, {47, 624, 48, 640, 0},
+-	{47, 625, 48, 642, 0}, {47, 626, 49, 663, 0}, {47, 627, 49, 664, 0}, {47, 628, 50, 665, 0}, {47, 629, 50, 666, 0}, {47, 630, 50, 667, 0},
+-	{47, 631, 51, 671, 0}, {47, 632, 51, 672, 0}, {47, 633, 52, 673, 0}, {47, 634, 52, 674, 0}, {47, 635, 52, 675, 0}, {47, 636, 53, 677, 0},
+-	{47, 637, 54, 698, 0}, {47, 638, 55, 702, 0}, {47, 639, 56, 710, 0}, {48, 640, 47, 624, 0}, {48, 641, 60, 726, 1}, {48, 642, 47, 625, 0},
+-	{48, 657, 53, 678, 1}, {48, 658, 53, 678, 1}, {48, 659, 53, 678, 1}, {49, 663, 47, 626, 0}, {49, 664, 47, 627, 0}, {50, 665, 47, 628, 0},
+-	{50, 666, 47, 629, 0}, {50, 667, 47, 630, 0}, {51, 669, 60, 727, 0}, {51, 671, 47, 631, 0}, {51, 672, 47, 632, 0}, {52, 673, 47, 633, 0},
+-	{52, 674, 47, 634, 0}, {52, 675, 47, 635, 0}, {53, 677, 47, 636, 0}, {53, 678, 58, 721, 1}, {53, 679, 15, 179, 0}, {54, 698, 47, 637, 0},
+-	{55, 702, 47, 638, 0}, {56, 709, 47, 638, 0}, {56, 710, 47, 639, 0}, {57, 715, 60, 733, 0}, {57, 716, 60, 734, 0}, {58, 717, 66, 777, 0},
+-	{58, 721, 53, 678, 0}, {58, 719, 53, 678, 1}, {59, 724, 60, 735, 0}, {59, 725, 60, 736, 0}, {60, 726, 48, 641, 0}, {60, 728, 61, 757, 0},
+-	{60, 729, 63, 776, 0}, {60, 730, 62, 759, 0}, {60, 731, 62, 760, 0}, {60, 732, 66, 778, 0}, {60, 733, 57, 715, 0}, {60, 734, 57, 716, 0},
+-	{60, 735, 59, 724, 0}, {60, 736, 59, 725, 0}, {61, 757, 60, 728, 0}, {61, 758, 91, 925, 0}, {62, 759, 60, 730, 0}, {62, 760, 60, 731, 1},
+-	{63, 775, 49, 662, 0}, {63, 776, 60, 729, 0}, {66, 777, 58, 717, 0}, {66, 778, 60, 732, 0}, {73, 830, 1, 28, 1}, {77, 845, 12, 155, 0},
+-	{77, 846, 12, 154, 0}, {77, 847, 35, 522, 0}, {81, 858, 82, 861, 0}, {91, 925, 61, 758, 0},
++	{20, 296, 28, 428, 0}, {20, 297, 133, 323, 0}, {20, 298, 25, 361, 0}, {20, 299, 27, 404, 0}, {20, 300, 134, 326, 0}, {20, 301, 135, 328, 0},
++	{20, 302, 136, 323, 0}, {20, 303, 137, 328, 0}, {20, 304, 138, 328, 0}, {20, 305, 137, 323, 0}, {20, 306, 139, 323, 0}, {20, 307, 26, 373, 0},
++	{20, 308, 140, 328, 0}, {20, 309, 22, 318, 0}, {20, 310, 22, 317, 0}, {22, 320, 12, 153, 0}, {22, 317, 20, 310, 0}, {22, 318, 20, 309, 0},
++	{22, 319, 133, 326, 0}, {25, 361, 20, 298, 1}, {25, 363, 77, 848, 1}, {26, 373, 20, 307, 1}, {26, 396, 139, 326, 1}, {27, 404, 20, 299, 1},
++	{28, 428, 20, 296, 0}, {28, 429, 32, 488, 0}, {28, 430, 141, 328, 0}, {28, 431, 142, 346, 0}, {28, 432, 143, 346, 0}, {28, 433, 29, 451, 0},
++	{28, 434, 144, 326, 0}, {28, 435, 145, 328, 0}, {28, 436, 146, 347, 0}, {28, 437, 147, 346, 0}, {28, 438, 148, 346, 0}, {28, 439, 149, 346, 0},
++	{28, 440, 150, 343, 0}, {28, 441, 151, 326, 0}, {28, 442, 152, 346, 0}, {28, 443, 153, 326, 0}, {28, 444, 154, 328, 0}, {28, 446, 31, 465, 0},
++	{29, 449, 30, 463, 1}, {29, 451, 28, 433, 1}, {30, 463, 29, 449, 0}, {31, 465, 28, 446, 1}, {32, 488, 28, 429, 0}, {32, 489, 34, 516, 0},
++	{32, 490, 157, 346, 0}, {32, 491, 158, 354, 0}, {32, 492, 159, 328, 0}, {32, 493, 160, 346, 0}, {32, 494, 161, 346, 0}, {32, 495, 162, 354, 0},
++	{32, 496, 163, 326, 0}, {32, 497, 129, 314, 0}, {32, 498, 130, 314, 0}, {32, 499, 131, 314, 0}, {34, 516, 32, 489, 0}, {35, 522, 36, 536, 0},
++	{36, 536, 35, 522, 0}, {36, 538, 39, 583, 0}, {38, 575, 39, 583, 0}, {38, 582, 36, 0, 0}, {39, 591, 41, 597, 1}, {39, 583, 38, 575, 0},
++	{39, 584, 40, 592, 1}, {39, 586, 41, 597, 1}, {40, 592, 39, 584, 1}, {41, 597, 39, 586, 1}, {41, 598, 43, 602, 0}, {41, 599, 43, 605, 0},
++	{41, 600, 43, 609, 0}, {43, 602, 41, 598, 0}, {43, 603, 44, 610, 0}, {43, 604, 44, 611, 0}, {43, 605, 41, 599, 0}, {43, 606, 44, 612, 0},
++	{43, 607, 44, 613, 0}, {43, 608, 44, 614, 0}, {43, 609, 41, 600, 0}, {44, 610, 43, 603, 0}, {44, 611, 43, 604, 0}, {44, 612, 43, 606, 0},
++	{44, 613, 43, 607, 0}, {44, 614, 43, 608, 0}, {47, 624, 48, 640, 0}, {47, 625, 48, 642, 0}, {47, 626, 49, 663, 0}, {47, 627, 49, 664, 0},
++	{47, 628, 50, 665, 0}, {47, 629, 50, 666, 0}, {47, 630, 50, 667, 0}, {47, 631, 51, 671, 0}, {47, 632, 51, 672, 0}, {47, 633, 52, 673, 0},
++	{47, 634, 52, 674, 0}, {47, 635, 52, 675, 0}, {47, 636, 53, 677, 0}, {47, 637, 54, 698, 0}, {47, 638, 55, 702, 0}, {47, 639, 56, 710, 0},
++	{48, 640, 47, 624, 0}, {48, 641, 60, 726, 1}, {48, 642, 47, 625, 0}, {48, 657, 53, 678, 1}, {48, 658, 53, 678, 1}, {48, 659, 53, 678, 1},
++	{49, 663, 47, 626, 0}, {49, 664, 47, 627, 0}, {50, 665, 47, 628, 0}, {50, 666, 47, 629, 0}, {50, 667, 47, 630, 0}, {51, 669, 60, 727, 0},
++	{51, 671, 47, 631, 0}, {51, 672, 47, 632, 0}, {52, 673, 47, 633, 0}, {52, 674, 47, 634, 0}, {52, 675, 47, 635, 0}, {53, 677, 47, 636, 0},
++	{53, 678, 58, 721, 1}, {53, 679, 15, 179, 0}, {54, 698, 47, 637, 0}, {55, 702, 47, 638, 0}, {56, 709, 47, 638, 0}, {56, 710, 47, 639, 0},
++	{57, 715, 60, 733, 0}, {57, 716, 60, 734, 0}, {58, 717, 66, 777, 0}, {58, 721, 53, 678, 0}, {58, 719, 53, 678, 1}, {59, 724, 60, 735, 0},
++	{59, 725, 60, 736, 0}, {60, 726, 48, 641, 0}, {60, 728, 61, 757, 0}, {60, 729, 63, 776, 0}, {60, 730, 62, 759, 0}, {60, 731, 62, 760, 0},
++	{60, 732, 66, 778, 0}, {60, 733, 57, 715, 0}, {60, 734, 57, 716, 0}, {60, 735, 59, 724, 0}, {60, 736, 59, 725, 0}, {61, 757, 60, 728, 0},
++	{61, 758, 91, 925, 0}, {62, 759, 60, 730, 0}, {62, 760, 60, 731, 1}, {63, 775, 49, 662, 0}, {63, 776, 60, 729, 0}, {66, 777, 58, 717, 0},
++	{66, 778, 60, 732, 0}, {73, 830, 1, 28, 1}, {77, 845, 12, 155, 0}, {77, 846, 12, 154, 0}, {77, 847, 35, 522, 0}, {81, 858, 82, 861, 0},
++	{91, 925, 61, 758, 0},
+ };
+ static const WorldArea kWorldMap_indy3Areas[] = {
+ 	{132, "Castle Brunwald corridor"},
+@@ -551,7 +544,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 39, kWorldMap_loomLinks, 94, kWorldMap_loomAreas, 2},
+-	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 340, kWorldMap_indy3Areas, 5},
++	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6f786ec0..2a3f05bc 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -603,6 +603,13 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 			for (const auto &p : kWorldPresetInstanceVars) if (p.game == gameIndex && p.room == room) writeVar(p.var, p.value);
+ 			for (const auto &p : kWorldPresetInstanceClassesOn) if (p.game == gameIndex && p.room == room) putClass(p.object, p.cls, true);
+ 		}
++		// (From 0333, listing its things, in a game of kWorldEntriesWithPlayed
++		// the one played there first, as a door leaves them before an entry
++		// runs: a cut-scene's end whose camera follows them no longer takes
++		// the room to where its start left them. Put back with the rest before
++		// each run.)
++		if (things && game && worldEntryWithPlayed((int)(game - kWorldGames)) && VAR_EGO != 0xFF && VAR(VAR_EGO) > 0 && VAR(VAR_EGO) < _numActors)
++			_actors[VAR(VAR_EGO)]->putActor(logical);
+ 		// The room's own entry script draws its objects (doors, furniture, a
+ 		// template's instance). Only that stays: its threads, any actors it
+ 		// shows and any speech are dropped; leaving the room refuses.
+@@ -8536,6 +8543,30 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (old || !pairs || s.game != gameIndex) continue;
+ 		putBack(); // (the game as it starts)
+ 		const int o = s.object;
++		// (From 0333 one its place's entry gives the one played while it lies
++		// there, by its owner, kWorldEntryOwned: its place arrived at from the
++		// game put back, its entry run; checked: it lies in its room, which is
++		// a place exported whose scene lists it not, and is theirs, in their
++		// hands, once arrived; else told (tools/export_worlds.py fails). Named
++		// so and carried in its answers of two as one its start gives, from
++		// that room. The Last Crusade's whip, Venice's piazza's (room 15).)
++		if (s.entry == kWorldEntryOwned) {
++			const bool lying = o > 0 && o < (int)owners.size() && owners[o] == OF_OWNER_ROOM && !placeOf.contains(o) && !carryable.contains(o) &&
++				!listedIn(o, s.room) && Common::find(rooms.begin(), rooms.end(), (int)s.room) != rooms.end();
++			_rnd.setSeed(0x5C0BE + s.room);
++			const bool gave = lying && arrive(s.room, 0) && getOwner(o) == ego && whereIsObject(o) == WIO_INVENTORY;
++			const Common::String name = gave ? scummverseObjectName(o) : Common::String();
++			quiet(); putBack();
++			if (!gave || name.empty()) {
++				warning("SCUMMVERSE world things: %s %d not as the entry of room %d gives it (kWorldStartThings: %s, %s, named %d)", kWorldGames[gameIndex].gameid, o, s.room,
++					lying ? "lying there, its scene listing it not" : "not lying there so", gave ? "given" : "not given", (int)name.size());
++				continue;
++			}
++			carryable[o] = s.room; carriedOnes.push_back(o); ++startGiven;
++			scummverseUnlistedNames()[o] = name;
++			debug(2, "SCUMMVERSE world things: %s %d the entry of room %d gives carried (by its owner)", kWorldGames[gameIndex].gameid, o, s.room);
++			continue;
++		}
+ 		const bool inHand = o > 0 && o < (int)owners.size() && whereIsObject(o) == WIO_INVENTORY;
+ 		const bool asStarted = o > 0 && o < (int)owners.size() && (inHand ? player(owners[o]) : !owners[o]) && !placeOf.contains(o) && !carryable.contains(o) &&
+ 			!listedIn(o, s.room) && codeIn(o, s.room);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4eb3fa8a..4f01aef8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2592,9 +2592,12 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		// (From 0331 a later game's answer of two by a value kept that takes the
+ 		// one played to another place, as one thing's (0283's): there once its
+ 		// lines are said. Day of the Tentacle's lab coat given to Ben Franklin,
+-		// to his kite in room 9.)
++		// to his kite in room 9. From 0333 so too the Last Crusade's library
++		// slab broken open with the metal post, the diary carried, into the
++		// catacombs or the pit.)
+ 		int goPlace, goX, goY, goFacing;
+ 		if (later && reader && game == _game && room == _room && PanelBridge::answerGoes(game, room, id, p.kind, from, with, goPlace, goX, goY, goFacing, valued)) {
++			_going = Going(); // (from 0333)
+ 			_going.game = _game; _going.from = _room; _going.id = id; _going.room = goPlace;
+ 			_going.x = goX; _going.y = goY; _going.facing = goFacing;
+ 		}
+@@ -6099,6 +6102,15 @@ void SandboxEngine::goBack() {
+ 	double x = 0, y = 0;
+ 	if (_player >= 0) StageBridge::position(_player, x, y);
+ 	Common::String problem;
++	// (From 0333 out of a place only an answer reaches, what its game puts
++	// back as the one played leaves it, kWorldAnswerPlaces' `back`, shown
++	// lying in its place again, touchable, unless carried: the Last
++	// Crusade's metal post, back in its reading room once out of the pit.)
++	for (const WorldAnswerPlace &p : kWorldAnswerPlaces)
++		if (w.game >= 0 && p.game == game && p.room == room && p.back && !isCarried(p.game, p.backRoom, p.back)) {
++			_touched.erase(thingKey(p.game, p.backRoom, p.back));
++			_pictures.erase(thingKey(p.game, p.backRoom, p.back));
++		}
+ 	if (w.game >= 0 && installed(w.game, w.room) && enter(w.game, w.room, w.door, problem)) {
+ 		if (!_testing) saveState();
+ 		return;
+@@ -10878,6 +10890,17 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ // piazza's fountain (204), its line (carried in the answers of two,
+ // kWorldLateCarried); kept through saves and loads, a damaged state's at 2
+ // let go. Before, it was refused for good.
++// From 0333 the Venice library's metal post (room 182, 272) taken with its
++// red cordon (270), a slab no door, used with the post: without the diary
++// (68) the one played's line; with it a wrong slab into the pit (19), the
++// arrow back into the reading room, the post put back there by it, taken
++// again, the one over the catacombs (180's 260) into them (room 50), the post
++// let go; the whip (202) given by the piazza's entry once
++// (kWorldEntryOwned); the catacombs' wooden plug (room 61, 749) with it as
++// it starts, their line; the hook (room 52, 676) screwed in (kept, used up),
++// looked at, the whip pulling it out (untouchable); each kept through saves
++// and loads. Before, the post was never touched, every slab was a door into
++// the pit, the catacombs had no way in, and the whip was never carried.
+ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 	Indy3Things c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -10996,6 +11019,60 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		ok = ok && check(saved() && carriedAt(15, 203) >= 0 && enter(g, 15, 0, problem) && !there(203), "the bottle not kept through a save and a load, or shown again");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0333 the Venice library's reading rooms: the metal post taken
++	// with its cordon in room 182, where the export's start stood it; a slab
++	// no door; used with the post without the diary, the one played's line,
++	// here still; with it (from Indy's office, room 2), a wrong slab (180's
++	// 253) into the pit (19), the post let go, the arrow back into the reading
++	// room, taken, the post back in 182 (kWorldAnswerPlaces' `back`), taken
++	// again; the slab over the catacombs (180's 260) into them (room 50), the
++	// post let go, kept through a save and a load.)
++	const bool slabsFiled = PanelBridge::valueAnswered(g, 180, 260, kWorldVerbUse, 0, 272, kWorldAlsoCarried + 68, 0) && PanelBridge::valueAnswered(g, 180, 253, kWorldVerbUse, 0, 272, kWorldAlsoCarried + 68, 0);
++	if (installed(g, 182) && installed(g, 180) && installed(g, 2) && installed(g, 19) && installed(g, 50) && slabsFiled) {
++		what = "the library's metal post and slabs (rooms 182, 180, 19 and 50)";
++		++c.cases;
++		fresh();
++		auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++		bool ok = check(enter(g, 182, 0, problem) && there(272) && there(270), "the reading room 182 without its metal post and cordon, as the export's start stands them") &&
++			check(tap(kWorldVerbPickUp, 272) && spoke(182, 272, kWorldVerbPickUp, 0, 0, 0, -1) && carriedAt(182, 272) >= 0 && carriedAt(182, 270) >= 0 && !there(272) && !there(270),
++				"the post picked up: not taken with its cordon off first");
++		ok = ok && check(enter(g, 180, 0, problem) && thingIn(260) >= 0 && isThing(thingIn(260)) && !isDoor(thingIn(260)) && !isDoor(thingIn(253)), "a slab of reading room 180 not there, or a door") &&
++			check(useWith(carriedAt(182, 272), 260) && spoke(180, 260, kWorldVerbUse, 0, 272, 0, -1) && at(180), "the slab used with the post without the diary: not the one played's line alone, here still");
++		ok = ok && check(enter(g, 2, 0, problem) && tap(kWorldVerbPickUp, 68) && carriedAt(2, 68) >= 0, "the diary not taken at Indy's office") &&
++			check(saved() && carriedAt(2, 68) >= 0 && carriedAt(182, 272) >= 0, "the diary or the post not kept through a save and a load");
++		ok = ok && check(enter(g, 180, 0, problem) && useWith(carriedAt(182, 272), 253) && at(19) && _wayBack.game == g && _wayBack.room == 180, "a wrong slab broken open with the diary: not into the pit, or no way back") &&
++			check(carriedAt(182, 272) < 0 && (goBack(), at(180)), "the way back from the pit not into the reading room, or the post kept");
++		ok = ok && check(enter(g, 182, 0, problem) && there(272) && tap(kWorldVerbPickUp, 272) && carriedAt(182, 272) >= 0, "the post not put back in its reading room by the way out of the pit, or not taken again") &&
++			check(enter(g, 180, 0, problem) && useWith(carriedAt(182, 272), 260) && at(50) && carriedAt(2, 68) >= 0, "the slab over the catacombs broken open with the diary: not into them") &&
++			check(saved() && enter(g, 50, 0, problem) && carriedAt(182, 272) < 0 && carriedAt(2, 68) >= 0, "the catacombs entered, the post let go, not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0333 the whip, given by the piazza's entry the first time (room
++	// 15), once; at the catacombs' wooden plug (room 61, 749) before the hook
++	// is screwed in, that wouldn't work; the hook (room 52, 676) taken and
++	// screwed in (kWorldKeptClasses' row of 749 at 1, the hook used up),
++	// through a save and a load, looked at, the hook's line; the whip used
++	// with it, the plug pulled out (untouchable), the whip kept.)
++	const int plug = kWorldClassValue + 19;
++	if (installed(g, 15) && installed(g, 16) && installed(g, 52) && installed(g, 61) && startUsed(g, 202) && PanelBridge::valueAnswered(g, 61, 749, kWorldVerbUse, 0, 202, 0, 1)) {
++		what = "the whip and the catacombs' wooden plug (rooms 15, 52 and 61)";
++		++c.cases;
++		fresh();
++		auto whips = [&]() { int n = 0; for (const Carried &k : _carried) n += k.game == g && k.id == 202; return n; };
++		bool ok = check(enter(g, 61, 0, problem) && whips() == 0, "the whip carried before the piazza is entered");
++		_startGiving = true; // (as a player has it: the entry's thing given there)
++		ok = ok && check(enter(g, 15, 0, problem) && whips() == 1 && carriedAt(0, 202) >= 0 && enter(g, 16, 0, problem) && enter(g, 15, 0, problem) && whips() == 1, "the whip not given by the piazza's entry, or given twice");
++		_startGiving = false;
++		ok = ok && check(enter(g, 61, 0, problem) && there(749) && useWith(carriedAt(0, 202), 749) && spoke(61, 749, kWorldVerbUse, 0, 202, 0, 0) && there(749) && keptValue(g, plug) == 0,
++			"the whip used with the plug as it starts: not their line alone") &&
++			check(enter(g, 52, 0, problem) && tap(kWorldVerbPickUp, 676) && carriedAt(52, 676) >= 0, "the hook not taken") &&
++			check(enter(g, 61, 0, problem) && useWith(carriedAt(52, 676), 749) && keptValue(g, plug) == 1 && carriedAt(52, 676) < 0, "the hook not screwed into the plug (its class 6 kept, the hook used up)");
++		ok = ok && check(saved() && keptValue(g, plug) == 1 && enter(g, 61, 0, problem) && tap(kWorldVerbLook, 749) && spoke(61, 749, kWorldVerbLook, 0, 0, 0, 1), "the hook screwed in not kept through a save and a load, or not looked at as such") &&
++			check(PanelBridge::valueAnswered(g, 61, 749, kWorldVerbUse, 0, 202, 0, 1) && useWith(carriedAt(0, 202), 749) && _speech.empty() && _notice.empty() && !there(749) && whips() == 1,
++				"the whip used with the plug and its hook: not pulled out (untouchable, nothing said)");
++		ok = ok && check(saved() && whips() == 1 && enter(g, 61, 0, problem) && !there(749), "the plug pulled out, or the whip, not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -21085,7 +21162,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a0af29f5..d6337984 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -864,7 +864,9 @@ private:
+ 	// its game keeps, as a player plays them (Henry's house: the table cloth
+ 	// by its plant, the small key made at the office's jar, the chest
+ 	// unlocked and opened, the old book taken; Venice's wine bottle given once
+-	// looked at). Counted; `failed` where one is not as its things file has it.)
++	// looked at; from 0333 the library's metal post and slabs into the pit
++	// or the catacombs, the whip and the catacombs' plug). Counted; `failed`
++	// where one is not as its things file has it.)
+ 	struct Indy3Things { int cases = 0, played = 0, kept = 0, failed = 0; };
+ 	Indy3Things indy3ThingsPlayed();
+ 	// (From 0306 the "verbs" check's: Sam & Max's Max as a player plays him:

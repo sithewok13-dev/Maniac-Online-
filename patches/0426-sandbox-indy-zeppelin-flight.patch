@@ -1,0 +1,1117 @@
+diff --git a/common/scummverse_duel.cpp b/common/scummverse_duel.cpp
+index bedf7c92..ec7f865e 100644
+--- a/common/scummverse_duel.cpp
++++ b/common/scummverse_duel.cpp
+@@ -704,6 +704,153 @@ std::vector<uint8_t> writeRide(const Ride &d) {
+ 	return o;
+ }
+ 
++// ---- From 0426 the biplane (Flight) ----
++
++int *FlightRules::number(int k) {
++	int *const fields[kNumbers] = {&speeds[0], &speeds[1], &speeds[2], &speeds[3], &speeds[4], &speeds[5], &speeds[6], &speeds[7], &speeds[8], &speeds[9],
++		&startX, &startY, &diveHeading, &diveUntil, &wait, &planesNone, &left, &top, &right, &bottom, &jitterDraw, &jitterStep, &jitterBase, &sink,
++		&sightStep, &sightLeast, &sightMost, &sightHigh, &sightLow, &kill, &fallen, &endWait, &respawn,
++		&spawnAcross, &spawnDown, &spawnStep, &spawnBottom, &spawnRight, &hitBox, &hitsMost};
++	return k >= 0 && k < kNumbers ? fields[k] : nullptr;
++}
++
++bool FlightRules::valid() const {
++	// (Each within what its scripts' frames can hold: a screen of 320 by
++	// 200, its draws small, the sight's reach about the one played.)
++	for (int k = 1; k < 10; ++k) if (speeds[k] < -5000 || speeds[k] > 5000) return false;
++	return speeds[5] == 0 && left >= 0 && left < right && right <= 640 && top >= 0 && top < bottom && bottom <= 400 && startX >= left && startX <= right &&
++		(diveHeading == 1 || diveHeading == 5 || diveHeading == 9) && diveUntil >= 0 && diveUntil <= bottom && wait >= 0 && wait <= 10000 && planesNone > 0 && planesNone <= 1000 &&
++		jitterDraw >= 0 && jitterDraw <= 16 && jitterStep >= 0 && jitterStep <= 1000 && jitterBase >= 0 && jitterBase <= 5000 && sink >= 0 && sink <= 1000 &&
++		sightStep > 0 && sightStep <= 100 && sightLeast < 0 && sightMost > 0 && sightHigh < 0 && sightLow > 0 && kill >= 0 && kill < sightStep && fallen > 0 && fallen <= 400 &&
++		endWait >= 0 && endWait <= 10000 && respawn >= 0 && respawn <= 10000 && spawnAcross > 0 && spawnDown > 0 && spawnStep > 0 && spawnBottom > 0 && spawnRight > 0 &&
++		hitBox > 0 && hitBox <= 200 && hitsMost > 0 && hitsMost <= 1000 && turnFrames > 0 && turnFrames <= 1000;
++}
++
++bool parseFlight(const uint8_t *data, size_t size, FlightRules &out, std::string &error) {
++	out = FlightRules();
++	if (!data || size < 5 || std::memcmp(data, "SVF1", 4)) { error = "not a flight file"; return false; }
++	Reader r = {data + 4, data + size, true};
++	if (r.u8() != FlightRules::kNumbers) { error = "its count"; return false; }
++	for (int k = 0; r.ok && k < FlightRules::kNumbers; ++k) *out.number(k) = r.s16();
++	if (!r.ok) { error = "cut short"; out = FlightRules(); return false; }
++	if (r.p != r.end) { error = "more after its end"; out = FlightRules(); return false; }
++	if (!out.valid()) { error = "its numbers"; out = FlightRules(); return false; }
++	return true;
++}
++
++std::vector<uint8_t> writeFlight(const FlightRules &d) {
++	std::vector<uint8_t> o = {'S', 'V', 'F', '1', (uint8_t)FlightRules::kNumbers};
++	FlightRules c = d;
++	for (int k = 0; k < FlightRules::kNumbers; ++k) { const int v = *c.number(k); o.push_back((uint8_t)(v & 0xFF)); o.push_back((uint8_t)((v >> 8) & 0xFF)); }
++	return o;
++}
++
++namespace {
++int toward(int now, int want) { return now < want ? now + 1 : now > want ? now - 1 : now; }
++int apart(int a, int b) { return a > b ? a - b : b - a; }
++}
++
++// (202: a plane's frame. Its heading the given one's (`ax`, `ay`), held
++// within the bounds for the one played; SCUMM's / truncates, as C's.)
++void Flight::move(int k, bool bounded) {
++	const FlightRules &r = *_rules;
++	Plane &p = _p[k];
++	if (bounded) {
++		if (p.x < r.left && p.ax < 5) p.ax = 5;
++		if (p.y < r.top && p.ay < 5) p.ay = 5;
++		if (p.x > r.right && p.ax > 5) p.ax = 5;
++		if (p.y > r.bottom && p.ay > 5) p.ay = 5;
++	}
++	p.cx = toward(p.cx, p.ax); p.cy = toward(p.cy, p.ay);
++	int tx = r.speeds[p.cx], ty = r.speeds[p.cy];
++	if (p.cx == 5 && p.cy == 5) { tx = r.jitterStep * _draws.upTo(r.jitterDraw) - r.jitterBase; ty = r.jitterStep * _draws.upTo(r.jitterDraw) - r.jitterBase; }
++	p.vx += (tx - p.vx) / 2;
++	p.vy += (ty - p.vy) / 2;
++	if (p.cx != 5) p.vy += r.sink;
++	p.x += p.vx / 100; p.y += p.vy / 100;
++}
++
++// (204's start: at an edge, by a draw of 0 to 3.)
++void Flight::spawn() {
++	const FlightRules &r = *_rules;
++	Plane &e = _p[1];
++	const int side = _draws.upTo(3);
++	if (side < 2) { e.x = _draws.upTo(r.spawnAcross) * r.spawnStep; e.y = side ? r.spawnBottom : 0; }
++	else { e.x = side == 2 ? 0 : r.spawnRight; e.y = _draws.upTo(r.spawnDown) * r.spawnStep; }
++	_phase = 0; _sight = true;
++}
++
++void Flight::frame() {
++	const FlightRules &r = *_rules;
++	++_frames;
++	move(0, true);
++	// (205: the sight, its reach about the one played; off, put back on him.)
++	if (_sight && _phase == 0) {
++		const int sx = _sx + _p[0].x, sy = _sy + _p[0].y;
++		if (sx < _p[1].x) _sx += r.sightStep;
++		if (sx > _p[1].x) _sx -= r.sightStep;
++		if (sy < _p[1].y) _sy += r.sightStep;
++		if (sy > _p[1].y) _sy -= r.sightStep;
++		_sx = _sx > r.sightMost ? r.sightMost : _sx < r.sightLeast ? r.sightLeast : _sx;
++		_sy = _sy > r.sightLow ? r.sightLow : _sy < r.sightHigh ? r.sightHigh : _sy;
++		if (apart(_sx + _p[0].x, _p[1].x) <= r.kill && apart(_sy + _p[0].y, _p[1].y) <= r.kill) { _phase = 1; _p[1].ay = 9; _downed = true; } // (207: it falls)
++	} else { _sx = 0; _sy = 0; }
++	// (204: the enemy heads at him; within its box, a hit.)
++	if (_phase == 0) {
++		Plane &e = _p[1];
++		if (_p[0].x < e.x) e.ax = 1;
++		if (_p[0].x > e.x) e.ax = 9;
++		if (_p[0].y < e.y) e.ay = 1;
++		if (_p[0].y > e.y) e.ay = 9;
++		if (apart(_p[0].x, e.x) < r.hitBox && apart(_p[0].y, e.y) < r.hitBox) {
++			++_hits; ++_taken;
++			if (_hits > r.hitsMost) { _result = kCrashed; return; }
++		}
++	}
++	move(1, false);
++	// (207 on: fallen past the screen, one fewer; the next or the end due.)
++	if (_phase == 1 && _p[1].y > r.fallen) {
++		_p[1].ax = 5; _p[1].ay = 5;
++		--_planes; ++_shot;
++		_phase = _planes ? 2 : 3; _wait = _planes ? r.respawn : r.endWait;
++	} else if (_phase >= 2 && _wait-- <= 0) {
++		if (_phase == 3) { _result = kWon; return; }
++		_p[1].x = 0; _p[1].y = 0;
++		spawn();
++	}
++}
++
++bool Flight::start(const FlightRules &rules, int planes, uint32_t seed) {
++	*this = Flight();
++	if (!rules.valid() || planes < 0 || planes > 1000) { _result = kWon; return false; }
++	_rules = &rules;
++	_draws.reseed(seed);
++	_planes = planes ? planes : rules.planesNone;
++	_p[0].x = rules.startX; _p[0].y = rules.startY;
++	_p[1].x = 1000; _p[1].y = 1000;
++	// (201: the dive, then level, then its wait, the enemy away.)
++	_phase = 2; _sight = false;
++	_p[0].ay = rules.diveHeading;
++	for (int t = 0; t < 10000 && _p[0].y <= rules.diveUntil; ++t) { move(0, true); ++_frames; }
++	_p[0].ay = 5;
++	for (int t = 0; t < rules.wait; ++t) { move(0, true); ++_frames; }
++	spawn();
++	_downed = false; _taken = 0;
++	return true;
++}
++
++bool Flight::play(int key) {
++	if (!_rules || over() || key < 1 || key > 9) return false;
++	_p[0].ax = across(key); _p[0].ay = down(key);
++	_taken = 0; _downed = false;
++	++_turns;
++	for (int t = 0; t < _rules->turnFrames && !over(); ++t) {
++		frame();
++		if (_taken || _downed) break;
++	}
++	return true;
++}
++
+ namespace {
+ // (removeEnemyFromMetList: the one at `at`'s next let go, as INSANE has it.)
+ void metLetGo(RoadMet &m, int at) {
+@@ -1259,5 +1406,61 @@ int rideWritten(unsigned char *out, int capacity) {
+ 	return (int)bytes.size();
+ }
+ 
++// (From 0426 the biplane's files and flight under way.)
++namespace {
++std::map<int, Duel::FlightRules> &flights() { static std::map<int, Duel::FlightRules> f; return f; }
++struct Flown { int game = -1; Duel::FlightRules rules; Duel::Flight flight; };
++Flown &flown() { static Flown f; return f; }
++}
++
++bool loadFlight(int game, const unsigned char *data, size_t size, char *error, int capacity) {
++	if (flown().game == game) flown() = Flown();
++	Duel::FlightRules r;
++	std::string why;
++	if (!Duel::parseFlight(data, size, r, why)) { flights().erase(game); copy(why, error, capacity); return false; }
++	flights()[game] = r;
++	return true;
++}
++
++bool flightLoaded(int game) { return flights().count(game) != 0; }
++
++bool flightStart(int game, int planes, unsigned seed) {
++	flown() = Flown();
++	auto it = flights().find(game);
++	if (it == flights().end()) return false;
++	Flown &f = flown();
++	f.rules = it->second;
++	if (!f.flight.start(f.rules, planes, seed)) { flown() = Flown(); return false; }
++	f.game = game;
++	return true;
++}
++
++bool flightPlay(int key) { return flown().game >= 0 && flown().flight.play(key); }
++
++int flight(const char *name) {
++	if (flown().game < 0 || !name) return -1;
++	const Duel::Flight &f = flown().flight;
++	int x, y, ex, ey;
++	f.where(x, y, ex, ey);
++	const struct { const char *name; int value; } values[] = {{"result", f.result() == Duel::Flight::kWon ? kFlightWon : f.result() == Duel::Flight::kCrashed ? kFlightCrashed : kFlightOn},
++		{"planesLeft", f.planesLeft()}, {"shot", f.shot()}, {"hits", f.hits()}, {"hitsMost", flown().rules.hitsMost}, {"turns", f.turns()}, {"frames", f.frames()},
++		{"taken", f.hitsTaken()}, {"downed", f.downed() ? 1 : 0}, {"x", x}, {"y", y}, {"enemyX", ex}, {"enemyY", ey}};
++	for (const auto &v : values) if (!std::strcmp(v.name, name)) return v.value;
++	return -1;
++}
++
++void flightEnd() { flown() = Flown(); }
++
++int flightWritten(const int *numbers, unsigned char *out, int capacity) {
++	static_assert(kFlightNumbers == Duel::FlightRules::kNumbers, "the flight's numbers");
++	if (!numbers) return 0;
++	Duel::FlightRules r;
++	for (int k = 0; k < Duel::FlightRules::kNumbers; ++k) *r.number(k) = numbers[k];
++	if (!r.valid()) return 0;
++	const std::vector<uint8_t> bytes = Duel::writeFlight(r);
++	if (out && capacity >= (int)bytes.size()) std::memcpy(out, bytes.data(), bytes.size());
++	return (int)bytes.size();
++}
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+diff --git a/common/scummverse_duel.h b/common/scummverse_duel.h
+index 91c73868..e811b74c 100644
+--- a/common/scummverse_duel.h
++++ b/common/scummverse_duel.h
+@@ -433,6 +433,94 @@ std::vector<uint8_t> writeRide(const Ride &r);
+ struct RoadMet { int list[12] = {}; int tail = 0; };
+ int chooseEnemy(const int occurrences[9], int empty[9], bool torqueGone, RoadMet &met, RoadDraw draw, void *context);
+ 
++// From 0426 the Last Crusade's biplane (room 70; its local scripts 201 to
++// 209, read with descumm, nothing copied), a turn at a time.
++//
++// What a flight file holds ("<game>-flight.svd", "SVF1", written by the
++// game's own SCUMM engine as it exports its places, each number found in
++// its scripts' bytes: see ScummEngine::scummverseExportFlight; read by
++// parseFlight()): FlightRules' numbers, in their order.
++//
++// A flight, as its scripts play it, frame by frame (Flight), the one played
++// plane 0, the enemy plane 1:
++// - 201 begins it: the one played at `startX`, `startY` (the enemy away),
++//   diving (his heading's height `diveHeading`) until past `diveUntil`,
++//   then level, then `wait` frames, then the enemy (204) and the sight on;
++//   the planes to shoot down its game's value (601 sets 9; 0 `planesNone`).
++// - Each plane (202) turns its heading a step a frame toward the one given
++//   (1, 5 or 9 each way: 203's keys for the one played, 204's toward him for
++//   the enemy); the one played's held within `left`, `top`, `right`,
++//   `bottom` (his heading put level each way at them); its speed half way
++//   to its heading's (`speeds`, by 1 to 9; level both ways, a draw of 0 to
++//   `jitterDraw` times `jitterStep` less `jitterBase`, each way), sunk by
++//   `sink` while banked; then moved by its speed / 100.
++// - The sight (205) steps `sightStep` toward the enemy each way, within
++//   `sightLeast` to `sightMost` across and `sightHigh` to `sightLow` down
++//   of the one played; within `kill` each way, the enemy shot down (207):
++//   it falls until past `fallen`, then one fewer to shoot down, one more
++//   shot; none left, won (209 with 2) after `endWait` frames; else after
++//   `respawn` frames another (204).
++// - The enemy (204), at an edge by a draw of 0 to 3 (the top or the bottom
++//   at a draw of 0 to `spawnAcross` times `spawnStep`, `spawnBottom` the
++//   bottom; the left or `spawnRight` at a draw of 0 to `spawnDown` times
++//   `spawnStep`), heads at the one played each frame; within `hitBox` each
++//   way, a hit; past `hitsMost` hits, crashed (209 with 1).
++// In a frame: the one played's plane, the sight, the enemy's heading and
++// hit, the enemy's plane (their scripts' slots' order). A turn: the one
++// played's heading held for `turnFrames` frames, or until a hit is taken,
++// an enemy shot down or the flight over. The draws are its game's
++// getRandomNr (0 to n) from Draws, in the scripts' order.
++struct FlightRules {
++	static const int kNumbers = 40;
++	int speeds[10] = {}; // (Var[135] on, by heading 0 to 9; Var[147] on the same)
++	int startX = 0, startY = 0, diveHeading = 0, diveUntil = 0, wait = 0, planesNone = 0;
++	int left = 0, top = 0, right = 0, bottom = 0, jitterDraw = 0, jitterStep = 0, jitterBase = 0, sink = 0;
++	int sightStep = 0, sightLeast = 0, sightMost = 0, sightHigh = 0, sightLow = 0, kill = 0, fallen = 0, endWait = 0, respawn = 0;
++	int spawnAcross = 0, spawnDown = 0, spawnStep = 0, spawnBottom = 0, spawnRight = 0, hitBox = 0, hitsMost = 0;
++	int turnFrames = 12; // (the app's, not its game's: not in the file)
++	int *number(int k); // (kNumbers of them in the file's order; null past them)
++	bool valid() const;
++};
++bool parseFlight(const uint8_t *data, size_t size, FlightRules &out, std::string &error);
++std::vector<uint8_t> writeFlight(const FlightRules &r);
++
++class Flight {
++public:
++	enum Result { kOn, kWon, kCrashed };
++	// The one played's heading by its key (1 to 9, its numeric keypad's: 7
++	// up and left, 5 level, 3 down and right), as 203 sets it.
++	static int across(int key) { return key < 1 || key > 9 ? 5 : (key - 1) % 3 == 0 ? 1 : (key - 1) % 3 == 1 ? 5 : 9; }
++	static int down(int key) { return key < 1 || key > 9 ? 5 : key >= 7 ? 1 : key >= 4 ? 5 : 9; }
++	// Begun with `planes` to shoot down (its game's value; 0 its none's),
++	// seeded: its opening (201's dive and wait) played, the enemy at an edge.
++	bool start(const FlightRules &rules, int planes, uint32_t seed);
++	bool play(int key); // (a turn, its heading by its key)
++	Result result() const { return _result; }
++	bool over() const { return _result != kOn; }
++	int planesLeft() const { return _planes; }
++	int shot() const { return _shot; }
++	int hits() const { return _hits; }
++	int turns() const { return _turns; }
++	int frames() const { return _frames; }
++	// The last turn's: hits taken, a plane shot down.
++	int hitsTaken() const { return _taken; }
++	bool downed() const { return _downed; }
++	void where(int &x, int &y, int &ex, int &ey) const { x = _p[0].x; y = _p[0].y; ex = _p[1].x; ey = _p[1].y; }
++
++private:
++	struct Plane { int x = 0, y = 0, ax = 5, ay = 5, cx = 5, cy = 5, vx = 0, vy = 0; };
++	void move(int k, bool bounded);
++	void frame();
++	void spawn();
++	const FlightRules *_rules = nullptr;
++	Result _result = kOn;
++	Plane _p[2];
++	int _planes = 0, _shot = 0, _hits = 0, _turns = 0, _frames = 0, _taken = 0, _sx = 0, _sy = 0, _wait = 0;
++	int _phase = 0; // (0 the enemy flying, 1 it falls, 2 its next due, 3 the end due)
++	bool _downed = false, _sight = false;
++	Draws _draws;
++};
++
+ } // End of namespace Duel
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_duel_engine.h b/common/scummverse_duel_engine.h
+index fb2712eb..c4d99519 100644
+--- a/common/scummverse_duel_engine.h
++++ b/common/scummverse_duel_engine.h
+@@ -205,6 +205,24 @@ void rideLeaveAdd(int var, int value);
+ void rideNameAdd(int thing, const char *name);
+ int rideWritten(unsigned char *out, int capacity);
+ 
++// From 0426 a game's flight file (bytes of its "-flight.svd": Duel::
++// FlightRules), kept per game as its boxing file is. The flight under way
++// (one at a time): with `planes` to shoot down (its game's value; 0 its
++// none's), seeded; a turn played by its key (1 to 9: Duel::Flight), and
++// what it holds by name: "result" (0 on, 1 won, 2 crashed), "planesLeft",
++// "shot", "hits", "hitsMost", "turns", "frames", where each plane is ("x",
++// "y", "enemyX", "enemyY") and the last turn's "taken" and "downed"; -1
++// none. The export's: its numbers (Duel::FlightRules' kNumbers, in their
++// order) written into `out` (its size; 0: not a whole file).
++static const int kFlightOn = 0, kFlightWon = 1, kFlightCrashed = 2, kFlightNumbers = 40; // (Duel::FlightRules::kNumbers)
++bool loadFlight(int game, const unsigned char *data, size_t size, char *error, int capacity);
++bool flightLoaded(int game);
++bool flightStart(int game, int planes, unsigned seed);
++bool flightPlay(int key);
++int flight(const char *name);
++void flightEnd();
++int flightWritten(const int *numbers, unsigned char *out, int capacity);
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 7d20b01a..4acc9af6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -468,7 +468,10 @@ static const int kWorldExportVersion = 25;
+ // way on from room 185 leading there: global 117's cut-scenes, the diary
+ // given back, its choice, the show menu with no cancel, kWorldTalkShowsBare,
+ // and the game's end it may lead to, kWorldTalkGameEnds; on to room 35 from
+-// there): "indy3-v48".
++// there): "indy3-v48"; from 0426 the Last Crusade's again (the zeppelin's
++// ticket taker, room 39: his talk, global 93, a catch in his place, its
++// end read as global 92 reads it, kWorldCatchEnds, and his fight inline,
++// kWorldRoadBoxers' ninth kind): "indy3-v49".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -620,7 +623,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
+ 		same(gameid, "dig") ? 29 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418)
+-		same(gameid, "indy3") ? 23 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425)
++		same(gameid, "indy3") ? 24 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 15 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414)
+@@ -2749,7 +2752,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{4, 65, -6}, // (from 0400 Fate of Atlantis's case in Barnett College's room 4 open, its urn free to take: see kWorldValueReaders)
+ 	{6, 325, -6}, {6, 324, 18}, // (from 0402 Sam & Max's World of Fish's bolt loosened, Sam on its big fish: see kWorldValueReaders)
+ 	{2, 828, 24}, // (from 0414 Loom's dark path's 828 once Night Vision is spun on it, kWorldClassValue + 40: see kWorldValueWays)
+-	{8, 5, 25}}; // (from 0418 The Dig's Brink (actor 5) trapped in the crevice, room 64, kWorldClassValue + 41: see kWorldGatherings)
++	{8, 5, 25}, // (from 0418 The Dig's Brink (actor 5) trapped in the crevice, room 64, kWorldClassValue + 41: see kWorldGatherings)
++	{3, 583, 6}}; // (from 0426 the Last Crusade's zeppelin's ticket taker met, room 39's 583, kWorldClassValue + 42: global 92 gives it class 6 as it begins; see kWorldCatches)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3032,7 +3036,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 329, {1, 0, 0, 0}}, {5, 0x8000 + 34, {1, 0, 0, 0}}, {5, 0x8000 + 106, {1, 0, 0, 0}}, // (from 0423 the rope by his bed to be taken, Dead Cousin Ted tied to the rope and dressed: see kWorldValueReaders)
+ 	{5, 0x8000 + 30, {1, 0, 0, 0}}, {5, 0x8000 + 32, {1, 0, 0, 0}}, // (from 0424 Dr. Fred out of his office, his tape in the VCR: see kWorldInsideVerbs)
+ 	{11, 248, {1, 0, 0, 0}}, {11, 0x8000 + 1575, {1, 0, 0, 0}}, {11, 101, {1, 2, 3, 4, 5}}, // (from 0396 Zak's stewardess busy, at the galley, and the bins opened: see kWorldValueReaders)
+-	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}}; // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
++	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}, // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
++	{3, kWorldClassValue + 42, {1, 0, 0, 0}}}; // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -6002,7 +6007,20 @@ static const WorldScriptTalk kWorldScriptTalks[] = {{3, 1, 10, 32, 12, 172, 112,
+ 	// at 156,109 at the choice), Indy at 182,109. It sets no value as it
+ 	// ends (`ends` 0): its ways out are room 35 or its game's end. Begun here
+ 	// by its script itself, reading nothing: kWorldCatches.)
+-	{3, 0, 9, 17, 15, 156, 109, 182, 109, {117, 0, 0}, {0, 0, 0}, 0, {519, 241}, {34, 17}, {0, 0}}};
++	{3, 0, 9, 17, 15, 156, 109, 182, 109, {117, 0, 0}, {0, 0, 0}, 0, {519, 241}, {34, 17}, {0, 0}},
++	// (From 0426 the zeppelin's ticket taker (room 39; read with descumm,
++	// nothing copied): its entry, while 583 has no class 6, puts him (actor
++	// 10, costume 4, talk colour 3) at 275,112 and starts global 92, which
++	// gives 583 class 6 (met: he is not put there again), walks him to
++	// 155,118 (Indy arrived at 123,118 by room 36's 538), waits for Henry,
++	// then begins his talk, global 93, and waits on 115. 93 gives Indy the
++	// tickets Henry holds (534 and 535, of room 35); its show menu (global 21
++	// with 6) takes a ticket (its owner 0). Its ends: 115 at 2 or 3 talked
++	// past (a ticket shown; 3 after his third question's 121), -1 or 1 a
++	// fight (global 35, neither opening: 92 reads them so, kWorldCatchEnds;
++	// its numbers inline, kWorldRoadBoxers). Begun here by its script itself,
++	// reading nothing: kWorldCatches.)
++	{3, 0, 10, 4, 3, 155, 118, 123, 118, {93, 0, 0}, {0, 0, 0}, 115, {534, 535}, {35, 35}, {0, 0}}};
+ inline const WorldScriptTalk *worldScriptTalk(int game, int object) {
+ 	const int k = object - kWorldScriptTalk;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0]))) return nullptr;
+@@ -6163,6 +6181,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
+ 	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
+ 	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
++	{3, 39, kWorldScriptTalk + 11, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0426 the zeppelin's ticket taker's, over room 39 itself, reading nothing)
+ 	{3, 46, kWorldScriptTalk + 10, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0425 Berlin's, over room 46, its rally, reading nothing; played in room 45 too, kWorldTalksElsewhere)
+ 	// (From 0397 Fate of Atlantis's Sternhart before his temple (room 76: its
+ 	// local scripts 209 and 211, read with descumm, nothing copied; begun
+@@ -6317,10 +6336,19 @@ inline bool worldTalkResumes(int game) {
+ // read with descumm, nothing copied), whose one question asked a fifth time
+ // (variable 534) has a line of its own. Before, a menu more each time it
+ // was asked: no end to his talk's menus.
+-struct WorldTalkCount { short game; int var; short most; };
+-static const WorldTalkCount kWorldTalkCounts[] = {{1, 534, 6}};
++// From 0426 or a local of a global script (`var` 0, `script` its number,
++// `local` its index): the Last Crusade's ticket taker's (global 93, read
++// with descumm, nothing copied), whose Local[2] counts the third menu's 121
++// asked, read only as set or not. Before, a menu more each time it was
++// asked: no end to his talk's menus.
++struct WorldTalkCount { short game; int var; short most, script, local; };
++static const WorldTalkCount kWorldTalkCounts[] = {{1, 534, 6, 0, 0}, {3, 0, 1, 93, 2}};
+ inline int worldTalkCounted(int game, int var, int value) {
+-	for (const WorldTalkCount &c : kWorldTalkCounts) if (c.game == game && c.var == var) return value < c.most ? value : c.most;
++	for (const WorldTalkCount &c : kWorldTalkCounts) if (c.game == game && c.var && c.var == var) return value < c.most ? value : c.most;
++	return value;
++}
++inline int worldTalkLocalCounted(int game, int script, int local, int value) {
++	for (const WorldTalkCount &c : kWorldTalkCounts) if (c.game == game && !c.var && c.script == script && c.local == local) return value < c.most ? value : c.most;
+ 	return value;
+ }
+ // From 0316 a talk not begun with the value it reads below `least` (another's
+@@ -6462,7 +6490,12 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	// (From 0425 Berlin's, the diary (68) as Henry's captor leaves it, his
+ 	// (its owner 14, kWorldThingOwners), written so by the export only: the
+ 	// first checkpoint is reached with it so, and 117 gives it back.)
+-	{3, 46, kWorldScriptTalk + 10, kWorldThingOwned + 68, 1, 0, 0}};
++	{3, 46, kWorldScriptTalk + 10, kWorldThingOwned + 68, 1, 0, 0},
++	// (From 0426 the zeppelin's ticket taker's, met (583's class 6, as global
++	// 92 gives it as it begins, before his talk), written so by the export
++	// only: room 39's entry then neither puts him nor starts 92 again, whose
++	// cut-scene would hold the verbs his show menu shows.)
++	{3, 39, kWorldScriptTalk + 11, kWorldClassValue + 42, 1, 0, 0}};
+ // From 0406 a value a talk reads that its game writes as it names a thing by
+ // it (`object`, a thing of room `from`, held by `owner` and named by its
+ // game's global script `script` played with the thing and the value): the
+@@ -6580,7 +6613,8 @@ static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000
+ 	{3, 32, kWorldScriptTalk + 4, 0x8000 + 1455, 2, 5, 2, 1, 0, 0, 0}, {3, 32, kWorldScriptTalk + 5, 0x8000 + 1457, 2, 7, 3, 1, 0, 0, 0},
+ 	{3, 140, kWorldScriptTalk + 6, 0x8000 + 1496, 0, 0, 7, 1, 0x8000 + 1496, 337, 23}, // (from 0373 the officer)
+ 	{3, 185, kWorldScriptTalk + 9, 0x8000 + 1494, 2, 0, 8, 1, 0x8000 + 1494, 0, 0}, // (from 0411 the road guard: kWorldCatchOnwards)
+-	{3, 46, kWorldScriptTalk + 10, 0x8000 + 1494, 0, 0, 0, 0, 0x8000 + 1494, 0, 0}}; // (from 0425 Berlin: no end passes it, its fight none; over once room 35 is reached, its talk's way on)
++	{3, 46, kWorldScriptTalk + 10, 0x8000 + 1494, 0, 0, 0, 0, 0x8000 + 1494, 0, 0}, // (from 0425 Berlin: no end passes it, its fight none; over once room 35 is reached, its talk's way on)
++	{3, 39, kWorldScriptTalk + 11, kWorldClassValue + 42, 2, 0, 9, 1, kWorldClassValue + 42, 0, 0}}; // (from 0426 the zeppelin's ticket taker, met for good once passed or beaten: kWorldCatchEnds)
+ // From 0364 a game's boxing (common/scummverse_duel.h: its rules as its
+ // scripts play them, a turn at a time), "<game>-box.svd", written by the
+ // export (ScummEngine::scummverseExportBoxing) from the game's own scripts:
+@@ -6601,6 +6635,37 @@ static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000
+ // fight), 60 (a guard's catch), 54 (the castle's start); bits 1440 on; 182.
+ struct WorldBoxing { short game, setup, kinds, officerScript, fightScript, catchScript, startScript, playedX, opponentX, officerX, officerPlayedX; int beaten, knockOuts; };
+ static const WorldBoxing kWorldBoxings[] = {{3, 62, 6, 107, 35, 60, 54, 140, 172, 174, 198, 0x8000 + 1440, 182}};
++// From 0426 a game's flight (common/scummverse_duel.h, Duel::Flight;
++// "<game>-flight.svd", "SVF1", written by the export from its room's local
++// scripts, each number found in their bytes: ScummEngine::
++// scummverseExportFlight), begun by `object` of `room`, its verb `kind`, as
++// that thing's script begins it: `planes` set to `planesAt`, `bit` set,
++// then on (by its cut-scenes' room) to the flight's room (`flight`, its
++// local scripts 201 on, `ends` the one that ends it), whose entry clears
++// `shot`; its end leaves `planes` at those left and `shot` at those shot
++// down, then loads `to`. The new engine plays it a turn at a time, the one
++// played's heading by its game's keys (1 to 9), keeps what it leaves and
++// goes on to `to` where installed (else stays). The Last Crusade's biplane
++// (read with descumm, nothing copied): room 41's 601 (its Walk) sets 117 to
++// 9 and bit 1499, then loads room 80 (its cut-scene puts Indy in room 70);
++// room 70's 201 to 207 fly it, 209 ends it (crashed, past 12 hits, or all
++// shot down) and loads room 71; its entry clears 99, its exit adds points by
++// it (not kept). Room 71's car reads 117 and 1499 (not played here).
++struct WorldFlight { short game, room; int object; short kind, flight, begins, ends, to; int planes, planesAt, bit, shot; };
++static const WorldFlight kWorldFlights[] = {{3, 41, 601, kWorldVerbWalk, 70, 201, 209, 71, 117, 9, 0x8000 + 1499, 99}};
++inline const WorldFlight *worldFlight(int game) {
++	for (const WorldFlight &w : kWorldFlights) if (w.game == game) return &w;
++	return nullptr;
++}
++inline const WorldFlight *worldFlightAt(int game, int room, int object, int kind) {
++	const WorldFlight *w = worldFlight(game);
++	return w && w->room == room && w->object == object && w->kind == kind ? w : nullptr;
++}
++// (What a flight leaves, kept: its planes, those shot, its bit.)
++inline bool worldFlightValue(int game, int var) {
++	const WorldFlight *w = worldFlight(game);
++	return w && (var == w->planes || var == w->shot || var == w->bit);
++}
+ // From 0411 a road guard's fight (a kind of kWorldBoxings' file of its own,
+ // `kind`, past the officer's): his numbers as `script` sets them inline in
+ // the branch it takes in his place (`room`, read as its VAR_ROOM there), the
+@@ -6615,7 +6680,13 @@ static const WorldBoxing kWorldBoxings[] = {{3, 62, 6, 107, 35, 60, 54, 140, 172
+ // guard's talk begun again on the next arrival (kWorldCatches, in his
+ // place).
+ struct WorldRoadBoxer { short game, room, script, kind, playedX, opponentX; };
+-static const WorldRoadBoxer kWorldRoadBoxers[] = {{3, 185, 94, 8, 293, 325}};
++// From 0426 one whose script has no branch by its place (its numbers its
++// script's only run of them), and one who walks the one played nowhere:
++// Indy where his talk has him (kWorldScriptTalks' x). The zeppelin's ticket
++// taker (room 39): global 92 sets them inline (the ring 222 and 223 after),
++// walks him to 155; Indy at 123, where room 36's 538 brings him; its fight
++// global 35 with him (10), neither opening.
++static const WorldRoadBoxer kWorldRoadBoxers[] = {{3, 185, 94, 8, 293, 325}, {3, 39, 92, 9, 123, 155}};
+ inline const WorldRoadBoxer *worldRoadBoxer(int game, int room) {
+ 	for (const WorldRoadBoxer &r : kWorldRoadBoxers) if (r.game == game && r.room == room) return &r;
+ 	return nullptr;
+@@ -6642,6 +6713,18 @@ inline const WorldRoadBoxer *worldRoadBoxer(int game, int room) {
+ // let go on arriving (`clears` 0): the diary Indy's again there by its
+ // talk's first step (117 gives it back in its cut-scene: the owner's row,
+ // kWorldThingOwners, left at 0 there), the airport reached from there.
++// From 0426 a catch in its own place whose end its script reads by a
++// threshold (`script` tests its talk's end value at `at` or more): at it or
++// above, talked past (the catch's `passes`); below, a fight (its `fights`).
++// The export finds the test in the script's bytes and fails on a mismatch.
++// The zeppelin's ticket taker (room 39): global 92 reads 115 at 2 or more
++// (2 or 3) as talked past, else (-1 or 1) a fight.
++struct WorldCatchEnd { short game, room, script, at; };
++static const WorldCatchEnd kWorldCatchEnds[] = {{3, 39, 92, 2}};
++inline const WorldCatchEnd *worldCatchEnd(int game, int room) {
++	for (const WorldCatchEnd &e : kWorldCatchEnds) if (e.game == game && e.room == room) return &e;
++	return nullptr;
++}
+ struct WorldCatchOnward { short game, room, script, chain, to; int arrival; short x, y; int clears; short thing, owner; };
+ static const WorldCatchOnward kWorldCatchOnwards[] = {{3, 185, 94, 117, 46, 0, 182, 109, 0, 68, 1}};
+ inline const WorldCatchOnward *worldCatchOnward(int game, int room) {
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 9ae8adce..7951dd78 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1651,6 +1651,8 @@ protected:
+ 	bool scummverseExportDuel(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0364 a game's boxing, kWorldBoxings: "<game>-box.svd".)
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
++	// (From 0426 a game's flight, kWorldFlights: "<game>-flight.svd".)
++	bool scummverseExportFlight(int game, const Common::Path &file, Common::String &problem);
+ 	bool scummverseExportRoad(int game, const Common::Path &file, Common::String &problem); // (from 0388)
+ 	// (From 0389 a game's road ridden, kWorldRoadRides: "<game>-ride.svd";
+ 	// its film's stand-in, called where the export passes a film over; an
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index b4560688..fb6e6ed1 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2137,6 +2137,12 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportBoxing(gameIndex, box, problem)) warning("SCUMMVERSE_WORLD_BOXING %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s boxing skipped (%s)", game->gameid, problem.c_str()); empty(box); }
+ 			}
++			// (From 0426 its flight, kWorldFlights: "<game>-flight.svd".)
++			const Common::Path flight = dir.appendComponent(Common::String::format("%s-flight.svd", game->gameid));
++			if (worldFlight(gameIndex)) {
++				if (scummverseExportFlight(gameIndex, flight, problem)) warning("SCUMMVERSE_WORLD_FLIGHT %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s flight skipped (%s)", game->gameid, problem.c_str()); empty(flight); }
++			}
+ 			// (From 0388 its road's fights, kWorldRoads: "<game>-road.svd".)
+ 			const Common::Path road = dir.appendComponent(Common::String::format("%s-road.svd", game->gameid));
+ 			if (worldRoad(gameIndex)) {
+@@ -6177,6 +6183,160 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ 	return true;
+ }
+ 
++// From 0426 a game's flight (kWorldFlights; "<game>-flight.svd", "SVF1":
++// see common/scummverse_duel.h, Duel::FlightRules), each number found in
++// its room's local scripts' bytes (read with descumm, nothing copied), as
++// they hold it: 201's speeds (setVarRange of 135 and of 147, the same), the
++// one played's start, dive and wait, the planes when none are given; 202's
++// bounds, its level draw and its bank's sink; 204's edges, its hit box and
++// hits; 205's sight; 207's fall and waits. Its thing's script checked as
++// setting the planes and the bit and loading a room, the flight's end as
++// loading `to`. Each a mismatch told ("SCUMMVERSE world flight: ... not as
++// its script has it", tools/export_worlds.py fails).
++bool ScummEngine::scummverseExportFlight(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace DuelBridge = ::Scummverse::DuelBridge;
++	const WorldFlight *w = worldFlight(gameIndex);
++	if (!w || _game.version != 3 || !(_game.features & GF_SMALL_HEADER)) { problem = "no flight"; return false; }
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world flight: %s %s %d (%d) not as its script has it", kWorldGames[gameIndex].gameid, what, a, b);
++		++mismatches;
++	};
++	// (A room's block: its local script `id` ("LS"), or its object `id`'s
++	// code ("OC"); its bytes.)
++	auto block = [&](int room, bool local, int id, Common::Array<byte> &out) {
++		out.clear();
++		if (room <= 0 || room >= (int)_res->_types[rtRoom].size()) return false;
++		ensureResourceLoaded(rtRoom, room);
++		const byte *p = getResourceAddress(rtRoom, room);
++		const int size = getResourceSize(rtRoom, room);
++		for (int at = 6; p && at + 8 <= size;) {
++			const int n = (int)READ_LE_UINT32(p + at);
++			if (n < 6 || at + n > size) break;
++			if (local ? (p[at + 4] == 'L' && p[at + 5] == 'S' && p[at + 6] == id) : (p[at + 4] == 'O' && p[at + 5] == 'C' && (int)READ_LE_UINT16(p + at + 6) == id)) {
++				out.resize(n - 7); memcpy(out.data(), p + at + 7, n - 7);
++				return true;
++			}
++			at += n;
++		}
++		return false;
++	};
++	// (The value after the first `want` in a block, a word (or a byte, `one`); -32768 none.)
++	auto after = [&](const Common::Array<byte> &b, const Common::Array<byte> &want, bool one) {
++		for (uint at = 0; at + want.size() + (one ? 1 : 2) <= b.size(); ++at)
++			if (!memcmp(b.data() + at, want.data(), want.size())) return one ? (int)b[at + want.size()] : (int)(int16)READ_LE_UINT16(b.data() + at + want.size());
++		return -32768;
++	};
++	// (Its delays in turn (opcode 0x2E, three bytes).)
++	auto delays = [](const Common::Array<byte> &b) {
++		Common::Array<int> d;
++		for (uint at = 0; at + 4 <= b.size(); ++at) if (b[at] == 0x2E) { d.push_back(b[at + 1] | b[at + 2] << 8 | b[at + 3] << 16); at += 3; }
++		return d;
++	};
++	auto bytes = [](std::initializer_list<int> l) { Common::Array<byte> a; for (int v : l) a.push_back((byte)v); return a; };
++	auto has = [&](const Common::Array<byte> &b, const Common::Array<byte> &want) {
++		for (uint at = 0; at + want.size() <= b.size(); ++at) if (!memcmp(b.data() + at, want.data(), want.size())) return true;
++		return false;
++	};
++	Common::Array<byte> s201, s202, s204, s205, s207, s209, thing;
++	if (!block(w->flight, true, w->begins, s201) || !block(w->flight, true, 202, s202) || !block(w->flight, true, 204, s204) || !block(w->flight, true, 205, s205) ||
++		!block(w->flight, true, 207, s207) || !block(w->flight, true, w->ends, s209) || !block(w->room, false, w->object, thing)) { problem = "its scripts not there"; return false; }
++	int n[DuelBridge::kFlightNumbers];
++	for (int &v : n) v = -32768;
++	auto need = [&](int k, int value, const char *what) { n[k] = value; if (value == -32768) mismatch(what, k, -1); };
++	// ---- 201: its speeds, both tables the same; the start. ----
++	for (int t = 0; t < 2; ++t) {
++		const Common::Array<byte> range = bytes({0xA6, t ? 147 : 135, 0, 10});
++		bool found = false;
++		for (uint at = 0; at + 4 + 20 <= s201.size() && !found; ++at) {
++			if (memcmp(s201.data() + at, range.data(), 4)) continue;
++			found = true;
++			for (int k = 0; k < 10; ++k) {
++				const int v = (int16)READ_LE_UINT16(s201.data() + at + 4 + 2 * k);
++				if (!t) n[k] = v;
++				else if (n[k] != v) mismatch("a speed not the same both ways", k, v);
++			}
++		}
++		if (!found) mismatch("its speeds", t ? 147 : 135, -1);
++	}
++	need(10, after(s201, bytes({0x1A, 0x7F, 0x20, 0, 0}), false), "where the one played starts"); // (Var[127 + 0] = ...)
++	need(11, after(s201, bytes({0x1A, 0x81, 0x20, 0, 0}), false), "where the one played starts");
++	need(12, after(s201, bytes({0x1A, 0x85, 0}), false), "its dive"); // (Var[133] = ...)
++	need(13, after(s201, bytes({0x44, 0x81, 0}), false), "its dive's end"); // (unless Var[129] > ...)
++	{ const Common::Array<int> d = delays(s201); need(14, d.size() == 1 ? d[0] : -32768, "its wait"); }
++	need(15, after(s201, bytes({0x1A, (byte)w->planes, (byte)(w->planes >> 8)}), false), "its planes when none are given");
++	// ---- 202: its bounds, its level draw, its bank. ----
++	need(16, after(s202, bytes({0x78, 0x7F, 0x20, 0x01, 0x60}), false), "its left");
++	need(17, after(s202, bytes({0x78, 0x81, 0x20, 0x01, 0x60}), false), "its top");
++	need(18, after(s202, bytes({0x44, 0x7F, 0x20, 0x01, 0x60}), false), "its right");
++	need(19, after(s202, bytes({0x44, 0x81, 0x20, 0x01, 0x60}), false), "its bottom");
++	{
++		const Common::Array<byte> head = bytes({0xAC, 0x08, 0x40, 0x01});
++		int step = -32768, draw = -32768, base = -32768;
++		for (uint at = 0; at + 17 <= s202.size(); ++at) {
++			if (memcmp(s202.data() + at, head.data(), 4)) continue;
++			const byte *q = s202.data() + at + 4;
++			if (q[2] == 0x06 && q[3] == 0x16 && q[4] == 0 && q[5] == 0 && q[7] == 0x04 && q[8] == 0x01 && q[11] == 0x03 && q[12] == 0xFF) {
++				step = (int16)READ_LE_UINT16(q); draw = q[6]; base = (int16)READ_LE_UINT16(q + 9);
++			}
++			break;
++		}
++		need(20, draw, "its level draw"); need(21, step, "its level draw"); need(22, base, "its level draw");
++	}
++	need(23, after(s202, bytes({0x5A, 0x0B, 0x40}), false), "its bank's sink"); // (Local[11] += ...)
++	// ---- 205: the sight. ----
++	need(24, after(s205, bytes({0x5A, 0x00, 0x40}), false), "the sight's step"); // (Local[0] += ...)
++	need(25, after(s205, bytes({0x78, 0x00, 0x40}), false), "the sight's reach");
++	need(26, after(s205, bytes({0x44, 0x00, 0x40}), false), "the sight's reach");
++	need(27, after(s205, bytes({0x78, 0x01, 0x40}), false), "the sight's reach");
++	need(28, after(s205, bytes({0x44, 0x01, 0x40}), false), "the sight's reach");
++	need(29, after(s205, bytes({0x04, 0x05, 0x40}), false), "the sight's kill"); // (Local[5] <= ...)
++	// ---- 207: the fall and the waits. ----
++	need(30, after(s207, bytes({0x44, 0x81, 0x20, 0x01, 0x00}), false), "its fall"); // (unless Var[129 + 1] > ...)
++	{
++		// (Its two delays, in turn: the end's, then the next's.)
++		const Common::Array<int> d = delays(s207);
++		need(31, d.size() == 2 ? d[0] : -32768, "its end's wait"); need(32, d.size() == 2 ? d[1] : -32768, "its next's wait");
++	}
++	// ---- 204: the edges, the hit box, the hits. ----
++	{
++		const int across = after(s204, bytes({0xAC, 0x7F, 0x20, 0x00, 0x60, 0x06, 0x16, 0x00, 0x00}), true);
++		const int down = after(s204, bytes({0xAC, 0x81, 0x20, 0x00, 0x60, 0x06, 0x16, 0x00, 0x00}), true);
++		need(33, across, "its edges"); need(34, down, "its edges");
++		need(35, across == -32768 ? -32768 : after(s204, bytes({0xAC, 0x7F, 0x20, 0x00, 0x60, 0x06, 0x16, 0x00, 0x00, (byte)across, 0x01}), false), "its edges' step");
++		if (down != -32768 && after(s204, bytes({0xAC, 0x81, 0x20, 0x00, 0x60, 0x06, 0x16, 0x00, 0x00, (byte)down, 0x01}), false) != n[35]) mismatch("its edges' step", n[35], down);
++		// (Its bottom and right edges: the second constant each is put at,
++		// the first the top's and the left's 0.)
++		auto putAt = [&](int var) {
++			Common::Array<int> xs;
++			const Common::Array<byte> put = bytes({0x1A, var, 0x20, 0x00, 0x60});
++			for (uint at = 0; at + 7 <= s204.size(); ++at) if (!memcmp(s204.data() + at, put.data(), 5)) xs.push_back((int16)READ_LE_UINT16(s204.data() + at + 5));
++			return xs.size() == 2 && xs[0] == 0 ? xs[1] : -32768;
++		};
++		need(36, putAt(0x81), "its bottom edge");
++		need(37, putAt(0x7F), "its right edge");
++		need(38, after(s204, bytes({0x78, 0x05, 0x40}), false), "its hit box");
++		if (after(s204, bytes({0x78, 0x06, 0x40}), false) != n[38]) mismatch("its hit box", n[38], 6);
++		need(39, after(s204, bytes({0x44, 0xA3, 0x00}), false), "its hits"); // (Var[163] > ...)
++	}
++	// ---- Its thing's script and its end. ----
++	if (after(thing, bytes({0x1A, (byte)w->planes, (byte)(w->planes >> 8)}), false) != w->planesAt) mismatch("its planes as its thing sets them", w->planesAt, w->object);
++	if (after(thing, bytes({0x1A, (byte)(w->bit & 0xFF), (byte)(w->bit >> 8)}), false) != 1) mismatch("its bit as its thing sets it", w->bit - 0x8000, w->object);
++	if (!has(thing, bytes({0x72}))) mismatch("its thing's room loaded", w->object, 0);
++	if (!has(s209, bytes({0x72, w->to}))) mismatch("its end's room", w->to, w->ends);
++	if (mismatches) { problem = "not as its scripts have it"; return false; }
++	unsigned char out[256];
++	const int size = DuelBridge::flightWritten(n, out, sizeof(out));
++	if (size <= 0 || size > (int)sizeof(out)) { problem = "not a whole flight file"; mismatch("its numbers", size, 0); return false; }
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(out, size);
++	compressed->finalize();
++	debug(1, "SCUMMVERSE world flight: %s %d bytes", kWorldGames[gameIndex].gameid, size);
++	return true;
++}
++
+ // From 0364 a game's boxing (kWorldBoxings; "<game>-box.svd", "SVB1": see
+ // common/scummverse_duel.h and DuelBridge::boxingBegin): from the start its
+ // things' export left, the game kept before and put back after. Each kind's
+@@ -6313,6 +6473,11 @@ bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file
+ 			const int to = b[at + 7] == 0x18 ? (int)at + 10 + (int16)READ_LE_UINT16(&b[at + 8]) : (int)at + 7;
+ 			if (to >= 0 && to + 5 <= (int)b.size() && b[to] == 0x1A && READ_LE_UINT16(&b[to + 1]) == kTheirs[0]) from = to; // (the one that sets them)
+ 		}
++		// (From 0426 a script with no branch by its place at all: its one run
++		// of them, the ticket taker's.)
++		bool byRoom = false;
++		for (uint at = 0; !byRoom && at + 3 <= b.size(); ++at) byRoom = b[at] == 0x48 && READ_LE_UINT16(&b[at + 1]) == VAR_ROOM;
++		for (uint at = 0; !byRoom && from < 0 && at + 5 <= b.size(); ++at) if (b[at] == 0x1A && READ_LE_UINT16(&b[at + 1]) == kTheirs[0]) from = (int)at;
+ 		Common::HashMap<int, int> theirs, rings;
+ 		for (uint k = from < 0 ? b.size() : (uint)from; k + 5 <= b.size() && b[k] == 0x1A; k += 5) {
+ 			const int var = READ_LE_UINT16(&b[k + 1]);
+@@ -6327,7 +6492,11 @@ bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file
+ 		for (const WorldCatch &c : kWorldCatches) if (c.game == gameIndex && c.room == r.room && c.kind == r.kind) caught = &c;
+ 		const WorldScriptTalk *t = caught ? worldScriptTalk(gameIndex, caught->talk) : nullptr;
+ 		if (from < 0 || !t) { mismatch("a road guard's branch or catch", r.room, r.script); continue; }
+-		if (!walked(1, r.playedX)) mismatch("where Indy is walked", r.playedX, r.script);
++		// (From 0426 one who walks the one played nowhere: where his talk has
++		// him.)
++		bool walksPlayed = false;
++		for (uint at = 0; at + 2 <= b.size(); ++at) walksPlayed = walksPlayed || (b[at] == 0x1E && b[at + 1] == 1);
++		if (walksPlayed ? !walked(1, r.playedX) : t->x != r.playedX) mismatch("where Indy is walked", r.playedX, r.script);
+ 		if (!walked(t->who, r.opponentX)) mismatch("where the road guard is walked", r.opponentX, r.script);
+ 		int n[18] = {r.kind};
+ 		for (int k = 0; k < 13; ++k) n[1 + k] = need(theirs, kTheirs[k], "a road guard's number");
+@@ -7239,7 +7408,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+ 			if (vm.slot[s].status == ssDead || vm.slot[s].freezeResistant) continue;
+ 			h.slots.push_back(vm.slot[s].number); h.slots.push_back(vm.slot[s].where); h.slots.push_back((int32)vm.slot[s].offs);
+-			for (int k = 0; k < NUM_SCRIPT_LOCAL; ++k) h.slots.push_back(vm.localvar[s][k]);
++			for (int k = 0; k < NUM_SCRIPT_LOCAL; ++k) h.slots.push_back(vm.slot[s].where == WIO_GLOBAL ? worldTalkLocalCounted(gameIndex, vm.slot[s].number, k, vm.localvar[s][k]) : vm.localvar[s][k]); // (from 0426 kWorldTalkCounts' locals)
+ 		}
+ 		return h;
+ 	};
+@@ -8485,6 +8654,25 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			mismatch("a catch's way on not as its scripts take it (kWorldCatchOnwards)", o.room, o.to);
+ 		else ++entries;
+ 	}
++	// (From 0426 a catch whose end its script reads by a threshold,
++	// kWorldCatchEnds: its test of its talk's end value at it or more
++	// (opcode 0x38) in the script's bytes.)
++	for (const WorldCatchEnd &e : kWorldCatchEnds) {
++		if (e.game != gameIndex) continue;
++		const WorldCatch *caught = nullptr;
++		for (const WorldCatch &c : kWorldCatches) if (c.game == gameIndex && c.room == e.room) caught = &c;
++		const WorldScriptTalk *t = caught ? worldScriptTalk(gameIndex, caught->talk) : nullptr;
++		bool found = false;
++		if (t && t->ends && e.script > 0 && e.script < (int)_res->_types[rtScript].size()) {
++			ensureResourceLoaded(rtScript, e.script);
++			const byte *p = getResourceAddress(rtScript, e.script);
++			const int size = getResourceSize(rtScript, e.script);
++			const byte test[5] = {0x38, (byte)(t->ends & 0xFF), (byte)(t->ends >> 8), (byte)(e.at & 0xFF), (byte)(e.at >> 8)};
++			for (int at = 0; p && !found && at + 5 <= size; ++at) found = !memcmp(p + at, test, 5);
++		}
++		if (!found) mismatch("a catch's end not read as its script reads it (kWorldCatchEnds)", e.room, e.script);
++		else ++entries;
++	}
+ 	// (From 0398 a value a talk begun in its place clears, kWorldTalkClears:
+ 	// arrived at twice, as a player comes back; its script started there as
+ 	// its game starts it, the value then set; the talk's `with` set to the
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index fc7c6ba4..66581e89 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -594,6 +594,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	_catchDue = 0; // (from 0352: a guard's catch due here let go)
+ 	if (_bout.phase) boutEnd(false); // (from 0364: a fight let go)
+ 	if (_ride.phase) roadRideOff(); // (from 0389: a ride let go, nothing kept)
++	if (_flightPlay.phase) flightEnd(false); // (from 0426: a flight let go, nothing more kept)
+ 	_stepAway.row = -1; _stepAway.off = true; // (from 0292: a keeper sent away back, uncounted)
+ 	timedStart(leaving);
+ 	if (!_enteringCloseUp) _closeUp = CloseUp(); // (anywhere else: a close-up shown before let go unanswered)
+@@ -1976,6 +1977,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (_bout.phase && boutTapWhile(screenX, screenY)) return;
+ 	// (From 0389 a ride under way: its menu.)
+ 	if (_ride.phase && rideTapWhile(screenX, screenY)) return;
++	// (From 0426 a flight under way: its headings.)
++	if (_flightPlay.phase && flightTapWhile(screenX, screenY)) return;
+ 	// The verb panel: a verb, a thing carried, its arrows.
+ 	int on = -1;
+ 	switch (PanelBridge::loaded() ? PanelBridge::hit(screenX, screenY, on) : 0) {
+@@ -2151,8 +2154,13 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 
+ // From 0382 whether a thing's own walk is answered by a way to another place
+ // now (a row of Walk of kWorldValueReaders, its things file's "goes"): see tap.
++// From 0426 or a flight's thing whose flight file is there (kWorldFlights:
++// its flight begun there, as act begins it; read once, as flightLoad reads
++// it): the Last Crusade's biplane, room 41's 601.
+ bool SandboxEngine::walkGoes(int target) const {
+ 	int id, ox, oy, w, h, wx, wy, state, key[2], place, px, py, facing;
++	if (_game >= 0 && !_touring.on && StageBridge::object(target, id, ox, oy, w, h, wx, wy, state) && worldFlightAt(_game, _room, id, kWorldVerbWalk) &&
++		const_cast<SandboxEngine *>(this)->flightLoad(_game)) return true;
+ 	if (_game < 0 || !ownSentences(_game) || !StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return false;
+ 	const int from = pictureNow(target, id);
+ 	return from >= 0 && valueReader(_game, _room, id, kWorldVerbWalk, from, 0, key) && PanelBridge::answerGoes(_game, _room, id, kWorldVerbWalk, from, 0, place, px, py, facing, key);
+@@ -4933,6 +4941,7 @@ void SandboxEngine::act() {
+ 	}
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && flightBegin(sid, kind)) return; } // (from 0426: the biplane flown)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinSit(sid, kind)) return; } // (from 0395)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinCall(sid, kind)) return; } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
+@@ -6643,6 +6652,10 @@ void SandboxEngine::dialogDoes() {
+ 		int var, value;
+ 		if (!TalksBridge::stepLeave(k, var, value)) continue;
+ 		if (_catch.game == g && _catch.ends && var == _catch.ends) _catch.ended = value; // (from 0352 a guard's catch's end, kept or not)
++		// (From 0426 one its script reads by a threshold, kWorldCatchEnds: at
++		// it or above talked past, below a fight. The ticket taker's.)
++		if (const WorldCatchEnd *e = _catch.game == g && _catch.ends && var == _catch.ends ? worldCatchEnd(g, _catch.room) : nullptr)
++			_catch.ended = !value ? 0 : value >= e->at ? _catch.passes : _catch.fights;
+ 		for (int o = 0; o < 2; ++o) if (_catch.game == g && _catch.opens[o] && var == _catch.opens[o] && value) _catch.opening = 1 + o; // (from 0373 who opens his fight)
+ 		if (!worldKeptValue(g, var)) continue;
+ 		const int as = worldKeptValueAs(g, var, worldKeptCount(g, var) ? held((long long)value + keptValue(g, var)) : value);
+@@ -7459,6 +7472,111 @@ void SandboxEngine::boutEnd(bool keep) {
+ 	if (!_testing) saveState();
+ }
+ 
++// ---- A flight (from 0426; kWorldFlights) ----
++
++enum { kFlightOff, kFlightChoosing };
++
++// A game's flight file, read once (none: no flight flown). One that could
++// not be read is not read again until the worlds are scanned again.
++bool SandboxEngine::flightLoad(int game) {
++	if (game < 0 || game >= worldGameCount() || !worldFlight(game) || _flightUnread.contains(game)) return false;
++	if (DuelBridge::flightLoaded(game)) return true;
++	Common::Array<byte> data;
++	char error[128];
++	if (!read(Common::String::format("%s-flight.svd", kWorldGames[game].gameid), data)) { _flightUnread[game] = true; return false; }
++	if (!DuelBridge::loadFlight(game, data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s flight not read (%s)", kWorldGames[game].gameid, error);
++		_flightUnread[game] = true;
++		return false;
++	}
++	return true;
++}
++
++// Its thing's verb (kWorldFlights: the Last Crusade's room 41's 601, its
++// Walk): as its script begins it, its planes set and its bit (kept), then
++// flown a turn at a time (Duel::Flight, its rules as room 70's scripts
++// play it): its cut-scenes (rooms 80 and 70's start) not shown.
++bool SandboxEngine::flightBegin(int id, int kind) {
++	const WorldFlight *w = _game >= 0 ? worldFlightAt(_game, _room, id, kind) : nullptr;
++	if (!w || _touring.on || _flightPlay.phase || !flightLoad(_game)) return false;
++	if (!DuelBridge::flightStart(_game, w->planesAt, _random.getRandomNumber(0x7FFFFFFE) + 1)) return false;
++	if (_holding.kind || _pairing.kind) letGo();
++	_going = Going();
++	_kept[_game * 65536 + w->planes] = w->planesAt; _kept[_game * 65536 + w->bit] = 1;
++	_flightPlay = FlightPlay();
++	_flightPlay.game = _game;
++	_flightPlay.told = Common::String::format("In the air: %d planes to shoot down. Steer to keep them in your sight and out of your way.", DuelBridge::flight("planesLeft"));
++	if (!_testing) announce(_flightPlay.told.c_str());
++	flightList();
++	return true;
++}
++
++// Its headings, by its game's keys (7 8 9, 4 5 6, 1 2 3: room 70's 203).
++void SandboxEngine::flightList() {
++	static const struct { int key; const char *text; } names[] = {{7, "Up and left"}, {8, "Up"}, {9, "Up and right"}, {4, "Left"}, {5, "Level"},
++		{6, "Right"}, {1, "Down and left"}, {2, "Down"}, {3, "Down and right"}};
++	Common::Array<const char *> pointers;
++	_flightPlay.listed.clear();
++	for (const auto &n : names) { _flightPlay.listed.push_back(n.key); pointers.push_back(n.text); }
++	PanelBridge::setChoices(pointers.data(), pointers.size());
++	_flightPlay.phase = kFlightChoosing;
++	_dirty = true;
++}
++
++// A heading chosen: a turn flown, told (the app's own words); its
++// headings again, or its end.
++void SandboxEngine::flightChoose(int index) {
++	if (_flightPlay.phase != kFlightChoosing || index < 0 || index >= (int)_flightPlay.listed.size()) return;
++	PanelBridge::clearChoices();
++	if (!DuelBridge::flightPlay(_flightPlay.listed[index])) { flightEnd(false); return; }
++	Common::String t;
++	if (DuelBridge::flight("downed") > 0) t += "One shot down! ";
++	if (DuelBridge::flight("taken") > 0) t += Common::String::format("Hit (%d). ", DuelBridge::flight("taken"));
++	const int dx = DuelBridge::flight("enemyX") - DuelBridge::flight("x"), dy = DuelBridge::flight("enemyY") - DuelBridge::flight("y");
++	if (DuelBridge::flight("result") == DuelBridge::kFlightOn)
++		t += Common::String::format("The enemy is %s%s%s. ", dy < -20 ? "above" : dy > 20 ? "below" : "level", dx < -20 ? ", to the left" : dx > 20 ? ", to the right" : "", abs(dx) < 60 && abs(dy) < 60 ? ", close" : "");
++	t += Common::String::format("Hits %d of %d; %d shot down, %d to go.", DuelBridge::flight("hits"), DuelBridge::flight("hitsMost"), DuelBridge::flight("shot"), DuelBridge::flight("planesLeft"));
++	_flightPlay.told = t;
++	if (!_testing) announce(t.c_str());
++	if (DuelBridge::flight("result") != DuelBridge::kFlightOn) { flightEnd(true); return; }
++	flightList();
++}
++
++bool SandboxEngine::flightTapWhile(int screenX, int screenY) {
++	if (_flightPlay.phase != kFlightChoosing) return false;
++	const int at = PanelBridge::choiceAt(screenX, screenY, _width, _height);
++	if (at >= 0) flightChoose(at);
++	else if (at == PanelBridge::kChoiceUp || at == PanelBridge::kChoiceDown) PanelBridge::scrollChoices(at == PanelBridge::kChoiceUp ? -1 : 1, _width, _height);
++	_dirty = true;
++	return true;
++}
++
++// Over (or let go: `keep` false, as a place is entered; nothing more
++// kept). Won or crashed, as room 70's 209 ends it either way: its planes
++// left and those shot kept (its points by them, its exit's, not kept), then
++// on to its end's room where installed, else there still.
++void SandboxEngine::flightEnd(bool keep) {
++	const FlightPlay f = _flightPlay;
++	const int result = DuelBridge::flight("result"), left = DuelBridge::flight("planesLeft"), shot = DuelBridge::flight("shot");
++	_flightPlay = FlightPlay();
++	PanelBridge::clearChoices();
++	DuelBridge::flightEnd();
++	_dirty = true;
++	_flightEnded = keep ? result : -1;
++	const WorldFlight *w = f.game >= 0 ? worldFlight(f.game) : nullptr;
++	if (!keep || !w) return;
++	_kept[f.game * 65536 + w->planes] = left; _kept[f.game * 65536 + w->shot] = shot; _kept[f.game * 65536 + w->bit] = 1;
++	if (!_testing) announce(result == DuelBridge::kFlightWon ? "Every plane shot down: down to land." : "Hit once too often: down to land.");
++	if (f.game == _game && installed(f.game, w->to)) {
++		Going g;
++		g.game = f.game; g.from = _room; g.room = w->to; g.facing = 2; g.final = true;
++		_going = g;
++		if (goThere()) return;
++		_going = Going();
++	} else if (!_testing) announce("Where it lands is not here yet: here you stay.");
++	if (!_testing) saveState();
++}
++
+ // The money's thing carried while there is any, named by its count as its
+ // game names it (its talks file); none, not carried.
+ void SandboxEngine::moneyShown(int game) {
+@@ -10862,8 +10980,13 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// (From 0417 a probe's program, kWorldProbes: one past its length
+ 			// or a move let go.)
+ 			const bool programmed = g >= 0 && g < worldGameCount() && worldProbeValue(g, var) && value >= 0 && value <= 67;
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || pieced || worldEntryClearGate(g, var) || dialled || programmed ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program)
++			// (From 0426 a flight's: its bit 1, its planes and those shot within
++			// 0 and 1000, a damaged state's below 0 let go.)
++			const bool flown = g >= 0 && g < worldGameCount() && worldFlightValue(g, var);
++			if (flown && value < 0) continue;
++			if (flown) value = MIN<int>(value, var >= 0x8000 ? 1 : 1000);
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || dialled || programmed ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -14727,6 +14850,118 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			_random.setSeed(random77); _strollClock = stroll77;
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0426 the zeppelin's ticket taker (room 39; kWorldCatches, in
++		// his place), on an export of 0426's on: through room 36's 538 (as
++		// its boarding brings them), his talk begun there a while on, the
++		// tickets (534 and 535, of room 35) given. 122 (115 at -1, a fight as
++		// global 92 reads it: kWorldCatchEnds): his bout (kind 9,
++		// kWorldRoadBoxers) begun, lost: there still, not met. Through again:
++		// 124, 534 shown (115 at 2): talked past, met for good (583's class
++		// kept), the ticket taken, there still; kept through a save and a
++		// load; through again: no talk. Then, met let go, 125 (a fight too)
++		// and his bout won: met for good, no knock-out counted.)
++		what = "the zeppelin's ticket taker (room 39, from room 36's 538: his talk, its ends as global 92 reads them, his fight)";
++		const int ticketTalk = installed(g, 39) && installed(g, 36) && dialogLoad(g) ? TalksBridge::find(g, 39, kWorldScriptTalk + 11, kWorldVerbWalk, 0) : -1;
++		if (ticketTalk >= 0 && boxingLoad(g)) {
++			++c.cases;
++			fresh();
++			const int met = kWorldClassValue + 42;
++			auto zSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying || _catchDue > 0); ++t) step(1); };
++			auto zChoose = [&](int number) {
++				for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++					int id;
++					char text[8];
++					if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) { dialogChoose(k); zSettle(); return true; }
++				}
++				return false;
++			};
++			auto zMove = [&](int move) {
++				for (uint k = 0; k < _bout.listed.size(); ++k) if (_bout.listed[k] == move) { boutChoose(k); return true; }
++				return false;
++			};
++			auto zStopped = [&]() { zSettle(); return _game == g && _room == 39 && _closeUp.index < 0 && _dialog.phase == kDialogChoosing && _dialog.talk == ticketTalk; };
++			auto board = [&]() { return enter(g, 36, 0, problem) && (through(36, 538), _game == g && _room == 39); };
++			const bool had534 = isCarried(g, 35, 534);
++			if (!had534) carry(g, 35, 534, "534", 0);
++			ok = check(board() && zStopped() && !keptValue(g, met), "through room 36's 538: not in room 39, or the ticket taker's talk not begun there");
++			ok = ok && check(zChoose(122) && _bout.phase == kBoutChoosing && _bout.k.kind == 9 && !_bout.k.opening && _room == 39, "122: the ticket taker's bout (kind 9) not begun, or begun with an opening");
++			bool lost = ok && DuelBridge::boutStart(g, _bout.k.kind, 1, 7, 0);
++			if (lost) {
++				boutList();
++				for (int t = 0; t < 2000 && _bout.phase; ++t) if (!zMove(DuelBridge::kBlockLow) && !zMove(DuelBridge::kStepBack)) break;
++				zSettle();
++				lost = _boutEnded == DuelBridge::kBoutLost;
++			}
++			ok = ok && check(lost && _room == 39 && !_dialog.phase && !keptValue(g, met), "his bout lost: not there still, or met");
++			ok = ok && check(board() && zStopped() && zChoose(124) && zChoose(534) && !_dialog.phase && _game == g && _room == 39 && keptValue(g, met) == 1 && !isCarried(g, 35, 534),
++				"124 and 534 shown: not talked past, met not kept, or the ticket not taken");
++			ok = ok && check(saved() && keptValue(g, met) == 1 && board() && (zSettle(), !_dialog.phase && !_catchDue), "met not kept through a save and a load, or his talk begun again");
++			_kept.erase(g * 65536 + met);
++			const int knockOuts = keptValue(g, 182);
++			bool won = ok && board() && zStopped() && zChoose(125) && _bout.phase == kBoutChoosing && _bout.k.kind == 9;
++			ok = ok && check(won, "caught again, 125: his bout not begun");
++			// (Begun again as one the one played outlasts, punching while he
++			// winds up (he blocks less then: 203 against 198), else guarding.)
++			won = won && DuelBridge::boutStart(g, _bout.k.kind, 30000, 7, 0);
++			if (won) boutList();
++			for (int t = 0; won && t < 8000 && _bout.phase; ++t)
++				if (!(DuelBridge::bout("winding") ? zMove(DuelBridge::kPunchHigh + t % 3) : zMove(DuelBridge::kBlockMiddle)) && !zMove(DuelBridge::kStepIn) && !zMove(DuelBridge::kStepBack)) break;
++			if (won) zSettle();
++			ok = ok && check(won && _boutEnded == DuelBridge::kBoutWon && _room == 39 && !_dialog.phase && keptValue(g, met) == 1 && keptValue(g, 182) == knockOuts,
++				"125 and his bout won: not met for good, or a knock-out counted");
++			_kept.erase(g * 65536 + met);
++			if (isCarried(g, 35, 534)) takeAway(g, 534);
++			if (had534) carry(g, 35, 534, "534", 0);
++			if (ok) { ++c.played; ++c.kept; }
++		}
++		// (From 0426 the biplane (kWorldFlights), on an export with its flight
++		// file: room 41's 601 walked to, its flight begun, 117 kept at 9 and
++		// bit 1499 set as 601 sets them; its headings by its keys, nine; flown
++		// a heading at a time until over, crashed or all shot down (its turns
++		// as its rules have them); then 117 the planes left, 99 those shot
++		// (the nine between them), 1499 still set; on to room 71 (where
++		// installed; else there still); kept through a save and a load. Begun again and let go
++		// by entering a place: nothing more kept, no flight.)
++		what = "the biplane (room 41's 601: its flight, a turn at a time, and what it leaves, 117, 99 and bit 1499)";
++		if (installed(g, 41) && flightLoad(g)) {
++			++c.cases;
++			fresh();
++			const int planes = 117, shot = 99, bit = 0x8000 + 1499;
++			auto board = [&]() {
++				if (!enter(g, 41, 0, problem)) return false;
++				const int at = thingIn(601);
++				if (at < 0 || !walkGoes(at)) return false; // (a player's Walk tapped on it walks to it so)
++				useOn(kWorldVerbWalk, -1, at);
++				for (int t = 0; t < 20000 && !_flightPlay.phase && (StageBridge::moving(_player) || _action); ++t) step(1);
++				return _flightPlay.phase == kFlightChoosing;
++			};
++			ok = check(board() && keptValue(g, planes) == 9 && keptValue(g, bit) == 1 && _flightPlay.listed.size() == 9 && DuelBridge::flight("planesLeft") == 9,
++				"601 walked to: its flight not begun, or 117 and 1499 not as 601 sets them, or not nine headings");
++			// (Flown again from a seed of its own, away from the enemy, a turn
++			// at a time, its planes shot down counted as each turn tells.)
++			ok = ok && check(DuelBridge::flightStart(g, 9, 1), "its flight not begun again from a seed");
++			int turns = 0, downed = 0;
++			while (ok && _flightPlay.phase && turns < 20000) {
++				const int dx = DuelBridge::flight("enemyX") - DuelBridge::flight("x"), dy = DuelBridge::flight("enemyY") - DuelBridge::flight("y");
++				const int heading = (dy < 0 ? 1 : 7) + (dx < 0 ? 2 : 0);
++				int at = -1;
++				for (uint k = 0; k < _flightPlay.listed.size(); ++k) if (_flightPlay.listed[k] == heading) at = (int)k;
++				if (at < 0) break;
++				flightChoose(at);
++				downed += _flightPlay.phase ? DuelBridge::flight("downed") > 0 : 0;
++				++turns;
++			}
++			const int left = keptValue(g, planes), down = keptValue(g, shot);
++			ok = ok && check(!_flightPlay.phase && (_flightEnded == DuelBridge::kFlightWon || _flightEnded == DuelBridge::kFlightCrashed) && left >= 0 && down > 0 && left + down == 9 && down >= downed && down <= downed + 1 &&
++				(_flightEnded == DuelBridge::kFlightWon) == (left == 0) && keptValue(g, bit) == 1 && _game == g && _room == (installed(g, 71) ? 71 : 41),
++				"the flight flown: not over, or 117 and 99 not the planes left and shot, or 1499 let go, or not on to room 71 (there still without it)");
++			ok = ok && check(saved() && keptValue(g, planes) == left && keptValue(g, shot) == down && keptValue(g, bit) == 1, "what the flight left not kept through a save and a load");
++			_kept.erase(g * 65536 + planes); _kept.erase(g * 65536 + shot); _kept.erase(g * 65536 + bit);
++			ok = ok && check(board() && enter(g, 41, 0, problem) && !_flightPlay.phase && _flightEnded == -1 && keptValue(g, planes) == 9 && !keptValue(g, shot),
++				"a flight let go by entering a place: still flown, or more kept");
++			_kept.erase(g * 65536 + planes); _kept.erase(g * 65536 + shot); _kept.erase(g * 65536 + bit);
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0358 the uniform and the pass as a player has them: room 27's
+ 		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
+ 		// clothes, 403, carried), kept through a save and a load, the first
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 628f1956..6fead651 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -623,6 +623,18 @@ private:
+ 	struct BoutPlay { int phase = 0, game = -1; Catch k; Common::Array<int> listed; Common::String told; };
+ 	BoutPlay _bout;
+ 	int _boutEnded = 0;
++	// (From 0426 a flight under way, kWorldFlights: its headings chosen from a
++	// menu, a turn at a time, see flightBegin.)
++	struct FlightPlay { int phase = 0, game = -1; Common::Array<int> listed; Common::String told; };
++	FlightPlay _flightPlay;
++	int _flightEnded = 0;
++	Common::HashMap<int, bool> _flightUnread;
++	bool flightLoad(int game);
++	bool flightBegin(int id, int kind);
++	void flightList();
++	void flightChoose(int index);
++	bool flightTapWhile(int screenX, int screenY);
++	void flightEnd(bool keep);
+ 	Common::HashMap<int, bool> _boxingUnread; // (games whose boxing file could not be read, until scan)
+ 	Common::HashMap<int, bool> _roadUnread; // (from 0388: games whose road file could not be read, until scan)
+ 	bool boxingLoad(int game);

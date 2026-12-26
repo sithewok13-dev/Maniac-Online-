@@ -1,0 +1,146 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4b847c7e..1a07a25a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -961,9 +961,14 @@ static const int kWorldExportVersion = 25;
+ // 52's 534, talked to disguised, bit 80, the name tag, 533, carried; the
+ // tag on the mummy, bit 25; the mummy pushed, global script 67, shown in room 47
+ // and back, 222 at 47; room 54 shown by global script 70 and back, 222 at 54, bit 103): "tentacle-v64".
++// From 0518 Day of the Tentacle's again (the human show's preparation
++// backstage, room 54, 222 at 54: 100 used with 561, 224 at 1, 563 drawn
++// and touchable; the fork, 199, with 563, 224 at 2; 147 with 561 or 563,
++// bit 27; 185 with them, bit 84; 305 given to or used with 562, local
++// script 207 played on, bit 26): "tentacle-v65".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 39 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
+ 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+@@ -2956,6 +2961,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 423}, // (from 0480 the finale's bowling ball, room 41's 423, taken only by its row of kWorldValueReaders: bits 186 and 185)
+ 	{5, 163}, // (from 0516 the past's squeaky toy, room 23's 163, taken only by its row of kWorldValueReaders: bit 51)
+ 	{5, 533}, // (from 0517 the human show's name tag, room 52's 533, given only by the registrar's answer, bit 80: see kWorldValueReaders)
++	{5, 147}, {5, 185}, {5, 305}, // (from 0518 what the mummy's preparation backstage takes, rooms 21, 26 and 34's 147, 185 and 305, each touchable only by an answer of its place's: see kWorldValueReaders)
+ 	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
+ 	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
+ 	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
+@@ -3889,6 +3895,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 185, {1, 0, 0, 0}}, {5, 0x8000 + 186, {1, 0, 0, 0}}, {5, 0x8000 + 357, {1, 0, 0, 0}}, {5, 0x8000 + 204, {1, 0, 0, 0}}, // (from 0480 the finale: Bernard small, the finale on, the ball taken, the shrink ray's film: see kWorldValueReaders)
+ 	{5, 0x8000 + 49, {1, 0, 0, 0}}, {5, 0x8000 + 51, {1, 0, 0, 0}}, // (from 0516 room 23's 161 made touchable, and the cat off after the toy: see kWorldValueReaders)
+ 	{5, 0x8000 + 24, {1, 0, 0, 0}}, {5, 0x8000 + 25, {1, 0, 0, 0}}, {5, 0x8000 + 80, {1, 0, 0, 0}}, {5, 0x8000 + 103, {1, 0, 0, 0}}, {5, 222, {47, 54, 0, 0}}, // (from 0517 the mummy's skates on, its name tag on, the tag given, the show begun, and where the mummy is: see kWorldValueReaders)
++	{5, 224, {1, 2, 0, 0}}, {5, 0x8000 + 26, {1, 0, 0, 0}}, {5, 0x8000 + 27, {1, 0, 0, 0}}, {5, 0x8000 + 84, {1, 0, 0, 0}}, // (from 0518 the mummy's preparation backstage, its first and second step, the show's host gone, and its other two steps: see kWorldValueReaders)
+ 	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
+ 	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+@@ -4372,7 +4379,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{6, 26, 272}, // (from 0505 Sam & Max's snow globe, made touchable by the dunk booth's hatch opened (270): see kWorldValueReaders; its things export runs it so)
+ 	{5, 56, 584}, {5, 56, 586}, {8, 73, 501}, // (from 0498 Maggie's body, made touchable by the machine (global script 231): see kWorldValueReaders) (from 0477 the roof's crank, made touchable by the present's crank (room 40's 401) put in its box (587, local script 209), and its flag lowered, made touchable by the crank (local script 205): see kWorldValueReaders)
+ 	{5, 23, 160}, {5, 23, 161}, // (from 0516 room 23's 160, made touchable by 158 used (local script 204), and 161, by global script 27: see kWorldValueReaders)
+-	{5, 45, 457}}; // (from 0517 room 45's mummy on skates, made touchable by the skates put on (local script 200): see kWorldValueReaders)
++	{5, 45, 457}, // (from 0517 room 45's mummy on skates, made touchable by the skates put on (local script 200): see kWorldValueReaders)
++	{5, 54, 563}}; // (from 0518 room 54's 563, drawn and made touchable by 100 used with 561 (local script 201): see kWorldValueReaders)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -4957,6 +4965,22 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 45, 452, kWorldVerbUse, 451, 0, 0, 0, 0x8000 + 25, 0, 0, 0}, {5, 45, 457, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 25, 0, 0, 0},
+ 	{5, 52, 534, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 16, 0, 0, 0}, {5, 45, 452, kWorldVerbUse, 533, 0, 0, 0, 0x8000 + 24, 0, 0, 0},
+ 	{5, 45, 457, kWorldVerbUse, 533, 0, 0, 0, 0x8000 + 24, 0, 0, 0}, {5, 47, 478, kWorldVerbUse, 533, 0, 0, 0, 222, 0, 0, 0},
++	// (From 0518 the human show's preparation backstage (room 54; its things
++	// 561 to 563 and its local scripts 201 to 207 and 209, read with
++	// descumm, nothing copied), with 222 at 54, as room 54's entry (local
++	// 209) then makes 561 and the host's 562 touchable (562 only while bit
++	// 26 is clear). 100 used with 561: local 201, a cut-scene, 224 at 1,
++	// 100 used up, 563 drawn and touchable. The fork (199) used with 563:
++	// its verb 13 hands it to 563's verb 30, local 202 with 224 at 1, 224 at
++	// 2, 563 untouchable, 568 in its picture 1. 147 used with 561 or 563:
++	// local 205, bit 27, 147 used up, 564 drawn. 185 used with them: local
++	// 204, bit 84, 185 used up, 572 drawn. 305 given to or used with 562:
++	// local 207, a long cut-scene (kWorldPlaysOn), 305 used up, bit 26, 562
++	// untouchable. 563 played touchable (kWorldValueRevealeds).)
++	{5, 54, 561, kWorldVerbUse, 100, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 199, 0, 0, 0, 224, 0, 0, 0},
++	{5, 54, 561, kWorldVerbUse, 147, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 147, 0, 0, 0, 222, 0, 0, 0},
++	{5, 54, 561, kWorldVerbUse, 185, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 185, 0, 0, 0, 222, 0, 0, 0},
++	{5, 54, 562, kWorldVerbGive, 305, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 562, kWorldVerbUse, 305, 0, 0, 0, 222, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	// (From 0477 Laverne's disguise and the guards it passes (rooms 20, 50,
+@@ -6708,6 +6732,7 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// 222 at 54, room 54's local script 209 the show's contestants
+ 	// (569 to 571) and 561 touchable. Read with descumm, nothing copied.)
+ 	{5, 47, 0x8000 + 103, 1, 1, 0, 0, 0, 0, 0, 0}, {5, 47, 222, 47, 47, 0, 0, 0, 0, 0, 0}, {5, 52, 0x8000 + 103, 1, 1, 0, 0, 0, 0, 0, 0},
++	{5, 54, 0x8000 + 26, 1, 1, 0, 0, 0, 222, 54, 0}, // (from 0518 the human show's host gone, bit 26, with the mummy there, 222 at 54: its entry, local script 209, leaves him untouchable, 562; before the row of 222 alone, so first)
+ 	{5, 54, 222, 54, 54, 0, 0, 0, 0, 0, 0}};
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+@@ -11193,7 +11218,11 @@ struct WorldPlaysOn { short game, room; int object, with; };
+ // room 76 (the shrink ray's film, bit 204) back to the lab, 240 untouchable
+ // and 241 touchable, then global scripts 31 and 32, Bernard shrunk (bit 185,
+ // global script 113). Read with descumm, nothing copied.
+-static const WorldPlaysOn kWorldPlaysOn[] = {{8, 32, 257, 661}, {8, 32, 256, 661}, {5, 29, 240, 423}};
++// From 0518 the human show's host (room 54's 562) given 305, or 305 used
++// with him: local script 207, a long cut-scene of people walking on and
++// off (global script 71), bit 26 at its end, 562 untouchable. Read with
++// descumm, nothing copied.
++static const WorldPlaysOn kWorldPlaysOn[] = {{8, 32, 257, 661}, {8, 32, 256, 661}, {5, 29, 240, 423}, {5, 54, 562, 305}};
+ inline bool worldPlaysOn(int game, int room, int object, int with) {
+ 	for (const WorldPlaysOn &w : kWorldPlaysOn) if (w.game == game && w.room == room && w.object == object && w.with == with) return true;
+ 	return false;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 8c10116f..f24500ea 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -16676,6 +16676,39 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(saved() && keptValue(g, mummyAt) == 54 && keptValue(g, tagged) == 1, "the mummy pushed with its tag on not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0518, where its export has them, "tentacle-v65": the show's
++	// preparation backstage as a player plays it, a case more (read with
++	// descumm, nothing copied). As the mummy's case leaves it: 222 at 54,
++	// bits 103, 24 and 25. In room 54, 563 not there; 100 (from room 14)
++	// used with 561: local script 201, 224 at 1, 100 used up, 563
++	// touchable. The fork (from room 27, 199) used with 563: local 202, 224
++	// at 2, 563 untouchable. 147 (from room 21) used with 561: local 205,
++	// bit 27, used up. 185 (from room 26) used with 561: local 204, bit 84,
++	// used up. 305 (from room 34) given to the host (562): local 207 played
++	// on, bit 26, 305 used up, 562 untouchable. Kept through a save and a
++	// load.)
++	if (g >= 0 && installed(g, 54) && PanelBridge::valueAnswered(g, 54, 561, kWorldVerbUse, 0, 100, 0, 54) && PanelBridge::valueAnswered(g, 54, 563, kWorldVerbUse, 0, 199, 0, 1) &&
++		PanelBridge::valueAnswered(g, 54, 562, kWorldVerbGive, 0, 305, 0, 54)) {
++		what = "Day of the Tentacle's human show's preparation backstage (room 54)";
++		++c.cases;
++		fresh();
++		const int prep = 224, hostGone = 0x8000 + 26, wigged = 0x8000 + 27, laughed = 0x8000 + 84;
++		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
++		_kept[g * 65536 + 222] = 54; _kept[g * 65536 + 0x8000 + 103] = 1; _kept[g * 65536 + 0x8000 + 24] = 1; _kept[g * 65536 + 0x8000 + 25] = 1;
++		bool ok = check(carry(g, 14, 100, "", 0, false) && carry(g, 27, 199, "", 0, false) && carry(g, 21, 147, "", 0, false) && carry(g, 26, 185, "", 0, false) && carry(g, 34, 305, "", 0, false), "the show's things not carried");
++		ok = ok && check(enter(g, 54, 0, problem) && shown(561) && shown(562) && !shown(563), "room 54 with the mummy there not as its game has it (561 and the host touchable, 563 not there)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(14, 100), 561) && (settleAll(), keptValue(g, prep) == 1) && !carriedCount(14, 100) && shown(563),
++			"100 used with 561 not as its game has it (local script 201: 224 at 1, used up, 563 touchable)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(27, 199), 563) && (settleAll(), keptValue(g, prep) == 2) && !shown(563),
++			"the fork used with 563 not as its game has it (local script 202: 224 at 2, 563 untouchable)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(21, 147), 561) && (settleAll(), keptValue(g, wigged) == 1) && !carriedCount(21, 147), "147 used with 561 not as its game has it (local script 205: bit 27, used up)");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(26, 185), 561) && (settleAll(), keptValue(g, laughed) == 1) && !carriedCount(26, 185), "185 used with 561 not as its game has it (local script 204: bit 84, used up)");
++		ok = ok && check(useWith(kWorldVerbGive, carriedAt(34, 305), 562) && (settleAll(), keptValue(g, hostGone) == 1) && !carriedCount(34, 305) && !shown(562) && _room == 54,
++			"305 given to the host not as its game has it (local script 207 played on: bit 26, used up, 562 untouchable)");
++		ok = ok && check(saved() && keptValue(g, prep) == 2 && keptValue(g, hostGone) == 1 && keptValue(g, wigged) == 1 && keptValue(g, laughed) == 1 && enter(g, 54, 0, problem) && !shown(562) && !shown(563) && shown(561),
++			"the show's preparation not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -37416,8 +37449,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// (From 0517 one none of these finds: from the first place whose
+ 				// things list it, as its export carries it from where its place
+ 				// lists it. Day of the Tentacle's name tag, room 52's 533, given
+-				// by the registrar's answer, a row of kWorldValueReaders: before,
+-				// its records of two not tried.)
++				// by the registrar's answer, a row of kWorldValueReaders; from 0518
++				// rooms 21, 26 and 34's 147, 185 and 305, each touchable only by an
++				// answer of its place's: before, their records of two not tried.)
+ 				for (int r = 1; r < 256 && !carryable.contains(l.thing); ++r) {
+ 					int picture, answers;
+ 					if (installed(g, r) && PanelBridge::gameThing(g, r, l.thing, picture, answers)) { carryable[l.thing] = r; carriedOnes.push_back(l.thing); }

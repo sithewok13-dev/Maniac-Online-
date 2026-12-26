@@ -1,0 +1,888 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index c718608b..82d38c8a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1130,13 +1130,15 @@ static const int kWorldExportVersion = 25;
+ // From 0574 the Last Crusade's again (the biplane, rooms 36 and 37: 537
+ // boarded once, the cockpit an answer scene, Henry's clock and the
+ // boarding by it): "indy3-v62", after 0571's v61 (provisional).
++// From 0575 the Last Crusade's again (the cockpit's controls, its start and
++// the flight from it, 18 planes, no bit; its file "SVK2"): "indy3-v63".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+-		same(gameid, "indy3") ? 37 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574)
++		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+@@ -14253,7 +14255,8 @@ static const WorldCockpit kWorldCockpits[] = {{3, 37, 537, kWorldVerbWalk, 129,
+ // (Its session values: from kWorldCockpitValue, kWorldCockpitValues of them,
+ // below 0x5C00 (kWorldEndTapValue's, taken by later patches; from 0574 the
+ // range 0x5B00 to 0x5B10 assigned to it). + 5 the ticks since the last
+-// wait's end, + 6 the waits passed; the rest are the controls' (later).)
++// wait's end, + 6 the waits passed, + 7 its lines under way; from 0575 the rest its
++// controls', kWorldCockpitControls.)
+ static const int kWorldCockpitValue = 0x5B00, kWorldCockpitValues = 17, kWorldCockpitTicks = 5, kWorldCockpitStep = 6, kWorldCockpitSaid = 7;
+ static_assert(kWorldCockpitValue + kWorldCockpitValues <= 0x5C00, "kWorldCockpitValue's range runs into 0x5C00");
+ static inline const WorldCockpit *worldCockpit(int game, int room) {
+@@ -14274,17 +14277,28 @@ static inline int worldCockpitLateTicks(const WorldCockpit &c) {
+ // Its clock's file ("SVK1", u8 waits; per wait u16 its ticks, u8 1 if
+ // `lateVar` is set by the end of its lines, u8 lines, per line u8 speaker
+ // (0 the one played, 1 another), u8 colour, u8 length, its text (the game's
+-// own, printable); then u8 1 if its end starts `board`).
+-static const int kWorldCockpitLinesMost = 4, kWorldCockpitTextMost = 256;
++// own, printable); then u8 1 if its end starts `board`. From 0575 "SVK2":
++// then u8 2 and its start's two lines (kWorldCockpitControls), each as a
++// wait's: the one with its engine dead for good, the one as it flies.)
++static const int kWorldCockpitLinesMost = 4, kWorldCockpitTextMost = 256, kWorldCockpitStartLines = 2;
+ struct WorldCockpitLine { int speaker, color; char text[kWorldCockpitTextMost]; };
+ struct WorldCockpitWait { int ticks, lines; bool late; WorldCockpitLine line[kWorldCockpitLinesMost]; };
+-struct WorldCockpitClock { int waits; bool boards; WorldCockpitWait wait[kWorldCockpitWaits]; };
++struct WorldCockpitClock { int waits; bool boards; int starts; WorldCockpitWait wait[kWorldCockpitWaits]; WorldCockpitLine start[kWorldCockpitStartLines]; };
+ static inline bool worldCockpitParse(const unsigned char *d, int n, WorldCockpitClock &out) {
+ 	int at = 0;
+ 	auto next = [&](int &v) { if (at >= n) return false; v = d[at++]; return true; };
+-	out.waits = 0; out.boards = false;
++	out.waits = 0; out.boards = false; out.starts = 0;
+ 	int waits = 0, v = 0;
+-	if (!d || n < 5 || d[0] != 'S' || d[1] != 'V' || d[2] != 'K' || d[3] != '1') return false;
++	if (!d || n < 5 || d[0] != 'S' || d[1] != 'V' || d[2] != 'K' || (d[3] != '1' && d[3] != '2')) return false;
++	const bool starts = d[3] == '2';
++	auto line = [&](WorldCockpitLine &l) {
++		int length = 0;
++		if (!next(l.speaker) || !next(l.color) || !next(length) || l.speaker > 1 || length < 1 || at + length > n) return false;
++		for (int c = 0; c < length; ++c) if (d[at + c] < 32 || d[at + c] > 126) return false;
++		for (int c = 0; c < length; ++c) l.text[c] = (char)d[at + c];
++		l.text[length] = 0; at += length;
++		return true;
++	};
+ 	at = 4;
+ 	if (!next(waits) || waits < 1 || waits > kWorldCockpitWaits) return false;
+ 	for (int k = 0; k < waits; ++k) {
+@@ -14292,17 +14306,16 @@ static inline bool worldCockpitParse(const unsigned char *d, int n, WorldCockpit
+ 		int lo = 0, hi = 0, late = 0;
+ 		if (!next(lo) || !next(hi) || !next(late) || !next(w.lines) || late > 1 || w.lines > kWorldCockpitLinesMost) return false;
+ 		w.ticks = lo | hi << 8; w.late = late == 1;
+-		for (int l = 0; l < w.lines; ++l) {
+-			WorldCockpitLine &line = w.line[l];
+-			int length = 0;
+-			if (!next(line.speaker) || !next(line.color) || !next(length) || line.speaker > 1 || length < 1 || at + length > n) return false;
+-			for (int c = 0; c < length; ++c) if (d[at + c] < 32 || d[at + c] > 126) return false;
+-			for (int c = 0; c < length; ++c) line.text[c] = (char)d[at + c];
+-			line.text[length] = 0; at += length;
+-		}
++		for (int l = 0; l < w.lines; ++l) if (!line(w.line[l])) return false;
++	}
++	if (!next(v) || v > 1) return false;
++	int count = 0;
++	if (starts) {
++		if (!next(count) || count != kWorldCockpitStartLines) return false;
++		for (int l = 0; l < count; ++l) if (!line(out.start[l])) return false;
+ 	}
+-	if (!next(v) || v > 1 || at != n) return false;
+-	out.waits = waits; out.boards = v == 1;
++	if (at != n) return false;
++	out.waits = waits; out.boards = v == 1; out.starts = count;
+ 	return true;
+ }
+ // (A clock's file as its row has it: its waits each, `lateVar` first set
+@@ -14313,6 +14326,125 @@ static inline bool worldCockpitClockIs(const WorldCockpit &c, const WorldCockpit
+ 		if (f.wait[k].ticks != c.waits[k] || f.wait[k].late != (k + 1 >= c.late) || f.wait[k].lines < 1) return false;
+ 	return true;
+ }
++// From 0575 a cockpit's controls (kWorldCockpitControls, by its row of
++// kWorldCockpits' game and room; read with descumm, nothing copied): any
++// verb on them, as their scripts play them, its state its session's
++// (kWorldCockpitValue's, let go as the place is left). The Last Crusade's
++// (room 37): its `toggles` each flipped between its pictures by `helper`'s
++// code (564, a toggle too); `gauge` (566) on: its level (`gaugeVar`, 102) up
++// one every `gaugeEvery` ticks (30) to `gaugeTop` (30); off: down one a
++// frame to 0 (558's code has no delay; a frame `frame` ticks, 6, as its
++// boot script sets VAR_TIMER_NEXT); shown by `gaugeFirst` (557) and the
++// two after it (level / `gaugeStep` + 557 - 1, at 557 or more: 559 only
++// at 30); `lampBoth` (572) shown with `lampA` (569) and `lampB` (570) on,
++// `lampOnly` (571) with 569 on and 570 off, neither with 569 off; `primer`
++// (553): in its picture 1 back to 0 and its pump (`primerVar`, 99) up one
++// to `primerLast` (556), the pump's picture (554 to 556) shown; in its
++// picture 0 to 1 (a pump two taps); `throttle` (574): its picture
++// (`throttleVar`, 100) from `throttleFirst` (561) up to `throttleLast`
++// (563), then down to 561, then up (Var[103]); `starter` (573), in its
++// picture 0, starts `startScript` (49): 573 in its picture 1 for
++// `starterWait` ticks (571's code), then: dead for good (573's class 6) its
++// line; `needs[0]` (565) off, nothing more; any other need (560, 559, 563,
++// 572, each in its picture 1, in this order, read after two frames and the
++// crank's wait, `crank`, 180 ticks, the gauge still climbing or falling
++// meanwhile) off, a crank; all on and the pump short of `primerLast`: a sputter (`crank` and
++// `sputter`'s 120 and 300 ticks) and the engine dead for good; all on and
++// pumped full: its line, the clock stopped, `planesVar` (117) at `planesAt`
++// (18) and the flight (room `flightRoom`, 70: kWorldFlights' play) begun,
++// its bit (room 41's 1499) not set. Its time on the clock: the crank's and
++// the sputter's. The export checks each number against those scripts'
++// bytes and plays `startScript` each way (each need off in turn, the pump
++// short, full, the engine dead) and fails where it does not end as
++// worldCockpitStart has it (tools/export_worlds.py); its two lines filed in
++// the cockpit's file ("SVK2").
++static const int kWorldCockpitToggles = 8, kWorldCockpitNeeds = 5;
++struct WorldCockpitControls {
++	short game, room;
++	int toggles[kWorldCockpitToggles], helper;
++	int gauge, gaugeFirst; short gaugeVar, gaugeEvery, gaugeTop, gaugeStep, frame;
++	int lampA, lampB, lampBoth, lampOnly;
++	int primer; short primerVar; int primerLast;
++	int throttle; short throttleVar; int throttleFirst, throttleLast;
++	int starter; short startScript; int needs[kWorldCockpitNeeds]; short starterWait, crank, sputter[2];
++	short flightRoom, planesVar, planesAt;
++};
++static const WorldCockpitControls kWorldCockpitControls[] = {{3, 37, {560, 564, 565, 566, 567, 568, 569, 570}, 564,
++	566, 557, 102, 30, 30, 10, 6, 569, 570, 572, 571, 553, 99, 556, 574, 100, 561, 563,
++	573, 49, {565, 560, 559, 563, 572}, 120, 180, {120, 300}, 70, 117, 18}};
++// (Its session values, after the clock's (5 to 7): + 0 the pumps (0 to
++// primerLast - primer), + 1 the throttle's turn (0 to 3: up from 561, up,
++// at 563, down), + 2 the starter's ticks still in its picture 1, + 3 the
++// gauge's level times `gaugeEvery` and the ticks toward its next, + 4 the
++// engine: 0, 1 dead for good, 2 started (flown; its clock stopped), + 8 + k
++// `toggles[k]`'s picture, + 16 the primer's.)
++static const int kWorldCockpitPumps = 0, kWorldCockpitTurn = 1, kWorldCockpitBusy = 2, kWorldCockpitGauge = 3, kWorldCockpitEngine = 4,
++	kWorldCockpitToggle = 8, kWorldCockpitPrimed = 16;
++static_assert(kWorldCockpitToggle + kWorldCockpitToggles == kWorldCockpitPrimed && kWorldCockpitPrimed < kWorldCockpitValues &&
++	kWorldCockpitEngine < kWorldCockpitTicks, "a cockpit's control values overlap its clock's or run out of its range");
++static inline const WorldCockpitControls *worldCockpitControls(int game, int room) {
++	for (const WorldCockpitControls &c : kWorldCockpitControls) if (c.game == game && c.room == room) return &c;
++	return nullptr;
++}
++// (Whether a thing of a place is one of a cockpit's controls the new
++// engine plays itself (its toggles, primer, throttle and starter): their
++// answers as filed not played for them.)
++static inline bool worldCockpitControl(int game, int room, int id) {
++	const WorldCockpitControls *c = worldCockpitControls(game, room);
++	if (!c) return false;
++	for (int k = 0; k < kWorldCockpitToggles; ++k) if (c->toggles[k] == id) return true;
++	return id == c->primer || id == c->throttle || id == c->starter;
++}
++// (Its throttle's picture at a turn: 561, 562, 563, 562.)
++static inline int worldCockpitThrottleAt(const WorldCockpitControls &c, int turn) {
++	const int span = c.throttleLast - c.throttleFirst;
++	if (span <= 0) return c.throttleFirst;
++	const int t = turn < 0 ? 0 : turn % (2 * span);
++	return c.throttleFirst + (t <= span ? t : 2 * span - t);
++}
++// (Its gauge's picture shown at a level: 557 below 20, 558 below 30, 559 at 30.)
++static inline int worldCockpitGaugeAt(const WorldCockpitControls &c, int level) {
++	const int l = level < 0 ? 0 : level > c.gaugeTop ? c.gaugeTop : level, at = c.gaugeStep > 0 ? l / c.gaugeStep - 1 : 0;
++	return c.gaugeFirst + (at > 0 ? at : 0);
++}
++// (Its start, by `needs`' pictures in their order, the pump and the engine:
++// 0 dead for good, its line; 1 nothing; 2 a crank; 3 a sputter, dead for
++// good after; 4 flown.)
++static const int kWorldCockpitStartDead = 0, kWorldCockpitStartNone = 1, kWorldCockpitStartCrank = 2, kWorldCockpitStartSputter = 3, kWorldCockpitStartFlown = 4;
++static inline int worldCockpitStart(const WorldCockpitControls &c, bool dead, const int *needs, int pump) {
++	if (dead) return kWorldCockpitStartDead;
++	if (!needs || needs[0] != 1) return kWorldCockpitStartNone;
++	for (int k = 1; k < kWorldCockpitNeeds; ++k) if (needs[k] != 1) return kWorldCockpitStartCrank;
++	return pump == c.primerLast ? kWorldCockpitStartFlown : kWorldCockpitStartSputter;
++}
++// (Its time: once `needs[0]` is on, its other needs read after two frames
++// and the crank's wait; a crank's that; a sputter's that and its two waits;
++// a flight's that and the sputter's first wait before its line. Its
++// script's own waits: the same less the two frames.)
++static inline int worldCockpitNeedsAt(const WorldCockpitControls &c) { return 2 * c.frame + c.crank; }
++static inline int worldCockpitStartTicks(const WorldCockpitControls &c, int start) {
++	return start == kWorldCockpitStartCrank ? worldCockpitNeedsAt(c) : start == kWorldCockpitStartSputter ? worldCockpitNeedsAt(c) + c.sputter[0] + c.sputter[1] :
++		start == kWorldCockpitStartFlown ? worldCockpitNeedsAt(c) + c.sputter[0] : 0;
++}
++static inline int worldCockpitStartWaits(const WorldCockpitControls &c, int start) {
++	const int t = worldCockpitStartTicks(c, start);
++	return t ? t - 2 * c.frame : 0;
++}
++// (Its gauge's value (+ 3: its level times `gaugeEvery` and the ticks
++// toward its next step) after `ticks`: on, up a tick at a time to the top;
++// off, down a step a frame to 0.)
++static inline int worldCockpitGaugeRun(const WorldCockpitControls &c, int value, bool on, int ticks) {
++	const int top = c.gaugeTop * c.gaugeEvery;
++	if (value < 0) value = 0;
++	if (value > top + c.gaugeEvery - 1) value = top + c.gaugeEvery - 1; // (at its top, falling: its ticks toward the next step too)
++	if (ticks <= 0) return value;
++	if (on) return value + ticks < top ? value + ticks : top;
++	int level = value / c.gaugeEvery, part = value % c.gaugeEvery + ticks;
++	const int frame = c.frame > 0 ? c.frame : 1;
++	while (level > 0 && part >= frame) { --level; part -= frame; }
++	if (!level) return 0;
++	return level * c.gaugeEvery + (part < c.gaugeEvery ? part : c.gaugeEvery - 1);
++}
+ // From 0383 an answer of two whose record its game follows with a talk
+ // begun by a script (kWorldScriptTalks, `talk` its kWorldTalks object):
+ // the new engine, its answer played, begins that talk there while the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 3208cdbb..8752a293 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8169,8 +8169,174 @@ bool ScummEngine::scummverseExportCockpit(int gameIndex, const Common::Path &fil
+ 	for (int k = 1; k < played.waits; ++k) played.wait[k].late = played.wait[k].late || played.wait[k - 1].late;
+ 	if (!mismatches && !worldCockpitClockIs(*c, played)) mismatch("its clock played", played.waits, played.boards);
+ 	if (mismatches) { problem = "not as its scripts have it"; return false; }
++	// ---- From 0575 its controls (kWorldCockpitControls): their bytes, then
++	// its start played each way. ----
++	const WorldCockpitControls *ctl = worldCockpitControls(gameIndex, c->room);
++	played.starts = 0;
++	if (ctl) {
++		const WorldFlight *flight = worldFlight(gameIndex);
++		if (!flight || flight->flight != ctl->flightRoom || flight->planes != ctl->planesVar) mismatch("its flight not kWorldFlights'", ctl->flightRoom, ctl->planesVar);
++		Common::Array<byte> code[kWorldCockpitToggles], helper, climb, fall, primer, throttle, starter, busy, start;
++		bool there = global(ctl->startScript, start) && block(c->room, false, ctl->helper, helper) && block(c->room, false, ctl->gaugeFirst, climb) &&
++			block(c->room, false, ctl->gaugeFirst + 1, fall) && block(c->room, false, ctl->primer, primer) && block(c->room, false, ctl->throttle, throttle) &&
++			block(c->room, false, ctl->starter, starter) && block(c->room, false, ctl->lampOnly, busy);
++		for (int k = 0; k < kWorldCockpitToggles; ++k) there = there && block(c->room, false, ctl->toggles[k], code[k]);
++		if (!there) { problem = "its controls' scripts not there"; return false; }
++		// (Each toggle's code flipping it by `helper`'s (startObject, 0x37,
++		// `helper`); `helper`'s setting its picture each way (0x87); `gauge`'s
++		// starting the climb or the fall (0x37, 557 or 558, its code 250).)
++		const Common::Array<byte> byHelper = bytes({0x37, lo(ctl->helper), hi(ctl->helper)});
++		for (int k = 0; k < kWorldCockpitToggles; ++k)
++			if (ctl->toggles[k] != ctl->helper && find(code[k], byHelper, 0) < 0) mismatch("a toggle not flipped by its helper", ctl->toggles[k], ctl->helper);
++		{
++			const int first = find(helper, bytes({0x87}), 0);
++			if (first < 0 || find(helper, bytes({0x87}), first + 1) < 0) mismatch("its helper not setting its picture each way", ctl->helper, 0);
++		}
++		int gaugeAt = -1;
++		for (int k = 0; k < kWorldCockpitToggles; ++k) if (ctl->toggles[k] == ctl->gauge) gaugeAt = k;
++		if (gaugeAt < 0 || find(code[gaugeAt], bytes({0x37, lo(ctl->gaugeFirst), hi(ctl->gaugeFirst), 0xFA}), 0) < 0 ||
++			find(code[gaugeAt], bytes({0x37, lo(ctl->gaugeFirst + 1), hi(ctl->gaugeFirst + 1), 0xFA}), 0) < 0) mismatch("its gauge's switch", ctl->gauge, ctl->gaugeFirst);
++		// (The climb: a delay of `gaugeEvery` (0x2E), the level raised (0x46)
++		// and held at `gaugeTop` (0x44, greater than); the fall: no delay (a
++		// frame a step), the level lowered (0xC6).)
++		if (find(climb, bytes({0x2E, lo(ctl->gaugeEvery), hi(ctl->gaugeEvery), 0}), 0) < 0 || find(climb, bytes({0x46, lo(ctl->gaugeVar), hi(ctl->gaugeVar)}), 0) < 0 ||
++			find(climb, bytes({0x44, lo(ctl->gaugeVar), hi(ctl->gaugeVar), lo(ctl->gaugeTop), hi(ctl->gaugeTop)}), 0) < 0) mismatch("its gauge's climb", ctl->gaugeEvery, ctl->gaugeTop);
++		if (find(fall, bytes({0x2E}), 0) >= 0 || find(fall, bytes({0xC6, lo(ctl->gaugeVar), hi(ctl->gaugeVar)}), 0) < 0) mismatch("its gauge's fall (a frame a step)", ctl->gaugeFirst + 1, ctl->gaugeVar);
++		// (The lamps: `lampA`'s code reading itself (0x0F, at 1) and starting
++		// `lampB`'s 250 (0x37), else both lamps at 0 (0x07); `lampB`'s 250 at
++		// 1 `lampBoth` 1 and `lampOnly` 0, else the other way.)
++		int aAt = -1, bAt = -1;
++		for (int k = 0; k < kWorldCockpitToggles; ++k) { if (ctl->toggles[k] == ctl->lampA) aAt = k; if (ctl->toggles[k] == ctl->lampB) bAt = k; }
++		if (aAt < 0 || bAt < 0 || find(code[aAt], bytes({0x0F, lo(ctl->lampA), hi(ctl->lampA), 1}), 0) < 0 || find(code[aAt], bytes({0x37, lo(ctl->lampB), hi(ctl->lampB), 0xFA}), 0) < 0 ||
++			find(code[aAt], bytes({0x07, lo(ctl->lampBoth), hi(ctl->lampBoth), 0}), 0) < 0 || find(code[aAt], bytes({0x07, lo(ctl->lampOnly), hi(ctl->lampOnly), 0}), 0) < 0 ||
++			find(code[bAt], bytes({0x0F, lo(ctl->lampA), hi(ctl->lampA), 1}), 0) < 0 || find(code[bAt], bytes({0x0F, lo(ctl->lampB), hi(ctl->lampB), 1}), 0) < 0) mismatch("its lamps' switches", ctl->lampA, ctl->lampB);
++		{
++			const int both = bAt >= 0 ? find(code[bAt], bytes({0x07, lo(ctl->lampBoth), hi(ctl->lampBoth), 1}), 0) : -1;
++			if (both < 0 || find(code[bAt], bytes({0x07, lo(ctl->lampOnly), hi(ctl->lampOnly), 0}), both) != both + 4 ||
++				find(code[bAt], bytes({0x07, lo(ctl->lampOnly), hi(ctl->lampOnly), 1}), both) < 0) mismatch("its lamps' rule", ctl->lampBoth, ctl->lampOnly);
++		}
++		// (The primer: its pump raised (0x46) and held at `primerLast` (0x44),
++		// else flipped by `helper`'s; the throttle: below `throttleLast` up
++		// (0x78, less than), above `throttleFirst` down (0x44).)
++		if (find(primer, bytes({0x46, lo(ctl->primerVar), hi(ctl->primerVar)}), 0) < 0 || find(primer, bytes({0x44, lo(ctl->primerVar), hi(ctl->primerVar), lo(ctl->primerLast), hi(ctl->primerLast)}), 0) < 0 ||
++			find(primer, byHelper, 0) < 0) mismatch("its primer", ctl->primer, ctl->primerLast);
++		if (find(throttle, bytes({0x78, lo(ctl->throttleVar), hi(ctl->throttleVar), lo(ctl->throttleLast), hi(ctl->throttleLast)}), 0) < 0 ||
++			find(throttle, bytes({0x44, lo(ctl->throttleVar), hi(ctl->throttleVar), lo(ctl->throttleFirst), hi(ctl->throttleFirst)}), 0) < 0) mismatch("its throttle", ctl->throttleFirst, ctl->throttleLast);
++		// (The starter: `startScript` started (0x0A); that script setting it at
++		// 1 (0x07) and starting `lampOnly`'s 250 (0x37), whose wait (0x2E) of
++		// `starterWait` sets it back at 0; each need read at 1 (0x0F) in order,
++		// the crank's wait after the first, the sputter's two after the last;
++		// the pump compared (0x08, not equal) with `primerLast`; `planesVar`
++		// set at `planesAt` (0x1A); `flightRoom` loaded (0x72); the flight's
++		// bit never written.)
++		bool starts = false;
++		for (byte op : {(byte)0x0A, (byte)0x2A, (byte)0x4A, (byte)0x6A}) starts = starts || find(starter, bytes({op, (byte)ctl->startScript}), 0) >= 0;
++		// (A frame its game's: VAR_TIMER_NEXT as its boot script sets it.)
++		if (VAR_TIMER_NEXT == 0xFF || VAR(VAR_TIMER_NEXT) != ctl->frame) mismatch("its frame's ticks", VAR_TIMER_NEXT != 0xFF ? VAR(VAR_TIMER_NEXT) : -1, ctl->frame);
++		if (!starts || find(start, bytes({0x07, lo(ctl->starter), hi(ctl->starter), 1}), 0) < 0 ||
++			find(start, bytes({0x37, lo(ctl->lampOnly), hi(ctl->lampOnly), 0xFA}), 0) < 0 || find(busy, bytes({0x2E, lo(ctl->starterWait), hi(ctl->starterWait), 0}), 0) < 0 ||
++			find(busy, bytes({0x07, lo(ctl->starter), hi(ctl->starter), 0}), 0) < 0) mismatch("its starter", ctl->starter, ctl->startScript);
++		{
++			int needAt = 0, firstAt = -1, lastAt = -1;
++			for (int k = 0; k < kWorldCockpitNeeds; ++k) {
++				const int found = find(start, bytes({0x0F, lo(ctl->needs[k]), hi(ctl->needs[k]), 1}), needAt);
++				if (found < 0) { mismatch("a need of its start, in order", k, ctl->needs[k]); break; }
++				if (!k) firstAt = found;
++				needAt = found + 4; lastAt = needAt;
++			}
++			const int crankAt = firstAt < 0 ? -1 : find(start, bytes({0x2E, lo(ctl->crank), hi(ctl->crank), 0}), firstAt);
++			const int secondAt = firstAt < 0 ? -1 : find(start, bytes({0x0F, lo(ctl->needs[1]), hi(ctl->needs[1]), 1}), firstAt);
++			if (crankAt < 0 || secondAt < 0 || crankAt > secondAt) mismatch("its crank's wait", ctl->crank, ctl->needs[1]);
++			const int sputterAt = lastAt < 0 ? -1 : find(start, bytes({0x2E, lo(ctl->sputter[0]), hi(ctl->sputter[0]), 0}), lastAt);
++			if (sputterAt < 0 || find(start, bytes({0x2E, lo(ctl->sputter[1]), hi(ctl->sputter[1]), 0}), sputterAt) < 0) mismatch("its sputter's waits", ctl->sputter[0], ctl->sputter[1]);
++		}
++		if (find(start, bytes({0x08, lo(ctl->primerVar), hi(ctl->primerVar), lo(ctl->primerLast), hi(ctl->primerLast)}), 0) < 0 ||
++			find(start, bytes({0x1A, lo(ctl->planesVar), hi(ctl->planesVar), lo(ctl->planesAt), hi(ctl->planesAt)}), 0) < 0 || find(start, bytes({0x72, (byte)ctl->flightRoom}), 0) < 0 ||
++			(flight && flight->bit && find(start, bytes({0x1A, lo(flight->bit), hi(flight->bit)}), 0) >= 0)) mismatch("its start's flight", ctl->planesAt, ctl->flightRoom);
++		if (mismatches) { problem = "not as its scripts have it"; return false; }
++		// (Its start played: from the place entered as its game enters it,
++		// everything else in it stopped, the starter's class and the needs'
++		// pictures and the pump set, `startScript` run until it ends: whether
++		// it flew (`flightRoom` loaded, `planesVar`), killed the engine (the
++		// starter's class 6), and the line it said, as worldCockpitStart has it.)
++		struct Start { bool flew, dead, said; int planes, waits, bit; WorldCockpitLine line; };
++		auto play = [&](bool dead, int off, int pump, Start &out) {
++			out.flew = out.dead = out.said = false; out.planes = out.waits = out.bit = 0;
++			ScummverseKept was;
++			scummverseKeep(was);
++			quiet();
++			_EXCD_offs = 0;
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++			_actors[ego]->putActor(c->room);
++			startScene(c->room, nullptr, 0);
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
++			quiet();
++			for (int k = 0; k < kWorldCockpitToggles; ++k) putState(ctl->toggles[k], 0);
++			for (int k = 0; k < kWorldCockpitNeeds; ++k) putState(ctl->needs[k], k == off ? 0 : 1);
++			putState(ctl->starter, 0);
++			putClass(ctl->starter, 6, dead);
++			writeVar(ctl->primerVar, pump);
++			writeVar(ctl->planesVar, 0);
++			if (flight && flight->bit) writeVar(flight->bit, 0);
++			auto heard = [&]() {
++				if (VAR(VAR_HAVE_MSG)) {
++					VAR(VAR_HAVE_MSG) = 0;
++					const Common::String text = printable(_charsetBuffer, sizeof(_charsetBuffer));
++					const int actor = getTalkingActor();
++					stopTalk();
++					if (!text.empty() && !out.said) {
++						out.said = true;
++						out.line.speaker = actor == ego ? 0 : 1;
++						out.line.color = actor > 0 && actor < _numActors ? _actors[actor]->_talkColor : _string[0].color;
++						Common::strlcpy(out.line.text, text.c_str(), sizeof(out.line.text));
++					}
++				}
++			};
++			// (Its line may be said as it is run, before a frame: heard then too.)
++			VAR(VAR_HAVE_MSG) = 0;
++			runScript(ctl->startScript, false, false, nullptr);
++			heard();
++			for (int f = 0; f < 5000 && isScriptRunning(ctl->startScript) && !shouldQuit(); ++f) {
++				// (Its own waits, as each is begun.)
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++					if (vm.slot[s].status == ssPaused && vm.slot[s].where == WIO_GLOBAL && vm.slot[s].number == ctl->startScript && vm.slot[s].delay > 0) out.waits += vm.slot[s].delay;
++				VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				runAllScripts(); walkActors(); _sound->stopAllSounds();
++				scummverseDropAnimCommands();
++				heard();
++			}
++			out.flew = _currentRoom == ctl->flightRoom; out.dead = getClass(ctl->starter, 6); out.planes = readVar(ctl->planesVar);
++			out.bit = flight && flight->bit ? readVar(flight->bit) : 0;
++			const bool ended = !isScriptRunning(ctl->startScript);
++			quiet();
++			scummverseRestore(was);
++			return ended;
++		};
++		auto expect = [&](bool dead, int off, int pump, Start &out) {
++			int needs[kWorldCockpitNeeds];
++			for (int k = 0; k < kWorldCockpitNeeds; ++k) needs[k] = k == off ? 0 : 1;
++			const int want = worldCockpitStart(*ctl, dead, needs, pump);
++			if (!play(dead, off, pump, out)) { mismatch("its start not ended", ctl->startScript, want); return; }
++			debug(1, "SCUMMVERSE world cockpit: %s start %d: its waits %d", kWorldGames[gameIndex].gameid, want, out.waits);
++			const bool flies = want == kWorldCockpitStartFlown, dies = want == kWorldCockpitStartDead || want == kWorldCockpitStartSputter,
++				says = want == kWorldCockpitStartDead || want == kWorldCockpitStartFlown;
++			if (out.flew != flies || out.dead != dies || out.said != says || (flies && out.planes != ctl->planesAt) || out.bit || out.waits != worldCockpitStartWaits(*ctl, want)) mismatch("its start played (flown, dead, said)", want * 10 + off + 1, out.flew * 100 + out.dead * 10 + out.said);
++		};
++		// (Flown first: the place entered again by each after.)
++		Start dead, flown, other;
++		expect(false, -1, ctl->primerLast, flown);
++		expect(true, -1, ctl->primerLast, dead);
++		for (int k = 0; k < kWorldCockpitNeeds; ++k) expect(false, k, ctl->primerLast, other);
++		expect(false, -1, ctl->primerLast - 1, other);
++		if (mismatches) { problem = "not as its scripts have it"; return false; }
++		played.start[0] = dead.line; played.start[1] = flown.line; played.starts = kWorldCockpitStartLines;
++	}
+ 	Common::Array<byte> out;
+-	out.push_back('S'); out.push_back('V'); out.push_back('K'); out.push_back('1');
++	out.push_back('S'); out.push_back('V'); out.push_back('K'); out.push_back(ctl ? '2' : '1');
+ 	out.push_back((byte)played.waits);
+ 	for (int k = 0; k < played.waits; ++k) {
+ 		const WorldCockpitWait &w = played.wait[k];
+@@ -8182,8 +8348,16 @@ bool ScummEngine::scummverseExportCockpit(int gameIndex, const Common::Path &fil
+ 		}
+ 	}
+ 	out.push_back(played.boards ? 1 : 0);
++	if (ctl) {
++		out.push_back((byte)played.starts);
++		for (int l = 0; l < played.starts; ++l) {
++			const int length = (int)strlen(played.start[l].text);
++			out.push_back((byte)played.start[l].speaker); out.push_back((byte)played.start[l].color); out.push_back((byte)length);
++			for (int i = 0; i < length; ++i) out.push_back((byte)played.start[l].text[i]);
++		}
++	}
+ 	WorldCockpitClock back;
+-	if (!worldCockpitParse(out.data(), out.size(), back) || !worldCockpitClockIs(*c, back)) { problem = "not a whole cockpit file"; mismatch("its file", (int)out.size(), 0); return false; }
++	if (!worldCockpitParse(out.data(), out.size(), back) || !worldCockpitClockIs(*c, back) || back.starts != (ctl ? kWorldCockpitStartLines : 0)) { problem = "not a whole cockpit file"; mismatch("its file", (int)out.size(), 0); return false; }
+ 	Common::DumpFile *dump = new Common::DumpFile();
+ 	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
+ 	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 3ed877a6..c204e66d 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -605,7 +605,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	for (const WorldCockpit &c : kWorldCockpits)
+ 		if (c.game != game || c.room != room)
+ 			for (int v = 0; v < kWorldCockpitValues; ++v) _kept.erase(c.game * 65536 + kWorldCockpitValue + v);
+-	_cockpitSaying = false;
++	_cockpitSaying = false; _cockpitShown = false; // (from 0575: its controls shown again)
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
+ 	_clockTicks = -1; // (from 0488 a place's clock begun again as it is entered, kWorldValueClocks)
+ 	// (From 0396 the cabin's stewardess let go, as its exit script stops her
+@@ -5964,6 +5964,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cockpitExit(sid, kind)) return; } // (from 0574: a cockpit's exits once late)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cockpitTap(sid, kind)) return; } // (from 0575: a cockpit's controls)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && flightBegin(sid, kind)) return; } // (from 0426: the biplane flown)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && carBegin(target, sid, kind)) return; } // (from 0440: the road's car)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (kind == kWorldVerbRead && StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && markingsVerb(sid, kind, 0)) return; } // (from 0475)
+@@ -9582,7 +9583,22 @@ bool SandboxEngine::cockpitClock(WorldCockpitClock &out) const {
+ void SandboxEngine::cockpitStep(int ticks) {
+ 	const WorldCockpit *c = _game >= 0 && _player >= 0 && !_touring.on ? worldCockpit(_game, _room) : nullptr;
+ 	WorldCockpitClock clock;
+-	if (!c || !cockpitLoad(_game) || !cockpitClock(clock)) return;
++	if (!c || !cockpitLoad(_game) || !cockpitClock(clock) || _flightPlay.phase) return;
++	// (From 0575 its controls, kWorldCockpitControls: the gauge climbing or
++	// falling and the starter waiting, whatever is under way; its clock
++	// stopped once its engine is started.)
++	if (const WorldCockpitControls *k = worldCockpitControls(_game, _room)) {
++		const int at = _game * 65536 + kWorldCockpitValue;
++		const int gauge = keptValue(_game, kWorldCockpitValue + kWorldCockpitGauge), busy = keptValue(_game, kWorldCockpitValue + kWorldCockpitBusy);
++		const int on = cockpitState(k->gauge);
++		const int now = worldCockpitGaugeRun(*k, gauge, on == 1, ticks);
++		if (now != gauge) _kept[at + kWorldCockpitGauge] = now;
++		if (busy > 0) _kept[at + kWorldCockpitBusy] = MAX(busy - ticks, 0);
++		if (!_cockpitShown || now / k->gaugeEvery != gauge / k->gaugeEvery || (busy > 0) != (busy > ticks)) cockpitShow();
++		// (Started, its flight over or let go with the one played still here (a
++		// load, its landing not installed): no flight under way, so begun again.)
++		if (keptValue(_game, kWorldCockpitValue + kWorldCockpitEngine) == 2) _kept[at + kWorldCockpitEngine] = 0;
++	}
+ 	if (_dialog.phase || !_saying.empty() || _speechClock > 0 || _noticeClock > 0 || _going.room || _closeUp.index >= 0 || _action) return;
+ 	const int base = _game * 65536 + kWorldCockpitValue;
+ 	const int step = keptValue(_game, kWorldCockpitValue + kWorldCockpitStep);
+@@ -9591,13 +9607,15 @@ void SandboxEngine::cockpitStep(int ticks) {
+ 		if (_cockpitSaying) {
+ 			// (Its lines said: the next wait.)
+ 			_cockpitSaying = false;
+-			_kept[base + kWorldCockpitSaid] = 0; _kept[base + kWorldCockpitTicks] = 0; _kept[base + kWorldCockpitStep] = step + 1;
++			// (From 0575 time past the wait's end, a start's, carried on into the next.)
++			_kept[base + kWorldCockpitSaid] = 0; _kept[base + kWorldCockpitTicks] = MAX(0, keptValue(_game, kWorldCockpitValue + kWorldCockpitTicks) - (int)clock.wait[step].ticks);
++			_kept[base + kWorldCockpitStep] = step + 1;
+ 			return;
+ 		}
+ 	} else {
+ 		const int now = keptValue(_game, kWorldCockpitValue + kWorldCockpitTicks) + ticks;
+ 		if (now < clock.wait[step].ticks) { _kept[base + kWorldCockpitTicks] = now; return; }
+-		_kept[base + kWorldCockpitTicks] = clock.wait[step].ticks; _kept[base + kWorldCockpitSaid] = 1;
++		_kept[base + kWorldCockpitTicks] = now; _kept[base + kWorldCockpitSaid] = 1;
+ 	}
+ 	_cockpitSaying = true;
+ 	_saying.clear();
+@@ -9662,19 +9680,140 @@ void SandboxEngine::cockpitBoard() {
+ // play it): its cut-scenes (rooms 80 and 70's start) not shown.
+ bool SandboxEngine::flightBegin(int id, int kind) {
+ 	const WorldFlight *w = _game >= 0 ? worldFlightAt(_game, _room, id, kind) : nullptr;
++	return w && flightBeginAt(w->planesAt, true);
++}
++
++// (From 0575 begun with its planes, its bit set (room 41's 601) or not (a
++// cockpit's start, kWorldCockpitControls): set again as it ends only so.)
++bool SandboxEngine::flightBeginAt(int planesAt, bool setsBit) {
++	const WorldFlight *w = _game >= 0 ? worldFlight(_game) : nullptr;
+ 	if (!w || _touring.on || _flightPlay.phase || !flightLoad(_game)) return false;
+-	if (!DuelBridge::flightStart(_game, w->planesAt, _random.getRandomNumber(0x7FFFFFFE) + 1)) return false;
++	if (!DuelBridge::flightStart(_game, planesAt, _random.getRandomNumber(0x7FFFFFFE) + 1)) return false;
+ 	if (_holding.kind || _pairing.kind) letGo();
+ 	_going = Going();
+-	_kept[_game * 65536 + w->planes] = w->planesAt; _kept[_game * 65536 + w->bit] = 1;
++	_kept[_game * 65536 + w->planes] = planesAt;
++	if (setsBit) _kept[_game * 65536 + w->bit] = 1;
+ 	_flightPlay = FlightPlay();
+-	_flightPlay.game = _game;
++	_flightPlay.game = _game; _flightPlay.bitSet = setsBit;
+ 	_flightPlay.told = Common::String::format("In the air: %d planes to shoot down. Steer to keep them in your sight and out of your way.", DuelBridge::flight("planesLeft"));
+ 	if (!_testing) announce(_flightPlay.told.c_str());
+ 	flightList();
+ 	return true;
+ }
+ 
++// ---- A cockpit's controls (from 0575; kWorldCockpitControls) ----
++
++// The state its game has a thing of them in, from its values: a toggle's
++// (and the primer's) picture; a gauge's, pump's or throttle's picture 1 if
++// it is the one shown; a lamp's by its two switches; the starter's 1 while
++// it waits. -1 none of them.
++int SandboxEngine::cockpitState(int id) const {
++	const WorldCockpitControls *c = _game >= 0 ? worldCockpitControls(_game, _room) : nullptr;
++	if (!c) return -1;
++	auto value = [&](int k) { return keptValue(_game, kWorldCockpitValue + k); };
++	for (int k = 0; k < kWorldCockpitToggles; ++k) if (c->toggles[k] == id) return value(kWorldCockpitToggle + k) ? 1 : 0;
++	auto toggle = [&](int thing) { for (int k = 0; k < kWorldCockpitToggles; ++k) if (c->toggles[k] == thing) return value(kWorldCockpitToggle + k) != 0; return false; };
++	if (id == c->primer) return value(kWorldCockpitPrimed) ? 1 : 0;
++	if (id > c->primer && id <= c->primerLast) return value(kWorldCockpitPumps) && c->primer + value(kWorldCockpitPumps) == id ? 1 : 0;
++	if (id >= c->gaugeFirst && id < c->gaugeFirst + c->gaugeTop / c->gaugeStep) return worldCockpitGaugeAt(*c, value(kWorldCockpitGauge) / c->gaugeEvery) == id ? 1 : 0;
++	if (id >= c->throttleFirst && id <= c->throttleLast) return worldCockpitThrottleAt(*c, value(kWorldCockpitTurn)) == id ? 1 : 0;
++	if (id == c->lampBoth) return toggle(c->lampA) && toggle(c->lampB) ? 1 : 0;
++	if (id == c->lampOnly) return toggle(c->lampA) && !toggle(c->lampB) ? 1 : 0;
++	if (id == c->starter) return value(kWorldCockpitBusy) > 0 ? 1 : 0;
++	return -1;
++}
++
++// Its things shown as their states are (the stage's pictures only: nothing
++// kept for them past the place, which its values are not either).
++void SandboxEngine::cockpitShow() {
++	if (!worldCockpitControls(_game, _room)) return;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (!StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) || StageBridge::objectPictures(o) < 2) continue;
++		const int now = cockpitState(oid);
++		if (now >= 0 && StageBridge::objectShown(o) != now) { StageBridge::showObject(o, now); _dirty = true; }
++	}
++	_cockpitShown = true;
++}
++
++// Time its start took, on its clock.
++void SandboxEngine::cockpitAdd(int ticks) {
++	const WorldCockpit *c = _game >= 0 ? worldCockpit(_game, _room) : nullptr;
++	WorldCockpitClock clock;
++	if (!c || ticks <= 0 || !cockpitLoad(_game) || !cockpitClock(clock)) return;
++	const int step = keptValue(_game, kWorldCockpitValue + kWorldCockpitStep);
++	if (step >= clock.waits) return;
++	const int base = _game * 65536 + kWorldCockpitValue;
++	// (Past its wait's end: carried on, a wait at a time, as its clock goes on
++	// through a cut-scene; at most a value's.)
++	_kept[base + kWorldCockpitTicks] = MIN(keptValue(_game, kWorldCockpitValue + kWorldCockpitTicks) + ticks, 0xFFFF);
++}
++
++// A tap on one of them, any verb (their code is their event FF's), as its
++// scripts play it (see kWorldCockpitControls); false: none of them.
++bool SandboxEngine::cockpitTap(int id, int kind) {
++	const WorldCockpitControls *c = _game >= 0 && !_touring.on && !_flightPlay.phase ? worldCockpitControls(_game, _room) : nullptr;
++	if (!c || !kind || !worldCockpit(_game, _room)) return false;
++	const int base = _game * 65536 + kWorldCockpitValue;
++	auto value = [&](int k) { return keptValue(_game, kWorldCockpitValue + k); };
++	int toggle = -1;
++	for (int k = 0; k < kWorldCockpitToggles; ++k) if (c->toggles[k] == id) toggle = k;
++	if (toggle >= 0) {
++		_kept[base + kWorldCockpitToggle + toggle] = value(kWorldCockpitToggle + toggle) ? 0 : 1;
++		// (The gauge's switch: its climb or fall begun again, its count toward
++		// the next step let go.)
++		if (id == c->gauge) _kept[base + kWorldCockpitGauge] = value(kWorldCockpitGauge) / c->gaugeEvery * c->gaugeEvery;
++	} else if (id == c->primer) {
++		if (value(kWorldCockpitPrimed)) {
++			_kept[base + kWorldCockpitPrimed] = 0;
++			_kept[base + kWorldCockpitPumps] = MIN(value(kWorldCockpitPumps) + 1, c->primerLast - c->primer);
++		} else _kept[base + kWorldCockpitPrimed] = 1;
++	} else if (id == c->throttle) {
++		_kept[base + kWorldCockpitTurn] = (value(kWorldCockpitTurn) + 1) % (2 * (c->throttleLast - c->throttleFirst));
++	} else if (id == c->starter) {
++		// (In its picture 1 (begun, or its engine started): nothing.)
++		if (value(kWorldCockpitBusy) > 0 || value(kWorldCockpitEngine) == 2) return true;
++		// (`needs[0]` read at once; the others after its crank's time, the
++		// gauge climbing or falling meanwhile.)
++		const bool dead = value(kWorldCockpitEngine) == 1;
++		int needs[kWorldCockpitNeeds];
++		needs[0] = cockpitState(c->needs[0]);
++		if (!dead && needs[0] == 1)
++			_kept[base + kWorldCockpitGauge] = worldCockpitGaugeRun(*c, value(kWorldCockpitGauge), cockpitState(c->gauge) == 1, worldCockpitNeedsAt(*c));
++		for (int k = 1; k < kWorldCockpitNeeds; ++k) needs[k] = cockpitState(c->needs[k]);
++		const int start = worldCockpitStart(*c, dead, needs, c->primer + value(kWorldCockpitPumps));
++		const int took = worldCockpitStartTicks(*c, start);
++		if (start == kWorldCockpitStartSputter)
++			_kept[base + kWorldCockpitGauge] = worldCockpitGaugeRun(*c, value(kWorldCockpitGauge), cockpitState(c->gauge) == 1, took - worldCockpitNeedsAt(*c));
++		// (In its picture 1 for its wait, what of it its start's own time left.)
++		_kept[base + kWorldCockpitBusy] = MAX(0, c->starterWait - took);
++		WorldCockpitClock clock;
++		const bool lines = cockpitClock(clock) && clock.starts == kWorldCockpitStartLines;
++		auto say = [&](const WorldCockpitLine &l) {
++			Said said;
++			said.actor = l.speaker ? -1 : _player; said.color = l.speaker ? l.color : -1; said.text = l.text;
++			// (After what is being said: its clock's lines not cut short.)
++			const bool idle = _saying.empty() && _speechClock <= 0 && _noticeClock <= 0;
++			_saying.push_back(said);
++			if (idle) sayNext();
++		};
++		if (start == kWorldCockpitStartDead && lines) say(clock.start[0]);
++		if (start == kWorldCockpitStartSputter) _kept[base + kWorldCockpitEngine] = 1;
++		if (start != kWorldCockpitStartFlown) cockpitAdd(took);
++		if (start == kWorldCockpitStartFlown) {
++			// (Its line, the clock stopped, then the flight: its planes, no bit.)
++			_kept[base + kWorldCockpitEngine] = 2;
++			if (lines) say(clock.start[1]);
++			if (!flightBeginAt(c->planesAt, false)) {
++				_kept[base + kWorldCockpitEngine] = 0;
++				if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That flight isn't installed yet."));
++			}
++		}
++	} else return false;
++	cockpitShow();
++	return true;
++}
++
+ // From 0440 a road's car (kWorldRoadCars: the Last Crusade's room 71's 793,
+ // its Walk in its picture 1), as its script and its map (global 110) play
+ // it: the checkpoint first come to by the planes left, the flight's bit and
+@@ -9756,7 +9895,8 @@ void SandboxEngine::flightEnd(bool keep) {
+ 	_flightEnded = keep ? result : -1;
+ 	const WorldFlight *w = f.game >= 0 ? worldFlight(f.game) : nullptr;
+ 	if (!keep || !w) return;
+-	_kept[f.game * 65536 + w->planes] = left; _kept[f.game * 65536 + w->shot] = shot; _kept[f.game * 65536 + w->bit] = 1;
++	_kept[f.game * 65536 + w->planes] = left; _kept[f.game * 65536 + w->shot] = shot;
++	if (f.bitSet) _kept[f.game * 65536 + w->bit] = 1; // (from 0575: not by a cockpit's flight)
+ 	if (!_testing) announce(result == DuelBridge::kFlightWon ? "Every plane shot down: down to land." : "Hit once too often: down to land.");
+ 	if (f.game == _game && installed(f.game, w->to)) {
+ 		Going g;
+@@ -18740,6 +18880,192 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			_kept.erase(g * 65536 + once); _kept.erase(g * 65536 + stepped); _kept.erase(g * 65536 + counted); _kept.erase(g * 65536 + saidV);
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0575 the cockpit's controls (kWorldCockpitControls), on an
++		// export with its start's lines: aboard, its switches off, 561 and
++		// 557 shown (as its entry draws them); the starter tapped with
++		// nothing on: in its picture 1 its wait (a tap then nothing), then
++		// back; 565 on: a crank, its time on the clock; 560 and 566 on, the
++		// gauge up a step every 30 ticks to 559; the throttle twice to 563;
++		// 569: 571 lit, then 570: 572 lit, 571 out; the primer pumped twice
++		// (555); kept through a save and a load; the starter: a sputter, the
++		// engine dead for good; pumped full and tapped: its dead line, no
++		// flight; the gauge off: down a step a frame (558, then 557). Again
++		// with everything on and three pumps: its line, the flight begun with
++		// 18 planes and no bit (117 at 18, room 41's 1499 not set), its clock
++		// stopped meanwhile, flown until over (the planes left and those shot
++		// the 18, 1499 still not set), on to room 71 where installed. Again,
++		// let go by entering a place: 117 at 18, no bit.)
++		what = "the cockpit's controls (room 37: its switches, gauge, lamps, primer and throttle; its start's five ways; the flight from it, 18 planes, no bit)";
++		const WorldCockpitControls *ctl = worldCockpitControls(g, 37);
++		WorldCockpitClock ctlClock;
++		if (ctl && installed(g, 36) && installed(g, 37) && cockpitLoad(g) && cockpitClock(ctlClock) && ctlClock.starts == kWorldCockpitStartLines && flightLoad(g)) {
++			++c.cases;
++			const WorldCockpit *ck = worldCockpit(g, 37);
++			const WorldFlight *fl = worldFlight(g);
++			const int once = kWorldClassValue + ck->fromKept, stepped = kWorldCockpitValue + kWorldCockpitStep, counted = kWorldCockpitValue + kWorldCockpitTicks;
++			auto v = [&](int k) { return keptValue(g, kWorldCockpitValue + k); };
++			auto aboard = [&]() {
++				fresh();
++				_kept.erase(g * 65536 + once);
++				if (!enter(g, 36, 0, problem)) return false;
++				const int at = thingIn(ck->from);
++				if (at < 0) return false;
++				useOn(kWorldVerbWalk, -1, at);
++				for (int t = 0; t < 4000 && _room != ck->room && (StageBridge::moving(_player) || _action || _going.room || !_saying.empty()); ++t) step(1);
++				if (_game != g || _room != ck->room) return false;
++				step(1);
++				return true;
++			};
++			// (Its clock held at its second wait's start: these steps' own time not on it.)
++			auto hold = [&]() {
++				if (_room != ck->room || v(kWorldCockpitSaid)) return;
++				_kept[g * 65536 + stepped] = 1; _kept[g * 65536 + counted] = 0;
++			};
++			auto wait = [&](int frames) { for (int t = 0; t < frames && _room == ck->room; ++t) { hold(); step(1); } hold(); };
++			auto quietNow = [&]() { for (int t = 0; t < 4000 && (!_saying.empty() || _speechClock > 0 || _noticeClock > 0); ++t) { hold(); step(1); } };
++			auto tap = [&](int id) {
++				const int at = thingIn(id);
++				if (at < 0) return false;
++				useOn(kWorldVerbPush, -1, at);
++				for (int t = 0; t < 400 && (StageBridge::moving(_player) || _action); ++t) { hold(); step(1); }
++				return true;
++			};
++			auto shown = [&](int id) { const int o = thingIn(id); return o >= 0 && StageBridge::objectPictures(o) > 1 && StageBridge::objectShown(o) == 1; };
++			// (A line of its file's being said or next.)
++			auto saying = [&](const char *text) {
++				bool is = _speech == text;
++				for (const Said &l : _saying) is = is || l.text == text;
++				return is;
++			};
++			bool off = true;
++			ok = check(aboard() && keptValue(g, once) == 1, "537 walked: not in room 37");
++			for (int k = 0; k < kWorldCockpitToggles; ++k) off = off && !v(kWorldCockpitToggle + k) && !shown(ctl->toggles[k]);
++			ok = ok && check(off && shown(ctl->throttleFirst) && shown(ctl->gaugeFirst) && !shown(ctl->starter), "aboard: a switch on, or 561 and 557 not shown as its entry draws them");
++			// (The starter with nothing on: its wait, a tap then nothing, then back.)
++			hold();
++			ok = ok && check(tap(ctl->starter) && v(kWorldCockpitBusy) > 0 && shown(ctl->starter) && !_flightPlay.phase && !v(kWorldCockpitEngine) && keptValue(g, counted) <= 1,
++				"the starter tapped with nothing on: not in its picture 1 its wait, or more done");
++			{
++				const int busy = v(kWorldCockpitBusy);
++				ok = ok && check(tap(ctl->starter) && v(kWorldCockpitBusy) < busy && v(kWorldCockpitBusy) > 0 && !_flightPlay.phase, "the starter tapped again while it waits: begun again");
++			}
++			wait(ctl->starterWait + 10);
++			ok = ok && check(!v(kWorldCockpitBusy) && !shown(ctl->starter), "the starter not back in its picture 0 after its wait");
++			// (565 on: a crank, its time on the clock.)
++			ok = ok && check(tap(ctl->needs[0]) && shown(ctl->needs[0]), "565 not switched on");
++			hold();
++			ok = ok && check(tap(ctl->starter) && !_flightPlay.phase && !v(kWorldCockpitEngine) && keptValue(g, counted) - worldCockpitStartTicks(*ctl, kWorldCockpitStartCrank) >= 0 &&
++				keptValue(g, counted) - worldCockpitStartTicks(*ctl, kWorldCockpitStartCrank) <= 1,
++				"565 on and started: not a crank (its time on the clock), or more done");
++			// (560 and the gauge on: up a step every 30 ticks to 559.)
++			ok = ok && check(tap(ctl->needs[1]) && tap(ctl->gauge) && shown(ctl->gauge), "560 or 566 not switched on");
++			wait(ctl->gaugeEvery * 15 + 5);
++			{
++				const int level = v(kWorldCockpitGauge) / ctl->gaugeEvery;
++				ok = ok && check(level >= 14 && level <= 16 && shown(ctl->gaugeFirst) && !shown(ctl->gaugeFirst + 2), "the gauge not up a step every 30 ticks (557 at 15)");
++			}
++			wait(ctl->gaugeEvery * (ctl->gaugeTop - 15) + 30);
++			ok = ok && check(v(kWorldCockpitGauge) == ctl->gaugeTop * ctl->gaugeEvery && shown(ctl->gaugeFirst + 2) && !shown(ctl->gaugeFirst) && cockpitState(ctl->needs[2]) == 1,
++				"the gauge not at its top (559 shown, 557 not)");
++			ok = ok && check(tap(ctl->throttle) && shown(ctl->throttleFirst + 1) && tap(ctl->throttle) && shown(ctl->throttleLast) && !shown(ctl->throttleFirst), "the throttle twice: not at 563");
++			// (And back: 562, 561, then up again, 562, 563.)
++			ok = ok && check(tap(ctl->throttle) && shown(ctl->throttleFirst + 1) && tap(ctl->throttle) && shown(ctl->throttleFirst) && tap(ctl->throttle) && shown(ctl->throttleFirst + 1) &&
++				tap(ctl->throttle) && shown(ctl->throttleLast), "the throttle on: not back down to 561 and up to 563 again");
++			// (570 with 569 off: neither lamp.)
++			ok = ok && check(tap(ctl->lampB) && !shown(ctl->lampBoth) && !shown(ctl->lampOnly) && tap(ctl->lampB) && !shown(ctl->lampB), "570 switched with 569 off: a lamp lit");
++			ok = ok && check(tap(ctl->lampA) && shown(ctl->lampOnly) && !shown(ctl->lampBoth) && tap(ctl->lampB) && shown(ctl->lampBoth) && !shown(ctl->lampOnly),
++				"569 on: 571 not lit alone; then 570: 572 not lit, or 571 still");
++			// (569 off: both out; on again: 572 (570 still on).)
++			ok = ok && check(tap(ctl->lampA) && !shown(ctl->lampBoth) && !shown(ctl->lampOnly) && tap(ctl->lampA) && shown(ctl->lampBoth) && !shown(ctl->lampOnly),
++				"569 off: a lamp still lit, or on again: not 572");
++			for (int k = 0; k < 4; ++k) ok = ok && tap(ctl->primer);
++			ok = ok && check(v(kWorldCockpitPumps) == 2 && shown(ctl->primer + 2) && !shown(ctl->primer + 1), "the primer tapped four times: not two pumps (555)");
++			// (Kept through a save and a load made there, shown again so.)
++			{
++				int was[kWorldCockpitValues];
++				for (int k = 0; k < kWorldCockpitValues; ++k) was[k] = v(k);
++				ok = ok && check(saved() && _room == ck->room, "a save and a load in the cockpit: not there");
++				step(1);
++				bool same = true;
++				for (int k = 0; k < kWorldCockpitValues; ++k) if (k != kWorldCockpitTicks && k != kWorldCockpitBusy && k != kWorldCockpitStep) same = same && v(k) == was[k];
++				ok = ok && check(same && shown(ctl->lampBoth) && shown(ctl->throttleLast) && shown(ctl->gaugeFirst + 2) && shown(ctl->primer + 2) && shown(ctl->needs[0]),
++					"its controls not kept through a save and a load, or not shown so after");
++			}
++			// (Pumped short and started: a sputter, the engine dead for good.)
++			wait(ctl->starterWait + 10);
++			hold();
++			ok = ok && check(tap(ctl->starter) && v(kWorldCockpitEngine) == 1 && !_flightPlay.phase && keptValue(g, counted) - worldCockpitStartTicks(*ctl, kWorldCockpitStartSputter) >= 0 &&
++				keptValue(g, counted) - worldCockpitStartTicks(*ctl, kWorldCockpitStartSputter) <= 1, "all on, two pumps, started: not dead for good (its time on the clock, past its wait), or flown");
++			quietNow(); wait(ctl->starterWait + 10);
++			ok = ok && tap(ctl->primer) && tap(ctl->primer);
++			ok = ok && check(v(kWorldCockpitPumps) == 3 && shown(ctl->primerLast) && tap(ctl->starter) && !_flightPlay.phase && v(kWorldCockpitEngine) == 1 && saying(ctlClock.start[0].text) &&
++				!saying(ctlClock.start[1].text), "dead for good, pumped full and started: not its dead line, or flown");
++			// (The gauge off: down a step a frame.)
++			quietNow();
++			ok = ok && check(tap(ctl->gauge) && !shown(ctl->gauge), "566 not switched off");
++			{
++				int ticks = 0;
++				for (; ticks < 2000 && v(kWorldCockpitGauge) > 0 && _room == ck->room; ++ticks) { hold(); step(1); }
++				ok = ok && check(!v(kWorldCockpitGauge) && ticks <= ctl->gaugeTop * ctl->frame + 2 && ticks >= ctl->gaugeTop * ctl->frame - 8 && shown(ctl->gaugeFirst),
++					"the gauge off: not down a step a frame (6 ticks) to 0 (557)");
++			}
++			// (Everything on, pumped full: its line, the flight, 18 planes, no bit.)
++			_kept.erase(g * 65536 + fl->planes); _kept.erase(g * 65536 + fl->shot); _kept.erase(g * 65536 + fl->bit);
++			auto ready = [&]() {
++				if (!aboard()) return false;
++				bool on = tap(ctl->needs[0]) && tap(ctl->needs[1]) && tap(ctl->gauge);
++				wait(ctl->gaugeEvery * ctl->gaugeTop + 30);
++				on = on && tap(ctl->throttle) && tap(ctl->throttle) && tap(ctl->lampA) && tap(ctl->lampB);
++				for (int k = 0; k < 6; ++k) on = on && tap(ctl->primer);
++				wait(ctl->starterWait + 10);
++				return on && v(kWorldCockpitPumps) == ctl->primerLast - ctl->primer && cockpitState(ctl->needs[2]) == 1 && cockpitState(ctl->needs[3]) == 1 && cockpitState(ctl->needs[4]) == 1;
++			};
++			ok = ok && check(ready(), "everything on and pumped full: not so");
++			ok = ok && check(tap(ctl->starter) && _flightPlay.phase == kFlightChoosing && DuelBridge::flight("planesLeft") == ctl->planesAt && keptValue(g, fl->planes) == ctl->planesAt &&
++				!keptValue(g, fl->bit) && v(kWorldCockpitEngine) == 2 && saying(ctlClock.start[1].text) && !saying(ctlClock.start[0].text),
++				"everything on and pumped full, started: not its line and the flight with 18 planes (117), or room 41's 1499 set");
++			{
++				const int stepNow = keptValue(g, stepped), countedNow = keptValue(g, counted);
++				for (int t = 0; t < 600; ++t) step(1);
++				ok = ok && check(_flightPlay.phase && _room == ck->room && keptValue(g, stepped) == stepNow && keptValue(g, counted) == countedNow, "its clock not stopped while flown");
++			}
++			int turns = 0;
++			while (ok && _flightPlay.phase && turns < 20000) {
++				const int dx = DuelBridge::flight("enemyX") - DuelBridge::flight("x"), dy = DuelBridge::flight("enemyY") - DuelBridge::flight("y");
++				const int heading = (dy < 0 ? 1 : 7) + (dx < 0 ? 2 : 0);
++				int at = -1;
++				for (uint k = 0; k < _flightPlay.listed.size(); ++k) if (_flightPlay.listed[k] == heading) at = (int)k;
++				if (at < 0) break;
++				flightChoose(at);
++				++turns;
++			}
++			{
++				const int left = keptValue(g, fl->planes), down = keptValue(g, fl->shot);
++				ok = ok && check(!_flightPlay.phase && left >= 0 && left + down == ctl->planesAt && !keptValue(g, fl->bit) && _game == g && _room == (installed(g, fl->to) ? fl->to : ck->room),
++					"the flight from the cockpit flown: not over, or 117 and 99 not the 18 between them, or 1499 set, or not on to room 71 (there still without it)");
++			}
++			// (Its other needs read after the crank's time, the gauge meanwhile
++			// climbing (from 25: at 30 by then, flown) or falling (from 30, off:
++			// at 0 by then, a crank).)
++			_kept.erase(g * 65536 + fl->planes); _kept.erase(g * 65536 + fl->shot); _kept.erase(g * 65536 + fl->bit);
++			ok = ok && check(ready(), "everything on and pumped full (the gauge climbing): not so");
++			_kept[g * 65536 + kWorldCockpitValue + kWorldCockpitGauge] = 25 * ctl->gaugeEvery;
++			step(1);
++			ok = ok && check(cockpitState(ctl->needs[2]) == 0 && tap(ctl->starter) && _flightPlay.phase == kFlightChoosing && v(kWorldCockpitEngine) == 2,
++				"started with the gauge at 25 and climbing: not flown (559 by its needs' reading)");
++			ok = ok && check(enter(g, ck->boardFrom, 0, problem) && !_flightPlay.phase, "the flight not let go");
++			_kept.erase(g * 65536 + fl->planes); _kept.erase(g * 65536 + fl->shot); _kept.erase(g * 65536 + fl->bit);
++			ok = ok && check(ready() && tap(ctl->gauge) && cockpitState(ctl->needs[2]) == 1 && tap(ctl->starter) && !_flightPlay.phase && !v(kWorldCockpitEngine) && !v(kWorldCockpitGauge),
++				"started with the gauge at 30 just switched off: not a crank (559 gone by its needs' reading)");
++			// (Begun again and let go by entering a place: 117 at 18, no bit.)
++			_kept.erase(g * 65536 + fl->planes); _kept.erase(g * 65536 + fl->shot); _kept.erase(g * 65536 + fl->bit);
++			ok = ok && check(ready() && tap(ctl->starter) && _flightPlay.phase && enter(g, ck->boardFrom, 0, problem) && !_flightPlay.phase &&
++				keptValue(g, fl->planes) == ctl->planesAt && !keptValue(g, fl->bit) && !v(kWorldCockpitEngine) && !v(kWorldCockpitGauge),
++				"the cockpit's flight let go by entering a place: still flown, 117 not 18, 1499 set, or its values kept");
++			_kept.erase(g * 65536 + once); _kept.erase(g * 65536 + fl->planes); _kept.erase(g * 65536 + fl->shot); _kept.erase(g * 65536 + fl->bit);
++			for (int k = 0; k < kWorldCockpitValues; ++k) _kept.erase(g * 65536 + kWorldCockpitValue + k);
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0440 the road's car and checkpoints (kWorldRoadCars), on an
+ 		// export with them: room 71's 793 opened (its picture 1, global 26)
+ 		// and walked to with 6 planes left, the
+@@ -41197,7 +41523,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// (From 0321 nor an inside's, kWorldInsides, nor a door's tap gone
+ 			// through, kWorldDoorTaps: played with them, digThingsPlayed.)
+ 			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id) && !worldInsideScreen(g, room) && !worldDoorTap(g, room, id) && !worldCompletion(g, room, id) && !worldOwnTapPlace(g, id, room) && // (from 0345 nor an own tap where tapped; from 0336 nor a place's completion, kWorldCompletions)
+-				!goesValued(room, id, kind, from) && !sceneValued(room, id, kind); // (from 0424; from 0484 nor one sceneValued skips below)
++				!goesValued(room, id, kind, from) && !sceneValued(room, id, kind) && !worldCockpitControl(g, room, id); // (from 0424; from 0484 nor one sceneValued skips below; from 0575 nor a cockpit's controls)
+ 		}
+ 		// (From 0271 Loom's records as its game answers its drafts: on most of
+ 		// the things with any answer, and told apart: on some thing one draft
+@@ -41425,7 +41751,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			int room, id, kind, from, with = 0;
+ 			// (From 0321 not a door's tap gone through, kWorldDoorTaps: digThingsPlayed.)
+ 			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id) || worldCompletion(g, room, id) || worldOwnTapPlace(g, id, room) || // (from 0336 nor a completion; from 0345 nor an own tap where tapped)
+-				goesValued(room, id, kind, from) || sceneValued(room, id, kind)) continue; // (from 0424; from 0484 sceneValued)
++				goesValued(room, id, kind, from) || sceneValued(room, id, kind) || worldCockpitControl(g, room, id)) continue; // (from 0424; from 0484 sceneValued; from 0575 a cockpit's controls, played by their own case)
+ 			if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
+ 			const int o = thingIn(id);
+ 			// (From 0301 a value kept that its rows of kWorldValueReaders read
+@@ -42350,7 +42676,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				}
+ 				for (int o = 0; o < StageBridge::objectCount(); ++o) {
+ 					int id, ox, oy, w, h, wx, wy, state, found = -1, answers = -1;
+-					if (!StageBridge::object(o, id, ox, oy, w, h, wx, wy, state) || worldLinkFrom(g, room, id)) continue;
++					if (!StageBridge::object(o, id, ox, oy, w, h, wx, wy, state) || worldLinkFrom(g, room, id) || worldCockpitControl(g, room, id)) continue; // (from 0575 nor a cockpit's controls)
+ 					if (!PanelBridge::gameThing(g, room, id, found, answers)) answers = -1;
+ 					const int pictures = StageBridge::objectPictures(o), now = pictureNow(o, id);
+ 					if (pictures < 2) continue; // (the plain rules change none with one picture)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index ca9185f2..744edfd0 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -766,12 +766,15 @@ private:
+ 	int _boutEnded = 0;
+ 	// (From 0426 a flight under way, kWorldFlights: its headings chosen from a
+ 	// menu, a turn at a time, see flightBegin.)
+-	struct FlightPlay { int phase = 0, game = -1; Common::Array<int> listed; Common::String told; };
++	// (From 0575 `bitSet`: its bit set as it began (room 41's 601), so set as it
++	// ends; begun from a cockpit's start (kWorldCockpitControls), not.)
++	struct FlightPlay { int phase = 0, game = -1; bool bitSet = false; Common::Array<int> listed; Common::String told; };
+ 	FlightPlay _flightPlay;
+ 	int _flightEnded = 0;
+ 	Common::HashMap<int, bool> _flightUnread;
+ 	bool flightLoad(int game);
+ 	bool flightBegin(int id, int kind);
++	bool flightBeginAt(int planesAt, bool setsBit); // (from 0575: its planes, its bit set or not)
+ 	// (From 0574 a cockpit, kWorldCockpits: its clock's file, its clock, late or
+ 	// not, its exits once late, the boarding.)
+ 	Common::Array<byte> _cockpitData; // (its file, as read: worldCockpitParse)
+@@ -784,6 +787,13 @@ private:
+ 	bool cockpitLate() const;
+ 	bool cockpitExit(int id, int kind);
+ 	void cockpitBoard();
++	// (From 0575 its controls, kWorldCockpitControls: a tap on one, as its
++	// scripts play it; shown as its values have them; the state a need is in.)
++	bool _cockpitShown = false;
++	bool cockpitTap(int id, int kind);
++	void cockpitShow();
++	int cockpitState(int id) const;
++	void cockpitAdd(int ticks);
+ 	bool carBegin(int target, int id, int kind); // (from 0440 kWorldRoadCars)
+ 	void flightList();
+ 	void flightChoose(int index);

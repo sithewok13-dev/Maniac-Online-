@@ -1,0 +1,772 @@
+diff --git a/common/scummverse_panel.cpp b/common/scummverse_panel.cpp
+index 0b008d8f..89fdc70e 100644
+--- a/common/scummverse_panel.cpp
++++ b/common/scummverse_panel.cpp
+@@ -255,6 +255,15 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 				else e.goesY = part.id;
+ 				continue;
+ 			}
++			// (From 0377 SVOA's 128 alone: a thing it takes from the one played,
++			// in no place (room 0, picture 0), each once. Into the effect, not
++			// its others.)
++			if (tenth && r.ok && r.p < r.end && *r.p == 128) {
++				r.u8();
++				good = good && !part.room && !part.picture && part.id && std::find(e.takes.begin(), e.takes.end(), part.id) == e.takes.end();
++				e.takes.push_back(part.id);
++				continue;
++			}
+ 			// (Given: SVO9 says so, picture 0, room 0 where it is in no place;
+ 			// before, an other's picture 2. SVOA's touch with it, never with
+ 			// given; only that, with one. From 0278 SVOA's 16 alone: a verb
+@@ -1832,6 +1841,13 @@ bool answerGoes(int game, int room, int id, int kind, int from, int with, int &p
+ 	place = e->goes; x = e->goesX; y = e->goesY; facing = e->goesFacing;
+ 	return true;
+ }
++// (From 0377.)
++int answerTakes(int game, int room, int id, int kind, int from, int with, int *things, int capacity, const int *valued) {
++	const Panel::ThingEffect *e = answerOf(game, room, id, kind, from, with, valued);
++	int count = 0;
++	for (size_t k = 0; e && k < e->takes.size() && count < capacity; ++k) things[count++] = e->takes[k];
++	return count;
++}
+ bool answerLine(int game, int room, int id, int kind, int from, int with, int line, int &speaker, int &costume, int &color, char *text, int capacity, const int *valued) {
+ 	const Panel::ThingEffect *e = answerOf(game, room, id, kind, from, with, valued);
+ 	if (!e || line < 0 || line >= (int)e->lines.size()) return false;
+diff --git a/common/scummverse_panel.h b/common/scummverse_panel.h
+index c01e0208..aac2ee88 100644
+--- a/common/scummverse_panel.h
++++ b/common/scummverse_panel.h
+@@ -215,7 +215,9 @@ struct ThingLine { int speaker = 0, costume = 0, color = -1; std::string text; }
+ // From 0283 goes: the place it takes the one played to (0: none), where
+ // their feet are then (goesX, goesY, source pixels of that place's scene)
+ // and the way they face (0 left, 1 right, 2 front, 3 back).)
+-struct ThingEffect { int room = 0, id = 0, kind = 0, from = 0, after = 0, with = 0; bool taken = false, firstGone = false, secondGone = false; std::vector<ThingPart> others; std::string line; std::vector<ThingLine> lines; int touch = 0; int goes = 0, goesX = 0, goesY = 0, goesFacing = 0; };
++// (From 0377 takes: the things it takes from the one played, none carried
++// from then on; see "SVOA" below.)
++struct ThingEffect { int room = 0, id = 0, kind = 0, from = 0, after = 0, with = 0; bool taken = false, firstGone = false, secondGone = false; std::vector<ThingPart> others; std::string line; std::vector<ThingLine> lines; int touch = 0; int goes = 0, goesX = 0, goesY = 0, goesFacing = 0; std::vector<int> takes; };
+ static const int kAnyOther = 0xFFFF;
+ struct ThingParent { int room = 0, id = 0, parent = 0, picture = 0; };
+ // "SVO5" (from 0195) goes on after the parents: the main power (u16 room, u16
+@@ -301,7 +303,11 @@ struct ThingParent { int room = 0, id = 0, parent = 0, picture = 0; };
+ // object the x of their feet there, its picture the way they face: 0 to
+ // 3), with one other 64 alone (its room the same place, its object the y,
+ // its picture 0); both or neither, each once, the place not 0 (ThingEffect::
+-// goes, never among its others; PanelBridge::answerGoes).
++// goes, never among its others; PanelBridge::answerGoes). From 0377 (the
++// same "SVOA") an other's byte after its picture may be 128 alone: a thing
++// the answer takes from the one played (its room 0, its object the thing,
++// its picture 0; each once): none carried from then on (ThingEffect::takes,
++// never among its others; PanelBridge::answerTakes).
+ // "SVOB" (from 0282): all SVOA has, then after the icons the answers played
+ // with a value kept (kWorldValueReaders): u16 count (at most kMostValued),
+ // each u16 room, u16 object, u8 verb kind, u8 the picture it was in, u16
+diff --git a/common/scummverse_panel_engine.h b/common/scummverse_panel_engine.h
+index cf874941..ef70c534 100644
+--- a/common/scummverse_panel_engine.h
++++ b/common/scummverse_panel_engine.h
+@@ -259,6 +259,11 @@ bool valueLaterLine(int game, int room, int id, int kind, int from, int with, in
+ // False: it takes them nowhere. Left out of thingEffect, pairEffect,
+ // thingAnswer, answerTouches and answerHands.
+ bool answerGoes(int game, int room, int id, int kind, int from, int with, int &place, int &x, int &y, int &facing, const int *valued = nullptr);
++// From 0377 the things the answer takes from the one played (its things
++// file's "SVOA" 128, ThingEffect::takes; filed for a row of
++// kWorldRowCarries): none carried from then on. Into `things`, at most
++// `capacity`; how many. Left out of the others as answerGoes' are.
++int answerTakes(int game, int room, int id, int kind, int from, int with, int *things, int capacity, const int *valued = nullptr);
+ // A thing given carried by its own inventory picture (from 0258, "SVO9";
+ // one its place has no picture of): added as addItem adds one, named `name`
+ // (null: its own name); false: none.
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 81a62a71..6ba60ae8 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -428,7 +428,11 @@ static const int kWorldExportVersion = 25;
+ // pass used with room 31's 466): "indy3-v42"; from 0376 the Last Crusade's
+ // again (Henry's captor's talk begun as Henry's cell is left while the
+ // alarm by it is armed, kWorldDoorCatches; his capture, kWorldCaptures,
+-// checked against its script): "indy3-v43".
++// checked against its script): "indy3-v43"; from 0377 the Last Crusade's
++// again (room 25's door locked by the capture, kWorldDoorLocks' `locked`;
++// the chairs Indy and Henry are tied to rocked up to the suit of armor,
++// kWorldTieds; the fireplace's way out by bit 1487, the things it takes
++// from the one played filed as taken, kWorldRowCarries): "indy3-v44".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -459,7 +463,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+-		same(gameid, "indy3") ? 18 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376)
++		same(gameid, "indy3") ? 19 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 10 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366)
+@@ -2438,7 +2442,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{8, 257, 17}, {8, 255, 24}, // (from 0368 The Dig's canister used on the dead creature, and the creature alive)
+ 	{9, 282, -6}, // (from 0370 The Curse's cannon's rope cut, kept as its negative: see kWorldValueReaders)
+ 	{3, 357, 6}, // (from 0373 the Last Crusade's key of room 147 looked at, which opens the uniform's hook: see kWorldValueReaders)
+-	{3, 467, 10}}; // (from 0375 the Last Crusade's alarm by Henry's cell let go: see kWorldValueReaders)
++	{3, 467, 10}, // (from 0375 the Last Crusade's alarm by Henry's cell let go: see kWorldValueReaders)
++	{3, 361, 6}}; // (from 0377 the Last Crusade's room 25's door locked by the capture: see kWorldDoorLocks)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2657,7 +2662,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, kWorldClassValue + 34, {1, 0, 0, 0}},
+ 	// (From 0376 Henry's capture: Indy and Henry tied up in room 25 (bits
+ 	// 1430 and 1431, as global 85 sets them: see kWorldCaptures).)
+-	{3, 0x8000 + 1430, {1, 0, 0, 0}}, {3, 0x8000 + 1431, {1, 0, 0, 0}}};
++	{3, 0x8000 + 1430, {1, 0, 0, 0}}, {3, 0x8000 + 1431, {1, 0, 0, 0}},
++	// (From 0377 room 25's door locked (361 given class 6 by the capture:
++	// see kWorldDoorLocks).)
++	{3, kWorldClassValue + 35, {1, 0, 0, 0}}};
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -3279,7 +3287,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// it does not. Room 31's entry starts its local 200 only while armed;
+ 	// 466's and 467's Look read it too. Read with descumm, nothing copied.)
+ 	{3, 31, 466, kWorldVerbUse, 337, 0, 0, 0, kWorldClassValue + 34, 0, 0, 0}, {3, 31, 466, kWorldVerbUse, 520, 0, 0, 0, kWorldClassValue + 34, 0, 0, 0},
+-	{3, 31, 466, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 34, 0, 0, 0}, {3, 31, 467, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 34, 0, 0, 0}};
++	{3, 31, 466, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 34, 0, 0, 0}, {3, 31, 467, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 34, 0, 0, 0},
++	// (From 0377 room 25's door (361) opened, by its lock (its class 6,
++	// kWorldKeptClasses' 35: see kWorldDoorLocks); and its fireplace (363)
++	// walked into while its back (364) is open (its picture 1, as the statue
++	// 362 pushed leaves it), its event A: with Henry found (bit 1487) Henry
++	// walked up, everything taken (each of kWorldRowCarries' things owned by
++	// none), the outfit (180) at 403, Indy's own; then, either way, out
++	// through 848 into room 77. Read with descumm, nothing copied.)
++	{3, 25, 361, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 35, 0, 0, 0},
++	{3, 25, 363, kWorldVerbWalk, 0, 364, 0, 0, 0x8000 + 1487, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+@@ -3414,6 +3431,24 @@ struct WorldRowVar { short game, room; int object; short kind; int var, value; }
+ static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 180}, {3, 19, 278, kWorldVerbWalk, 119, 253}, {3, 19, 278, kWorldVerbWalk, 0x8000 + 1495, 0},
+ 	SCUMMVERSE_INDY3_PASSED(164), SCUMMVERSE_INDY3_PASSED(165), SCUMMVERSE_INDY3_PASSED(166)};
+ #undef SCUMMVERSE_INDY3_PASSED
++// From 0377 the things carried by the one played as a row of
++// kWorldValueReaders is played (as kWorldRowVars sets values): what it
++// takes of them (owned by none after it) filed as taken from the one played
++// ("SVOA" 128: PanelBridge::answerTakes), none carried in the new engine
++// from then on. Only these: another thing a script owns to none is not.
++// The Last Crusade's fireplace's way out (room 25's 363, its Walk: see
++// kWorldValueReaders), whose script takes the eight things global 85 takes
++// (kWorldCaptures) while Henry is found. Its `actor` (0 none) put beside
++// the one played then, as the place has them: Henry (actor 2), whom 363
++// walks up to Indy (its script waits until he is near; elsewhere, it would
++// wait on and on).
++static const int kWorldRowCarriedMost = 8;
++struct WorldRowCarried { short game, room; int object; short kind; int things[kWorldRowCarriedMost]; short actor; };
++static const WorldRowCarried kWorldRowCarries[] = {{3, 25, 363, kWorldVerbWalk, {403, 405, 406, 337, 520, 402, 359, 357}, 2}};
++inline const WorldRowCarried *worldRowCarried(int game, int room, int object, int kind) {
++	for (const WorldRowCarried &r : kWorldRowCarries) if (r.game == game && r.room == room && r.object == object && r.kind == kind) return &r;
++	return nullptr;
++}
+ inline int worldValueAlso(const WorldValueReader &v) {
+ 	for (const WorldValueAlso &a : kWorldValueAlsos)
+ 		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
+@@ -5156,9 +5191,47 @@ inline const WorldDoorCatch *worldDoorCatch(int game, int room, int door) {
+ // the original's game over: here as a catch lost. Not played: 361's class 6
+ // and picture 0 (room 25's, as 85 sets them), Henry put there with Indy,
+ // room 25 itself (tied to the chairs: its verb script 200, by bit 1430).
+-static const int kWorldCaptureTakes = 8, kWorldCaptureSets = 3;
+-struct WorldCapture { short game; int talk; short end, script, room, x, y; int takes[kWorldCaptureTakes], sets[kWorldCaptureSets]; short to[kWorldCaptureSets]; };
+-static const WorldCapture kWorldCaptures[] = {{3, kWorldScriptTalk + 7, 2, 85, 25, 177, 103, {403, 405, 406, 337, 520, 402, 359, 357}, {180, 0x8000 + 1430, 0x8000 + 1431}, {403, 1, 1}}};
++// From 0377 `shut` (0 none) shut (its picture 0, as 85 sets its state),
++// one of `sets` its class kept (85 gives room 25's door, 361, class 6:
++// kWorldKeptClasses' 35, which kWorldDoorLocks reads), and its `actor`
++// put there with the one played (0 none; Henry, actor 2, at 177,103 too:
++// in the tied pair's costume, 78, the one played's put out of sight, as 85
++// dresses them), whom the new engine shows by `costume` (as its cast knows
++// him, 7) beside the one played; checked by the export too. Room 25 then
++// as kWorldTieds has it.
++static const int kWorldCaptureTakes = 8, kWorldCaptureSets = 4;
++struct WorldCapture { short game; int talk; short end, script, room, x, y; int takes[kWorldCaptureTakes], sets[kWorldCaptureSets]; short to[kWorldCaptureSets]; int shut; short actor, costume; };
++static const WorldCapture kWorldCaptures[] = {{3, kWorldScriptTalk + 7, 2, 85, 25, 177, 103, {403, 405, 406, 337, 520, 402, 359, 357},
++	{180, 0x8000 + 1430, 0x8000 + 1431, kWorldClassValue + 35}, {403, 1, 1, 1}, 361, 2, 7}};
++// From 0377 a place where the one played is tied up with another while a
++// value kept (`bit`, and `also` with it) is 1, as its game's verb script
++// there has it: no walking; Push or Pull on the other (`costume`, as its
++// cast knows them) rocks the two `step` across (Pull towards the right,
++// Push the left, as its rocking script `rock` has it for the one played:
++// its verb read from variable `verbVar`), from `least` to `most` (source
++// pixels); any verb but Look, What is and Walk on `thing` then (its script
++// `fire`): at `freeX` freed (`bit` and `also` cleared, `shows` in its
++// picture 1, the one played at `freedX`, the other at `otherX`, on row
++// `freedY`, as its scripts walk them there);
++// from `burnFirst` to `burnLast` else their game's end (here as a catch
++// lost: back where the capture left them, kWorldCaptures' x); elsewhere
++// nothing (too far). Every other verb but Look and What is refused. The
++// export checks each against those scripts (as kWorldCaptures': "not as its
++// script has it", which tools/export_worlds.py fails on). The Last
++// Crusade's room 25 (read with descumm, nothing copied): its entry makes
++// local 200 its verb script while bit 1430 is set; 200 and 201 take Push
++// and Pull (verbs 6 and 7) on Indy or Henry (local 202: 4 across, between
++// 137 and 477) and any verb but 9, 10 and 12 on the suit of armor (365,
++// local 204: at 397 local 203 frees them, clears 1430 and 1431, draws 367,
++// puts Indy at 420,103 and Henry at 377,103 and walks them to 410,107 and
++// 375,107; from 389 to 405 else global 83, the original's end), the rest a
++// line.
++struct WorldTied { short game, room; int bit, also; short costume, rock, verbVar, step, least, most, y; int thing; short fire, freeX, burnFirst, burnLast, freedX, otherX, freedY; int shows; };
++static const WorldTied kWorldTieds[] = {{3, 25, 0x8000 + 1430, 0x8000 + 1431, 7, 202, 59, 4, 137, 477, 103, 365, 204, 397, 389, 405, 410, 375, 107, 367}};
++inline const WorldTied *worldTied(int game, int room) {
++	for (const WorldTied &t : kWorldTieds) if (t.game == game && t.room == room) return &t;
++	return nullptr;
++}
+ inline const WorldCapture *worldCapture(int game, int talk) {
+ 	for (const WorldCapture &c : kWorldCaptures) if (c.game == game && c.talk == talk) return &c;
+ 	return nullptr;
+@@ -5243,9 +5316,17 @@ static const WorldDoorValue kWorldDoorValues[] = {{1, 14, 126, 166, 1, 0x8000 +
+ // sets 101 to the room less 164, room 21's 105 to its cell's), opened only
+ // while it is set (else a line), the key (359) used with either side
+ // starting global 116, which turns it (set: the door opened; clear: shut).
+-struct WorldDoorLock { short game, room; int door, var, key; };
+-static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359}, {3, 130, 311, 0x8000 + 1438, 359}, {3, 131, 311, 0x8000 + 1437, 359},
+-	{3, 164, 500, 0x8000 + 1437, 359}, {3, 165, 500, 0x8000 + 1438, 359}, {3, 166, 500, 0x8000 + 1439, 359}};
++// From 0377 one locked while its value is `locked` (1: a lock its game
++// sets, not one its game starts with), with no key (0: none opens it). The
++// Last Crusade's room 25's door (361, read with descumm, nothing copied):
++// its Open (event 1) opens it (global 26) only while it is without class 6,
++// else a line; the capture (global 85) gives it class 6 and shuts it
++// (kWorldCaptures), and nothing takes it again: kept as kWorldKeptClasses'
++// 26, the door locked while it is 1.
++struct WorldDoorLock { short game, room; int door, var, key; short locked; };
++static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359, 0}, {3, 130, 311, 0x8000 + 1438, 359, 0}, {3, 131, 311, 0x8000 + 1437, 359, 0},
++	{3, 164, 500, 0x8000 + 1437, 359, 0}, {3, 165, 500, 0x8000 + 1438, 359, 0}, {3, 166, 500, 0x8000 + 1439, 359, 0},
++	{3, 25, 361, kWorldClassValue + 35, 0, 1}};
+ inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
+ 	for (const WorldDoorLock &l : kWorldDoorLocks) if (l.game == game && l.room == room && l.door == door) return &l;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1ca2aaee..0af313c6 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -60,6 +60,11 @@ static const int kScummverseHanded = 0x2000;
+ // never given, touched or handed on, never run on from.
+ static const int kScummverseGoes = 0x4000, kScummverseGoesY = 0x8000;
+ static bool scummverseGoesPart(int value) { return (value & (kScummverseGoes | kScummverseGoesY)) != 0; } // (a thing given is 0x100: none of these)
++// From 0377, an other of an answer that is a thing it takes from the one
++// played (Scummverse::Panel::ThingEffect's `takes`): room 0, the thing, this
++// alone; written as bit 7 of its byte after, its picture 0. Only for a row
++// of kWorldRowCarries (its things carried as it is played).
++static const int kScummverseTaken = 0x10000;
+ 
+ // From 0284, a check of the export, for the tests and never a player's
+ // (scummverse_export_order=reversed): each loop of runs played in the
+@@ -5202,9 +5207,9 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			const int value = e.others[i + 2];
+ 			if (e.others[i + 1] == e.id && value != kGiven && (value & kScummverseTouchBits)) continue;
+ 			scummverseWrite16(out, e.others[i]); scummverseWrite16(out, e.others[i + 1]);
+-			out.writeByte(value == kGiven ? 0 : value & 0xFF);
+-			out.writeByte(value == kGiven ? 1 : (value & kScummverseMadeTouchable ? 2 : 0) | (value & kScummverseMadeUntouchable ? 4 : 0) | (value & kScummverseTouchOnly ? 8 : 0) |
+-				(value & kScummverseHanded ? 16 : 0) | (value & kScummverseGoes ? 32 : 0) | (value & kScummverseGoesY ? 64 : 0));
++			out.writeByte(value == kGiven || value == kScummverseTaken ? 0 : value & 0xFF);
++			out.writeByte(value == kGiven ? 1 : value == kScummverseTaken ? 128 : (value & kScummverseMadeTouchable ? 2 : 0) | (value & kScummverseMadeUntouchable ? 4 : 0) | (value & kScummverseTouchOnly ? 8 : 0) |
++				(value & kScummverseHanded ? 16 : 0) | (value & kScummverseGoes ? 32 : 0) | (value & kScummverseGoesY ? 64 : 0)); // (from 0377 128: kScummverseTaken)
+ 		}
+ 		Common::Array<Line> lines = e.lines;
+ 		if (lines.empty() && !e.line.empty()) { Line l; l.text = e.line; lines.push_back(l); }
+@@ -10698,6 +10703,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// kWorldRowVars: the Last Crusade's slab last broken open.)
+ 					for (const WorldRowVar &r : kWorldRowVars)
+ 						if (r.game == gameIndex && r.room == v.room && r.object == v.object && r.kind == v.kind && !v.with) writeVar(r.var, r.value);
++					// (From 0377 the things it is played carrying, kWorldRowCarries:
++					// the one played's.)
++					const WorldRowCarried *rowCarried = !v.with ? worldRowCarried(gameIndex, v.room, v.object, v.kind) : nullptr;
++					for (int t = 0; rowCarried && t < kWorldRowCarriedMost; ++t) if (rowCarried->things[t] > 0 && rowCarried->things[t] < _numGlobalObjects) putOwner(rowCarried->things[t], ego);
++					if (rowCarried && rowCarried->actor > 0 && rowCarried->actor < _numActors && rowCarried->actor != ego) {
++						_actors[rowCarried->actor]->putActor(ox + (ox < _roomWidth / 2 ? 16 : -16), oy, shownRoom);
++						_actors[rowCarried->actor]->adjustActorPos();
++					}
+ 					// (From 0331 in a session, kWorldSessions: its clock left to its
+ 					// own waits; its `late` thing's verbs with its clock run out.)
+ 					const WorldSession *session = worldSession(gameIndex, v.reads) && x ? worldSession(gameIndex, v.reads) :
+@@ -10992,6 +11005,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					Common::Array<int> carried;
+ 					if (v.with) carried.push_back(v.with);
+ 					touches(e.others, v.room, v.object, e.taken, carried, wasBefore, setBefore, owned);
++					// (From 0377 each of them it takes from the one played (owned by
++					// another after it): taken, kScummverseTaken.)
++					for (int t = 0; rowCarried && t < kWorldRowCarriedMost && e.others.size() < most; ++t) {
++						const int o = rowCarried->things[t];
++						if (o > 0 && o < (int)owned.size() && owned[o] == ego && getOwner(o) != ego) { e.others.push_back(0); e.others.push_back(o); e.others.push_back(kScummverseTaken); }
++					}
+ 					while (e.others.size() > most) e.others.resize(e.others.size() - 3);
+ 					// (From 0297 a value its game only adds to, kWorldKeptCounts: what
+ 					// the answer added.)
+@@ -11087,6 +11106,16 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					}
+ 				return -3;
+ 			};
++			// (From 0377 one locked at 1 with no key (kWorldDoorLocks' `locked`):
++			// its Open at 1 saying something and leaving it alone, at 0 opening
++			// it (leaving it alone too).)
++			if (!l.key) {
++				const int refused = leaves(kWorldVerbOpen, 0, l.locked), opened = leaves(kWorldVerbOpen, 0, !l.locked);
++				if (refused == -1 && (opened == -1 || opened == -2)) ++locksSo;
++				else warning("SCUMMVERSE world things: %s room %d: door %d's lock %d not as its script has it (Open at %d %d, at %d %d; kWorldDoorLocks)",
++					kWorldGames[gameIndex].gameid, l.room, l.door, l.var, l.locked, refused, !l.locked, opened);
++				continue;
++			}
+ 			const int turned = leaves(kWorldVerbUse, l.key, 0), back = leaves(kWorldVerbUse, l.key, 1), refused = leaves(kWorldVerbOpen, 0, 0);
+ 			if (turned == 1 && back == 0 && refused == -1) ++locksSo;
+ 			else warning("SCUMMVERSE world things: %s room %d: door %d's lock %d not as its script has it (its key %d at 0 leaves %d, at 1 %d; Open at 0 %d; kWorldDoorLocks)",
+@@ -11101,17 +11130,19 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// then each owned by none, each of `sets` at its `to`, the one played
+ 		// in `room` at x,y; else told ("not as its script has it":
+ 		// tools/export_worlds.py fails).)
+-		for (const WorldCapture &c : kWorldCaptures) {
+-			const WorldScriptTalk *st = c.game == gameIndex && !old ? worldScriptTalk(gameIndex, c.talk) : nullptr;
+-			if (!st || c.script <= 0 || c.script >= _numGlobalScripts || !st->scripts[0] || st->ends <= 0) continue;
++		// (From 0377 its `shut` in its picture 0 too, its `actor` in `room` at
++		// x,y, a class of `sets` read as it is kept (kWorldKeptClasses); and
++		// each place of kWorldTieds, from such a capture, below.)
++		const int captor = startEgo;
++		auto keptNowAs = [&](int var) { return worldKeptClass(gameIndex, var) ? keptRead(var) : readVar(var); };
++		auto captureRun = [&](const WorldCapture &c, const WorldScriptTalk *st, int &frames) {
+ 			putBack();
+-			const int captor = startEgo;
+ 			for (int t = 0; t < kWorldCaptureTakes; ++t) if (c.takes[t] > 0 && c.takes[t] < _numGlobalObjects) putOwner(c.takes[t], captor);
+-			for (int v = 0; v < kWorldCaptureSets; ++v) if (c.sets[v]) writeVar(c.sets[v], 0);
++			for (int v = 0; v < kWorldCaptureSets; ++v) if (c.sets[v]) { if (worldKeptClass(gameIndex, c.sets[v])) keptWrite(c.sets[v], 0); else writeVar(c.sets[v], 0); }
+ 			_scummverseStepBudget = kRunSteps;
+ 			runScript(c.script, false, false, nullptr);
+ 			bool answered = false;
+-			int frames = 0;
++			frames = 0;
+ 			for (; frames < 3000 && _scummverseStepBudget && !shouldQuit(); ++frames) {
+ 				if (isScriptRunning(st->scripts[0])) { stopScript(st->scripts[0]); writeVar(st->ends, c.end); answered = true; }
+ 				if (answered && _currentRoom == c.room && !isScriptRunning(c.script) && !vm.cutSceneStackPointer) break;
+@@ -11119,17 +11150,114 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				oneFrame();
+ 			}
+ 			_scummverseStepBudget = -1;
++			return answered;
++		};
++		for (const WorldCapture &c : kWorldCaptures) {
++			const WorldScriptTalk *st = c.game == gameIndex && !old ? worldScriptTalk(gameIndex, c.talk) : nullptr;
++			if (!st || c.script <= 0 || c.script >= _numGlobalScripts || !st->scripts[0] || st->ends <= 0) continue;
++			int frames = 0;
++			const bool answered = captureRun(c, st, frames);
+ 			int owned = 0, setSo = 0;
+ 			for (int t = 0; t < kWorldCaptureTakes; ++t) owned += c.takes[t] > 0 && c.takes[t] < _numGlobalObjects && getOwner(c.takes[t]) != 0;
+-			for (int v = 0; v < kWorldCaptureSets; ++v) setSo += !c.sets[v] || readVar(c.sets[v]) == c.to[v];
++			for (int v = 0; v < kWorldCaptureSets; ++v) setSo += !c.sets[v] || keptNowAs(c.sets[v]) == c.to[v];
+ 			const Common::Point at = _actors[captor]->getRealPos();
+-			const bool so = answered && _currentRoom == c.room && !owned && setSo == kWorldCaptureSets && _actors[captor]->_room == c.room && at.x == c.x && at.y == c.y;
++			const bool shutSo = !c.shut || (c.shut > 0 && c.shut < _numGlobalObjects && pictureOf(c.shut) == 0);
++			const Actor *with = c.actor > 0 && c.actor < _numActors ? _actors[c.actor] : nullptr;
++			const Common::Point withAt = with ? with->getRealPos() : Common::Point();
++			const bool withSo = !c.actor || (with && with->_room == c.room && withAt.x == c.x && withAt.y == c.y);
++			const bool so = answered && _currentRoom == c.room && !owned && setSo == kWorldCaptureSets && _actors[captor]->_room == c.room && at.x == c.x && at.y == c.y && shutSo && withSo;
+ 			if (so) debug(1, "SCUMMVERSE world things: %s capture by %d's end %d as its script has it, in room %d at %d,%d after %d frames (kWorldCaptures)", kWorldGames[gameIndex].gameid, c.script, c.end, c.room, c.x, c.y, frames);
+-			else warning("SCUMMVERSE world things: %s capture by %d's end %d not as its script has it (answered %d, room %d, %d things still owned, %d of %d values so, at %d,%d in %d; kWorldCaptures)",
+-				kWorldGames[gameIndex].gameid, c.script, c.end, answered, (int)_currentRoom, owned, setSo, kWorldCaptureSets, at.x, at.y, (int)_actors[captor]->_room);
++			else warning("SCUMMVERSE world things: %s capture by %d's end %d not as its script has it (answered %d, room %d, %d things still owned, %d of %d values so, at %d,%d in %d; %d shut so, %d with them so; kWorldCaptures)",
++				kWorldGames[gameIndex].gameid, c.script, c.end, answered, (int)_currentRoom, owned, setSo, kWorldCaptureSets, at.x, at.y, (int)_actors[captor]->_room, shutSo, withSo);
+ 			quiet();
+ 			putBack();
+ 		}
++		// (From 0377 each place of kWorldTieds against its scripts, from the
++		// capture that leaves the one played there (kWorldCaptures' `room`),
++		// as above: its rocking script run with Pull and then Push (its
++		// `verbVar`) from the capture's spot, and at its `least` and `most`
++		// pushed and pulled past them (the one played and its `actor` moved
++		// `step`, kept between them); its `fire` script run with them at each
++		// spot `step` apart from its `burnFirst` less 16 to its `burnLast`
++		// plus 8 (played on until it is over): at `freeX` freed (`bit` and
++		// `also` at 0, `shows` in its picture 1, the one played at `freedX`,
++		// the other at `otherX`), from `burnFirst` to `burnLast` else its game
++		// ended (out of the place with a global script running: 83, the
++		// original's end), elsewhere nothing changed; else told
++		// ("not as its script has it": tools/export_worlds.py fails).)
++		for (const WorldTied &t : kWorldTieds) {
++			const WorldCapture *c = nullptr;
++			for (const WorldCapture &w : kWorldCaptures) if (w.game == t.game && w.room == t.room) c = &w;
++			const WorldScriptTalk *st = c && c->game == gameIndex && !old ? worldScriptTalk(gameIndex, c->talk) : nullptr;
++			if (!st || !c->actor || c->actor >= _numActors || t.verbVar <= 0 || t.verbVar >= _numVariables || c->script <= 0 || c->script >= _numGlobalScripts) continue;
++			Actor *one = _actors[captor], *other = _actors[c->actor];
++			auto tiedAt = [&](int x) {
++				int frames = 0;
++				if (!captureRun(*c, st, frames)) return false;
++				quiet();
++				one->putActor(x, t.y, _currentRoom); other->putActor(x, t.y, _currentRoom);
++				return _currentRoom == t.room && keptNowAs(t.bit) == 1;
++			};
++			auto played = [&](int script, int verb) {
++				if (verb) writeVar(t.verbVar, verb);
++				// (Played on while a script it starts runs: not one running
++				// before, as the place's own talking loop.)
++				Common::Array<bool> before(NUM_SCRIPT_SLOT);
++				for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) before[sl] = vm.slot[sl].status != ssDead;
++				_scummverseStepBudget = kRunSteps;
++				runScript(script, false, false, nullptr);
++				for (int f = 0; f < 1200 && _scummverseStepBudget && !shouldQuit() && _currentRoom == t.room; ++f) {
++					bool running = false;
++					for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) {
++						if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++						running = running || (vm.slot[sl].status != ssDead && !before[sl]);
++					}
++					if (!running && !vm.cutSceneStackPointer && f > 1) break;
++					oneFrame();
++				}
++				_scummverseStepBudget = -1;
++			};
++			int pull = 0, push = 0;
++			for (const WorldVerb &w : kWorldVerbs) if (w.game == gameIndex) { if (w.kind == kWorldVerbPull) pull = w.verb; if (w.kind == kWorldVerbPush) push = w.verb; }
++			// (Rocked: from the capture's spot, then past each end.)
++			int rocked = 0;
++			const int rocks[4][3] = {{c->x, pull, c->x + t.step}, {c->x, push, c->x - t.step}, {t.least + t.step / 2, push, t.least}, {t.most - t.step / 2, pull, t.most}};
++			Common::String rockedSo;
++			for (const auto &r : rocks) {
++				const bool there = tiedAt(r[0]);
++				if (there) played(t.rock, r[1]);
++				const int x = one->getRealPos().x, ox = other->getRealPos().x;
++				rocked += there && x == r[2] && ox == r[2];
++				rockedSo += Common::String::format(" %d->%d", r[0], x);
++				quiet();
++			}
++			// (The suit's verb at each spot.)
++			int fired = 0, spots = 0, freed = 0;
++			Common::String firedSo;
++			for (int x = t.burnFirst - 16; x <= t.burnLast + 8; x += t.step) {
++				++spots;
++				if (!tiedAt(x)) { quiet(); continue; }
++				played(t.fire, 0);
++				int over = 0;
++				for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status != ssDead && vm.slot[sl].where == WIO_GLOBAL) over = vm.slot[sl].number;
++				const bool gone = _currentRoom != t.room;
++				const bool freeSo = !gone && !keptNowAs(t.bit) && !keptNowAs(t.also) && pictureOf(t.shows) == 1 && one->getRealPos().x == t.freedX && other->getRealPos().x == t.otherX;
++				const bool still = !gone && keptNowAs(t.bit) == 1 && keptNowAs(t.also) == 1 && one->getRealPos().x == x && pictureOf(t.shows) == 0 && !over;
++				const bool endSo = gone && over;
++				const int kind = freeSo ? 1 : endSo ? 2 : still ? 0 : -1;
++				const int want = x == t.freeX ? 1 : x >= t.burnFirst && x <= t.burnLast ? 2 : 0;
++				fired += kind == want;
++				freed += kind == 1;
++				firedSo += Common::String::format(" %d:%d", x, kind);
++				quiet();
++			}
++			putBack();
++			if (rocked == 4 && fired == spots && freed == 1)
++				debug(1, "SCUMMVERSE world things: %s room %d tied up as its scripts have it: rocked %d across from %d to %d, freed at %d, ended from %d to %d (%d spots; kWorldTieds)",
++					kWorldGames[gameIndex].gameid, t.room, t.step, t.least, t.most, t.freeX, t.burnFirst, t.burnLast, spots);
++			else warning("SCUMMVERSE world things: %s room %d tied up not as its script has it (rocked %d of 4:%s; %d of %d spots so:%s; kWorldTieds)",
++				kWorldGames[gameIndex].gameid, t.room, rocked, rockedSo.c_str(), fired, spots, firedSo.c_str());
++		}
+ 		// (From 0319 its chases, kWorldChases: the chased one driven into the
+ 		// thing that catches it, as a player drives it, with that thing in its
+ 		// picture 1 and, checked, in its picture 0.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index bd5774fe..6cbe7421 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -691,6 +691,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	_strollClock = 120 + _random.getRandomNumber(240);
+ 	duelMap(); // (from 0298: the map's pirates)
+ 	dressPoses(); // (from 0313)
++	tiedPlace(); // (from 0377)
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -2038,6 +2039,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 		if (thing >= 0 && !bridgeWay && !(PanelBridge::over() && (kind == kWorldVerbUse || kind == kWorldVerbAct) && isDoor(thing))) { useOn(kind, verb, thing); return; }
+ 	}
+ 	sentence("");
++	// (From 0377 tied up, kWorldTieds: no walking, nor a door.)
++	if (tiedHere()) { _holding = Pair(); return; }
+ 	// (A ride waited for goes on unless they walk off from it, in rideStep;
+ 	// one only walked to is given up.)
+ 	if (_riding.phase == kRideWalking) _riding = Riding();
+@@ -2097,6 +2100,7 @@ void SandboxEngine::walkToDoor(int link, double x, double y) {
+ }
+ 
+ void SandboxEngine::useOn(int kind, int verb, int thing) {
++	if (tiedVerb(kind, -1, thing)) return; // (from 0377)
+ 	if (_holding.kind) { pairWith(-1, thing); return; }
+ 	if (twoThings(kind, false)) { hold(kind, verb, -1, thing); return; }
+ 	_pairing = Pair();
+@@ -2116,6 +2120,7 @@ void SandboxEngine::useOn(int kind, int verb, int thing) {
+ // A verb on someone here: looking names them; talking (The Dig's tap too)
+ // walks up beside them, who answer; the rest does nothing.
+ void SandboxEngine::useOnPerson(int kind, int verb, int person) {
++	if (tiedVerb(kind, person, -1)) return; // (from 0377)
+ 	const WorldGuest *who = person < (int)_onStage.size() ? worldAppearance(_onStage[person]) : nullptr;
+ 	char verbName[40];
+ 	PanelBridge::verbName(verb, verbName, sizeof(verbName));
+@@ -3804,6 +3809,7 @@ void SandboxEngine::placePlayer(double x, double y) {
+ 	keepOthersNear();
+ 	StageBridge::follow(_player);
+ 	bringFollowers();
++	tiedPlace(); // (from 0377 the one tied with them beside them)
+ }
+ 
+ // The others in the part of the place the one played is in (where they can
+@@ -6103,28 +6109,115 @@ bool SandboxEngine::doorCatchBegin(int room, int door) {
+ void SandboxEngine::captured(const Catch &k) {
+ 	const WorldCapture &c = kWorldCaptures[k.capture - 1];
+ 	_closeUp = CloseUp();
+-	for (int t = 0; t < kWorldCaptureTakes; ++t)
+-		for (uint n = 0; c.takes[t] && n < _carried.size(); ++n)
+-			if (_carried[n].game == k.game && _carried[n].id == c.takes[t]) {
+-				if (_holding.kind || _pairing.kind) letGo();
+-				PanelBridge::removeItem(n);
+-				_carried.remove_at(n);
+-				break;
+-			}
++	for (int t = 0; t < kWorldCaptureTakes; ++t) if (c.takes[t]) takeAway(k.game, c.takes[t]);
+ 	for (int v = 0; v < kWorldCaptureSets; ++v) {
+ 		if (!c.sets[v]) continue;
+ 		const int value = c.to[v] ^ worldKeptStart(k.game, c.sets[v]);
+ 		if (value) _kept[k.game * 65536 + c.sets[v]] = value;
+ 		else _kept.erase(k.game * 65536 + c.sets[v]);
+ 	}
++	// (From 0377 its `shut` shut; tied up there (kWorldTieds), the one put
++	// there with them (its `costume`) beside them.)
++	if (c.shut) _pictures[thingKey(k.game, c.room, c.shut)] = 0;
+ 	Common::String problem;
+ 	if (installed(k.game, c.room) && enter(k.game, c.room, 0, problem)) {
+ 		double x = c.x, y = c.y;
+-		if (_player >= 0) { StageBridge::walkable(x, y); placePlayer(x, y); }
++		if (_player >= 0) { StageBridge::walkable(x, y); placePlayer(x, y); tiedPlace(c.x); }
+ 	} else if (!startElsewhere(k.game, k.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after a capture %s-%d (%s)", kWorldGames[k.game].gameid, c.room, problem.c_str());
+ 	if (!_testing) { announce("Caught: everything taken."); saveState(); }
+ }
+ 
++// From 0377 a thing of a game taken from the one played: no longer carried
++// (let go first where held).
++void SandboxEngine::takeAway(int game, int id) {
++	for (uint n = 0; id && n < _carried.size(); ++n)
++		if (_carried[n].game == game && _carried[n].id == id) {
++			if (_holding.kind || _pairing.kind) letGo();
++			PanelBridge::removeItem(n);
++			_carried.remove_at(n);
++			return;
++		}
++}
++
++// From 0377 tied up (kWorldTieds): in its place, its `bit` kept 1.
++const WorldTied *SandboxEngine::tiedHere() const {
++	const WorldTied *t = _game >= 0 && _player >= 0 && !_touring.on ? worldTied(_game, _room) : nullptr;
++	return t && keptValue(_game, t->bit) == 1 ? t : nullptr;
++}
++
++// (The one tied with them, by the costume its cast knows them by.)
++int SandboxEngine::tiedOther() const {
++	const WorldTied *t = tiedHere();
++	const int key = t ? worldAppearanceKey(_game, t->costume) : 0;
++	for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++	return -1;
++}
++
++// (How far to the right of the one played the one tied with them stands,
++// source pixels: the original draws the two as one.)
++static const int kTiedApart = 16;
++// Them both on its row: the one played on the spot `step` apart nearest
++// `at` (-1: where they are), between its `least` and `most`, the other just
++// to their right, both standing still.
++void SandboxEngine::tiedPlace(double at) {
++	const WorldTied *t = tiedHere();
++	if (!t) return;
++	double x = at, y = t->y;
++	if (x < 0) StageBridge::position(_player, x, y);
++	const int spot = CLIP<int>(t->least + t->step * (int)floor((x - t->least) / t->step + 0.5), t->least, t->most);
++	StageBridge::stop(_player);
++	StageBridge::place(_player, spot, t->y);
++	const int other = tiedOther();
++	if (other >= 0) { StageBridge::stop(other); StageBridge::place(other, spot + kTiedApart, t->y); StageBridge::face(other, spot, t->y); }
++	_dirty = true;
++}
++
++// A verb while tied up (kWorldTieds), as its game's verb script there takes
++// it: Look and What is as ever; Push or Pull on the one tied with them
++// rocks them both its `step` (Pull to the right), between its `least` and
++// `most`; any other verb on its `thing` but Walk: at `freeX` freed (`bit`
++// and `also` let go, `shows` in its picture 1, the one played at `freedX`,
++// the other at `otherX`, row `freedY`), from `burnFirst` to `burnLast` else back where the
++// capture left them (its game's end, kWorldCaptures' x), elsewhere too far;
++// anything else refused. False: not tied up, or as ever.
++bool SandboxEngine::tiedVerb(int kind, int person, int thing) {
++	const WorldTied *t = tiedHere();
++	if (!t || kind == kWorldVerbLook || kind == kWorldVerbWhatIs) return false;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	const int spot = CLIP<int>(t->least + t->step * (int)floor((px - t->least) / t->step + 0.5), t->least, t->most);
++	int id = -1, ox, oy, w, h, wx, wy, state;
++	if (thing >= 0 && !StageBridge::object(thing, id, ox, oy, w, h, wx, wy, state)) id = -1;
++	sentence("");
++	_action = 0; _target = -1;
++	if (person >= 0 && person == tiedOther() && (kind == kWorldVerbPush || kind == kWorldVerbPull)) {
++		tiedPlace(CLIP<int>(spot + (kind == kWorldVerbPull ? t->step : -t->step), t->least, t->most));
++		return true;
++	}
++	if (id == t->thing && kind != kWorldVerbWalk) {
++		if (spot == t->freeX) {
++			const int other = tiedOther();
++			_kept.erase(_game * 65536 + t->bit); _kept.erase(_game * 65536 + t->also);
++			setPicture(_room, t->shows, 1);
++			StageBridge::place(_player, t->freedX, t->freedY);
++			if (other >= 0) StageBridge::place(other, t->otherX, t->freedY);
++			if (!_testing) { announce("Free!"); saveState(); }
++			return true;
++		}
++		if (spot >= t->burnFirst && spot <= t->burnLast) {
++			int back = t->least;
++			for (const WorldCapture &c : kWorldCaptures) if (c.game == _game && c.room == _room) back = c.x;
++			tiedPlace(back);
++			if (!_testing) { announce("Too close: back where you were tied."); saveState(); }
++			return true;
++		}
++		say("I can't reach it from here.");
++		return true;
++	}
++	say("We're tied up.");
++	return true;
++}
++
+ // From 0352 a guard's catch over: back where it began (the place, the spot);
+ // talked past (its end at `passes`), that guard passed for good (kept); else
+ // (a fight, not played) nothing kept, the guard there still, his talk begun
+@@ -6391,7 +6484,7 @@ void SandboxEngine::keptDraw(int game, int room) {
+ // its value is 0; null: none, or unlocked.)
+ const WorldDoorLock *SandboxEngine::doorLocked(int room, int door) const {
+ 	const WorldDoorLock *l = _game >= 0 ? worldDoorLock(_game, room, door) : nullptr;
+-	return l && !keptValue(_game, l->var) ? l : nullptr;
++	return l && keptValue(_game, l->var) == l->locked ? l : nullptr; // (from 0377 at its `locked`)
+ }
+ 
+ void SandboxEngine::entryValues(int game, int room, int from) {
+@@ -6482,6 +6575,9 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 			for (int i = (int)_carried.size() - 1; w->things[k] && i >= 0; --i)
+ 				if (_carried[i].game == game && _carried[i].id == w->things[k]) useUp(i);
+ 	}
++	// (From 0377 the things it takes from the one played: none carried.)
++	int takes[PanelBridge::kMostLeaves];
++	for (int k = 0, n = PanelBridge::answerTakes(game, v.room, v.object, v.kind, from, v.with, takes, PanelBridge::kMostLeaves, valued); k < n; ++k) takeAway(game, takes[k]);
+ 	// (From 0316 one of the cast a value it leaves takes away (castGone:
+ 	// Monkey Island's Sword Master, given the note, gone into her house) off
+ 	// the stage at once, as its script walks them away; as a talk's step.)
+@@ -6918,6 +7014,8 @@ bool SandboxEngine::travel(int index) {
+ 	// not gone through, its talk begun (the Last Crusade's Henry's cell left
+ 	// with the alarm by it armed: his captor's). Not on the tour's way.)
+ 	if ((!_touring.on || _touring.paused) && doorCatchBegin(link.room, link.object)) return true;
++	// (From 0377 tied up, kWorldTieds: no way out.)
++	if (tiedHere()) return false;
+ 	// (From 0316 one whose script takes the one played elsewhere by values
+ 	// kept, kWorldValueWays: there, the value its place's entry reads set
+ 	// first; not on the tour's way.)
+@@ -7181,7 +7279,7 @@ void SandboxEngine::stroll(int ticks) {
+ 	_strollClock = 180 + _random.getRandomNumber(420);
+ 	const int n = 1 + _random.getRandomNumber(_onStage.size() - 2);
+ 	// (From 0313 nor one of the cast posed, kWorldCastPoses: the horse asleep.)
+-	if (n == _player || n == _showOff.actor || (_dressed.contains(n) && _dressed[n]) || StageBridge::moving(n) || StageBridge::acting(n) || StageBridge::switching(n) || following(_onStage[n]) || (actorSlot(n, _player) < kTalkSlots && (_chatting & (1ULL << (kTalkVisitor + actorSlot(n, _player)))))) return;
++	if (n == _player || n == tiedOther() || n == _showOff.actor || (_dressed.contains(n) && _dressed[n]) || StageBridge::moving(n) || StageBridge::acting(n) || StageBridge::switching(n) || following(_onStage[n]) || (actorSlot(n, _player) < kTalkSlots && (_chatting & (1ULL << (kTalkVisitor + actorSlot(n, _player)))))) return;
+ 	// (From 0298 nor the one in a talk or a fight with the one played, nor a
+ 	// pirate of the map: they stand where they are, off its places.)
+ 	if (_duel.phase && n == _duel.opponent) return;
+@@ -12686,6 +12784,57 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			if (_closeUp.index >= 0) _closeUp = CloseUp();
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0377 room 25 after the capture (kWorldCaptures' end, as
++		// captured plays it; kWorldTieds, kWorldDoorLocks, kWorldRowCarries),
++		// as a player has it: tied up there at 177,103, Henry beside, its door
++		// (361) shut and locked (kWorldClassValue + 35); no walking, the
++		// statue (362) refused; Henry pushed and pulled: rocked 4 across; the
++		// suit of armor (365) used from 181: too far; rocked on to 393: back at
++		// 177; to 397: freed (1430 and 1431 let go, 367 in its picture 1, at
++		// 410, Henry at 375), through a save and a load; the door refused
++		// still; the statue pushed (364 in its picture 1), the fireplace (363)
++		// walked into with the pass (520) carried and Henry found (bit 1487):
++		// in room 77, the pass taken, his own clothes (180 kept 0); again with
++		// Henry not found: in room 77, the pass carried still.)
++		what = "room 25 tied up, rocked to the suit of armor, freed, and out by the fireplace (rooms 34, 25 and 77)";
++		if (installed(g, 34) && installed(g, 25) && installed(g, 77) && worldCapture(g, kWorldScriptTalk + 7) && worldTied(g, 25) &&
++			PanelBridge::valueAnswered(g, 25, 363, kWorldVerbWalk, 1, 0, 364, 1)) {
++			++c.cases;
++			fresh();
++			const int henryFound = 0x8000 + 1487, locked = kWorldClassValue + 35, outfit = 180;
++			const WorldTied &t = *worldTied(g, 25);
++			auto near = [&](int n, double x) { double px = 0, py = 0; if (n >= 0) StageBridge::position(n, px, py); return n >= 0 && fabs(px - x) < 3; };
++			auto henryOn = [&]() { for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == worldAppearanceKey(g, t.costume)) return (int)n; return -1; };
++			auto rock = [&](int kind, int times) {
++				for (int k = 0; k < times; ++k) { const int other = tiedOther(); if (other < 0) return false; useOnPerson(kind, -1, other); settle(); }
++				return true;
++			};
++			bool ok = check(carry(g, 34, 520, "pass", 0) && carriedAt(34, 520) >= 0, "the pass not carried");
++			Catch k;
++			k.game = g; k.room = 164; k.capture = 1 + (int)(worldCapture(g, kWorldScriptTalk + 7) - kWorldCaptures); k.ended = kWorldCaptures[k.capture - 1].end;
++			catchOver(k);
++			ok = ok && check(_room == 25 && tiedHere() && near(_player, 177) && near(tiedOther(), 177 + kTiedApart) && picture(361) == 0 && keptValue(g, locked) == 1 && carriedAt(34, 520) < 0,
++				"caught: not tied up in room 25 at 177 with Henry beside, its door not shut and locked, or the pass not taken");
++			ok = ok && check(tap(kWorldVerbPush, 362) && picture(364) == 0 && _room == 25 && near(_player, 177), "tied up: the statue pushed");
++			ok = ok && check(rock(kWorldVerbPush, 1) && near(_player, 173) && near(tiedOther(), 173 + kTiedApart) && rock(kWorldVerbPull, 2) && near(_player, 181),
++				"Henry pushed and pulled: not rocked 4 across");
++			ok = ok && check(tap(kWorldVerbPull, 365) && tiedHere() && near(_player, 181), "the suit used from 181: not too far");
++			ok = ok && check(rock(kWorldVerbPull, (393 - 181) / t.step) && near(_player, 393) && tap(kWorldVerbUse, 365) && tiedHere() && near(_player, 177),
++				"the suit used from 393: not back where the capture left them");
++			ok = ok && check(rock(kWorldVerbPull, (t.freeX - 177) / t.step) && near(_player, t.freeX) && tap(kWorldVerbPush, 365) && !tiedHere() &&
++				!keptValue(g, t.bit) && !keptValue(g, t.also) && picture(t.shows) == 1 && near(_player, t.freedX) && near(henryOn(), t.otherX),
++				"the suit used from 397: not freed");
++			ok = ok && check(saved() && _room == 25 && !keptValue(g, t.bit) && keptValue(g, locked) == 1 && picture(t.shows) == 1, "freed: not kept through a save and a load");
++			ok = ok && check(!through(25, 361) && _room == 25, "freed: the door locked by the capture gone through");
++			_kept[g * 65536 + henryFound] = 1;
++			ok = ok && check(carry(g, 34, 520, "pass", 0) && tap(kWorldVerbPush, 362) && picture(364) == 1 && through(25, 363) && _room == 77 && carriedAt(34, 520) < 0 && !keptValue(g, outfit),
++				"the fireplace walked into with Henry found: not in room 77, or the pass not taken");
++			ok = ok && check(saved() && _room == 77 && carriedAt(34, 520) < 0, "out by the fireplace: not kept through a save and a load");
++			_kept.erase(g * 65536 + henryFound);
++			ok = ok && check(enter(g, 25, 0, problem) && carry(g, 34, 520, "pass", 0) && (picture(364) == 1 || tap(kWorldVerbPush, 362)) && picture(364) == 1 && through(25, 363) && _room == 77 &&
++				carriedAt(34, 520) >= 0, "the fireplace walked into with Henry not found: not in room 77, or the pass taken");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0358 the uniform and the pass as a player has them: room 27's
+ 		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
+ 		// clothes, 403, carried), kept through a save and a load, the first
+@@ -24964,7 +25113,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+@@ -28279,7 +28428,7 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 				const bool needed = mansion && meetDoorNeed(link.room, link.object);
+ 				// (From 0374 one its game keeps locked, kWorldDoorLocks: unlocked
+ 				// first, as its key leaves it; the Last Crusade's cells.)
+-				if (const WorldDoorLock *locked = doorLocked(link.room, link.object)) _kept[g * 65536 + locked->var] = 1;
++				if (const WorldDoorLock *locked = doorLocked(link.room, link.object)) { if (locked->locked) _kept.erase(g * 65536 + locked->var); else _kept[g * 65536 + locked->var] = 1; } // (from 0377 one locked at 1 too)
+ 				// (From 0376 one a catch waits behind, kWorldDoorCatches: its alarm let
+ 				// go first (`armed` at 1), as a pass leaves it; else the catch, not
+ 				// the door's place: the Last Crusade's Henry's cell.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index cb8211b0..f74d5a60 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -547,6 +547,15 @@ private:
+ 	bool catchBegin();
+ 	bool doorCatchBegin(int room, int door); // (from 0376 kWorldDoorCatches)
+ 	void captured(const Catch &k);
++	// From 0377 tied up in a place of kWorldTieds (its value kept 1): its
++	// row; the one tied with them on the stage (-1 none); them both where
++	// the one played is now, on its row's spots; a verb taken while so
++	// (true: answered, else as ever); a thing taken from the one played.
++	const WorldCatalog::WorldTied *tiedHere() const;
++	int tiedOther() const;
++	void tiedPlace(double at = -1);
++	bool tiedVerb(int kind, int person, int thing);
++	void takeAway(int game, int id);
+ 	void catchOver(const Catch &k);
+ 	// From 0364 a guard's fight played, a turn at a time (kWorldBoxings; its
+ 	// boxing file, common/scummverse_duel_engine.h): the catch it ends, the

@@ -1,0 +1,347 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 582d0635..4129243c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -762,9 +762,14 @@ static const int kWorldExportVersion = 25;
+ // fruit and a drink given to him, 98 and 99 kept, kWorldValueReaders):
+ // "maniac-v53". The same patch: the arcade's other machines taking the
+ // quarter with its wires fixed (kWorldPictureValues, kWorldValueReaders).
++// From 0473 Monkey Island's again (the meat drugged with the yellow petal,
++// kWorldClassValue + 56, and the poodles asleep by it, bit 15, the mansion's
++// door clear, kWorldValueReaders; the panel its lines are printed on not
++// left drawn, kWorldPassingPictures; the high street's doors each into its
++// own room, scummverse_world_maps.inc): "monkey-v43".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 18 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+@@ -2601,6 +2606,18 @@ inline bool worldPutBack(int game, int room, int thing) {
+ 	for (const WorldPutBack &p : kWorldPutBacks) if (p.game == game && p.room == room && p.thing == thing) return true;
+ 	return false;
+ }
++// From 0473 a picture an answer draws only until the next verb, as its
++// game's verb script then takes it away: not filed among the answer's
++// others, so the new engine never leaves it drawn. Monkey Island's poodles
++// put to sleep (room 36, local script 201; read with descumm, nothing
++// copied): it draws 476, the panel its lines are printed on, and sets the
++// verb script to 203, which sets 476's state 0 before handing the verb on.
++struct WorldPassingPicture { short game, room; int object; };
++static const WorldPassingPicture kWorldPassingPictures[] = {{0, 36, 476}};
++inline bool worldPassingPicture(int game, int room, int object) {
++	for (const WorldPassingPicture &p : kWorldPassingPictures) if (p.game == game && p.room == room && p.object == object) return true;
++	return false;
++}
+ // From 0304 a thing its game gives only by an answer the export plays after
+ // its answers of two (given by a thing an answer of two reveals, or by an
+ // answer a value kept gives: kWorldValueReaders), carried in them all the
+@@ -3077,7 +3094,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{6, 529, 18}, {6, 482, -6}, // (from 0449 Sam & Max's freezer of room 56 used, room 55's person come: + 51 and + 52, see kWorldValueReaders)
+ 	{8, 4, 25}, // (from 0452 The Dig's Maggie (actor 4) taken by the creature, kWorldClassValue + 53: see kWorldTakings)
+ 	{3, 593, 6}, // (from 0455 the Last Crusade's zeppelin's radioman beaten, room 40's 593, kWorldClassValue + 54: global 79 gives it class 6 as his fight is won; see kWorldCastAways)
+-	{1, 481, 6}}; // (from 0468 Monkey Island 2's leaflet given by the woman in the big hat (her talk sets its class 6 as it gives it), + 55: see kWorldTalks)
++	{1, 481, 6}, // (from 0468 Monkey Island 2's leaflet given by the woman in the big hat (her talk sets its class 6 as it gives it), + 55: see kWorldTalks)
++	{0, 331, 6}}; // (from 0473 Monkey Island's meat with the yellow petal in it, kWorldClassValue + 56: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3435,7 +3453,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, kWorldClassValue + 42, {1, 0, 0, 0}}, // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
+ 	{3, 116, {1, 2, 3, 0}}, // (from 0427 the zeppelin's alarm, which room 71's car reads: see kWorldEntryValues)
+ 	{3, 0x8000 + 1477, {1, 0, 0, 0}}, {3, 0x8000 + 1478, {1, 0, 0, 0}}, {3, 0x8000 + 1479, {1, 0, 0, 0}}, {3, 0x8000 + 1480, {1, 0, 0, 0}}, // (from 0454 the bowl's four questions asked, room 38's local 202: see kWorldScriptTalks)
+-	{3, kWorldCastAway + 7, {1, 0, 0, 0}}, {3, kWorldClassValue + 54, {1, 0, 0, 0}}}; // (from 0455 the radioman away, and beaten: see kWorldCastAways)
++	{3, kWorldCastAway + 7, {1, 0, 0, 0}}, {3, kWorldClassValue + 54, {1, 0, 0, 0}}, // (from 0455 the radioman away, and beaten: see kWorldCastAways)
++	{0, kWorldClassValue + 56, {1, 0, 0, 0}}, {0, 0x8000 + 15, {1, 0, 0, 0}}}; // (from 0473 Monkey Island's meat drugged, its poodles asleep: see kWorldValueReaders)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -4804,7 +4823,27 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// the radioman (actor 7) is in room 40 and global 79 is not running, else
+ 	// opens it (global 26, with 592), by the radioman away: kWorldCastAways,
+ 	// kWorldDoorLocks.)
+-	{3, 39, 584, kWorldVerbOpen, 0, 0, 0, 0, kWorldCastAway + 7, 0, 0, 0}};
++	{3, 39, 584, kWorldVerbOpen, 0, 0, 0, 0, kWorldCastAway + 7, 0, 0, 0},
++	// From 0473 Monkey Island's poodles (room 36; their local script 201 and
++	// the meat's own verb, room 41's 331, read with descumm, nothing copied):
++	// the yellow petal (670, carried from the forest's 215 as its 201's)
++	// used with the meat, either way, gives the meat class 6 (kWorldKeptClasses,
++	// + 56) and puts the petal back where it grows; the meat given to the
++	// poodles (475, through their verb 80, kWorldGivesThrough) or used with
++	// them: with class 6 they fall asleep (bit 15), the walk boxes and the
++	// mansion's door (473) clear, the meat back in the kitchen without the
++	// class; without it they spit it out (0300's put back). The meat's and
++	// the petal's rows are of kWorldCarriedNeed: a thing put back
++	// (kWorldPutBacks, the meat) answers by its rows only where it lies, but
++	// these only while it is carried; and the petal, used up either way, so
++	// filed as gone (a later game's first thing used up only where its row is
++	// of kWorldCarriedNeed: the meat used on the petal kept it). Asleep, their
++	// own verbs answer so (Look, Walk, Talk, Give: bit 15). Before, the class
++	// was lost, the meat always put back: no way into the Governor's mansion.
++	{0, 41, 331, kWorldVerbUse, 670, kWorldCarriedNeed, 0, 0, kWorldClassValue + 56, 0, 0, 0}, {0, 201, 670, kWorldVerbUse, 331, kWorldCarriedNeed, 0, 0, kWorldClassValue + 56, 0, 0, 0},
++	{0, 36, 475, kWorldVerbGive, 331, 0, 0, 0, kWorldClassValue + 56, 0, 0, 0}, {0, 36, 475, kWorldVerbUse, 331, 0, 0, 0, kWorldClassValue + 56, 0, 0, 0},
++	{0, 36, 475, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0}, {0, 36, 475, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0},
++	{0, 36, 475, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ #undef SCUMMVERSE_LOOM_CORPSE
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+@@ -4885,7 +4924,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{1, 39, 395, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 396, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 397, kWorldVerbPull, 0, 0x8000 + 755, 251},
+ 	{1, 39, 391, kWorldVerbUse, 282, 458, 0x8000 + 33}, // (from 0437 the near-grog on the mug by bit 33 too)
+ 	{1, 27, 257, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}, {1, 27, 262, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}, // (from 0456 the poster's picture too)
+-	{1, 27, 264, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}};
++	{1, 27, 264, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263},
++	{0, 36, 475, kWorldVerbGive, 331, kWorldClassValue + 56, 0x8000 + 15}, {0, 36, 475, kWorldVerbUse, 331, kWorldClassValue + 56, 0x8000 + 15}}; // (from 0473 Monkey Island's poodles given the meat by them asleep too, their script's line then: see kWorldValueReaders)
+ #undef SCUMMVERSE_LOOM_CORPSE_TOO
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index c873bb58..d0868fae 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -28,8 +28,8 @@ static const WorldLink kWorldMap_monkeyLinks[] = {
+ 	{20, 271, 2, 0, 0}, {21, 279, 2, 0, 0}, {21, 280, 2, 0, 0}, {25, 308, 6, 0, 0}, {25, 303, 27, 314, 1}, {27, 314, 25, 303, 1},
+ 	{27, 316, 6, 0, 1}, {28, 322, 33, 437, 1}, {28, 323, 41, 894, 1}, {29, 381, 35, 452, 1}, {30, 401, 34, 446, 1}, {31, 413, 34, 443, 0},
+ 	{31, 925, 34, 443, 0}, {32, 433, 34, 441, 0}, {32, 935, 85, 0, 0}, {33, 435, 38, 494, 0}, {33, 436, 35, 458, 0}, {33, 437, 28, 322, 1},
+-	{34, 968, 36, 474, 0}, {34, 440, 36, 474, 0}, {34, 441, 78, 819, 1}, {34, 442, 78, 819, 1}, {34, 443, 78, 819, 1}, {34, 446, 78, 819, 1},
+-	{34, 445, 78, 819, 1}, {34, 447, 78, 819, 1}, {35, 459, 34, 442, 0}, {35, 452, 29, 381, 1}, {35, 458, 33, 436, 0}, {36, 473, 53, 633, 1},
++	{34, 968, 36, 474, 0}, {34, 440, 36, 474, 0}, {34, 441, 32, 433, 0}, {34, 442, 35, 459, 0}, {34, 443, 31, 413, 0}, {34, 446, 30, 401, 1},
++	{34, 447, 78, 819, 1}, {35, 459, 34, 442, 0}, {35, 452, 29, 381, 1}, {35, 458, 33, 436, 0}, {36, 473, 53, 633, 1},
+ 	{36, 474, 34, 440, 0}, {37, 477, 48, 596, 1}, {37, 488, 48, 596, 0}, {38, 494, 33, 435, 0}, {38, 496, 85, 868, 0},
+ 	{39, 509, 65, 732, 0}, {39, 510, 65, 732, 0}, {39, 507, 65, 732, 0}, {39, 508, 65, 732, 0}, {39, 538, 65, 732, 0}, {40, 575, 4, 0, 0},
+ 	{41, 894, 28, 323, 1}, {43, 593, 85, 871, 0}, {43, 595, 85, 871, 0}, {43, 939, 85, 0, 0}, {48, 596, 37, 477, 1}, {48, 597, 85, 865, 0},
+@@ -546,7 +546,7 @@ static const WorldArea kWorldMap_zakAreas[] = {
+ 	{143, "Miami airport"},
+ };
+ static const WorldMap kWorldMaps[] = {
+-	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
++	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 229, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 41, kWorldMap_loomLinks, 89, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 122, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 3124ec29..dc7194ce 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -10862,6 +10862,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		for (int o : placeObjects) {
+ 			const bool now = untouchable(o), changed = now != was[o];
+ 			if ((!changed && !classed.contains(o)) || Common::find(carried.begin(), carried.end(), o) != carried.end() || (owned[o] != ego && getOwner(o) == ego) || (o == self && taken)) continue;
++			if (worldPassingPicture(gameIndex, room, o)) continue; // (from 0473: kWorldPassingPictures, its touch with it)
+ 			const int touch = (now ? kScummverseMadeUntouchable : kScummverseMadeTouchable) | (changed ? 0 : kScummverseTouchAsWas);
+ 			if (changed) changedTouch[o] = true; else ++touchedAsWas;
+ 			bool merged = false;
+@@ -14683,6 +14684,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (other <= 0 || other == v.object || other == v.with || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= most) continue;
+ 						if (awayGone && placeIn(other, v.room) != v.room) continue;
+ 						listed[other] = true;
++						if (worldPassingPicture(gameIndex, placeIn(other, v.room), other)) continue; // (from 0473: kWorldPassingPictures)
+ 						e.others.push_back(placeIn(other, v.room)); e.others.push_back(other); e.others.push_back(pictureOf(other));
+ 					}
+ 					for (int o = 1; o < (int)owned.size() && e.others.size() < most; ++o)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 2a9ad5f4..4f35f386 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6283,7 +6283,9 @@ const WorldValueReader *SandboxEngine::valueReader(int game, int room, int id, i
+ 		// (kWorldPutBacks) only while it lies there, as the export plays it: one
+ 		// carried, its plain answer (Monkey Island 2's string used with the stick
+ 		// carried: its refusal, the string kept).)
+-		if (worldPutBack(game, room, v.object) && isCarried(game, room, v.object)) continue;
++		// (From 0473 not one of kWorldCarriedNeed, which answers only while it
++		// is carried: Monkey Island's meat drugged with the yellow petal.)
++		if (worldPutBack(game, room, v.object) && isCarried(game, room, v.object) && v.need != kWorldCarriedNeed) continue;
+ 		// (From 0307 one of kWorldCarriedNeed only while its thing is carried:
+ 		// Fate of Atlantis's kerosene lamp.)
+ 		// (From 0319 one of kWorldAlsoCarried only while that thing is
+@@ -24927,6 +24929,159 @@ SandboxEngine::Duels SandboxEngine::duelsPlayed() {
+ // Before: the meat was lost, the troll a
+ // door across, the arrow led into the water, the cells answered as locked,
+ // a second mug freed Otis again, and Dread stayed awake.
++// From 0473 the "verbs" check's Monkey Island's town and its Governor's
++// mansion as a player comes to them (read with descumm, nothing copied).
++// The high street (room 34): its alley (441), archway (442) and the jail's
++// doorway (443) walked to, the store's door (446) opened and walked to,
++// each into its own room (32, 35, 31, 30), and back through that room's door
++// to the street; the church's (447) into the church; its other archway
++// (445) no door (before, every one of them led into the church). The
++// poodles (room 36, 475): the meat (41's 331) given to them plain, put back
++// in the kitchen as 0300 has it, the mansion's door (473) no way in; the
++// yellow petal (670, carried as the forest's 201's) used with the meat
++// (class 6 kept, kWorldClassValue + 56, the petal no longer carried) and the
++// meat given to them: asleep (bit 15), the meat back in the kitchen without
++// its class, their Look by it; the door then opened and walked through
++// into the foyer (room 53), and the poodles' place entered again with them
++// asleep, through a save and a load; the drugged meat given to them
++// asleep: their line, bit 15 as it was, the meat kept drugged; the other
++// way round (the meat held, used on the petal) drugged too.
++SandboxEngine::Mansion SandboxEngine::mansionPlayed() {
++	Mansion c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const WayBack wayBackKept = _wayBack;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "monkey")) g = k;
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear(); _wayBack = WayBack(); _noWayOn = false;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto settle = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox mansion: %s: %s", what, how); }
++		return ok;
++	};
++	auto verbOn = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear();
++		useOn(kind, -1, o);
++		settle();
++		for (int t = 0; t < 300 && _going.room; ++t) step(1);
++		return true;
++	};
++	auto carriedAt = [&](int room, int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto useWith = [&](int kind, int item, int id) {
++		const int o = thingIn(id);
++		if (item < 0 || o < 0) return false;
++		Pair p;
++		p.kind = kind; p.item = item;
++		_holding = p;
++		_speech.clear(); _notice.clear(); _saying.clear();
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const int drugged = kWorldClassValue + 56;
++	auto through = [&](int room, int door) {
++		int index = -1;
++		if (const WorldMap *map = worldMap(g)) for (int i = 0; i < map->linkCount; ++i) if (map->links[i].room == room && map->links[i].object == door) index = i;
++		const bool ok = index >= 0 && travel(index);
++		settle();
++		for (int t = 0; t < 300 && _going.room; ++t) step(1);
++		return ok;
++	};
++	// (The high street's doors, and each room's door back.)
++	if (g >= 0 && installed(g, 34) && installed(g, 30) && installed(g, 31) && installed(g, 32) && installed(g, 35) && installed(g, 78)) {
++		what = "Monkey Island's high street's doors";
++		++c.cases;
++		struct Way { int door, target, back; bool open; };
++		static const Way ways[] = {{441, 32, 433, false}, {442, 35, 459, false}, {443, 31, 413, false}, {446, 30, 401, true}, {447, 78, 819, true}};
++		bool ok = check(!worldLinkFrom(g, 34, 445) && enter(g, 34, 0, problem) && thingIn(445) >= 0 && !isDoor(thingIn(445)), "the street's other archway a door");
++		for (const Way &w : ways) {
++			fresh();
++			ok = ok && check(enter(g, 34, 0, problem) && thingIn(w.door) >= 0, "the street not shown, or a door not there");
++			if (ok && w.open) ok = check(verbOn(kWorldVerbOpen, w.door) && isDoor(thingIn(w.door)), "a door not a way once opened");
++			ok = ok && check(isDoor(thingIn(w.door)), "a door of the street no door") && check(through(34, w.door) && _game == g && _room == w.target, "a door gone through not into its own room");
++			if (!ok) warning("SCUMMVERSE sandbox mansion: door %d: in room %d", w.door, _room);
++			if (ok) ++c.doors;
++			if (ok && w.target != 78) {
++				const WorldLink *back = worldLinkFrom(g, w.target, w.back);
++				ok = check(back && back->target == 34 && thingIn(w.back) >= 0, "no door back to the street");
++				if (ok && back->switched) verbOn(kWorldVerbOpen, w.back);
++				ok = ok && check(isDoor(thingIn(w.back)) && through(w.target, w.back) && _room == 34, "its door back not to the street");
++			}
++		}
++		if (ok) ++c.played;
++	}
++	// (The poodles.)
++	if (g >= 0) loadThings(g);
++	if (g >= 0 && installed(g, 36) && installed(g, 41) && installed(g, 53) && installed(g, 201) && PanelBridge::valueAnswered(g, 36, 475, kWorldVerbGive, 0, 331, 0, 1)) {
++		what = "Monkey Island's poodles";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 36, 0, problem) && carry(g, 41, 331, "", 0, false) && thingIn(475) >= 0 && thingIn(473) >= 0, "the poodles or the door not there, or the meat not carried") &&
++			check(!isDoor(thingIn(473)), "the mansion's door a way in with the poodles awake") &&
++			check(useWith(kWorldVerbGive, carriedAt(41, 331), 475) && !isCarried(g, 41, 331) && keptValue(g, 0x8000 + 15) == 0 && !isDoor(thingIn(473)), "the plain meat not put back, or the poodles asleep");
++		ok = ok && check(enter(g, 41, 0, problem) && verbOn(kWorldVerbPickUp, 331) && isCarried(g, 41, 331) && carry(g, 201, 670, "", 0, false), "the meat not picked up again, or the petal not carried");
++		if (ok) {
++			Pair p;
++			p.kind = kWorldVerbUse; p.item = carriedAt(201, 670); p.withItem = carriedAt(41, 331);
++			_holding = Pair(); _speech.clear();
++			pairUp(p);
++			settle();
++			ok = check(keptValue(g, drugged) == 1 && isCarried(g, 41, 331) && !isCarried(g, 201, 670), "the petal used with the meat: its class not kept, or the petal still carried");
++			if (!ok) warning("SCUMMVERSE sandbox mansion: petal on meat: class %d, meat %d, petal %d, said '%s'", keptValue(g, drugged), isCarried(g, 41, 331), isCarried(g, 201, 670), _speech.c_str());
++		}
++		ok = ok && check(enter(g, 36, 0, problem) && useWith(kWorldVerbGive, carriedAt(41, 331), 475) && keptValue(g, 0x8000 + 15) == 1 && keptValue(g, drugged) == 0 && !isCarried(g, 41, 331) &&
++			touchOf(g, 41, 331) != kTouchedUntouchable, "the drugged meat given: the poodles not asleep, or the meat not back in the kitchen without its class");
++		ok = ok && check(thingIn(473) >= 0 && (isDoor(thingIn(473)) || (verbOn(kWorldVerbOpen, 473) && isDoor(thingIn(473)))), "the mansion's door no way in with the poodles asleep");
++		ok = ok && check(saved() && keptValue(g, 0x8000 + 15) == 1 && enter(g, 36, 0, problem) && thingIn(473) >= 0 && touchOf(g, 36, 473) != kTouchedUntouchable, "asleep not kept through a save and a load, or the door shut again");
++		if (ok) ++c.kept;
++		ok = ok && check(verbOn(kWorldVerbOpen, 473) && isDoor(thingIn(473)) && through(36, 473) && _game == g && _room == 53, "the foyer not reached through the door");
++		// (Asleep, the drugged meat again: their line, nothing changed.)
++		ok = ok && check(enter(g, 41, 0, problem) && verbOn(kWorldVerbPickUp, 331) && carry(g, 201, 670, "", 0, false), "the meat not picked up a second time");
++		if (ok) {
++			Pair p;
++			p.kind = kWorldVerbUse; p.item = carriedAt(41, 331); p.withItem = carriedAt(201, 670);
++			_holding = Pair(); _speech.clear();
++			pairUp(p);
++			settle();
++			ok = check(keptValue(g, drugged) == 1 && !isCarried(g, 201, 670), "the meat used on the petal not drugged, or the petal still carried");
++			if (!ok) warning("SCUMMVERSE sandbox mansion: meat on petal: class %d, meat %d, petal %d, said '%s'", keptValue(g, drugged), isCarried(g, 41, 331), isCarried(g, 201, 670), _speech.c_str());
++		}
++		ok = ok && check(enter(g, 36, 0, problem) && useWith(kWorldVerbGive, carriedAt(41, 331), 475) && keptValue(g, 0x8000 + 15) == 1 && isCarried(g, 41, 331) && keptValue(g, drugged) == 1, "the drugged meat given to them asleep taken, or its class gone");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _wayBack = wayBackKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::Leftovers SandboxEngine::leftoversPlayed() {
+ 	Leftovers c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -33943,6 +34098,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Monkey Island after its trials: %d of %d played as a player plays them (the dock by each way there: the lookout's news and talk, the note; Elaine's lines; the ways onto it by the trials, the ghost ship and the crew; Stan's, the brochures, the ship's deck; the Sword Master given the note and talked to once beaten; Meathook's island crossed on its cable, his talk, test and beast), %d choices tapped, %d kept through saves and loads; %d failed",
+ 		after.played, after.cases, after.choices, after.kept, after.failed);
+ 	failed += after.failed;
++	// (From 0473) Monkey Island's high street's doors and its Governor's
++	// mansion's poodles, as a player comes to them: see mansionPlayed.
++	const Mansion mansion = mansionPlayed();
++	warning("SCUMMVERSE sandbox selftest Monkey Island's town and mansion: %d of %d played as a player plays them (the high street's doors each into its own room and back, %d walked through; the poodles given the meat plain, then drugged with the yellow petal either way: asleep, the meat back in the kitchen, the mansion's door a way into its foyer; their line asleep), %d kept through saves and loads; %d failed",
++		mansion.played, mansion.cases, mansion.doors, mansion.kept, mansion.failed);
++	failed += mansion.failed;
+ 	warning("SCUMMVERSE sandbox selftest verbs: %d panels, %d verbs (%d chosen), %d looked at (%d lines gone), %d opened, %d closed, %d pushed, %d taken (%d looked at carried), %d refused (doors), %d not taken (their games'), %d out of reach, %d carried, %d coins, %d hands, %d distaffs, %d lights off and %d on again (%d flashlight, %d pool, %d links), the main power off in %d places and on again, %d doors gone through with a verb chosen on the way, %d padlocked doors opened, %d failed",
+ 		panels, verbs, chosen, looked, gone, opened, closed, pushed, taken, items, refused, declined, unreached, (int)_carried.size(), coins, handed, distaffs, lightsOff, lightsOn, flashlit, pools, links, powered, onTheWay, padlocks, failed);
+ 	// (Each panel looked through; each kind of use seen at least once.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 4afe1e57..494adb12 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1094,6 +1094,12 @@ private:
+ 	// entered. Counted; `failed` where one is not as its game leaves it.)
+ 	struct Leftovers { int cases = 0, played = 0, kept = 0, failed = 0; };
+ 	Leftovers leftoversPlayed();
++	// (From 0473 the "verbs" check's: Monkey Island's high street's doors each
++	// into its own room, and its Governor's mansion's poodles put to sleep by
++	// the meat drugged with the yellow petal, the mansion's door then a way
++	// in. Counted; `failed` where one is not as its game plays it.)
++	struct Mansion { int cases = 0, played = 0, kept = 0, failed = 0, doors = 0; };
++	Mansion mansionPlayed();
+ 	// (From 0301 the "verbs" check's: Monkey Island 2's things shown by a
+ 	// value its game keeps, as a player plays them (the skull of room 92, the
+ 	// woodsmith's hammer and nails). Counted; `failed` where one is not as

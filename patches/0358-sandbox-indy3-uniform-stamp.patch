@@ -1,0 +1,120 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 10136dcc..dcfd3a38 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -393,7 +393,9 @@ static const int kWorldExportVersion = 25;
+ // castle's guards: a talk begun by a global script with an argument,
+ // kWorldScriptTalks, its show menu, kWorldTalkShows, a catch on a floor
+ // plan, kWorldCatches; the outfit, the passes' class 10 and the guards
+-// passed kept): "indy3-v37".
++// passed kept): "indy3-v37"; from 0358 the Last Crusade's again (its
++// uniforms put on, its pass used with the stamping machine, by the values
++// kept they leave, kWorldValueReaders): "indy3-v38".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -409,7 +411,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 12 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 19 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357)
+-		same(gameid, "indy3") ? 12 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352)
++		same(gameid, "indy3") ? 13 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 8 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356)
+@@ -2968,7 +2970,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// 519, given only by their places' scripts; room 19's, 200, no place's),
+ 	// and carrying those two late would take the dealer's shop's answers to
+ 	// 519 lying there as a thing carried.)
+-	{1, 8, 65, kWorldVerbGive, 424, 0, 0, 0, kWorldCarriedValue + 4, 0, 0, 0}};
++	{1, 8, 65, kWorldVerbGive, 424, 0, 0, 0, kWorldCarriedValue + 4, 0, 0, 0},
++	// (From 0358 the castle's uniform put on by the outfit (180,
++	// kWorldKeptStarts): room 27's 405 used once carried (its event 8,
++	// global 52 with 405: his own clothes, 403, given back (406 in 406), the
++	// uniform worn, its owner 14, 180 at 405); and the pass of room 34, 520, used
++	// with the stamping machine (room 26, 395: its event 8, by the pass's
++	// class 10, kWorldKeptClasses' 27; with the machine's ink, 116, as the
++	// export's start has it, not kept). Read with descumm, nothing copied.)
++	{3, 27, 405, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 180, 0, 0, 0},
++	{3, 26, 395, kWorldVerbUse, 520, 0, 0, 0, kWorldClassValue + 27, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_PAGE
+ #undef SCUMMVERSE_INDY3_SLABS
+ #undef SCUMMVERSE_INDY3_SLAB
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7ab058a2..f03ef57e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1520,7 +1520,9 @@ void SandboxEngine::readsAsStarted(int game, int room, int id, int kind) {
+ 
+ bool SandboxEngine::carriedAnswer(int item, int kind) {
+ 	static const int kinds[] = {kWorldVerbOpen, kWorldVerbClose, kWorldVerbTurnOn, kWorldVerbTurnOff, kWorldVerbPush, kWorldVerbPull};
+-	if (item < 0 || item >= (int)_carried.size() || Common::find(kinds, kinds + ARRAYSIZE(kinds), kind) == kinds + ARRAYSIZE(kinds)) return false;
++	// (From 0358 Use too, alone, only where a row of kWorldCarriedNeed answers
++	// it so: see below and useItem.)
++	if (item < 0 || item >= (int)_carried.size() || (kind != kWorldVerbUse && Common::find(kinds, kinds + ARRAYSIZE(kinds), kind) == kinds + ARRAYSIZE(kinds))) return false;
+ 	const Carried c = _carried[item];
+ 	// (From 0307 a later game's, where its script answers that verb on it
+ 	// carried by a value kept (a row of kWorldCarriedNeed: Fate of Atlantis's
+@@ -1533,12 +1535,12 @@ bool SandboxEngine::carriedAnswer(int item, int kind) {
+ 		// (From 0340 one its script answers by the place it is used in,
+ 		// kWorldCarriedIns, here: the Last Crusade's diary opened in a reading
+ 		// room, its page.)
+-		if (!carriedRow && c.game == _game && worldCarriedIn(c.game, _room, c.id, kind)) { loadThings(c.game); return valueCarried(item, kind, 1, _room); }
++		if (!carriedRow && kind != kWorldVerbUse && c.game == _game && worldCarriedIn(c.game, _room, c.id, kind)) { loadThings(c.game); return valueCarried(item, kind, 1, _room); }
+ 		if (!carriedRow) return false;
+ 		loadThings(c.game);
+ 		return valueCarried(item, kind, 1);
+ 	}
+-	if (c.game < 0 || c.game >= worldGameCount() || strcmp(kWorldGames[c.game].gameid, "maniac")) return false;
++	if (kind == kWorldVerbUse || c.game < 0 || c.game >= worldGameCount() || strcmp(kWorldGames[c.game].gameid, "maniac")) return false;
+ 	loadThings(c.game);
+ 	// (From 0286 as its script answers by a value kept, where it reads one:
+ 	// the envelope opened with the cassette in it.)
+@@ -3382,6 +3384,10 @@ void SandboxEngine::useItem(int item, int kind) {
+ 	// whatever the pointer.)
+ 	if (_holding.kind && _holding.item >= 0 && boxUses() && PanelBridge::isOpen()) { pairWith(item, -1); return; }
+ 	if (_holding.kind) letGo();
++	// (From 0358 one Use alone answers as its game's script answers it, by a
++	// value kept (a row of kWorldCarriedNeed: the Last Crusade's uniform put
++	// on): so, not held for a second thing.)
++	if (kind == kWorldVerbUse && carriedAnswer(item, kind)) return;
+ 	if (twoThings(kind, true)) { hold(kind, verb, item, -1); return; }
+ 	if (item >= 0 && item < (int)_carried.size() && _carried[item].game == _game && sessionVerb(_carried[item].id, kind, 0)) return; // (from 0331; from 0332 its talk begun)
+ 	char name[80];
+@@ -11872,6 +11878,27 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			if (_dialog.phase) dialogEnd(false);
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0358 the uniform and the pass as a player has them: room 27's
++		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
++		// clothes, 403, carried), kept through a save and a load, the first
++		// floor's guard's talk begun in it; the pass of room 34 (520) used
++		// with the stamping machine (room 26, 395), signed (its class 10 kept),
++		// through a save and a load.)
++		what = "the castle's uniform put on and the pass signed at its machine (rooms 27, 26, 34, 22, 20 and 132)";
++		if (installed(g, 27) && installed(g, 26) && installed(g, 34)) {
++			++c.cases;
++			fresh();
++			_kept[g * 65536 + entered] = 1;
++			auto used = [&](int room, int id) { const int item = carriedAt(room, id); quiet(); if (item < 0) return false; useItem(item, kWorldVerbUse); settle(); return true; };
++			ok = check(enter(g, 27, 0, problem) && tap(kWorldVerbPickUp, 405) && carriedAt(27, 405) >= 0 && !keptValue(g, 180) && used(27, 405) && keptValue(g, 180) == 6 && carriedAt(27, 403) >= 0,
++				"the uniform (405) not taken, or not put on as its game puts it on (180 at 405, Indy's own clothes carried)");
++			ok = ok && check(saved() && keptValue(g, 180) == 6 && arrive() && caught(0), "the uniform worn not kept through a save and a load, or the guard's talk not begun in it");
++			if (_dialog.phase) dialogEnd(false);
++			ok = ok && check(enter(g, 34, 0, problem) && tap(kWorldVerbPickUp, 520) && carriedAt(34, 520) >= 0 && enter(g, 26, 0, problem) && !keptValue(g, signed520) &&
++				useWith(carriedAt(34, 520), 395) && keptValue(g, signed520) == 1 && carriedAt(34, 520) >= 0, "the pass (520) not taken, or not signed at the machine as its script signs it");
++			ok = ok && check(saved() && keptValue(g, signed520) == 1 && keptValue(g, 180) == 6, "the pass signed not kept through a save and a load");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	// (From 0338 the castle's brick (room 13, 164) and the whip, on the ledge
+ 	// below (arrived at by room 155's window, at 162): as it starts, their
+@@ -23451,7 +23478,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used

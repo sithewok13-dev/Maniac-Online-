@@ -1,0 +1,264 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 60948b51..03d3ec69 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -514,6 +514,12 @@ static const int kWorldExportVersion = 25;
+ // the toss by the new engine's count; the third sets bits 45 and 157,
+ // kWorldCounts):
+ // "comi-v48" (provisional).
++// From 0603 The Curse of Monkey Island's again (room 15, its things'
++// verbs and global scripts 142 and 148, read with descumm, nothing copied:
++// 688 on 412, 412 carried, its class 32 given, kWorldClassValue + 372, and
++// 414's taken, + 373; 413's talk by bit 285 and + 372, its menu's 501 the
++// reveal: 413's class 32 given, + 370, and 410's taken, + 371; 410 by the
++// hand by + 370; 410 on 409, 411 carried): "comi-v50" (provisional).
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -1171,7 +1177,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+-		same(gameid, "comi") ? 24 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602)
++		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+@@ -3227,7 +3233,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{1, 690}, {1, 692}, // (from 0479 Monkey Island 2's broken oar, given only as the oar gives way in the great tree (kWorldClimbs), and the reinforced oar the woodsmith (room 15, local script 201) makes of it)
+ 	{7, 471}, {7, 288}, // (from 0527 Full Throttle's bunny and 288, taken in room 54 only by bits 241 and 118: see kWorldValueReaders)
+ 	{3, 402}, // (from 0571 the Last Crusade's kitchen's 402, taken only by its rows of kWorldValueReaders once ready (+ 130): given to room 34's dog)
+-	{9, 717}, {9, 398}}; // (from 0600 The Curse's 717 (room 30's), carried by none of the answers filed before these, used on the cook's pot, and 398 (room 15's), given only by room 16's 448 by the hand, used on the salty pirate: kWorldValueReaders)
++	{9, 717}, {9, 398}, // (from 0600 The Curse's 717 (room 30's), carried by none of the answers filed before these, used on the cook's pot, and 398 (room 15's), given only by room 16's 448 by the hand, used on the salty pirate: kWorldValueReaders)
++	{9, 410}}; // (from 0603 The Curse's 410 (room 15's), given only by its hand once 413 has class 32, used on 409: kWorldValueReaders)
+ // From 0457 a thing its place lists that only an answer of two of its own
+ // carries (another thing used with it where it lies), played carried in
+ // its rows of kWorldCarriedNeed only, as the export carries one its place
+@@ -3928,7 +3935,18 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// pot (446), which its game starts with class 21, which 2006 takes: +
+ 	// 292, 1 once taken (717 on it then a cut-scene, not local 2005). Each
+ 	// kept as its negative. See kWorldValueReaders and kWorldValueBits.)
+-	{9, 553, -6}, {9, 448, -32}, {9, 446, -21}};
++	{9, 553, -6}, {9, 448, -32}, {9, 446, -21},
++	// (+ 293 to + 369: rows other patches fill; none here, a row of no game.)
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	// (From 0603 The Curse's room 15 (read with descumm, nothing copied):
++	// 413, given class 32 by global script 142's reveal (its menu's 501
++	// with 412 carried): + 370, 1 once given; 410, which its game starts
++	// untouchable and that reveal makes touchable: + 371, 1 once taken,
++	// kept as its negative; 412, given class 32 by global 148 (688 on it,
++	// verb 42): + 372, 1 once given; and 414, which its game starts
++	// untouchable and 148 makes touchable: + 373, kept as its negative.
++	// See kWorldValueReaders and kWorldTalks.)
++	{9, 413, 32}, {9, 410, -32}, {9, 412, 32}, {9, 414, -32}};
+ static const int kWorldClassValue = 0x5000;
+ static const int kWorldAtlantisClass863 = kWorldClassValue + 237; // (from 0556, provisional: the stacker renumbers it through this name)
+ // From 0331 a script session: a place one of its game's local scripts
+@@ -4373,6 +4391,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, 0x8000 + 36, {1, 0, 0, 0}}, {9, 0x8000 + 629, {1, 0, 0, 0}}, {9, 0x8000 + 657, {1, 0, 0, 0}}, {9, 0x8000 + 37, {1, 0, 0, 0}}, {9, 0x8000 + 630, {1, 0, 0, 0}}, // (from 0600 room 16's chain: see kWorldValueReaders; 630 the cook's stirring, kWorldBlinks)
+ 	{9, kWorldClassValue + 290, {1, 0, 0, 0}}, {9, kWorldClassValue + 291, {1, 0, 0, 0}}, {9, kWorldClassValue + 292, {1, 0, 0, 0}}, // (from 0600 the salty pirate's class 6 taken, 448 touchable, the pot's class 21 taken: kWorldKeptClasses)
+ 	{9, 0x8000 + 45, {1, 0, 0, 0}}, {9, 0x8000 + 157, {1, 0, 0, 0}}, // (from 0601 the crew counted, global script 180's: see kWorldCounts)
++	{9, kWorldClassValue + 370, {1, 0, 0, 0}}, {9, kWorldClassValue + 371, {1, 0, 0, 0}}, {9, kWorldClassValue + 372, {1, 0, 0, 0}}, {9, kWorldClassValue + 373, {1, 0, 0, 0}}, // (from 0603 room 15: 413's class 32 given, 410's taken, 412's given, 414's taken: kWorldKeptClasses)
++	{9, 0x8000 + 417, {1, 0, 0, 0}}, {9, 0x8000 + 583, {1, 0, 0, 0}}, // (from 0603 room 15: bits 417 (global 142's menu's 501) and 583 (it, or global 148), read by 412's look and talk)
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+ 	// his fight), and pass 337 once handed over by his talk (bit 1527, the
+ 	// value his talk reads): see kWorldScriptTalks and kWorldCatches.)
+@@ -5164,7 +5184,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	// (From 0600 The Curse's room 16: 447, made touchable while its cook
+ 	// looks away (global 149 with 1, kWorldBlinks), and 448, made touchable
+ 	// by local 2006: see kWorldValueReaders.)
+-	{9, 16, 447}, {9, 16, 448}};
++	{9, 16, 447}, {9, 16, 448},
++	{9, 15, 410}}; // (from 0603 The Curse's 410, made touchable by global script 142's reveal: see kWorldValueReaders)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -6531,6 +6552,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{9, 16, 446, kWorldVerbUse, 555, 0, 0, 0, 0x8000 + 36, 0, 0, 0}, // (555 on it, its verb 54, local 2004: bit 36 set, read so that its answer files it)
+ 	{9, 16, 446, kWorldVerbUse, 717, 0, 0, 0, kWorldBitsValue + 62, 0, 0, 0}, {9, 16, 447, kWorldVerbUse, 707, 0, 0, 0, 0x8000 + 629, 0, 0, 0},
+ 	{9, 16, 448, kWorldVerbHand, 0, 0, 0, 0, kWorldClassValue + 291, 0, 0, 0}, {9, 21, 553, kWorldVerbUse, 398, 0, 0, 0, kWorldClassValue + 290, 0, 0, 0},
++	// (From 0603 room 15 (read with descumm, nothing copied): 688 on 412
++	// (688's verb 5 forwards 412's verb 42): global 148, 412 carried and
++	// given class 32 (+ 372), 414's class 32 taken (+ 373), 688 given up,
++	// bits 650 and 583. 410 by the hand by + 370 (413's class 32, as its
++	// verb 7 reads it): at 0 a cut-scene of lines; at 1 410 carried. 410 on
++	// 409 (410's verb 5 forwards 409's verb 43): 410 given up, 411 carried.
++	// 413's talk is kWorldTalks'.)
++	{9, 15, 412, kWorldVerbUse, 688, 0, 0, 0, 0, 0, 0, 0}, {9, 15, 410, kWorldVerbHand, 0, 0, 0, 0, kWorldClassValue + 370, 0, 0, 0},
++	{9, 15, 409, kWorldVerbUse, 410, 0, 0, 0, 0, 0, 0, 0},
+ 	// (From 0373 the uniform taken off: Indy's own clothes (403) used alone
+ 	// once carried (its event 8, global 52 with 403: the uniform worn given
+ 	// back, 403 worn, its owner 14, 180 at 403), by the outfit; 403 carried
+@@ -7970,7 +8000,9 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// by the new engine, kWorldKeptDraws; its entry and local scripts 216 and
+ 	// 201, read with descumm, nothing copied): that one untouchable, never
+ 	// drawn (kWorldArrivalClasses), the three others as the place starts.)
+-	{4, 7, 209, 116, 116, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 117, 117, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 118, 118, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 119, 119, 0, 0, 0, 0, 0, 0}};
++	{4, 7, 209, 116, 116, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 117, 117, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 118, 118, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 119, 119, 0, 0, 0, 0, 0, 0},
++	// (From 0603 The Curse's room 15 with 413's class 32 (+ 370): its entry's local 2001 no longer places actor 4 nor starts local 2009.)
++	{9, 15, kWorldClassValue + 370, 1, 1, 0, 0, 0, 0, 0, 0}};
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+ // played on while it lasts (at most 600 frames), as a player watches it to
+@@ -10318,6 +10350,12 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// each later talk with her begins as her second.)
+ 	{9, 29, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, 0, {}}, {9, 29, 703, kWorldVerbTalk, 0, 0x8000 + 374, 0, {}},
+ 	{9, 30, 711, kWorldVerbHand, 0, 0x8000 + 27, 0, {}},
++	// (From 0603 413's in room 15 (its verb 8 and global script 142, read
++	// with descumm, nothing copied): with bit 285 clear local 2012's lines;
++	// set, global 142, a menu. Its 501 sets bits 417 and 583, and with 412
++	// carried (its class 32, + 372) gives 413 class 32 (+ 370), takes 410's
++	// (+ 371) and shows 410 and 414 in picture 1; the talk's end.)
++	{9, 15, 413, kWorldVerbTalk, 0, 0x8000 + 285, 0, {kWorldClassValue + 372}},
+ 	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
+ 	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
+ 	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index bbd6d1dd..64ea9327 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -12337,6 +12337,19 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					const Common::Rect &at = _verbs[slot].curRect;
+ 					const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y);
+ 					VAR(VAR_VIRT_MOUSE_X) = at.left + MAX<int>(0, at.width() / 2); VAR(VAR_VIRT_MOUSE_Y) = at.top + MAX<int>(0, at.height() / 2);
++					// (From 0603 a version 8 game's pointer in its place's own
++					// terms, as a player's click sets it (the screen's point plus
++					// where the camera has the place scrolled to): The Curse of
++					// Monkey Island's verb script (global 13, read with descumm,
++					// nothing copied) takes the camera's place, less half the
++					// screen, off it before it finds the verb there. Before, a menu
++					// in a place wider than the screen, its camera not at its left
++					// edge, was never tapped: room 15's 413. In a place the
++					// screen's width and height, the same point as before.)
++					if (_game.version == 8 && VAR_CAMERA_POS_X != 0xFF && VAR_CAMERA_POS_Y != 0xFF) {
++						VAR(VAR_VIRT_MOUSE_X) = VAR(VAR_VIRT_MOUSE_X) + VAR(VAR_CAMERA_POS_X) - _screenWidth / 2;
++						VAR(VAR_VIRT_MOUSE_Y) = VAR(VAR_VIRT_MOUSE_Y) + VAR(VAR_CAMERA_POS_Y) - _screenHeight / 2;
++					}
+ 					runInputScript(kVerbClickArea, id, 1);
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+ 				} else runInputScript(kVerbClickArea, showUp() ? shownVerb(id) : id, 1); // (from 0352 a show menu's thing by its slot)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index cc67d956..f06b7416 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -24066,6 +24066,96 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
+ 	}
++	// (From 0603 room 15 (its things' verbs, local scripts 2001 and 2012 and
++	// global scripts 142 and 148, read with descumm, nothing copied), as a
++	// player plays it: bit 285 left by the Voodoo Lady's later talk (room 30:
++	// 711 by the hand to her first talk's end, bit 27, then again, its first
++	// menu's 500), where its export reads 27; 688 carried from room 28; 688
++	// on 412 (global 148): 412 carried, its class 32 (+ 372), 414's taken
++	// (+ 373), bit 583, 688 given up; 413's talk (global 142, by 285 and +
++	// 372), its menu's 501: bits 417 and 583, 413's class 32 (+ 370), 410's
++	// taken (+ 371), 413 gone, 410 shown in picture 1; out of room 15 and back:
++	// 410 still shown so, 413 still gone (the arrival by + 370); 410 by the
++	// hand, carried; through a save and a load; 410 on 409: 410 given up, 411
++	// carried; out of room 15 and back, through a save and a load. And out
++	// of order: 413's talk's 501 before 688 on 412 gives no 410 (417 and 583
++	// only, 413 still there), 410's hand refused; then 688 on 412 and the
++	// talk again, the reveal.)
++	{
++		const int glass = 412, barber2 = 413, crate = 410, sign = 409, prize = 411, bottle = 688, beach = 28;
++		const int toldKept = kWorldClassValue + 370, shownKept = kWorldClassValue + 371, takenKept = kWorldClassValue + 372, openKept = kWorldClassValue + 373;
++		const int b417 = 0x8000 + 417, b583 = 0x8000 + 583, b285 = 0x8000 + 285, b27 = 0x8000 + 27;
++		auto roomOf = [&](int id) { for (const Carried &k : _carried) if (k.game == g && k.id == id) return k.room; return -1; };
++		auto carriedAny = [&](int id) { int n = 0; for (const Carried &k : _carried) n += k.game == g && k.id == id; return n; };
++		auto pictureOf = [&](int id) {
++			const int o = thingIn(id);
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			return o >= 0 && StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) ? state : -1;
++		};
++		auto talkTo = [&](int choice) {
++			if (!there(barber2) || !coinOn(kWorldVerbTalk, barber2)) return false;
++			for (int turn = 0; turn < 64 && _dialog.phase == kDialogChoosing; ++turn) {
++				bool shown = false;
++				for (int k = 0; k < TalksBridge::choices(); ++k) {
++					int id;
++					char text[8];
++					shown = shown || (TalksBridge::choice(k, id, text, sizeof(text)) && id == choice);
++				}
++				if (!shown || !choose(choice)) return false;
++			}
++			for (int t = 0; t < 40000 && _dialog.phase; ++t) step(1);
++			settled();
++			return !_dialog.phase && _game == g && _room == town;
++		};
++		const int away = installed(g, barbershop) ? barbershop : installed(g, 16) ? 16 : beach;
++		if (dialogLoad(g) && installed(g, town) && installed(g, beach) && enter(g, town, 0, problem) && dialogOf(barber2, kWorldVerbTalk, -1) >= 0) {
++			what = "the town's 412, 413, 410 and 411: 688 on 412, 413's talk, 410 by the hand, 410 on 409 (room 15)";
++			++c.cases;
++			fresh();
++			// (Bit 285 as a player leaves it: the Voodoo Lady's later talk's
++			// first menu's 500, where its export reads 27; else set here, as
++			// earlier cases set what they start from.)
++			bool viaLady = false;
++			if (installed(g, lady) && enter(g, lady, 0, problem) && TalksBridge::talk(g, dialogOf(tongue, kWorldVerbHand, -1), ladyRoom, ladyObject, ladyKind, ladyCostume, ladyReads) && ladyReads == b27) {
++				viaLady = true;
++				bool ok = check(there(tongue) && coinOn(kWorldVerbHand, tongue) && _dialog.phase == kDialogChoosing && leaveTalk() && keptValue(g, b27) == 1 && keptValue(g, b285) == 0, "her first talk not left with 27 set and 285 not");
++				ok = ok && check(enter(g, lady, 0, problem) && there(tongue) && coinOn(kWorldVerbHand, tongue) && choose(500) && leaveTalk() && keptValue(g, b285) == 1, "her later talk's 500 not leaving 285");
++				if (!ok) viaLady = false;
++			}
++			if (!viaLady) _kept[g * 65536 + b285] = 1;
++			bool ok = check(keptValue(g, b285) == 1 && carry(g, beach, bottle, "", 0, false) && enter(g, town, 0, problem) && there(glass) && there(barber2) && there(sign) && !there(crate) && !there(prize) &&
++				keptValue(g, takenKept) == 0 && keptValue(g, toldKept) == 0 && keptValue(g, shownKept) == 0, "room 15 not shown with 412, 413 and 409 touchable and 410 and 411 not, or 688 not carried, or bit 285 not set");
++			ok = ok && check(heldOn(beach, bottle, glass) && _room == town && carriedAny(glass) == 1 && carriedAny(bottle) == 0 && !there(glass) && keptValue(g, takenKept) == 1 && keptValue(g, openKept) == 1 && keptValue(g, b583) == 1 && keptValue(g, toldKept) == 0,
++				"688 on 412: 412 not carried (global 148), its class 32 not given (+ 372), 414's not taken (+ 373), bit 583 not kept, or 688 still carried");
++			ok = ok && check(talkTo(501) && keptValue(g, b417) == 1 && keptValue(g, b583) == 1 && keptValue(g, toldKept) == 1 && keptValue(g, shownKept) == 1 && !there(barber2) && there(crate) && pictureOf(crate) == 1,
++				"413's talk's 501 with 412 carried: bit 417 not kept, 413's class 32 not given (+ 370), 410's not taken (+ 371), 413 still there, or 410 not shown in picture 1");
++			ok = ok && check(enter(g, away, 0, problem) && enter(g, town, 0, problem) && there(crate) && pictureOf(crate) == 1 && !there(barber2) && keptValue(g, toldKept) == 1,
++				"room 15 entered again after the reveal: 410 not shown in picture 1, or 413 back (the arrival by + 370)");
++			ok = ok && check(coinOn(kWorldVerbHand, crate) && carriedAny(crate) == 1 && !there(crate) && keptValue(g, shownKept) == 0,
++				"410 by the hand with 413's class 32: not carried, still there, or not untouchable as its pick up leaves it (its class 32 given, + 371 at 0)");
++			ok = ok && check(saved() && carriedAny(crate) == 1 && carriedAny(glass) == 1 && keptValue(g, toldKept) == 1 && keptValue(g, shownKept) == 0 && keptValue(g, b417) == 1 && keptValue(g, takenKept) == 1,
++				"410 carried, 412 carried and the reveal not kept through a save and a load");
++			ok = ok && check(enter(g, town, 0, problem) && !there(crate) && !there(barber2), "room 15 entered after a save and a load: 410 or 413 shown again");
++			ok = ok && check(heldOn(roomOf(crate), crate, sign) && _room == town && carriedAny(crate) == 0 && carriedAny(prize) == 1, "410 on 409: 410 still carried, or 411 not carried");
++			ok = ok && check(enter(g, away, 0, problem) && enter(g, town, 0, problem) && carriedAny(prize) == 1 && !there(prize) && !there(crate) && !there(barber2) && there(sign),
++				"room 15 entered again: 411 or 410 shown again, 413 back, or 409 gone");
++			ok = ok && check(saved() && carriedAny(prize) == 1 && carriedAny(crate) == 0 && keptValue(g, toldKept) == 1 && enter(g, town, 0, problem) && !there(prize) && !there(barber2),
++				"411 carried not kept through a save and a load");
++			// (Out of order: the talk's 501 before 688 on 412.)
++			if (ok) {
++				fresh();
++				_kept[g * 65536 + b27] = 1;
++				_kept[g * 65536 + b285] = 1;
++				ok = check(carry(g, beach, bottle, "", 0, false) && enter(g, town, 0, problem) && there(barber2) && !there(crate), "room 15 not shown again with 413 and without 410");
++				ok = ok && check(talkTo(501) && keptValue(g, b417) == 1 && keptValue(g, b583) == 1 && keptValue(g, toldKept) == 0 && keptValue(g, shownKept) == 0 && there(barber2) && !there(crate),
++					"413's talk's 501 before 688 on 412: 410 shown or its class taken, 413 gone, or bits 417 and 583 not kept");
++				ok = ok && check(!coinOn(kWorldVerbHand, crate) && carriedAny(crate) == 0, "410 by the hand before the reveal: carried");
++				ok = ok && check(heldOn(beach, bottle, glass) && carriedAny(glass) == 1 && keptValue(g, takenKept) == 1 && talkTo(501) && keptValue(g, toldKept) == 1 && there(crate) && !there(barber2),
++					"688 on 412 then the talk's 501 again: no reveal");
++			}
++			if (ok) { ++c.played; ++c.kept; }
++		}
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -40606,6 +40696,14 @@ Common::Error SandboxEngine::verbsTest() {
+ 		// it into its answers of two: Sam & Max's Max.)
+ 		for (const WorldStartThing &st : kWorldStartThings)
+ 			if (st.game == g && !carryable.contains(st.object) && startUsed(g, st.object)) { carryable[st.object] = st.entry ? 0 : st.room; carriedOnes.push_back(st.object); } // (from 0314 one an entry gives: in no place)
++		// (From 0603 one its game gives only by its own hand's answer by a
++		// value kept (kWorldLateCarried, its row of kWorldValueReaders), from
++		// the place that row is of, as its export carries it into its answers
++		// of two: The Curse's 410, room 15's, used on 409 and filed with every
++		// other there. Before, its records of two were counted away.)
++		for (const WorldLateCarried &l : kWorldLateCarried)
++			for (const WorldValueReader &v : kWorldValueReaders)
++				if (l.game == g && v.game == g && v.object == l.thing && v.kind == kWorldVerbHand && !v.with && !v.need && !carryable.contains(l.thing) && installed(g, v.room)) { carryable[l.thing] = v.room; carriedOnes.push_back(l.thing); }
+ 		// (From 0314 one a record of two gives, where its records use it, as its
+ 		// export carries it into its answers of two after: Sam & Max's carnival
+ 		// tickets and magnet.)
+@@ -44040,7 +44138,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken; from 0503 the banjo challenge begun by the test, a wrong note and its clock lost, again and not now, every tune echoed into the clearing with bit 59, easy in two rounds; from 0538 its way in, 474 used on the dapper pirate: the duelling field walked away from and taken up, bit 47 kept, the challenge at once after; from 0600 the salty pirate's chain: the cook's pot by 555 and 717, refused while he stirs, his clocks, 707 on 447 open, 448 by the hand, 398 on the salty pirate; from 0601 the crew count: the salty pirate, the barber and the dapper pirate recruited in each of six orders, bits 45 and 157 only after the third, through saves and loads; from 0601b 157 cleared by the game's own doors, globals 115 and 127, after the count, 45 kept, not set again by a talk, through a save and a load, at each of its 12 doors; from 0602 the Voodoo Lady's later talk by bit 27, choices 500, 502 and the main menu's 501 to bit 285, 501 not), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken; from 0503 the banjo challenge begun by the test, a wrong note and its clock lost, again and not now, every tune echoed into the clearing with bit 59, easy in two rounds; from 0538 its way in, 474 used on the dapper pirate: the duelling field walked away from and taken up, bit 47 kept, the challenge at once after; from 0600 the salty pirate's chain: the cook's pot by 555 and 717, refused while he stirs, his clocks, 707 on 447 open, 448 by the hand, 398 on the salty pirate; from 0601 the crew count: the salty pirate, the barber and the dapper pirate recruited in each of six orders, bits 45 and 157 only after the third, through saves and loads; from 0601b 157 cleared by the game's own doors, globals 115 and 127, after the count, 45 kept, not set again by a talk, through a save and a load, at each of its 12 doors; from 0602 the Voodoo Lady's later talk by bit 27, choices 500, 502 and the main menu's 501 to bit 285, 501 not; from 0603 the town's 412, 413, 410 and 411: 688 on 412, 413's talk's 501 by bit 285 from her talk, 410 shown and by the hand, 410 on 409, 411 carried, kept out of room 15 and back, and the talk before 688 giving no 410), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see

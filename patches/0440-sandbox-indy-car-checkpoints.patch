@@ -1,0 +1,619 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 79e0634d..046d9061 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -486,7 +486,11 @@ static const int kWorldExportVersion = 25;
+ // again (the road guards' fights timed, frame by frame as its scripts time
+ // them, the boxing file's ticks; the zeppelin's alarm, 116, set by room
+ // 39's entry while the ticket taker is not met, kWorldEntryValues' `unless`,
+-// and kept): "indy3-v50".
++// and kept): "indy3-v50"; from 0440 the Last Crusade's again (room 71's
++// car and global 110's map on to the road's checkpoints 186 to 192, each a
++// place with its guard's talk, global 95, and his fight, global 94's
++// inline numbers, Indy's health carried between them, then on to room 81:
++// kWorldRoadCars, kWorldTalkPlaceSets): "indy3-v51".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -661,7 +665,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+-		same(gameid, "indy3") ? 25 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427)
++		same(gameid, "indy3") ? 26 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 17 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429)
+@@ -4257,7 +4261,14 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{11, 11, 249, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 250, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0},
+ 	{11, 11, 251, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 252, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0},
+ 	{11, 11, 253, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 254, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0},
+-	{11, 11, 50, kWorldVerbPickUp, 0, 0, 0, 0, 248, 0, 0, 0}};
++	{11, 11, 50, kWorldVerbPickUp, 0, 0, 0, 0, 248, 0, 0, 0},
++	// (From 0440 the Last Crusade's zeppelin's radio, room 40's 594 (read
++	// with descumm, nothing copied): its Open, Push and Pull start local
++	// 201, which in its picture 0 puts it in its picture 1 (595 in its 0),
++	// stops global 102 and sets the alarm, 116, to 3 and 118 to 0 (both
++	// kept: room 71's car reads 116, kWorldRoadCars); in its picture 1 a line.
++	// Its Use and Turn on are its line or local 200, as before.)
++	{3, 40, 594, kWorldVerbOpen, 0, 0, 0, 0, 0, 0, 0, 0}, {3, 40, 594, kWorldVerbPush, 0, 0, 0, 0, 0, 0, 0, 0}, {3, 40, 594, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+@@ -5647,7 +5658,11 @@ struct WorldAnswerPlace { short game, room, from; int back; short backRoom; };
+ // From 0425 Berlin's rally (room 46), from room 185 (past its guard), no
+ // door leading in or out: its way on is its choice (global 117, a thing of
+ // class 145 shown: on to room 35 as its talk's step takes them).
+-static const WorldAnswerPlace kWorldAnswerPlaces[] = {{3, 19, 180, 272, 182}, {3, 185, 77, 0, 0}, {3, 46, 185, 0, 0}};
++// From 0440 the checkpoints 186 to 192, from room 71 (its car, where the
++// biplane comes down: kWorldRoadCars), no door leading in or out: each one's
++// way on is past its guard (kWorldCatchOnwards), on by the map.
++static const WorldAnswerPlace kWorldAnswerPlaces[] = {{3, 19, 180, 272, 182}, {3, 185, 77, 0, 0}, {3, 46, 185, 0, 0},
++	{3, 186, 71, 0, 0}, {3, 187, 71, 0, 0}, {3, 188, 71, 0, 0}, {3, 189, 71, 0, 0}, {3, 190, 71, 0, 0}, {3, 191, 71, 0, 0}, {3, 192, 71, 0, 0}};
+ // From 0316 a place whose entry reads where the one played came from (its
+ // game's variable `prev`, the room left): arriving from `from` keeps `var` at
+ // `value`, from anywhere else at 0, as the scripts it starts leave it; the
+@@ -6421,7 +6436,20 @@ static const WorldScriptTalk kWorldScriptTalks[] = {{3, 1, 10, 32, 12, 172, 112,
+ 	// fight (global 35, neither opening: 92 reads them so, kWorldCatchEnds;
+ 	// its numbers inline, kWorldRoadBoxers). Begun here by its script itself,
+ 	// reading nothing: kWorldCatches.)
+-	{3, 0, 10, 4, 3, 155, 118, 123, 118, {93, 0, 0}, {0, 0, 0}, 115, {534, 535}, {35, 35}, {0, 0}}};
++	{3, 0, 10, 4, 3, 155, 118, 123, 118, {93, 0, 0}, {0, 0, 0}, 115, {534, 535}, {35, 35}, {0, 0}},
++	// (From 0440 the road guards at the checkpoints 186 to 192 (instances of
++	// room 72, as 185; read with descumm, nothing copied): its entry dresses
++	// each as 185's (actor 11, costume 79), his talk colour by the room (186
++	// 9, 187 13, 188 11, 189 12, 190 3, 191 5, 192 7), and starts global 94,
++	// which begins the same talk, global 95, reading the room and 101
++	// (kWorldTalkPlaceSets), with the same ends and show menu.)
++	{3, 0, 11, 79, 9, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	{3, 0, 11, 79, 13, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	{3, 0, 11, 79, 11, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	{3, 0, 11, 79, 12, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	{3, 0, 11, 79, 3, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	{3, 0, 11, 79, 5, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}},
++	{3, 0, 11, 79, 7, 325, 108, 293, 108, {95, 0, 0}, {0, 0, 0}, 115, {519, 241}, {34, 17}, {99, 100}}};
+ inline const WorldScriptTalk *worldScriptTalk(int game, int object) {
+ 	const int k = object - kWorldScriptTalk;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0]))) return nullptr;
+@@ -6629,6 +6657,10 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
+ 	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
+ 	{3, 39, kWorldScriptTalk + 11, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0426 the zeppelin's ticket taker's, over room 39 itself, reading nothing)
++	{3, 186, kWorldScriptTalk + 12, kWorldVerbWalk, 0, 0, 0, {}}, {3, 187, kWorldScriptTalk + 13, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0440 the road guards', each over his checkpoint itself, reading nothing)
++	{3, 188, kWorldScriptTalk + 14, kWorldVerbWalk, 0, 0, 0, {}}, {3, 189, kWorldScriptTalk + 15, kWorldVerbWalk, 0, 0, 0, {}},
++	{3, 190, kWorldScriptTalk + 16, kWorldVerbWalk, 0, 0, 0, {}}, {3, 191, kWorldScriptTalk + 17, kWorldVerbWalk, 0, 0, 0, {}},
++	{3, 192, kWorldScriptTalk + 18, kWorldVerbWalk, 0, 0, 0, {}},
+ 	{3, 46, kWorldScriptTalk + 10, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0425 Berlin's, over room 46, its rally, reading nothing; played in room 45 too, kWorldTalksElsewhere)
+ 	// (From 0397 Fate of Atlantis's Sternhart before his temple (room 76: its
+ 	// local scripts 209 and 211, read with descumm, nothing copied; begun
+@@ -7078,7 +7110,15 @@ static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000
+ 	{3, 140, kWorldScriptTalk + 6, 0x8000 + 1496, 0, 0, 7, 1, 0x8000 + 1496, 337, 23}, // (from 0373 the officer)
+ 	{3, 185, kWorldScriptTalk + 9, 0x8000 + 1494, 2, 0, 8, 1, 0x8000 + 1494, 0, 0}, // (from 0411 the road guard: kWorldCatchOnwards)
+ 	{3, 46, kWorldScriptTalk + 10, 0x8000 + 1494, 0, 0, 0, 0, 0x8000 + 1494, 0, 0}, // (from 0425 Berlin: no end passes it, its fight none; over once room 35 is reached, its talk's way on)
+-	{3, 39, kWorldScriptTalk + 11, kWorldClassValue + 42, 2, 0, 9, 1, kWorldClassValue + 42, 0, 0}}; // (from 0426 the zeppelin's ticket taker, met for good once passed or beaten: kWorldCatchEnds)
++	{3, 39, kWorldScriptTalk + 11, kWorldClassValue + 42, 2, 0, 9, 1, kWorldClassValue + 42, 0, 0}, // (from 0426 the zeppelin's ticket taker, met for good once passed or beaten: kWorldCatchEnds)
++	// (From 0440 the road guards at the checkpoints 186 to 192, kinds 10 to
++	// 16: passed by none (`passed` and `beaten` 0), each place left only on
++	// past him, by global 110's map (kWorldCatchOnwards), with no way back
++	// into it: his talk begun on each arrival.)
++	{3, 186, kWorldScriptTalk + 12, 0, 2, 0, 10, 1, 0, 0, 0}, {3, 187, kWorldScriptTalk + 13, 0, 2, 0, 11, 1, 0, 0, 0},
++	{3, 188, kWorldScriptTalk + 14, 0, 2, 0, 12, 1, 0, 0, 0}, {3, 189, kWorldScriptTalk + 15, 0, 2, 0, 13, 1, 0, 0, 0},
++	{3, 190, kWorldScriptTalk + 16, 0, 2, 0, 14, 1, 0, 0, 0}, {3, 191, kWorldScriptTalk + 17, 0, 2, 0, 15, 1, 0, 0, 0},
++	{3, 192, kWorldScriptTalk + 18, 0, 2, 0, 16, 1, 0, 0, 0}};
+ // From 0364 a game's boxing (common/scummverse_duel.h: its rules as its
+ // scripts play them, a turn at a time), "<game>-box.svd", written by the
+ // export (ScummEngine::scummverseExportBoxing) from the game's own scripts:
+@@ -7153,7 +7193,13 @@ struct WorldRoadBoxer { short game, room, script, kind, playedX, opponentX; };
+ // From 0427 each played timed, as scripts 35 to 46 time it (its frames;
+ // Duel::Boxer's `ticks`, written by the export): the turns' own ticks gave
+ // the ticket taker (his regen 30 a turn, his block 90) a fight none wins.
+-static const WorldRoadBoxer kWorldRoadBoxers[] = {{3, 185, 94, 8, 293, 325}, {3, 39, 92, 9, 123, 155}};
++// From 0440 the checkpoints 186 to 192's, kinds 10 to 16: global 94's
++// branches by VAR_ROOM, read with descumm, nothing copied (186 and 189
++// share 189's numbers; 188 and 191 191's, as 185; 187 and 192 192's; 190
++// its own), Indy and the guard walked as at 185.
++static const WorldRoadBoxer kWorldRoadBoxers[] = {{3, 185, 94, 8, 293, 325}, {3, 39, 92, 9, 123, 155},
++	{3, 186, 94, 10, 293, 325}, {3, 187, 94, 11, 293, 325}, {3, 188, 94, 12, 293, 325}, {3, 189, 94, 13, 293, 325},
++	{3, 190, 94, 14, 293, 325}, {3, 191, 94, 15, 293, 325}, {3, 192, 94, 16, 293, 325}};
+ inline const WorldRoadBoxer *worldRoadBoxer(int game, int room) {
+ 	for (const WorldRoadBoxer &r : kWorldRoadBoxers) if (r.game == game && r.room == room) return &r;
+ 	return nullptr;
+@@ -7193,11 +7239,87 @@ inline const WorldCatchEnd *worldCatchEnd(int game, int room) {
+ 	return nullptr;
+ }
+ struct WorldCatchOnward { short game, room, script, chain, to; int arrival; short x, y; int clears; short thing, owner; };
+-static const WorldCatchOnward kWorldCatchOnwards[] = {{3, 185, 94, 117, 46, 0, 182, 109, 0, 68, 1}};
++// From 0440 one on by its game's map (`chain` the map's script of a row of
++// kWorldRoadCars, `arrival` 0, no thing given): the checkpoints 186 to
++// 192, global 94 chaining 110 past each guard, which puts the one played in
++// the next (`to`, the room + 1; past 192, room 81), at the spot that room's
++// entry puts them (`x`, `y`: room 72's 192,114, room 81's local 202's
++// 140,108), their health carried (kWorldRoadCars). The export checks the
++// chain, the map's room and the spot in their bytes.
++static const WorldCatchOnward kWorldCatchOnwards[] = {{3, 185, 94, 117, 46, 0, 182, 109, 0, 68, 1},
++	{3, 186, 94, 110, 187, 0, 192, 114, 0, 0, 0}, {3, 187, 94, 110, 188, 0, 192, 114, 0, 0, 0}, {3, 188, 94, 110, 189, 0, 192, 114, 0, 0, 0},
++	{3, 189, 94, 110, 190, 0, 192, 114, 0, 0, 0}, {3, 190, 94, 110, 191, 0, 192, 114, 0, 0, 0}, {3, 191, 94, 110, 192, 0, 192, 114, 0, 0, 0},
++	{3, 192, 94, 110, 81, 0, 140, 108, 0, 0, 0}};
+ inline const WorldCatchOnward *worldCatchOnward(int game, int room) {
+ 	for (const WorldCatchOnward &o : kWorldCatchOnwards) if (o.game == game && o.room == room) return &o;
+ 	return nullptr;
+ }
++// From 0440 a car that takes the one played on to its road's checkpoints
++// by its game's map: `object` of `room`, its verb `kind` while in its
++// picture `picture`, as its script plays it. It reads the planes left
++// (`planes`, a flight's: kWorldFlights), clamped to `most` and, when not 0,
++// to `least`, divided by `per`; with the flight's `bit`, the checkpoint
++// first come to is `withBit` less that plus the alarm (`alarm`, a value
++// kept), else `without` less it. It sets the one played's health (`health`)
++// to `healthAt`, then starts the map (`map`): each time it runs, the health
++// gains `gain` (at most `healthMost`), and the one played is put in the
++// checkpoint come to (`first` to `last`), or on from one, the next, past
++// `last` room `end` (kWorldCatchOnwards). The checkpoints' fights begin at
++// the health kept (kWorldRoadBoxers), which a fight won leaves as it ends.
++// The export finds each in their bytes and fails on a mismatch. The Last
++// Crusade's (read with descumm, nothing copied): room 71's 793, its Walk in
++// its picture 1 (the car's door opened, global 26: its Open; its Use opens
++// it and walks to it, not filed), reads 117 (3 to 18), 1499 and 116 (189 - 117 / 3 + 116,
++// else 192 - 117 / 3) into 126, sets 193 to 1000, then starts global 110
++// (room 67's map, drawn), which adds 250 to 193 (at most 1000) and puts Indy
++// in room 126, or in the room after the one he is in (past 192, room 81).
++// Room 72's entry puts him at 192,114 (`x`, `y`). Not played here: the
++// map's drawing, the points global 125 adds at each checkpoint.
++struct WorldRoadCar { short game, room; int object; short kind, picture; int planes, bit, alarm; short most, least, per, withBit, without, map; int health; short healthAt, gain, healthMost, first, last, end, x, y; };
++static const WorldRoadCar kWorldRoadCars[] = {{3, 71, 793, kWorldVerbWalk, 1, 117, 0x8000 + 1499, 116, 18, 3, 3, 189, 192, 110, 193, 1000, 250, 1000, 186, 192, 81, 192, 114}};
++inline const WorldRoadCar *worldRoadCar(int game) {
++	for (const WorldRoadCar &c : kWorldRoadCars) if (c.game == game) return &c;
++	return nullptr;
++}
++inline const WorldRoadCar *worldRoadCarAt(int game, int room, int object, int kind) {
++	const WorldRoadCar *c = worldRoadCar(game);
++	return c && c->room == room && c->object == object && c->kind == kind ? c : nullptr;
++}
++// (The checkpoint its car comes to by the values it reads; the room its map
++// goes on to from a checkpoint; the health once its map has run.)
++inline int worldRoadCarStart(const WorldRoadCar &c, int planes, bool bit, int alarm) {
++	if (planes > c.most) planes = c.most;
++	if (planes && planes < c.least) planes = c.least;
++	return bit ? c.withBit - planes / c.per + alarm : c.without - planes / c.per;
++}
++inline int worldRoadCarNext(const WorldRoadCar &c, int room) { return room < c.first || room > c.last ? 0 : room == c.last ? c.end : room + 1; }
++inline int worldRoadCarHealth(const WorldRoadCar &c, int health) { return health + c.gain > c.healthMost ? c.healthMost : health + c.gain; }
++inline bool worldRoadCarRoom(int game, int room) {
++	const WorldRoadCar *c = worldRoadCar(game);
++	return c && room >= c->first && room <= c->last;
++}
++inline const WorldRoadCar *worldRoadCarMap(int game, int script) {
++	const WorldRoadCar *c = worldRoadCar(game);
++	return c && c->map == script ? c : nullptr;
++}
++// (Its health, kept: 0 to `healthMost`.)
++inline bool worldRoadCarValue(int game, int var) {
++	const WorldRoadCar *c = worldRoadCar(game);
++	return c && var == c->health;
++}
++// From 0440 a value the script that begins a talk in its place (`script`)
++// sets there before it, by the place (VAR_ROOM), from what the place's
++// entry leaves (0): `var` at `value`. The export writes it so before the
++// talk and checks the script's first test of that place in its bytes: one
++// whose branch adds one to `var` (opcode 0x46, there or where its goto
++// leads) at 1, else at 0; a mismatch fails. The Last Crusade's road guards'
++// (read with descumm, nothing copied): room 72's entry clears 99 to 101,
++// then global 94 adds one to 101 at 186, 187, 189 and 191 before his talk,
++// global 95, which reads it.
++struct WorldTalkPlaceSet { short game, room; int talk; short script; int var; short value; };
++static const WorldTalkPlaceSet kWorldTalkPlaceSets[] = {{3, 185, kWorldScriptTalk + 9, 94, 101, 0}, {3, 186, kWorldScriptTalk + 12, 94, 101, 1},
++	{3, 187, kWorldScriptTalk + 13, 94, 101, 1}, {3, 188, kWorldScriptTalk + 14, 94, 101, 0}, {3, 189, kWorldScriptTalk + 15, 94, 101, 1},
++	{3, 190, kWorldScriptTalk + 16, 94, 101, 0}, {3, 191, kWorldScriptTalk + 17, 94, 101, 1}, {3, 192, kWorldScriptTalk + 18, 94, 101, 0}};
+ // From 0376 a door its game leaves through into a catch, while a value kept
+ // is so (`var` at `value`) and another (`armed`) is 0: not gone through, the
+ // talk `talk` (kWorldScriptTalks) begun over its talk's place shown as a
+@@ -7424,6 +7546,7 @@ inline bool worldCatchScreen(int game, int room) {
+ // boxing's and his type; 0 none.)
+ inline int worldCatchBeaten(int game, const WorldCatch &c) {
+ 	if (c.beaten) return c.beaten;
++	if (!c.type && !c.passed) return 0; // (from 0440 one passed by none, the road's checkpoints')
+ 	const WorldBoxing *b = worldBoxing(game);
+ 	return b ? b->beaten + c.type : 0;
+ }
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 253b48ce..e7310493 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -155,6 +155,7 @@ static const WorldRoom kWorldMap_indy3Rooms[] = {
+ 	{154, 0, 23}, {155, 0, 23}, {156, 0, 23}, {157, 0, 24}, {158, 0, 24}, {159, 0, 23}, {160, 0, 24}, {161, 0, 24}, {162, 0, 24}, {163, 0, 23},
+ 	{164, 0, 33}, {165, 0, 33}, {166, 0, 33}, {167, 0, 17}, {168, 0, 17}, {169, 0, 17}, {170, 0, 17}, {171, 0, 17}, {172, 0, 17}, {173, 0, 17},
+ 	{174, 0, 17}, {175, 0, 17}, {176, 0, 17}, {177, 0, 17}, {178, 0, 17}, {179, 0, 18}, {180, 0, 18}, {181, 0, 18}, {182, 0, 18}, {183, 0, 18}, {185, 0, 72},
++	{186, 0, 72}, {187, 0, 72}, {188, 0, 72}, {189, 0, 72}, {190, 0, 72}, {191, 0, 72}, {192, 0, 72},
+ };
+ static const WorldLink kWorldMap_indy3Links[] = {
+ 	{129, 311, 166, 500, 0}, {129, 312, 32, 497, 0}, {129, 313, 32, 497, 0}, {130, 311, 165, 500, 0}, {130, 312, 32, 498, 0}, {130, 313, 32, 498, 0},
+@@ -548,7 +549,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 41, kWorldMap_loomLinks, 89, kWorldMap_loomAreas, 2},
+-	{kWorldMap_indy3Rooms, 112, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
++	{kWorldMap_indy3Rooms, 119, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index faebf3ec..4851c227 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6526,6 +6526,7 @@ bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file
+ 	// ---- Each catch's kind, as its floor plan sets its guards. ----
+ 	for (const WorldCatch &c : kWorldCatches) {
+ 		if (c.game != gameIndex || c.beaten || shouldQuit()) continue; // (from 0373 not one beaten by his own bit: no floor plan's, the officer)
++		if (worldRoadBoxer(gameIndex, c.room)) continue; // (from 0440 nor a road guard's, his numbers his own place's: the checkpoints 186 to 192, passed by none)
+ 		fresh();
+ 		writeVar(kFloor, 0);
+ 		_EXCD_offs = 0;
+@@ -7860,6 +7861,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				}
+ 			if (scripted->ends) writeVar(scripted->ends, 0);
+ 			for (int k = 0; k < 2; ++k) if (scripted->opens[k]) writeVar(scripted->opens[k], 0); // (from 0373)
++			// (From 0440 what the script that begins it sets there before it,
++			// kWorldTalkPlaceSets: the Last Crusade's road guards' 101.)
++			for (const WorldTalkPlaceSet &c : kWorldTalkPlaceSets) if (c.game == gameIndex && c.room == t.room && c.talk == t.object) writeVar(c.var, c.value);
+ 		}
+ 		if (snap) { loadWhole(snap->state); _rnd.setSeed(snap->seed); ++resumed; }
+ 		else if (!arrival && !scripted) {
+@@ -8766,11 +8770,100 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// loadRoom, and the one played put at its spot.)
+ 		const byte loadsTo[2] = {0x72, (byte)o.to};
+ 		const byte putsAt[6] = {0x01, (byte)VAR(VAR_EGO), (byte)(o.x & 0xFF), (byte)(o.x >> 8), (byte)(o.y & 0xFF), (byte)(o.y >> 8)};
+-		const bool there = o.arrival ? has(o.chain, loads, 8) : has(o.chain, loadsTo, 2) && has(o.chain, putsAt, 6);
+-		if (!has(o.script, chain, 3) || !has(o.chain, owner, 4) || !there || !worldCatchOnward(gameIndex, o.room))
++		bool there = o.arrival ? has(o.chain, loads, 8) : has(o.chain, loadsTo, 2) && has(o.chain, putsAt, 6);
++		// (From 0440 one on by its game's map, kWorldRoadCars: the map's
++		// room the room after (Local[0] = VAR_ROOM + 1), past the last its
++		// end (Local[0] at last + 1 put at it), the one played put in it
++		// (putActorInRoom of Local[0]), its health's gain and most; the spot
++		// as that room's resource puts the one played there; no thing given.)
++		if (const WorldRoadCar *map = worldRoadCarMap(gameIndex, o.chain)) {
++			const byte next[11] = {0xAC, 0x00, 0x40, 0x81, (byte)(VAR_ROOM & 0xFF), (byte)(VAR_ROOM >> 8), 0x01, 0x01, 0x00, 0x02, 0xFF};
++			const byte inRoom[4] = {0x6D, (byte)VAR(VAR_EGO), 0x00, 0x40};
++			const byte gains[5] = {0x5A, (byte)(map->health & 0xFF), (byte)(map->health >> 8), (byte)(map->gain & 0xFF), (byte)(map->gain >> 8)};
++			const byte most[5] = {0x44, (byte)(map->health & 0xFF), (byte)(map->health >> 8), (byte)(map->healthMost & 0xFF), (byte)(map->healthMost >> 8)};
++			const byte atMost[5] = {0x1A, (byte)(map->health & 0xFF), (byte)(map->health >> 8), (byte)(map->healthMost & 0xFF), (byte)(map->healthMost >> 8)};
++			bool past = false;
++			if (o.chain > 0 && o.chain < (int)_res->_types[rtScript].size()) {
++				ensureResourceLoaded(rtScript, o.chain);
++				const byte *p = getResourceAddress(rtScript, o.chain);
++				const int size = getResourceSize(rtScript, o.chain);
++				for (int at = 0; p && !past && at + 12 <= size; ++at)
++					past = p[at] == 0x48 && p[at + 1] == 0x00 && p[at + 2] == 0x40 && (int)READ_LE_UINT16(p + at + 3) == map->last + 1 &&
++						p[at + 7] == 0x1A && p[at + 8] == 0x00 && p[at + 9] == 0x40 && (int)READ_LE_UINT16(p + at + 10) == map->end;
++			}
++			const int resource = o.to >= 0x80 ? _resourceMapper[o.to & 0x7F] : o.to;
++			bool spot = false;
++			if (resource > 0 && resource < (int)_res->_types[rtRoom].size()) {
++				ensureResourceLoaded(rtRoom, resource);
++				const byte *p = getResourceAddress(rtRoom, resource);
++				const int size = getResourceSize(rtRoom, resource);
++				const byte put[6] = {0x01, (byte)VAR(VAR_EGO), (byte)(o.x & 0xFF), (byte)(o.x >> 8), (byte)(o.y & 0xFF), (byte)(o.y >> 8)};
++				for (int at = 0; p && !spot && at + 6 <= size; ++at) spot = !memcmp(p + at, put, 6);
++			}
++			there = worldRoadCarNext(*map, o.room) == o.to && (o.to == map->end ? past : o.to == o.room + 1) && has(o.chain, next, 11) && has(o.chain, inRoom, 4) &&
++				has(o.chain, gains, 5) && has(o.chain, most, 5) && has(o.chain, atMost, 5) && spot && !o.thing && !o.arrival;
++		}
++		if (!has(o.script, chain, 3) || (o.thing && !has(o.chain, owner, 4)) || !there || !worldCatchOnward(gameIndex, o.room))
+ 			mismatch("a catch's way on not as its scripts take it (kWorldCatchOnwards)", o.room, o.to);
+ 		else ++entries;
+ 	}
++	// (From 0440 a value the script that begins a talk sets by its place,
++	// kWorldTalkPlaceSets: its first test of the place, its branch (there, or
++	// where its goto leads) adding one to it or not.)
++	for (const WorldTalkPlaceSet &c : kWorldTalkPlaceSets) {
++		if (c.game != gameIndex) continue;
++		int counts = -1;
++		if (c.script > 0 && c.script < (int)_res->_types[rtScript].size()) {
++			ensureResourceLoaded(rtScript, c.script);
++			const byte *p = getResourceAddress(rtScript, c.script);
++			const int size = getResourceSize(rtScript, c.script);
++			for (int at = 0; p && counts < 0 && at + 10 <= size; ++at) {
++				if (p[at] != 0x48 || (int)READ_LE_UINT16(p + at + 1) != VAR_ROOM || (int)READ_LE_UINT16(p + at + 3) != c.room) continue;
++				const int to = p[at + 7] == 0x18 ? at + 10 + (int16)READ_LE_UINT16(p + at + 8) : at + 7;
++				counts = to >= 0 && to + 3 <= size && p[to] == 0x46 && (int)READ_LE_UINT16(p + to + 1) == c.var ? 1 : 0;
++			}
++		}
++		if (counts != c.value) mismatch("a value a talk's script sets by its place not as it sets it (kWorldTalkPlaceSets)", c.room, c.var);
++		else ++entries;
++	}
++	// (From 0440 a car on to its road's checkpoints, kWorldRoadCars: its
++	// thing's script (its room's object code) reading its picture, clamping
++	// the planes and dividing them, its two firsts (by the flight's bit, the
++	// alarm added), the health set and the map started, each in its bytes.)
++	for (const WorldRoadCar &c : kWorldRoadCars) {
++		if (c.game != gameIndex) continue;
++		Common::Array<byte> b;
++		if (c.room > 0 && c.room < (int)_res->_types[rtRoom].size()) {
++			ensureResourceLoaded(rtRoom, c.room);
++			const byte *p = getResourceAddress(rtRoom, c.room);
++			const int size = getResourceSize(rtRoom, c.room);
++			for (int at = 6; p && b.empty() && at + 8 <= size;) {
++				const int n = (int)READ_LE_UINT32(p + at);
++				if (n < 6 || at + n > size) break;
++				if (p[at + 4] == 'O' && p[at + 5] == 'C' && (int)READ_LE_UINT16(p + at + 6) == c.object) { b.resize(n - 7); memcpy(b.data(), p + at + 7, n - 7); }
++				at += n;
++			}
++		}
++		// (A run of bytes, -1 any.)
++		auto has = [&](std::initializer_list<int> want) {
++			for (uint at = 0; at + want.size() <= b.size(); ++at) {
++				uint k = 0;
++				for (int v : want) { if (v >= 0 && b[at + k] != (byte)v) break; ++k; }
++				if (k == want.size()) return true;
++			}
++			return false;
++		};
++		const int pl = c.planes & 0xFF, ph = c.planes >> 8, hl = c.health & 0xFF, hh = c.health >> 8;
++		const bool ok = has({0x0F, c.object & 0xFF, c.object >> 8, c.picture}) &&
++			has({0x44, pl, ph, c.most & 0xFF, c.most >> 8, -1, -1, 0x1A, pl, ph, c.most & 0xFF, c.most >> 8}) &&
++			has({0x78, pl, ph, c.least & 0xFF, c.least >> 8, -1, -1, 0x1A, pl, ph, c.least & 0xFF, c.least >> 8}) &&
++			has({0xAC, 0x00, 0x40, 0x81, pl, ph, 0x01, c.per & 0xFF, c.per >> 8, 0x05, 0xFF}) && has({0xA8, c.bit & 0xFF, c.bit >> 8}) &&
++			has({0xAC, -1, -1, 0x01, c.withBit & 0xFF, c.withBit >> 8, 0x81, 0x00, 0x40, 0x03, 0x81, c.alarm & 0xFF, c.alarm >> 8, 0x02, 0xFF}) &&
++			has({0xAC, -1, -1, 0x01, c.without & 0xFF, c.without >> 8, 0x81, 0x00, 0x40, 0x03, 0xFF}) &&
++			has({0x1A, hl, hh, c.healthAt & 0xFF, c.healthAt >> 8}) && has({0x0A, c.map, 0xFF});
++		if (!ok) mismatch("a road's car not as its script plays it (kWorldRoadCars)", c.room, c.object);
++		else ++entries;
++	}
+ 	// (From 0426 a catch whose end its script reads by a threshold,
+ 	// kWorldCatchEnds: its test of its talk's end value at it or more
+ 	// (opcode 0x38) in the script's bytes.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 06e59565..46ade2c4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2161,6 +2161,9 @@ bool SandboxEngine::walkGoes(int target) const {
+ 	int id, ox, oy, w, h, wx, wy, state, key[2], place, px, py, facing;
+ 	if (_game >= 0 && !_touring.on && StageBridge::object(target, id, ox, oy, w, h, wx, wy, state) && worldFlightAt(_game, _room, id, kWorldVerbWalk) &&
+ 		const_cast<SandboxEngine *>(this)->flightLoad(_game)) return true;
++	// (From 0440 or a road's car in its picture, kWorldRoadCars: room 71's 793.)
++	if (_game >= 0 && !_touring.on && StageBridge::object(target, id, ox, oy, w, h, wx, wy, state) && worldRoadCarAt(_game, _room, id, kWorldVerbWalk) &&
++		pictureNow(target, id) == worldRoadCar(_game)->picture) return true;
+ 	if (_game < 0 || !ownSentences(_game) || !StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return false;
+ 	const int from = pictureNow(target, id);
+ 	return from >= 0 && valueReader(_game, _room, id, kWorldVerbWalk, from, 0, key) && PanelBridge::answerGoes(_game, _room, id, kWorldVerbWalk, from, 0, place, px, py, facing, key);
+@@ -4972,6 +4975,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && flightBegin(sid, kind)) return; } // (from 0426: the biplane flown)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && carBegin(target, sid, kind)) return; } // (from 0440: the road's car)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinSit(sid, kind)) return; } // (from 0395)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinCall(sid, kind)) return; } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
+@@ -6866,7 +6870,7 @@ void SandboxEngine::dialogHidden() {
+ // Crusade's officer).
+ const WorldCatch *SandboxEngine::catchHere() const {
+ 	for (const WorldCatch &c : kWorldCatches) {
+-		if (c.game != _game || c.room != _room || keptValue(_game, c.passed)) continue;
++		if (c.game != _game || c.room != _room || (c.passed && keptValue(_game, c.passed))) continue; // (from 0440 or one passed by none)
+ 		const int beaten = worldCatchBeaten(_game, c);
+ 		if (!(beaten && keptValue(_game, beaten))) return &c;
+ 	}
+@@ -7074,7 +7078,7 @@ void SandboxEngine::catchOver(const Catch &k) {
+ 	if (k.capture && k.ended == kWorldCaptures[k.capture - 1].end) { captured(k); return; } // (from 0376)
+ 	const bool passed = k.passes && k.ended == k.passes;
+ 	if (passed && k.inPlace && catchOnward(k)) return; // (from 0411)
+-	if (passed) _kept[k.game * 65536 + k.passed] = 1;
++	if (passed && k.passed) _kept[k.game * 65536 + k.passed] = 1; // (from 0440 not one passed by none)
+ 	if (!passed && k.fights && k.ended == k.fights && boutBegin(k)) return;
+ 	if (k.inPlace) {
+ 		if (k.fights && k.ended == k.fights && !_testing) announce("A fight: not played here.");
+@@ -7113,8 +7117,12 @@ bool SandboxEngine::catchOnward(const Catch &k) {
+ 	_going = g;
+ 	if (!goThere()) return false;
+ 	// (From 0425 but a first entry's gate, kWorldEntryClears, which that
+-	// entry keeps: the Last Crusade's 1494, room 35's, Berlin come first.)
+-	if (!worldEntryClearGate(k.game, k.passed)) _kept[k.game * 65536 + k.passed] = 1;
++	// entry keeps: the Last Crusade's 1494, room 35's, Berlin come first.
++	// From 0440 nor one passed by none, the road's checkpoints'.)
++	if (k.passed && !worldEntryClearGate(k.game, k.passed)) _kept[k.game * 65536 + k.passed] = 1;
++	// (From 0440 on by its game's map, kWorldRoadCars: the health kept
++	// gains as the map runs, global 110's 250, at most 1000.)
++	if (const WorldRoadCar *map = worldRoadCarMap(k.game, o->chain)) _kept[k.game * 65536 + map->health] = worldRoadCarHealth(*map, keptValue(k.game, map->health));
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -7384,7 +7392,11 @@ void SandboxEngine::roadRideOff() {
+ // not that kind).
+ bool SandboxEngine::boutBegin(const Catch &k) {
+ 	if (k.game != _game || !k.kind || !boxingLoad(k.game)) return false;
+-	const int health = DuelBridge::boxer(k.game, 0, "health");
++	int health = DuelBridge::boxer(k.game, 0, "health");
++	// (From 0440 at a road's checkpoint, kWorldRoadCars: the health kept,
++	// as its car, the fights before and its map leave it.)
++	const WorldRoadCar *car = worldRoadCarRoom(k.game, k.room) ? worldRoadCar(k.game) : nullptr;
++	if (car && _kept.contains(k.game * 65536 + car->health)) health = keptValue(k.game, car->health);
+ 	// (From 0373 its opening as his talk's end left it, kWorldScriptTalks'
+ 	// `opens`: the Last Crusade's officer's; else as the file has it.)
+ 	if (health <= 0 || !DuelBridge::boutStart(k.game, k.kind, health, _random.getRandomNumber(0x7FFFFFFE) + 1, k.opening ? k.opening : -1)) return false;
+@@ -7470,7 +7482,7 @@ bool SandboxEngine::boutTapWhile(int screenX, int screenY) {
+ // (global 60 puts Indy back there after a win too).
+ void SandboxEngine::boutEnd(bool keep) {
+ 	const BoutPlay b = _bout;
+-	const int result = DuelBridge::bout("result");
++	const int result = DuelBridge::bout("result"), left = DuelBridge::bout("playedHealth");
+ 	_bout = BoutPlay();
+ 	PanelBridge::clearChoices();
+ 	DuelBridge::boutEnd();
+@@ -7483,6 +7495,11 @@ void SandboxEngine::boutEnd(bool keep) {
+ 	// officer's 1496, as global 107 sets it; and his search's thing given
+ 	// while not carried, as global 120 gives it, by its name in its talks
+ 	// file: the officer's pass 337, its points not kept.)
++	// (From 0440 a road's checkpoint's won, kWorldRoadCars: the health
++	// left kept, as global 35 leaves 193; lost, as it was, the fight begun
++	// again from there.)
++	const WorldRoadCar *car = worldRoadCarRoom(b.game, b.k.room) ? worldRoadCar(b.game) : nullptr;
++	if (won && car && left > 0) _kept[b.game * 65536 + car->health] = MIN<int>(left, car->healthMost);
+ 	if (won && b.k.inPlace && catchOnward(b.k)) return; // (from 0411)
+ 	if (won && w) {
+ 		_kept[b.game * 65536 + (b.k.beaten ? b.k.beaten : w->beaten + b.k.type)] = 1;
+@@ -7552,6 +7569,33 @@ bool SandboxEngine::flightBegin(int id, int kind) {
+ 	return true;
+ }
+ 
++// From 0440 a road's car (kWorldRoadCars: the Last Crusade's room 71's 793,
++// its Walk in its picture 1), as its script and its map (global 110) play
++// it: the checkpoint first come to by the planes left, the flight's bit and
++// the alarm kept; the health set, then the map's gain, kept; there for good,
++// those following along, its guard's talk begun there as on arriving. The
++// map's drawing not shown. False: none so, or that checkpoint not installed
++// (the car's answer as before).
++bool SandboxEngine::carBegin(int target, int id, int kind) {
++	const WorldRoadCar *c = _game >= 0 ? worldRoadCarAt(_game, _room, id, kind) : nullptr;
++	if (!c || _touring.on || _player < 0 || pictureNow(target, id) != c->picture) return false;
++	const int to = worldRoadCarStart(*c, keptValue(_game, c->planes), keptValue(_game, c->bit) != 0, keptValue(_game, c->alarm));
++	if (to < c->first || to > c->last || !installed(_game, to)) return false;
++	if (_holding.kind || _pairing.kind) letGo();
++	const int key = _game * 65536 + c->health;
++	const bool had = _kept.contains(key);
++	const int was = keptValue(_game, c->health);
++	_kept[key] = worldRoadCarHealth(*c, c->healthAt);
++	Going g;
++	g.game = _game; g.from = _room; g.room = to; g.x = c->x; g.y = c->y; g.facing = 2; g.final = true;
++	_going = g;
++	if (goThere()) { if (!_testing) saveState(); return true; }
++	_going = Going();
++	if (had) _kept[key] = was;
++	else _kept.erase(key);
++	return false;
++}
++
+ // Its headings, by its game's keys (7 8 9, 4 5 6, 1 2 3: room 70's 203).
+ void SandboxEngine::flightList() {
+ 	static const struct { int key; const char *text; } names[] = {{7, "Up and left"}, {8, "Up"}, {9, "Up and right"}, {4, "Left"}, {5, "Level"},
+@@ -11026,9 +11070,13 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool programmed = g >= 0 && g < worldGameCount() && worldProbeValue(g, var) && value >= 0 && value <= 67;
+ 			// (From 0426 a flight's: its bit 1, its planes and those shot within
+ 			// 0 and 1000, a damaged state's below 0 let go.)
+-			const bool flown = g >= 0 && g < worldGameCount() && worldFlightValue(g, var);
++			bool flown = g >= 0 && g < worldGameCount() && worldFlightValue(g, var);
+ 			if (flown && value < 0) continue;
+ 			if (flown) value = MIN<int>(value, var >= 0x8000 ? 1 : 1000);
++			// (From 0440 a road car's health, within 0 and its most.)
++			const bool roadHealth = g >= 0 && g < worldGameCount() && worldRoadCarValue(g, var);
++			if (roadHealth) value = CLIP<int>(value, 0, worldRoadCar(g)->healthMost);
++			flown = flown || roadHealth;
+ 			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || dialled || programmed ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's)
+ 		}
+@@ -15119,6 +15167,105 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			_kept.erase(g * 65536 + planes); _kept.erase(g * 65536 + shot); _kept.erase(g * 65536 + bit);
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0440 the road's car and checkpoints (kWorldRoadCars), on an
++		// export with them: room 71's 793 opened (its picture 1, global 26)
++		// and walked to with 6 planes left, the
++		// biplane's bit and the alarm at 1 (189 - 6 / 3 + 1): on to room 188
++		// at 192,114, the health 1000 (the car's, then the map's 250 at most
++		// 1000), the guard's talk begun there. Talked past (121, 120, 120,
++		// 120): on to 189. A fight there (121, 120, 122): his bout (kind 13)
++		// at 1000, won as the ticket taker's is, hard hit: on to 190, the
++		// health what it left plus 250 (below 1000, as global 35 leaves 193). There, the health kept at 300 and a
++		// fight (120, 122, 120): his bout (kind 14) at 300; lost, there still,
++		// 300 kept, his talk begun again; talked past (120, 121, 121, 122,
++		// 120): on to 191 at 550. Then, the health kept at 1000, a fight there
++		// (121, 120, 122; kind 15) won: on to 192; talked past (120, 121, 121,
++		// 121, 121, 121, 120): on to room 81 at 140,108; kept through a save
++		// and a load. The car in another picture: not ridden.)
++		what = "the road's car and checkpoints (room 71's 793, global 110's map, rooms 186 to 192, on to room 81)";
++		const WorldRoadCar *car = worldRoadCar(g);
++		bool road = car && installed(g, car->room) && installed(g, car->end) && boxingLoad(g) && dialogLoad(g);
++		for (int r = car ? car->first : 1; road && r <= car->last; ++r) road = installed(g, r) && TalksBridge::find(g, r, kWorldScriptTalk + 12 + r - car->first, kWorldVerbWalk, 0) >= 0;
++		if (road) {
++			++c.cases;
++			fresh();
++			ok = true;
++			const int health = car->health;
++			auto cSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying || _catchDue > 0); ++t) step(1); };
++			auto cChoose = [&](std::initializer_list<int> numbers) {
++				for (int number : numbers) {
++					bool chosen = false;
++					for (int k = 0; !chosen && _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++						int id;
++						char text[8];
++						if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) { dialogChoose(k); cSettle(); chosen = true; }
++					}
++					if (!chosen) return false;
++				}
++				return true;
++			};
++			auto cMove = [&](int move) {
++				for (uint k = 0; k < _bout.listed.size(); ++k) if (_bout.listed[k] == move) { boutChoose(k); return true; }
++				return false;
++			};
++			auto cStopped = [&](int room) { cSettle(); return _game == g && _room == room && _closeUp.index < 0 && _dialog.phase == kDialogChoosing && _dialog.talk == TalksBridge::find(g, room, kWorldScriptTalk + 12 + room - car->first, kWorldVerbWalk, 0); };
++			auto cAt = [&](double x, double y) { double px = -1, py = -1; if (_player >= 0) StageBridge::position(_player, px, py); return fabs(px - x) < 24 && fabs(py - y) < 24; };
++			// (A bout played: won as the ticket taker's, waiting and punching at
++			// his wind-up, or lost, blocking low; seeded, from the health it
++			// began at.)
++			auto cBout = [&](int kind, bool toWin) {
++				if (_bout.phase != kBoutChoosing || _bout.k.kind != kind || !DuelBridge::boutStart(g, kind, DuelBridge::bout("playedHealth"), 7, 0)) return false;
++				boutList();
++				for (int t = 0; t < 8000 && _bout.phase; ++t) {
++					if (toWin ? !(DuelBridge::bout("winding") ? cMove(DuelBridge::bout("winding")) : cMove(DuelBridge::kWait)) && !cMove(DuelBridge::kStepIn) && !cMove(DuelBridge::kStepBack)
++						: !cMove(DuelBridge::kBlockLow) && !cMove(DuelBridge::kStepBack)) break;
++				}
++				cSettle();
++				return _boutEnded == (toWin ? DuelBridge::kBoutWon : DuelBridge::kBoutLost);
++			};
++			auto ride = [&]() {
++				if (!enter(g, car->room, 0, problem) || (pictureNow(thingIn(car->object), car->object) != car->picture && !tap(kWorldVerbOpen, car->object))) return false;
++				const int at = thingIn(car->object);
++				if (at < 0 || !walkGoes(at)) return false;
++				useOn(kWorldVerbWalk, -1, at);
++				for (int t = 0; t < 20000 && _game == g && _room == car->room && (StageBridge::moving(_player) || _action || _going.room); ++t) step(1);
++				return true;
++			};
++			// (The zeppelin's radio, room 40's 594, pushed in its picture 0: the
++			// alarm at 3 (its local 201), the radio in its picture 1.)
++			if (installed(g, 40)) {
++				_kept.erase(g * 65536 + car->alarm);
++				ok = check(enter(g, 40, 0, problem) && picture(594) == 0 && tap(kWorldVerbPush, 594) && keptValue(g, car->alarm) == 3 && picture(594) == 1,
++					"room 40's 594 pushed: the alarm (116) not at 3, or the radio not in its picture 1");
++				_pictures.erase(thingKey(g, 40, 594));
++			}
++			_kept[g * 65536 + car->planes] = 6; _kept[g * 65536 + car->bit] = 1; _kept[g * 65536 + car->alarm] = 1;
++			ok = ok && check(worldRoadCarStart(*car, 6, true, 1) == 188 && ride() && cStopped(188) && cAt(car->x, car->y) && keptValue(g, health) == 1000,
++				"793 walked to (6 planes left, the bit, 116 at 1): not on to room 188 at 192,114 with the health at 1000, or its guard's talk not begun there");
++			ok = ok && check(cChoose({121, 120, 120, 120}) && cStopped(189) && cAt(192, 114) && keptValue(g, health) == 1000, "188 talked past (121, 120, 120, 120): not on to 189, or the health not 1000");
++			int left = 0;
++			ok = ok && check(cChoose({121, 120, 122}) && _bout.phase == kBoutChoosing && _bout.k.kind == 13 && DuelBridge::bout("playedHealth") == 1000 && DuelBridge::bout("timed") == 1, "189's fight (121, 120, 122): his bout (kind 13) not begun at the health kept, 1000, or not timed");
++			ok = ok && check(cBout(13, true) && cStopped(190) && (left = keptValue(g, health)) > 250 && left < 1000, "189's bout won: not on to 190, or the health not what it left (hit) plus 250");
++			_kept[g * 65536 + health] = 300;
++			ok = ok && check(cChoose({120, 122, 120}) && _bout.phase == kBoutChoosing && _bout.k.kind == 14 && DuelBridge::bout("playedHealth") == 300, "190's fight (120, 122, 120): his bout (kind 14) not begun at the health kept, 300");
++			ok = ok && check(cBout(14, false) && cStopped(190) && keptValue(g, health) == 300, "190's bout lost: not there still with his talk begun again, or the health not as it was");
++			ok = ok && check(cChoose({120, 121, 121, 122, 120}) && cStopped(191) && keptValue(g, health) == 550, "190 talked past (120, 121, 121, 122, 120): not on to 191, or the health not 550");
++			_kept[g * 65536 + health] = 1000;
++			ok = ok && check(cChoose({121, 120, 122}) && cBout(15, true) && cStopped(192), "191's fight (121, 120, 122) won: not on to 192");
++			ok = ok && check(cChoose({120, 121, 121, 121, 121, 121, 120}) && (cSettle(), !_dialog.phase) && _game == g && _room == car->end && cAt(140, 108), "192 talked past: not on to room 81 at 140,108");
++			const int now = keptValue(g, health);
++			ok = ok && check(now > 250 && saved() && _room == car->end && keptValue(g, health) == now, "the health not kept through a save and a load");
++			// (The car in its other picture: not ridden.)
++			if (ok && enter(g, car->room, 0, problem)) {
++				const int at = thingIn(car->object);
++				const int other = car->picture ? 0 : 1;
++				if (at >= 0) { showPicture(at, car->object, other); _pictures[thingKey(g, car->room, car->object)] = other; }
++				ok = check(at >= 0 && pictureNow(at, car->object) == other && !walkGoes(at) && !carBegin(at, car->object, car->kind) && _room == car->room, "793 in its other picture: ridden still");
++				_pictures.erase(thingKey(g, car->room, car->object));
++			}
++			_kept.erase(g * 65536 + car->planes); _kept.erase(g * 65536 + car->bit); _kept.erase(g * 65536 + car->alarm); _kept.erase(g * 65536 + health);
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0358 the uniform and the pass as a player has them: room 27's
+ 		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
+ 		// clothes, 403, carried), kept through a save and a load, the first
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 25a6fb25..9bf41c81 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -631,6 +631,7 @@ private:
+ 	Common::HashMap<int, bool> _flightUnread;
+ 	bool flightLoad(int game);
+ 	bool flightBegin(int id, int kind);
++	bool carBegin(int target, int id, int kind); // (from 0440 kWorldRoadCars)
+ 	void flightList();
+ 	void flightChoose(int index);
+ 	bool flightTapWhile(int screenX, int screenY);

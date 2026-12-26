@@ -1,0 +1,372 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a28adc55..46fd9c03 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -242,7 +242,9 @@ static const int kWorldExportVersion = 25;
+ // which Boston's boot script gives him in rooms no place lists them in,
+ // carried in its answers of two, kWorldStartThings; the wreck's device, room
+ // 19, 155, no door: taken by its own answer, its carried use left out of its
+-// door map): "dig-v34".
++// door map): "dig-v34"; from 0311 Fate of Atlantis's again (its kerosene lamp
++// picked up in front of its keeper, Sternhart: his refusal, filed under him,
++// a row whose `need` is one of its cast, kWorldCastActors): "atlantis-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 12 :
+@@ -250,7 +252,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 9 : // (from 0310)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 7 : // (from 0306)
+-		same(gameid, "atlantis") ? 9 : // (from 0307)
++		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 2 : 0);
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -2228,6 +2230,8 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{4, 77, 1056, kWorldVerbUse, 1050, 0, 0, 0, kWorldClassValue + 6, 0, 0, 0},
+ 	{4, 77, 1056, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 7, 0, 0, 0}, {4, 77, 1056, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 7, 0, 0, 0},
+ 	{4, 77, 1053, kWorldVerbUse, 1056, 0, 0, 0, kWorldClassValue + 7, 0, 0, 0},
++	// (From 0311 its kerosene lamp picked up in front of its keeper: see below.)
++	{4, 76, 1050, kWorldVerbPickUp, 0, kWorldPersonThing + 62, 0, 0, 0, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -2388,6 +2392,23 @@ static const WorldValueReader kWorldValueReaders[] = {
+ // never be lit nor the spiral taken: the tomb never opened. (The lamp on a
+ // spiral already loose answers as on one still stuck, its row reading the
+ // lamp's value only.)
++// From 0311 its kerosene lamp (room 76, 1050) picked up while its keeper,
++// Sternhart (actor 11, its cast's costume 62), is in the place: the lamp's
++// Pick up (read with descumm, nothing copied) asks his room, and while it is
++// the one played's he walks to it in a cut-scene, says his line and nothing
++// is taken; else it is taken, as before. A later game's row whose `need` is
++// one of its cast: played by the export with them put in the place beside
++// the one played (kWorldCastActors: the actor its entries make them, as they
++// dress them), filed under them; the new engine answers so while they are
++// on the stage there (personHere), else by its plain record, played with
++// them away (its arrival there has him away: bit 149 clear, the jungle
++// before him). Before, the lamp was taken in front of him. (Its game takes
++// him away only into the temple with the one played, then while Sophia
++// keeps him busy there (bit 167, room 77's local scripts 203 and 205):
++// neither played here, nor Sophia at Tikal. Here the wanderers, on unless
++// set off, take him elsewhere now and then, though not while the one played
++// watches him: the lamp is had then. With them off it is not, as in his game
++// without Sophia.)
+ // From 0308 Day of the Tentacle's horse asleep (room 21, read
+ // with descumm, nothing copied), by bit 104, which its local script 202 sets
+ // as the textbook (710) read to the horse (145, its verb 23) puts it to
+@@ -2972,6 +2993,17 @@ inline int worldSpeakerCostume(int game, int actor, int wearing) {
+ 	for (const auto &s : kWorldSpeakers) if (s.game == game && s.actor == actor) return s.costume;
+ 	return wearing;
+ }
++// From 0311 the actor a later game's entries make one of its cast (its
++// cast's `costume`), dressed as they dress them (`color`, the talk colour
++// they give them), for a row of kWorldValueReaders whose `need` is them,
++// where the export finds nobody so dressed. Fate of Atlantis's Sternhart
++// (room 76's entry: actor 11, costume 62, talk colour 11).
++struct WorldCastActor { short game, costume, actor, color; };
++static const WorldCastActor kWorldCastActors[] = {{4, 62, 11, 11}};
++inline const WorldCastActor *worldCastActor(int game, int costume) {
++	for (const WorldCastActor &c : kWorldCastActors) if (c.game == game && c.costume == costume) return &c;
++	return nullptr;
++}
+ // From 0269, a game whose controls hold a thing carried as the pointer, to
+ // be used on what is tapped next (Sam & Max's box, The Dig's grid, Full
+ // Throttle's skull, The Curse of Monkey Island's chest; the new engine's
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 8177808b..2966515f 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7941,7 +7941,18 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		};
+ 		for (uint vn = 0; !old && !heldThing && vn < ARRAYSIZE(kWorldValueReaders) && !shouldQuit(); ++vn) {
+ 			const WorldValueReader &v = kWorldValueReaders[scummverseRunAt(vn, ARRAYSIZE(kWorldValueReaders), reversed)];
+-			if (v.game != gameIndex || worldValueNeedsPerson(v) || v.object >= kWorldPersonThing || v.kids || v.marks || v.later) continue;
++			if (v.game != gameIndex || v.object >= kWorldPersonThing || v.kids || v.marks || v.later) continue;
++			// (From 0311 a `need` of its game's cast: the actor its entries make
++			// them (kWorldCastActors), else one wearing their costume; none, not
++			// played.)
++			const int needCostume = worldValueNeedsPerson(v) ? v.need - kWorldPersonThing : 0;
++			const WorldCastActor *castActor = needCostume ? worldCastActor(gameIndex, needCostume) : nullptr;
++			int person = castActor && castActor->actor > 0 && castActor->actor < _numActors ? castActor->actor : 0;
++			for (int n = 1; needCostume && !castActor && !person && n < _numActors; ++n) if (worldSpeakerCostume(gameIndex, n, _actors[n]->_costume) == needCostume) person = n;
++			if (needCostume && !person) {
++				warning("SCUMMVERSE world things: %s room %d: %d's verb %d not played with %d of its cast there (no actor of theirs, kWorldCastActors)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, needCostume);
++				continue;
++			}
+ 			int verb = v.kind == kWorldVerbUse && v.with ? useVerb : v.kind == kWorldVerbGive ? giveVerb : 0;
+ 			for (uint k = 0; !verb && k < kinds.size(); ++k) if (kinds[k] == v.kind) verb = verbs[k];
+ 			// (From 0307 a row of kWorldCarriedNeed: its thing itself carried, as
+@@ -7965,7 +7976,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					ego = played > 0 && played < _numActors ? played : startEgo;
+ 					_rnd.setSeed(0x5C0BE + v.room);
+ 					_scummverseStepBudget = kRunSteps;
+-					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing ? 0 : v.need;
++					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing || person ? 0 : v.need;
+ 					const bool there = arrive(v.room, v.object) && getObjectIndex(v.object) > 0;
+ 					valueSet = ValueSet();
+ 					if (!there) { _scummverseStepBudget = -1; ++valuedMissed; continue; }
+@@ -7989,6 +8000,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					Actor *a = _actors[ego];
+ 					a->putActor(ox, oy, shownRoom);
+ 					if (carriedThing) carry(v.object, ego);
++					// (From 0311 one of its cast it needs beside the one played, as its
++					// entries put them in, dressed so: Sternhart at the lamp.)
++					if (person) {
++						Actor *b = _actors[person];
++						if (b->_costume != needCostume) b->setActorCostume(needCostume);
++						if (castActor && castActor->color) b->_talkColor = castActor->color;
++						b->putActor(ox + (ox < _roomWidth / 2 ? 40 : -40), oy, shownRoom);
++						b->adjustActorPos();
++					}
+ 					Common::Array<int> varsWere;
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
+ 					const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 64d39332..bd95de1f 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -10037,7 +10037,9 @@ SandboxEngine::SamnmaxThings SandboxEngine::samnmaxThingsPlayed() {
+ // nose no longer; kept through a save and a load. The other way: the lamp
+ // lit before the temple is entered, the spiral loosened and pulled, carried,
+ // set in the head. Before, the lamp could never be lit nor the spiral taken:
+-// the tomb never opened.
++// the tomb never opened. (From 0311 its keeper, Sternhart, off the stage
++// before the lamp is picked up: in front of him it is not taken, see
++// atlantisKeeperPlayed.)
+ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ 	AtlantisTemple c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -10085,6 +10087,13 @@ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ 		for (const Carried &k : _carried) n += k.game == g && k.room == room && k.id == id;
+ 		return n;
+ 	};
++	// (From 0311 its keeper off the stage here, as the wanderers have him
++	// elsewhere.)
++	auto keeperAway = [&]() {
++		const int key = g >= 0 ? worldAppearanceKey(g, 62) : 0;
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key) { StageBridge::stop(n); StageBridge::hide(n, true); }
++		return true;
++	};
+ 	auto useWith = [&](int kind, int item, int id) {
+ 		const int o = thingIn(id);
+ 		if (item < 0 || o < 0 || !isThing(o)) return false;
+@@ -10125,7 +10134,7 @@ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ 		_kept[g * 65536 + lamp] = 2; _kept[g * 65536 + spiral] = 2; // (as a damaged state has them: let go)
+ 		bool ok = check(saved() && !_kept.contains(g * 65536 + lamp) && !_kept.contains(g * 65536 + spiral), "the lamp's or the spiral's value at 2 kept from a damaged state");
+ 		ok = ok && check(enter(g, 76, 0, problem) && shown(1050) && tap(kWorldVerbOpen, 1050) && said() && keptValue(g, lamp) == 0 && !carriedCount(76, 1050), "the lamp lit where it lies, or not there") &&
+-			check(tap(kWorldVerbPickUp, 1050) && carriedCount(76, 1050) == 1 && !shown(1050), "the lamp not taken");
++			check(keeperAway() && tap(kWorldVerbPickUp, 1050) && carriedCount(76, 1050) == 1 && !shown(1050), "the lamp not taken");
+ 		ok = ok && check(useCarried(kWorldVerbOpen) && keptValue(g, lamp) == 1, "the lamp not lit opened carried") &&
+ 			check(useCarried(kWorldVerbOpen) && keptValue(g, lamp) == 1 && said(), "the lamp opened again, lit, not its line") &&
+ 			check(useCarried(kWorldVerbClose) && keptValue(g, lamp) == 0, "the lamp not put out closed carried") &&
+@@ -10147,7 +10156,7 @@ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ 		what = "the lamp lit before the temple, the spiral loosened and pulled (rooms 76 and 77)";
+ 		++c.cases;
+ 		fresh();
+-		bool ok = check(enter(g, 76, 0, problem) && tap(kWorldVerbPickUp, 1050) && useCarried(kWorldVerbOpen) && keptValue(g, lamp) == 1, "the lamp not taken and lit");
++		bool ok = check(enter(g, 76, 0, problem) && keeperAway() && tap(kWorldVerbPickUp, 1050) && useCarried(kWorldVerbOpen) && keptValue(g, lamp) == 1, "the lamp not taken and lit");
+ 		ok = ok && check(enter(g, 77, 0, problem) && useWith(kWorldVerbUse, carriedAt(76, 1050), 1056) && keptValue(g, spiral) == 1, "the spiral not loosened with the lamp lit") &&
+ 			check(useWith(kWorldVerbUse, carriedAt(76, 1050), 1056) && keptValue(g, spiral) == 1 && carriedCount(76, 1050) == 1, "the lamp on the spiral loose not as on one stuck (its row reads the lamp's value only)") &&
+ 			check(tap(kWorldVerbPull, 1056) && carriedCount(77, 1056) == 1, "the spiral not taken by its Pull once loose") &&
+@@ -10357,6 +10366,131 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 	return c;
+ }
+ 
++// From 0311 the "verbs" check's (see verbsTest): Fate of Atlantis's
++// kerosene lamp (room 76, 1050) picked up in front of its keeper, as its
++// things file has it (kWorldValueReaders' row whose `need` is Sternhart, its
++// cast's costume 62). With him on the stage there, as its cast has him:
++// refused, his line (recorded as his, in his colour) said over him, the lamp
++// still lying there, not carried;
++// again so. Off the stage (as the wanderers have him elsewhere): taken,
++// carried, not shown; through a save and a load; there again, he back, the
++// lamp not shown again, and opened carried, lit. The other way: he there
++// through a save and a load and a way out to the temple and back, refused
++// each time (his presence read anew, not kept), then taken once he is off
++// the stage. Before, the lamp was taken in front of him.
++SandboxEngine::AtlantisKeeper SandboxEngine::atlantisKeeperPlayed() {
++	AtlantisKeeper c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto shown = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto settle = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's lamp in front of its keeper: %s: %s", what, how); }
++		return ok;
++	};
++	const int key = g >= 0 ? worldAppearanceKey(g, 62) : 0;
++	auto keeper = [&]() {
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++		return -1;
++	};
++	auto keeperAway = [&]() {
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key) { StageBridge::stop(n); StageBridge::hide(n, true); }
++		return keeper() < 0 && !personHere(g, 76, 62);
++	};
++	// (A line said: who said it last, -1 nobody.)
++	int by = -2;
++	auto tap = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0;
++		by = -2;
++		useOn(kind, -1, o);
++		for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) {
++			if (!_speech.empty()) by = _speaker;
++			step(1);
++		}
++		if (!_speech.empty()) by = _speaker;
++		return true;
++	};
++	auto carriedCount = [&](int room, int id) {
++		int n = 0;
++		for (const Carried &k : _carried) n += k.game == g && k.room == room && k.id == id;
++		return n;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const int lamp = kWorldClassValue + 6;
++	const bool exported = g >= 0 && installed(g, 76) && hasCharacter(key) && PanelBridge::valueAnswered(g, 76, 1050, kWorldVerbPickUp, 0, 0, kWorldPersonThing + 62, 0);
++	// (In front of him, then once he is away.)
++	if (exported) {
++		what = "the lamp picked up in front of Sternhart, then with him away (room 76)";
++		++c.cases;
++		fresh();
++		// (His line as its record has it: his, in the colour his game gives him.)
++		const int need[2] = {kWorldPersonThing + 62, 0};
++		int speaker = -1, costume = -1, color = -1;
++		char text[256];
++		bool ok = check(PanelBridge::answerLine(g, 76, 1050, kWorldVerbPickUp, 0, 0, 0, speaker, costume, color, text, sizeof(text), need) && *text &&
++			speaker != PanelBridge::kSpeakerPlayed && speaker != PanelBridge::kSpeakerNone && costume == 62 && color == 11, "his line not recorded as his, in his colour");
++		ok = ok && check(enter(g, 76, 0, problem) && keeper() >= 0 && personHere(g, 76, 62) && shown(1050), "Sternhart not on the stage there with the lamp as its cast has him");
++		ok = ok && check(tap(kWorldVerbPickUp, 1050) && !carriedCount(76, 1050) && shown(1050) && by >= 0 && by == keeper(), "the lamp taken in front of him, or his line not said over him") &&
++			check(tap(kWorldVerbPickUp, 1050) && !carriedCount(76, 1050) && shown(1050) && by == keeper(), "the lamp taken in front of him the second time");
++		if (ok) ++c.refused;
++		ok = ok && check(keeperAway() && tap(kWorldVerbPickUp, 1050) && carriedCount(76, 1050) == 1 && !shown(1050), "the lamp not taken with him away");
++		ok = ok && check(saved() && carriedCount(76, 1050) == 1 && enter(g, 76, 0, problem) && keeper() >= 0 && !shown(1050), "the lamp not kept through a save and a load, or shown again with him back");
++		if (ok) {
++			int item = -1;
++			for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == 76 && _carried[n].id == 1050) item = (int)n;
++			_speech.clear(); _notice.clear(); _saying.clear();
++			if (item >= 0) useItem(item, kWorldVerbOpen);
++			settle();
++			ok = check(item >= 0 && keptValue(g, lamp) == 1, "the lamp, taken with him away, not lit opened carried");
++		}
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (He there through a save and a load and a way out and back.)
++	if (exported && installed(g, 77)) {
++		what = "the lamp picked up in front of Sternhart through a save and a load and the temple's way and back (rooms 76 and 77)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 76, 0, problem) && tap(kWorldVerbPickUp, 1050) && !carriedCount(76, 1050) && by == keeper() && by >= 0, "the lamp taken in front of him");
++		ok = ok && check(saved() && enter(g, 76, 0, problem) && keeper() >= 0 && tap(kWorldVerbPickUp, 1050) && !carriedCount(76, 1050) && shown(1050), "the lamp taken in front of him after a save and a load");
++		ok = ok && check(enter(g, 77, 0, problem) && enter(g, 76, 0, problem) && keeper() >= 0 && tap(kWorldVerbPickUp, 1050) && !carriedCount(76, 1050) && shown(1050),
++			"the lamp taken in front of him once back from the temple");
++		if (ok) ++c.refused;
++		ok = ok && check(keeperAway() && tap(kWorldVerbPickUp, 1050) && carriedCount(76, 1050) == 1, "the lamp not taken with him away");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0302 the "verbs" check's (see verbsTest): Monkey Island 2's
+ // conversations as a player plays them (kWorldTalks; its talks file), each
+ // choice tapped where its list shows it, and what they lead to. The antique
+@@ -17327,7 +17461,18 @@ Common::Error SandboxEngine::verbsTest() {
+ 			putBack(room, id);
+ 			return same;
+ 		};
++		// (From 0311 one of the cast a row of kWorldValueReaders of a record
++		// needs (its `need`: Fate of Atlantis's lamp picked up in front of
++		// Sternhart) off the stage there while it is played, as its plain
++		// record is played with them away; back on it after.)
++		Common::Array<int> sentOff;
++		auto backOn = [&]() {
++			for (uint i = 0; i + 1 < sentOff.size(); i += 2)
++				if (sentOff[i] < (int)_onStage.size() && _onStage[sentOff[i]] == sentOff[i + 1]) StageBridge::hide(sentOff[i], false);
++			sentOff.clear();
++		};
+ 		for (int k = 0; k < c->count; ++k) {
++			backOn();
+ 			const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
+ 			int room, id, kind, from, with = 0;
+ 			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room)) continue;
+@@ -17366,6 +17511,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 			int after, flags, others[4], count, lines;
+ 			PanelBridge::thingAnswer(g, room, id, kind, from, 0, after, flags, others, count, 1, lines);
+ 			if (StageBridge::objectPictures(o) > 1 && (from >= StageBridge::objectPictures(o) || after >= StageBridge::objectPictures(o))) { ++c->unshown; continue; }
++			for (const WorldValueReader &v : kWorldValueReaders) {
++				if (v.game != g || v.room != room || v.object != id || v.kind != kind || v.with || !worldValueNeedsPerson(v)) continue;
++				const int key = worldAppearanceKey(g, v.need - kWorldPersonThing);
++				for (uint n = 0; n < _onStage.size(); ++n)
++					if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) { StageBridge::stop(n); StageBridge::hide(n, true); sentOff.push_back(n); sentOff.push_back(key); }
++			}
+ 			if (StageBridge::objectPictures(o) > 1) showPicture(o, id, from);
+ 			else _pictures[thingKey(g, room, id)] = from;
+ 			if (distaffed) {
+@@ -17391,6 +17542,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			}
+ 			if (StageBridge::objectPictures(o) > 1) showPicture(o, id, pictureNow(o, id));
+ 		}
++		backOn();
+ 		// (From 0271 Loom's: a draft's notes played on the way to a thing just
+ 		// tapped, one whose tap its game answers, from as far as its part of the
+ 		// place goes, spin nothing there (as its own distaff short of the thing
+@@ -18518,6 +18670,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's temple: %d of %d played as a player plays them (the kerosene lamp lit carried, the spiral design loosened with it and taken, set in the animal head, the elephant's nose pulled, the tomb opened), %d kept through saves and loads; %d failed",
+ 		temple.played, temple.cases, temple.kept, temple.failed);
+ 	failed += temple.failed;
++	// (From 0311) Its kerosene lamp picked up in front of its keeper: see
++	// atlantisKeeperPlayed.
++	const AtlantisKeeper keeper = atlantisKeeperPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's lamp in front of its keeper: %d of %d played as a player plays them (refused in front of Sternhart, his line said over him; taken with him away, carried, lit), %d refused in front of him, %d kept through saves and loads; %d failed",
++		keeper.played, keeper.cases, keeper.refused, keeper.kept, keeper.failed);
++	failed += keeper.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
+ 	// another place of its game (its things file's "SVOA", answerGoes),
+ 	// played as a player plays it: in its place as its game starts it,
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 898e9d99..6bfea7cd 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -854,6 +854,11 @@ private:
+ 	// things file has it.)
+ 	struct AtlantisTemple { int cases = 0, played = 0, kept = 0, failed = 0; };
+ 	AtlantisTemple atlantisTemplePlayed();
++	// (From 0311 likewise: its kerosene lamp picked up in front of its
++	// keeper, Sternhart: refused, his line said over him; taken once he is
++	// off the stage there.)
++	struct AtlantisKeeper { int cases = 0, played = 0, refused = 0, kept = 0, failed = 0; };
++	AtlantisKeeper atlantisKeeperPlayed();
+ 
+ 	const ADGameDescription *_desc;
+ 	Common::FSNode _folder;

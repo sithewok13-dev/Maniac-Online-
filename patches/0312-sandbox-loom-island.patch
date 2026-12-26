@@ -1,0 +1,781 @@
+diff --git a/common/scummverse_panel.cpp b/common/scummverse_panel.cpp
+index 8251bafb..16fa1842 100644
+--- a/common/scummverse_panel.cpp
++++ b/common/scummverse_panel.cpp
+@@ -479,7 +479,8 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 			e.room = v.room; e.id = v.id; e.kind = v.kind; e.from = v.from; e.with = v.with;
+ 			if (const char *bad = effectBody(e)) { out = GameThings(); error = bad; return false; }
+ 			const int leaves = r.u8();
+-			bool good = leaves <= kMostLeaves && v.id && v.kind > 0 && v.kind < 32;
++			// (From 0312 a kind below 64: Loom's drafts, kWorldVerbDraft and on.)
++			bool good = leaves <= kMostLeaves && v.id && v.kind > 0 && v.kind < 64;
+ 			for (int k = 0; k < leaves && good && r.ok; ++k) { const int var = r.u16(); v.leaves.push_back(std::make_pair(var, r.u16())); good = !r.ok || var > 0; }
+ 			const int steps = good ? r.u8() : 0;
+ 			good = good && steps <= kMostLaterSteps;
+diff --git a/common/scummverse_stage.cpp b/common/scummverse_stage.cpp
+index 1d7884d6..ea434f53 100644
+--- a/common/scummverse_stage.cpp
++++ b/common/scummverse_stage.cpp
+@@ -1382,6 +1382,21 @@ bool Scene::looksAs(int object, int picture) const {
+ 	return true;
+ }
+ 
++bool Scene::objectDrawnAt(int object, Point p, double slack) const {
++	if (object < 0 || object >= (int)_source.objects.size()) return false;
++	const World::SourceObject &o = _source.objects[object];
++	const int shown = showing(object);
++	const size_t size = (size_t)o.pictureWidth * o.pictureHeight;
++	if (shown <= 0 || shown >= (int)o.pictures.size() || o.pictures[0].size() != size || o.pictures[shown].size() != size || !(slack >= 0) || !std::isfinite(p.x) || !std::isfinite(p.y)) return false;
++	const int reach = (int)std::ceil(std::min(slack, 64.0));
++	const int cx = (int)std::floor(p.x) - o.pictureX, cy = (int)std::floor(p.y) - o.pictureY;
++	if (cx < -reach || cy < -reach || cx >= o.pictureWidth + reach || cy >= o.pictureHeight + reach) return false;
++	for (int y = std::max(0, cy - reach); y <= std::min(o.pictureHeight - 1, cy + reach); ++y)
++		for (int x = std::max(0, cx - reach); x <= std::min(o.pictureWidth - 1, cx + reach); ++x)
++			if (std::hypot(x - cx, y - cy) <= slack && o.pictures[0][(size_t)y * o.pictureWidth + x] != o.pictures[shown][(size_t)y * o.pictureWidth + x]) return true;
++	return false;
++}
++
+ int Scene::groupAt(Point p) const {
+ 	const int b = boxAt(_boxes, p);
+ 	return b < 0 ? -1 : _links.group[b];
+@@ -1663,6 +1678,7 @@ int objectShown(int index) { return objectPictures(index) ? stage().showing(inde
+ int objectShownLoaded(int index) { return objectPictures(index) ? stage().source().objects[index].shown : 0; }
+ bool picturesDiffer(int index, int a, int b) { return stage().picturesDiffer(index, a, b); }
+ bool looksAs(int index, int picture) { return stage().looksAs(index, picture); }
++bool objectDrawnAt(int index, double x, double y, double slack) { return stage().objectDrawnAt(index, Stage::Point(x, y), slack); }
+ void view(int &left, int &top, int &width, int &height, double &rowScale, double &colScale) {
+ 	const Stage::View &v = stage().view();
+ 	left = v.left; top = v.top; width = v.width; height = v.height; rowScale = v.rowScale; colScale = v.colScale;
+diff --git a/common/scummverse_stage.h b/common/scummverse_stage.h
+index 9d09858e..23331cc1 100644
+--- a/common/scummverse_stage.h
++++ b/common/scummverse_stage.h
+@@ -282,6 +282,11 @@ public:
+ 	// Whether the scene, where an object is, looks as one of its pictures
+ 	// (what was drawn over it since).
+ 	bool looksAs(int object, int picture) const;
++	// (From 0312) Whether the picture an object shows now draws something
++	// over its picture 0 within `slack` source pixels of a point (a pixel of
++	// the two that differs that near): what of it is drawn there, not its
++	// rectangle. False in its picture 0, without pictures, or outside them.
++	bool objectDrawnAt(int object, Point p, double slack = 2) const;
+ 	// A second picture of the place: the scene in another state (the same
+ 	// size; The Dig's tram car parked), only where it differs, its colours
+ 	// the scene's own (else the nearest). Not shown until showPicture.
+diff --git a/common/scummverse_stage_engine.h b/common/scummverse_stage_engine.h
+index 0b0f987c..fed2c22e 100644
+--- a/common/scummverse_stage_engine.h
++++ b/common/scummverse_stage_engine.h
+@@ -162,6 +162,9 @@ void layObjects(const bool *hidden, const bool *hiddenLoaded, int count, bool la
+ bool picturesDiffer(int index, int a, int b);
+ // Whether the scene where an object is looks as one of its pictures.
+ bool looksAs(int index, int picture);
++// (From 0312) Whether the picture an object shows now draws over its
++// picture 0 within `slack` scene pixels of (x, y); Stage::Scene::objectDrawnAt.
++bool objectDrawnAt(int index, double x, double y, double slack);
+ // Where the scaled scene is on screen and its scale (screen pixels a
+ // source row, a source column).
+ void view(int &left, int &top, int &width, int &height, double &rowScale, double &colScale);
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 46fd9c03..423885c6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -244,7 +244,13 @@ static const int kWorldExportVersion = 25;
+ // 19, 155, no door: taken by its own answer, its carried use left out of its
+ // door map): "dig-v34"; from 0311 Fate of Atlantis's again (its kerosene lamp
+ // picked up in front of its keeper, Sternhart: his refusal, filed under him,
+-// a row whose `need` is one of its cast, kWorldCastActors): "atlantis-v35".
++// a row whose `need` is one of its cast, kWorldCastActors): "atlantis-v35";
++// from 0312 Loom's (its island left as a player leaves it:
++// Opening spun on the sky over the cliff, kWorldValueReaders' first of a
++// draft, its cut-scene skipped, bit 3450 let go, kWorldLetGoValues, bits
++// 3493 and 3530 kept; the shore waded into with the boat called,
++// kWorldValueArrivals' `wade`; the boat drawn as an actor in its costume 19,
++// kWorldActorThings, its tap sailing to the waterspout): "loom-v28".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 12 :
+@@ -253,7 +259,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 7 : // (from 0306)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+-		same(gameid, "loom") ? 2 : 0);
++		same(gameid, "loom") ? 3 : 0); // (from 0312)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -926,8 +932,17 @@ static const WorldCastThing kWorldCastThings[] = {{10, 16, 51, 45}, {0, 31, 41,
+ // that actor away; 185's own picture 1 is a part of popped Oozo that 191's
+ // shows too (no script shows it). Before, the box was touchable but never
+ // drawn, and carried by its name.
++// From 0312 Loom's boat at the shore (room 10, 295; read with the
++// engine's own trace, nothing copied): its entry, with bit 3530 set (the
++// boat called: see kWorldValueReaders), starts its local script 202 with 228,
++// 120, which puts actor 3 there in costume 19, turned left (its animation
++// 248), its classes never clipped and ignoring boxes; 295 has no image and
++// no name, and is touchable only once Bobbin has waded in (its local script
++// 203: see kWorldValueArrivals). The costume reaches past 295's rectangle
++// (its prow's curls, the water it stirs): what is within it is drawn.
++// Before, the boat was never shown and never touchable.
+ struct WorldActorThing { short game, room; int object; short costume, x, y, facing; };
+-static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90}};
++static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90}, {2, 10, 295, 19, 228, 120, 270}};
+ inline const WorldActorThing *worldActorThing(int game, int room, int object) {
+ 	for (const WorldActorThing &t : kWorldActorThings) if (t.game == game && t.room == room && t.object == object) return &t;
+ 	return nullptr;
+@@ -1558,6 +1573,17 @@ inline bool worldStartGivenValue(int game, int var) { return (var == kWorldStart
+ // answers read 58.
+ struct WorldArrivalVar { short game, room; int var, value; };
+ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2}, {7, 65, 0x8000 + 56, 1}, {7, 65, 0x8000 + 58, 1}};
++// From 0312 a value one of a place's own scripts holds only while it plays
++// on, which the things export's arrival there stops (each arrival ends with
++// the place's scripts stopped): let go, at `value`, as that script's turn
++// ends while a player stands there in control (else whatever waits for it
++// waits for ever). Loom's cliff (room 2; read with the engine's own trace,
++// nothing copied): its entry starts global script 42, an actor's animation
++// over it (actor 2), which sets bit 3450 while it plays and clears it once
++// it ends; Opening spun on its sky (global script 49) waits for it clear
++// before it calls the boat.
++struct WorldLetGoValue { short game, room; int var, value; };
++static const WorldLetGoValue kWorldLetGoValues[] = {{2, 2, 0x8000 + 3450, 0}};
+ // A verb its game wants a second thing for (from 0253, for its things'
+ // export: no sentence runs until one is chosen, so none is recorded): on a
+ // thing of one of its classes `first` to `last` (0 0: on any thing). Day of
+@@ -1976,7 +2002,8 @@ inline bool worldKeptClassHas(const WorldKeptClass &c, int value) { return (valu
+ inline int worldKeptClassValue(const WorldKeptClass &c, bool has) { return has != (c.cls < 0) ? 1 : 0; }
+ // From 0303 Day of the Tentacle's wine put in the time capsule (bit 6: see
+ // kWorldValueReaders); from 0308 its horse asleep (bit 104:
+-// likewise).
++// likewise). From 0312 Loom's sky opened over the cliff (bit 3493) and its
++// boat called (3530): likewise.
+ // From 0301 Monkey Island 2's (its scripts read with descumm, nothing
+ // copied): the class its room 92's local script 201 gives 864 (see
+ // kWorldKeptClasses), and the woodsmith away from his shop (bit 361: room
+@@ -2001,7 +2028,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 77, {1, 0, 0, 0}}, // (from 0304)
+ 	{3, kWorldClassValue + 3, {1, 0, 0, 0}}, {3, kWorldClassValue + 4, {1, 0, 0, 0}}, {3, kWorldClassValue + 5, {1, 0, 0, 0}}, // (from 0305)
+ 	{4, kWorldClassValue + 6, {1, 0, 0, 0}}, {4, kWorldClassValue + 7, {1, 0, 0, 0}}, // (from 0307)
+-	{5, 0x8000 + 104, {1, 0, 0, 0}}}; // (from 0308)
++	{5, 0x8000 + 104, {1, 0, 0, 0}}, // (from 0308)
++	{2, 0x8000 + 3493, {1, 0, 0, 0}}, {2, 0x8000 + 3530, {1, 0, 0, 0}}}; // (from 0312)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2236,7 +2264,11 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+-	{5, 21, 146, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}};
++	{5, 21, 146, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
++	// (From 0312 Loom's sky over the cliff, by its drafts' kinds
++	// (kWorldVerbDraft, 32, and its index; backwards 16 more): see below.)
++	{2, 2, 156, 32, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0}, {2, 2, 156, 48, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0},
++	{2, 2, 156, 35, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0}};
+ // From 0296 a later game's rows too (a thing of its place, no `kids`,
+ // `marks`, `powered` or `later`): the export plays each as it plays an answer
+ // of two (or of one, no `with`) with the value it reads at each it can hold,
+@@ -2409,6 +2441,17 @@ static const WorldValueReader kWorldValueReaders[] = {
+ // set off, take him elsewhere now and then, though not while the one played
+ // watches him: the lamp is had then. With them off it is not, as in his game
+ // without Sophia.)
++// From 0312 Loom's sky over the cliff (room 2, 156; read with the engine's
++// own trace, nothing copied), by bit 3493: Opening spun on it (its verb 58,
++// global script 49) at 0 sets 3493, makes 154 untouchable and, once bit
++// 3450 is clear (kWorldLetGoValues), plays a cut-scene of the boat called
++// (rooms 11, 3 and 10, global script 50); skipped as a player skips it (its
++// override), it sets bit 3530 too and comes back to the cliff, whose entry
++// shows 155 in its picture 1 while 3493 is set; no line. At 1 its line, as
++// Closing (59) and Night Vision (64) at either. Both bits kept: 3530 is what
++// the shore's entry reads (kWorldValueArrivals). Before, Opening there was
++// played only until the cut-scene's wait (154 untouchable, no bit kept), and
++// the boat never came.
+ // From 0308 Day of the Tentacle's horse asleep (room 21, read
+ // with descumm, nothing copied), by bit 104, which its local script 202 sets
+ // as the textbook (710) read to the horse (145, its verb 23) puts it to
+@@ -2462,13 +2505,27 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
+ // in its picture 1), the vinegar (442) shown and touchable, as when the
+ // capsule is opened after the wine was put in (kWorldValueReaders); before,
+ // a capsule opened first never showed it.
+-struct WorldValueArrival { short game, room; int var; short first, last; int need; };
++// From 0312 `wade`, a walk box of the place (0: none): the export arrives
++// there as a player reaches it only so, the one played stepping into that
++// box once there, the place's scripts playing on until the cut-scene that
++// starts has ended (scummverseExportOwnAnswers' arriveOnce); else told, and
++// tools/export_worlds.py fails. Loom's shore (room 10; read with the
++// engine's own trace, nothing copied) with the boat called (bit 3530 at 1):
++// its local script 200 watches Bobbin's walk box; in its box 3, the water,
++// he wades in, out to the boat, and its local script 203 makes the boat
++// (295, kWorldActorThings) touchable, and the shore's 286 (which its entry
++// makes touchable once the boat is called), 294 and 296 to 300 untouchable
++// (Bobbin in the water); the boat tapped then sails to the
++// waterspout (room 13; its 324 leads back to the shore). Without wading in,
++// the boat is drawn there but untouchable.
++struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade; };
+ // From 0304 Monkey Island 2's Bloody Lip kitchen (room 11; its entry, read
+ // with descumm, nothing copied) once the cook's job is offered (bit 94, set
+ // by the bartender's local script 203): the cook (98) untouchable, his actor
+ // out, as its entry leaves them.
+-static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0}, {1, 15, 0x8000 + 361, 1, 1, 0}, {5, 44, 0x8000 + 6, 1, 1, 441},
+-	{1, 11, 0x8000 + 94, 1, 1, 0}}; // (from 0304)
++static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0},
++	{1, 11, 0x8000 + 94, 1, 1, 0, 0}, // (from 0304)
++	{2, 10, 0x8000 + 3530, 1, 1, 0, 3}}; // (from 0312)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 2966515f..42cf2c8d 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1052,12 +1052,22 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 		// box, room 26, 185.)
+ 		for (const WorldActorThing &t : kWorldActorThings) {
+ 			if (!game || t.game != (int)(game - kWorldGames) || t.room != room) continue;
+-			int at = -1;
++			int at = -1, index = 0;
+ 			for (int k = 1, n = 0; k < _numLocalObjects && at < 0; ++k) {
+ 				if (!_objs[k].obj_nr || _objs[k].width <= 0 || _objs[k].height <= 0) continue;
+-				if (_objs[k].obj_nr == t.object) at = n;
++				if (_objs[k].obj_nr == t.object) { at = n; index = k; }
+ 				++n;
+ 			}
++			// (From 0312 one with no image of its own at all, so no pictures
++			// above: its picture 0 the scene within its rectangle, as there
++			// without it. Loom's boat, room 10, 295.)
++			if (at >= 0 && at < (int)pictures.size() && pictures[at].states.empty()) {
++				ObjectPictures &p = pictures[at];
++				const ObjectData &o = _objs[index];
++				p.x = MAX<int>(0, o.x_pos); p.y = MAX<int>(0, o.y_pos);
++				p.width = MIN<int>(W, o.x_pos + o.width) - p.x; p.height = MIN<int>(shownHeight, o.y_pos + o.height) - p.y;
++				if (p.width > 0 && p.height > 0) p.states.push_back(grab(scene, p));
++			}
+ 			Actor *a = nullptr;
+ 			for (int n = _numActors - 1; n > 0 && !a; --n) if (!_actors[n]->_room && !_actors[n]->_costume) a = _actors[n];
+ 			ScummverseGuestFrame f;
+@@ -1091,10 +1101,13 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 			p.states.push_back(picture);
+ 			if (p.shown > 1) p.shown = 0;
+ 			// (Most of it within its rectangle, as its spot puts it, else told:
+-			// tools/export_worlds.py fails.)
++			// tools/export_worlds.py fails. From 0312 most is more than half,
++			// not three quarters: Loom's boat, room 10, 295, its prow's curls
++			// and the water it stirs past its rectangle, shows 1462 of costume
++			// 19's 1985 pixels.)
+ 			int shows = 0;
+ 			for (uint i = 0; i < picture.size(); ++i) shows += p.states[1][i] != p.states[0][i];
+-			if (shows * 4 < costume * 3) warning("SCUMMVERSE world things: %s room %d: %d's picture 1 shows %d of costume %d's %d pixels (kWorldActorThings)", game->gameid, room, t.object, shows, t.costume, costume);
++			if (shows * 2 <= costume) warning("SCUMMVERSE world things: %s room %d: %d's picture 1 shows %d of costume %d's %d pixels (kWorldActorThings)", game->gameid, room, t.object, shows, t.costume, costume);
+ 			else debug(1, "SCUMMVERSE world things: %s room %d: %d's picture 1 costume %d (%d of its %d pixels, %d by %d)", game->gameid, room, t.object, t.costume, shows, costume, f.width, f.height);
+ 		}
+ 		// (Put back as the scene has them: states, and the heights drawing rounds.)
+@@ -6263,8 +6276,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// (From 0296 a value its game keeps at a value as the place is arrived at
+ 	// (its entry reads it: kWorldValueReaders, kWorldValueArrivals), and a
+ 	// thing of it in its picture 1 then (a value reader's `need`); none (0) as
+-	// before.)
+-	struct ValueSet { int var = 0, value = 0, need = 0; };
++	// before. From 0312 `wade`, a walk box of the place the one played steps
++	// into once there, kWorldValueArrivals' `wade`; 0 none.)
++	struct ValueSet { int var = 0, value = 0, need = 0, wade = 0; };
+ 	ValueSet valueSet;
+ 	// (From 0301 a value kept that is a thing's class, kWorldKeptClasses:
+ 	// read and written as that class, 1 while the thing has it, as its game's
+@@ -6401,7 +6415,47 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// 28, by its important-looking pirates) done. Nothing here moves it
+ 		// on, and a script waiting for it waits for ever.)
+ 		if (at > 0 && _currentRoom == logical && camera._cur.x != camera._dest.x) { camera._cur.x = camera._dest.x; cameraMoved(); }
++		// (From 0312 a place a player reaches so only wading in, kWorldValueArrivals'
++		// `wade`: the one played standing there (in its walk box 0),
++		// then stepping into that box with its scripts running on as a frame
++		// runs them, until the cut-scene that starts there has ended and the
++		// hold is back, ten frames on end (at most 600, within its steps); else
++		// told. Loom's shore, room 10: its local script 200 watches Bobbin's walk
++		// box; in its box 3, the water, he wades in, out to the boat once it has
++		// come (bit 3530), and its local script 203 makes the boat touchable.)
++		if (valueSet.wade > 0 && valueSet.wade < getNumBoxes() && _currentRoom == logical) {
++			Actor *a = _actors[ego];
++			auto middle = [&](int box) {
++				const BoxCoords b = getBoxCoordinates(box);
++				return Common::Point((b.ul.x + b.ur.x + b.ll.x + b.lr.x) / 4, (b.ul.y + b.ur.y + b.ll.y + b.lr.y) / 4);
++			};
++			const Common::Point first = middle(0), in = middle(valueSet.wade);
++			auto frameOn = [&]() {
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++			};
++			a->putActor(first.x, first.y, logical);
++			frameOn(); frameOn();
++			a->putActor(in.x, in.y, logical);
++			bool begun = false;
++			for (int frame = 0, stable = 0; frame < 600 && stable < 10 && _currentRoom == logical && _scummverseStepBudget && !shouldQuit(); ++frame) {
++				frameOn();
++				begun = begun || vm.cutSceneStackPointer > 0;
++				stable = begun && !vm.cutSceneStackPointer && _userPut >= userPut && !a->_moving ? stable + 1 : 0;
++			}
++			if (!begun || vm.cutSceneStackPointer || _currentRoom != logical)
++				warning("SCUMMVERSE world things: %s room %d not reached wading in from box %d (kWorldValueArrivals)", kWorldGames[gameIndex].gameid, room, valueSet.wade);
++		}
+ 		quiet();
++		// (From 0312 a value one of the place's own scripts holds only while
++		// it plays on, which the arrival stops (kWorldLetGoValues): let go,
++		// as that script's turn ends while a player stands there in control.)
++		for (const WorldLetGoValue &l : kWorldLetGoValues) if (l.game == gameIndex && l.room == room && _currentRoom == logical) writeVar(l.var, l.value);
+ 		if (_currentRoom == logical && logical != room) instanced[room] = logical;
+ 		return _currentRoom == logical;
+ 	};
+@@ -6849,8 +6903,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// arrived at, as a player leaves it: what its entry script reads.)
+ 		if (stepped && stepped->need) showAs(stepped->need, 1);
+ 		const int at = arrive(room, obj) ? getObjectIndex(obj) : -1;
+-		// (One with no name there is none a player can touch.)
+-		if (at <= 0 || scummverseObjectName(obj).empty()) { unnamed += at > 0; _scummverseStepBudget = -1; return; }
++		// (One with no name there is none a player can touch. From 0312 but
++		// one its game draws as an actor, kWorldActorThings: Loom's boat, room
++		// 10, 295, has none and its click chooses it.)
++		if (at <= 0 || (scummverseObjectName(obj).empty() && !actorThings.contains(obj))) { unnamed += at > 0; _scummverseStepBudget = -1; return; }
+ 		if (!shownThere(room, at)) { outside += !v && !from; _scummverseStepBudget = -1; return; }
+ 		if (!ranListed.contains(room << 16 | obj)) { ranListed[room << 16 | obj] = true; ranList.push_back(room); ranList.push_back(obj); }
+ 		if (wantsSecond(kinds[v], obj)) { ++seconds; _scummverseStepBudget = -1; return; }
+@@ -6977,9 +7033,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// own place's scene has them so), then where it takes them (arrives).
+ 		// Its others at most 62 then: the two of where it goes after them.)
+ 		const int why = gone && !spent ? whyNot(room, a) : -1;
+-		const bool going = !why;
+-		if (why > 0) countWhy(why);
+-		if (why > 0)
++		// (From 0312 Loom's, for a thing a value's arrival shows: one leaving
++		// in a cut-scene too, played on until it settles, as the answers with a
++		// value kept are (0297): its boat, room 10, 295, tapped, sails off.)
++		const bool going = !why || (why == 2 && distaff && valueSet.var);
++		if (why > 0 && !going) countWhy(why);
++		if (why > 0 && !going)
+ 			debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d from %d leaves for room %d, not recorded (%s)", kWorldGames[gameIndex].gameid, room, obj, e.kind, from, (int)_currentRoom,
+ 				why == 2 ? "a cut-scene" : why == 1 ? "someone else played or the one played out of view" : "a room not exported");
+ 		auto there = [&](int o) { return going && o != obj && whereIsObject(o) == WIO_ROOM; };
+@@ -7955,6 +8014,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 			int verb = v.kind == kWorldVerbUse && v.with ? useVerb : v.kind == kWorldVerbGive ? giveVerb : 0;
+ 			for (uint k = 0; !verb && k < kinds.size(); ++k) if (kinds[k] == v.kind) verb = verbs[k];
++			// (From 0312 Loom's by its own controls, as run plays them: no verb
++			// of their own, a kind of kinds; never with a second.)
++			bool controls = false;
++			for (uint k = 0; distaff && !v.with && k < kinds.size(); ++k) controls = controls || kinds[k] == v.kind;
++			if (controls) verb = -1;
+ 			// (From 0307 a row of kWorldCarriedNeed: its thing itself carried, as
+ 			// its pick up leaves it (its picture 1, from which the new engine
+ 			// answers it carried), never where it lies.)
+@@ -8009,6 +8073,22 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						b->putActor(ox + (ox < _roomWidth / 2 ? 40 : -40), oy, shownRoom);
+ 						b->adjustActorPos();
+ 					}
++					// (From 0312 Loom's, as run plays its controls: where its click
++					// finds the thing, else none; a draft or a second tap on it chosen
++					// first by a click, what that click answers run to its end, none
++					// where it leaves the place, the thing in another picture or not
++					// chosen, or the second tap where a click no longer finds it.)
++					int cx = 0, cy = 0;
++					if (controls) {
++						bool chosen = clickPoint(v.object, cx, cy);
++						if (chosen && v.kind != kWorldVerbWalk) {
++							click(cx, cy);
++							settle(shownRoom);
++							chosen = _scummverseStepBudget != 0 && _currentRoom == shownRoom && a->_room == shownRoom && pictureOf(v.object) == from &&
++								(v.kind >= kWorldVerbDraft ? VAR(distaff->chosen) == v.object : findObject(cx, cy) == v.object);
++						}
++						if (!chosen) { quiet(); _scummverseStepBudget = -1; --valuedRuns; ++valuedMissed; continue; }
++					}
+ 					Common::Array<int> varsWere;
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
+ 					const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+@@ -8019,12 +8099,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
+ 					round = false;
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+-					if (v.with) doSentence(verb, v.with, v.object); else doSentence(verb, v.object, 0);
++					if (controls) { if (v.kind >= kWorldVerbDraft) spin(v.kind - kWorldVerbDraft); else click(cx, cy); }
++					else if (v.with) doSentence(verb, v.with, v.object); else doSentence(verb, v.object, 0);
+ 					ScummverseAnswer e;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					Common::String theirs, someone, anything;
+ 					for (int frame = 0; frame < 600 && _currentRoom == shownRoom && !shouldQuit(); ++frame) {
+ 						checkAndRunSentenceScript();
++						if (controls) clickDone(); // (from 0312)
+ 						bool running = _sentenceNum > 0;
+ 						for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+ 							if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+@@ -8043,6 +8125,29 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+ 						scummverseDropAnimCommands(); dropTexts();
+ 					}
++					// (From 0312 Loom's: a cut-scene it starts that shows another
++					// room, skipped as a player skips it (its override) and played on
++					// until it settles back in the place (no cut-scene, the hold back,
++					// the one played standing there, ten frames on end; at most 600,
++					// within its steps): as one that stays, what it left so. Opening
++					// spun on the sky over the cliff, room 2: the boat called, its
++					// voyage shown in rooms 11, 3 and 10.)
++					if (controls && _currentRoom != shownRoom && vm.cutSceneStackPointer > 0 && vm.cutScenePtr[vm.cutSceneStackPointer] && _scummverseStepBudget) {
++						scummverseSkipCutscene();
++						for (int frame = 0, stable = 0; frame < 600 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
++							clickDone();
++							for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++							if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++							_talkDelay = 0; _drawObjectQueNr = 0;
++							runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++							for (int n = 1; n < _numActors; ++n)
++								if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++							scummverseDropAnimCommands(); dropTexts();
++							heard(e);
++							const bool settled = _currentRoom == shownRoom && !vm.cutSceneStackPointer && _userPut >= userPut && a->_room == shownRoom && !a->_moving;
++							stable = settled ? stable + 1 : 0;
++						}
++					}
+ 					heard(e);
+ 					// (Its lines as an answer of two's above: Monkey Island's one.)
+ 					if (ownLines) {
+@@ -8267,7 +8372,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							ego = played > 0 && played < _numActors ? played : startEgo;
+ 							_rnd.setSeed(0x5C0BE + t.room);
+ 							_scummverseStepBudget = kRunSteps;
+-							if (const WorldValueArrival *w = worldValueArrival(gameIndex, t.room)) { valueSet.var = w->var; valueSet.value = w->first; valueSet.need = w->need; }
++							if (const WorldValueArrival *w = worldValueArrival(gameIndex, t.room)) { valueSet.var = w->var; valueSet.value = w->first; valueSet.need = w->need; valueSet.wade = w->wade; }
+ 							const bool freed = !t.holder && freedBy(t.reads); // (from 0300: the place arrived at so, its classes too)
+ 							if (freed) { valueSet.var = t.reads; valueSet.value = cs.read ? 1 : 0; }
+ 							const bool there = arrive(t.room, t.object) && getObjectIndex(t.object) > 0;
+@@ -8417,7 +8522,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			ego = played > 0 && played < _numActors ? played : startEgo;
+ 			_rnd.setSeed(0x5C0BE + w.room);
+ 			_scummverseStepBudget = kRunSteps;
+-			valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; // (from 0303 its `need` in its picture 1 too)
++			valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade; // (from 0303 its `need` in its picture 1 too; from 0312 waded in)
+ 			const bool there = k < rooms.size() && k < things.size() && !worldRideScene(gameIndex, w.room) && arrive(w.room, 0) && _currentRoom == here(w.room);
+ 			valueSet = ValueSet();
+ 			_scummverseStepBudget = -1;
+@@ -8433,7 +8538,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				if ((picture == things[k][i + 1] && away == wasAway) || picture > 255) continue;
+ 				const int touch = away == wasAway ? 0 : away ? kScummverseMadeUntouchable : kScummverseMadeTouchable;
+ 				e.others.push_back(w.room); e.others.push_back(o); e.others.push_back(picture | touch | (picture == things[k][i + 1] ? kScummverseTouchOnly : 0));
+-				if (!away && !scummverseObjectName(o).empty()) shown.push_back(o);
++				if (!away && (!scummverseObjectName(o).empty() || actorThings.contains(o))) shown.push_back(o); // (from 0312 an actor thing unnamed too: see run)
+ 			}
+ 			quiet();
+ 			if (e.others.empty()) { warning("SCUMMVERSE world things: %s room %d arrived at with %d at %d as without it (kWorldValueArrivals)", kWorldGames[gameIndex].gameid, w.room, w.var, w.first); continue; }
+@@ -8443,7 +8548,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int o : shown)
+ 				for (uint vn = 0; vn < kinds.size() && !shouldQuit(); ++vn)
+ 					for (int fn = 0; fn < 2; ++fn) {
+-						valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need;
++						valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade;
+ 						run(w.room, o, scummverseRunAt(fn, 2, reversed), scummverseRunAt(vn, kinds.size(), reversed), nullptr);
+ 						valueSet = ValueSet();
+ 					}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index bd95de1f..7615c748 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1215,7 +1215,7 @@ void SandboxEngine::takenFrom(int room, int id) {
+ // (sayAnswer), and a thing given carried by its own inventory picture where
+ // its place has none of it (carry). No record (one that says and changes
+ // nothing): the plain rules.
+-bool SandboxEngine::ownAnswer(int id, int kind, int target) {
++bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound) {
+ 	const int from = pictureNow(target, id);
+ 	int after, flags, others[4 * 64], count, lines;
+ 	// (From 0292 while its keeper is away, sent off by a step on a spot
+@@ -1238,6 +1238,7 @@ bool SandboxEngine::ownAnswer(int id, int kind, int target) {
+ 		if (PanelBridge::valueAnswered(_game, _room, id, kind, from, 0, key[0], key[1])) valued = key;
+ 	}
+ 	if (from < 0 || !PanelBridge::thingAnswer(_game, _room, id, kind, from, with, after, flags, others, count, 64, lines, valued)) return false;
++	if (onlyFound) return true; // (from 0312: found, nothing done)
+ 	const bool taken = (flags & 1) != 0;
+ 	if (taken && isCarried(_game, _room, id)) return false;
+ 	if (taken) {
+@@ -1831,7 +1832,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (PanelBridge::distaff()) {
+ 		PanelBridge::clearPlayed();
+ 		Common::Array<int> things;
+-		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i) && !isDoor(i)) things.push_back(i);
++		// (From 0312 one drawn as an actor only where it is drawn: tapTakes.)
++		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i) && !isDoor(i) && tapTakes(i, x, y)) things.push_back(i);
+ 		const int thing = StageBridge::objectAt(x, y, things.data(), things.size(), 2);
+ 		// (Not under the door a tap takes there, when only things cover it and
+ 		// it is the one way where it leads.)
+@@ -2053,7 +2055,10 @@ void SandboxEngine::release(int screenX, int screenY) {
+ bool SandboxEngine::isThing(int object) const {
+ 	int id, ox, oy, w, h, wx, wy, state, picture, answers;
+ 	char name[4];
+-	if (!StageBridge::object(object, id, ox, oy, w, h, wx, wy, state) || StageBridge::objectName(object, name, sizeof(name)) <= 0 || isCarried(_game, _room, id)) return false;
++	// (From 0312 one its game draws as an actor, kWorldActorThings, named or
++	// not: Loom's boat, room 10, 295, has no name, and its click chooses it.)
++	if (!StageBridge::object(object, id, ox, oy, w, h, wx, wy, state) || (StageBridge::objectName(object, name, sizeof(name)) <= 0 && !worldActorThing(_game, _room, id)) ||
++		isCarried(_game, _room, id)) return false;
+ 	// (Not one inside another shut: the fridge's food, the key under the mat.)
+ 	if (insideShut(object)) return false;
+ 	// (From 0263 not one a timed event that has happened took away
+@@ -2129,6 +2134,18 @@ bool SandboxEngine::beforeThings(int door) const {
+ 	return tapFinds(door, false) && !tapFinds(door, true) && !otherWay(door);
+ }
+ 
++// From 0312 whether a tap there takes a thing: one its game draws as an actor
++// (kWorldActorThings) only where what it shows now is drawn (where its
++// picture shown differs from its picture 0, within 2 scene pixels:
++// StageBridge::objectDrawnAt), not anywhere in its rectangle; any other, as
++// before. Loom's boat at the shore (room 10, 295): its rectangle covers the
++// shore's path, and a tap on the path boarded it.
++bool SandboxEngine::tapTakes(int object, double x, double y) const {
++	int id, ox, oy, w, h, wx, wy, state;
++	if (_game < 0 || !StageBridge::object(object, id, ox, oy, w, h, wx, wy, state) || !worldActorThing(_game, _room, id)) return true;
++	return StageBridge::objectDrawnAt(object, x, y, 2);
++}
++
+ bool SandboxEngine::tapsDoorFirst(int door, double x, double y) const {
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	return door >= 0 && StageBridge::object(door, id, ox, oy, w, h, wx, wy, state) && x >= ox && x < ox + w && y >= oy && y < oy + h && beforeThings(door);
+@@ -3553,7 +3570,8 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
+ 
+ // The one played reached what a verb was used on: the plain rules.
+ void SandboxEngine::act() {
+-	const int kind = _action, target = _target;
++	int kind = _action;
++	const int target = _target;
+ 	_action = 0; _target = -1;
+ 	if (_pairing.kind && !_handing) {
+ 		const Pair p = _pairing;
+@@ -3583,6 +3601,12 @@ void SandboxEngine::act() {
+ 		(px >= ox - reach && px <= ox + w + reach && py >= oy - reach && py <= oy + h + reach);
+ 	// (The Dig's tap needs a hand only for what it takes or opens: looking does not.)
+ 	const bool acting = kind == kWorldVerbAct;
++	// (From 0312 Loom's second tap on a thing (its double click, chosen
++	// already: chooseThing) with no answer of its own where its tap has one:
++	// that tap's, as the original's double click goes on with its click's
++	// answer. Its boat at the shore (room 10, 295): tapped twice, or tapped
++	// once chosen, it was named and never boarded.)
++	if (loomOwn() && kind == kWorldVerbLook && !door && !ownAnswer(id, kWorldVerbLook, target, true) && ownAnswer(id, kWorldVerbWalk, target, true)) kind = kWorldVerbWalk;
+ 	// (From 0271, Loom's own answers: a thing tapped, reached, as its click
+ 	// answers on arriving (none, or not reached: nothing more); a draft spun
+ 	// on the thing chosen as its scripts answer it (none: nothing happens).)
+@@ -10491,6 +10515,176 @@ SandboxEngine::AtlantisKeeper SandboxEngine::atlantisKeeperPlayed() {
+ 	return c;
+ }
+ 
++// From 0312 the "verbs" check's (see verbsTest): leaving Loom Island as a
++// player leaves it, through its own controls, as its things file has it
++// (kWorldValueReaders' rows of the sky over the cliff, kWorldValueArrivals'
++// of the shore, kWorldActorThings' boat). Opening spun on the sky (room 2,
++// 156; chosen by a tap, the draft's four notes tapped): bits 3493 and 3530
++// kept, 155 in its picture 1, 154 untouchable, no line; at the shore (room
++// 10) the boat (295) shown, drawn and touchable; tapped where it is drawn:
++// sailed to the waterspout (room 13), standing where its game leaves Bobbin
++// (280, 117), whose 324 leads back to the shore; kept through a save and a
++// load. Night Vision spun on the sky first: its line, nothing kept; Opening
++// then calls the boat all the same. The boat tapped twice at once (its
++// second tap its double click: chooseThing's look, which it has no answer
++// of its own to): boarded all the same. The boat tapped, then a tap within
++// its rectangle off it (the shore's path: a walk, not the boat), then the
++// boat again (chosen already: the look again): boarded once, by the last.
++// Before, the sky's Opening was cut short (no boat), the boat was never
++// shown, and a tap on the path boarded it.
++SandboxEngine::LoomIsland SandboxEngine::loomIslandPlayed() {
++	LoomIsland c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room, wasKey = _playerKey;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "loom")) g = k;
++	if (g >= 0) loadThings(g);
++	for (const WorldLead &l : kWorldLeads) if (l.game == g && hasCharacter(worldAppearanceKey(g, l.costume))) _playerKey = worldAppearanceKey(g, l.costume);
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		_chosen = -1; _action = 0; _target = -1;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto shown = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto settle = [&]() { for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Loom Island: %s: %s", what, how); }
++		return ok;
++	};
++	auto quiet = [&]() { _saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; };
++	auto said = [&]() { return !(_speech.empty() && _notice.empty() && _saying.empty()); };
++	auto ownLine = [&]() { return said() && _speech != "Nothing happens." && _speech != "I can't reach that."; }; // (its game's, not the new engine's own)
++	// (A point on the screen where a tap takes the thing, as tap finds
++	// things (tapTakes) and doors first (tapsDoorFirst): `drawn` 1 only where
++	// it is drawn (objectDrawnAt), 0 anywhere; -1 within its rectangle where
++	// a tap takes nothing (none of it drawn within 4 pixels, no other thing
++	// or door there); the camera over it.)
++	auto pointAt = [&](int id, int drawn, int &sx, int &sy) {
++		const int object = thingIn(id);
++		int oid, ox, oy, ow, oh, wx, wy, state;
++		if (object < 0 || !StageBridge::object(object, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++		StageBridge::lookAt(ox + ow / 2.0);
++		for (int y = oy; y < oy + oh; ++y)
++			for (int x = ox; x < ox + ow; ++x) {
++				StageBridge::toScreen(x + 0.5, y + 0.5, sx, sy);
++				if (sx < 0 || sx >= _width || sy < 0 || sy >= PanelBridge::top()) continue;
++				double tx, ty;
++				StageBridge::toScene(sx, sy, tx, ty);
++				Common::Array<int> things, doors, all;
++				for (int i = 0; i < StageBridge::objectCount(); ++i) {
++					int iid, x_, y_, w_, h_, wx_, wy_, state_;
++					if (isThing(i) && !isDoor(i) && tapTakes(i, tx, ty)) things.push_back(i);
++					if ((isDoor(i) && !insideShut(i)) || (StageBridge::object(i, iid, x_, y_, w_, h_, wx_, wy_, state_) && worldRideAt(_game, _room, iid))) doors.push_back(i);
++				}
++				all = things;
++				for (int d : doors) all.push_back(d);
++				if (drawn < 0 ? !StageBridge::objectDrawnAt(object, tx, ty, 4) && tx >= ox && tx < ox + ow && ty >= oy && ty < oy + oh && StageBridge::objectAt(tx, ty, all.data(), all.size(), 4) < 0 :
++					StageBridge::objectAt(tx, ty, things.data(), things.size(), 2) == object && !tapsDoorFirst(StageBridge::objectAt(tx, ty, doors.data(), doors.size(), 4), tx, ty) &&
++					(!drawn || StageBridge::objectDrawnAt(object, tx, ty, 0))) return true;
++			}
++		return false;
++	};
++	auto tapAt = [&](int id, int drawn) {
++		int sx, sy;
++		if (!pointAt(id, drawn, sx, sy)) return false;
++		quiet();
++		tap(sx, sy);
++		return true;
++	};
++	// (A draft spun on the thing chosen: its four notes tapped.)
++	auto spun = [&](int draft) {
++		int notes[4], verb, x, y, w, h;
++		if (!PanelBridge::draftNotes(draft & 15, notes)) return false;
++		quiet();
++		for (int k = 0; k < 4; ++k) {
++			if (!PanelBridge::noteVerb(notes[draft & 16 ? 3 - k : k], verb) || !PanelBridge::verbRect(verb, x, y, w, h)) return false;
++			tap(x + w / 2, y + h / 2);
++		}
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const int opened = 0x8000 + 3493, called = 0x8000 + 3530, nightVision = 3; // (kWorldDrafts' fourth)
++	// (The sky chosen by a tap, walked to.)
++	auto skyChosen = [&]() { return enter(g, 2, 0, problem) && PanelBridge::distaff() && shown(156) && tapAt(156, 0) && _chosen == thingIn(156) && (settle(), true); };
++	// (At the waterspout where its game leaves Bobbin, as near as its walk
++	// boxes allow.)
++	auto sailed = [&]() {
++		double x, y;
++		StageBridge::position(_player, x, y);
++		return _game == g && _room == 13 && fabs(x - 280) < 16 && fabs(y - 117) < 16;
++	};
++	auto boatHere = [&]() { return enter(g, 10, 0, problem) && shown(295) && pictureIn(g, 10, 295) == 1; };
++	auto boatCalled = [&]() { _kept[g * 65536 + opened] = 1; _kept[g * 65536 + called] = 1; };
++	const WorldLink *back = g >= 0 ? worldLinkFrom(g, 13, 324) : nullptr;
++	const bool exported = g >= 0 && installed(g, 2) && installed(g, 10) && installed(g, 13) && worldActorThing(g, 10, 295) && worldKeptValue(g, opened) && worldKeptValue(g, called) &&
++		PanelBridge::valueAnswered(g, 2, 156, kWorldVerbDraft + kWorldDraftOpening, 0, 0, 0, 0) && worldValueArrival(g, 10) &&
++		PanelBridge::valueAnswered(g, 10, 295, kWorldVerbWalk, 1, 0, kWorldArrivalAnswer, 1);
++	if (exported) {
++		what = "Opening spun on the sky over the cliff, the boat boarded at the shore (rooms 2, 10 and 13)";
++		++c.cases;
++		fresh();
++		bool ok = check(skyChosen(), "the sky not chosen by a tap") &&
++			check(spun(kWorldDraftOpening) && keptValue(g, opened) == 1 && keptValue(g, called) == 1 && pictureIn(g, 2, 155) == 1 && !shown(154) && !said(),
++				"Opening on the sky not as its game's (bits 3493 and 3530 kept, 155 in its picture 1, 154 untouchable, no line)");
++		ok = ok && check(boatHere(), "the boat not at the shore once called (shown, drawn, touchable)") &&
++			check(tapAt(295, 1) && _chosen == thingIn(295) && (settle(), sailed()), "the boat tapped where it is drawn not sailing to the waterspout (room 13, at 280, 117)") &&
++			check(back && back->target == 10 && thingIn(324) >= 0 && isDoor(thingIn(324)), "the waterspout's 324 no way back to the shore");
++		ok = ok && check(saved() && keptValue(g, opened) == 1 && keptValue(g, called) == 1 && boatHere(), "the boat called not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (exported) {
++		what = "Night Vision spun on the sky first, then Opening (room 2)";
++		++c.cases;
++		fresh();
++		bool ok = check(skyChosen() && spun(nightVision) && ownLine() && !keptValue(g, opened) && !keptValue(g, called) && pictureIn(g, 2, 155) != 1,
++			"Night Vision on the sky not its line, nothing kept");
++		ok = ok && check(spun(kWorldDraftOpening) && keptValue(g, opened) == 1 && keptValue(g, called) == 1 && pictureIn(g, 2, 155) == 1, "Opening after it not calling the boat");
++		ok = ok && check(saved() && keptValue(g, called) == 1 && boatHere(), "the boat not at the shore after it");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (exported) {
++		what = "the boat tapped twice at once (room 10)";
++		++c.cases;
++		fresh();
++		boatCalled();
++		bool ok = check(boatHere() && tapAt(295, 1) && _chosen == thingIn(295) && StageBridge::moving(_player), "the boat not chosen and walked to") &&
++			check(tapAt(295, 1) && (settle(), sailed()), "the boat tapped twice not boarded (its double click: the look it has no answer of its own to)");
++		if (ok) ++c.played;
++	}
++	if (exported) {
++		what = "the boat tapped, the shore's path in its rectangle tapped, the boat tapped again (room 10)";
++		++c.cases;
++		fresh();
++		boatCalled();
++		bool ok = check(boatHere() && tapAt(295, 1) && _chosen == thingIn(295), "the boat not chosen") &&
++			check(tapAt(295, -1) && _target != thingIn(295) && (settle(), _game == g && _room == 10), "a tap in the boat's rectangle off it boarding it (a walk there)") &&
++			check(tapAt(295, 1) && (settle(), sailed()), "the boat, chosen already, tapped again not boarded");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0302 the "verbs" check's (see verbsTest): Monkey Island 2's
+ // conversations as a player plays them (kWorldTalks; its talks file), each
+ // choice tapped where its list shows it, and what they lead to. The antique
+@@ -18676,6 +18870,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's lamp in front of its keeper: %d of %d played as a player plays them (refused in front of Sternhart, his line said over him; taken with him away, carried, lit), %d refused in front of him, %d kept through saves and loads; %d failed",
+ 		keeper.played, keeper.cases, keeper.refused, keeper.kept, keeper.failed);
+ 	failed += keeper.failed;
++	// (From 0312) Leaving Loom Island as a player leaves it: see
++	// loomIslandPlayed.
++	const LoomIsland island = loomIslandPlayed();
++	warning("SCUMMVERSE sandbox selftest Loom Island: %d of %d played as a player plays them (Opening spun on the sky over the cliff, the boat at the shore drawn and boarded, sailed to the waterspout; Night Vision first; the boat tapped twice at once; a tap off it in its rectangle a walk), %d kept through saves and loads; %d failed",
++		island.played, island.cases, island.kept, island.failed);
++	failed += island.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
+ 	// another place of its game (its things file's "SVOA", answerGoes),
+ 	// played as a player plays it: in its place as its game starts it,
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 6bfea7cd..4a70f1ac 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -101,6 +101,7 @@ private:
+ 	// here to where it leads; and whether a tap at (x, y) under it takes it so.
+ 	bool beforeThings(int door) const;
+ 	bool tapsDoorFirst(int door, double x, double y) const;
++	bool tapTakes(int object, double x, double y) const; // (from 0312: one drawn as an actor only where it is drawn)
+ 	bool tapFinds(int door, bool things) const; // some spot of it a tap takes (with the things a tap takes first, or without)
+ 	bool otherWay(int door) const;              // another door here a tap finds, leading where it does
+ 	void layInside();                  // each object drawn over what is under it now (what is inside another too)
+@@ -193,7 +194,7 @@ private:
+ 	void thingFollows(int id, int picture);
+ 	int thingSets(int id, int kind);        // another shown so by this one on this verb (1; 2: itself too, done)
+ 	bool effectOf(int id, int kind, int from, int target); // as its own script answers this verb from this picture (done)
+-	bool ownAnswer(int id, int kind, int target); // (Sam & Max's, from 0247: as its game's own sentence answers it; done)
++	bool ownAnswer(int id, int kind, int target, bool onlyFound = false); // (Sam & Max's, from 0247: as its game's own sentence answers it; done. From 0312 `onlyFound`: whether it has one, nothing done)
+ 	int pictureNow(int object, int id) const; // the picture it is in now (stage, kept, else where its game puts it)
+ 	int placeWithout(int game, int room, int id, int picture); // its place's picture without it (its box picture drawn against)
+ 	bool effectRefuses(int id, int kind, int from) const; // its script only says a line to it
+@@ -859,6 +860,8 @@ private:
+ 	// off the stage there.)
+ 	struct AtlantisKeeper { int cases = 0, played = 0, refused = 0, kept = 0, failed = 0; };
+ 	AtlantisKeeper atlantisKeeperPlayed();
++	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
++	LoomIsland loomIslandPlayed();
+ 
+ 	const ADGameDescription *_desc;
+ 	Common::FSNode _folder;

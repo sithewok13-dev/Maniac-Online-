@@ -1,0 +1,379 @@
+diff --git a/common/scummverse_world_cast.inc b/common/scummverse_world_cast.inc
+index b65749cd..e2a821c3 100644
+--- a/common/scummverse_world_cast.inc
++++ b/common/scummverse_world_cast.inc
+@@ -485,6 +485,9 @@ static const WorldCastGuest kWorldCast[] = {
+ 	{5, 30, 0, {157, "Dwayne",
+ 		"Dwayne, a deeply depressed novelty-goods inventor hiding in a motel room, convinced nobody will ever appreciate his designs", 9,
+ 		{"Nobody wants my inventions. Sigh.", "Cheer me up? Good luck with that.", "My best ideas always come back with rejection slips."}}},
++	{5, 31, 0, {301, "Purple Tentacle (lobby guard)",
++		"Purple Tentacle on guard in the lobby of the mansion, keeping anyone from the way to the hall; smug, bossy, and quick to make a trespasser a lot smaller", 5,
++		{"Not one step further, you.", "The hall is closed to anyone taller than a mouse.", "Keep walking that way and you will shrink."}}},
+ 	{5, 36, 0, {5, "Green Tentacle",
+ 		"Green Tentacle, the gentle and anxious brother of Purple Tentacle who dreams of being a musician", 2,
+ 		{"I'm sorry about my brother.", "I'm writing a new song. Want to hear it?", "Please don't tell Purple I'm here."}}},
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0eb310c3..23826212 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1179,9 +1179,15 @@ static const int kWorldExportVersion = 25;
+ // boarding by it): "indy3-v62", after 0571's v61 (provisional).
+ // From 0575 the Last Crusade's again (the cockpit's controls, its start and
+ // the flight from it, 18 planes, no bit; its file "SVK2"): "indy3-v63".
++// From 0610 Day of the Tentacle's (the finale's lobby, room 31: its guard
++// there by bit 186 while the ball lies in room 41, 262 and 261 walked to
++// and 264 opened or shut shrinking Bernard, bit 185, and walking him back;
++// the 15 s grow-back by local script 203; the guard gone with the ball
++// taken, bit 357; the export's runs with room 31's entry live): "tentacle-v68"
++// (provisional: the stacker renumbers).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 43 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+@@ -4939,8 +4945,16 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// salty pirate's class 6 taken (+ 290), bit 0 and bit 1: kWorldBitsValue
+ 	// + 63, at 0 to 3. See kWorldCounts.)
+ 	{9, {kWorldClassValue + 50, kWorldClassValue + 290, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}},
+-	// (+ 64 to + 77: rows other patches fill; none here, a row of no game.)
+-	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
++	// (From 0610 Day of the Tentacle's lobby in the finale (room 31; its entry
++	// and local script 205, read with descumm, nothing copied): the guard
++	// there by bit 186 (the finale, global script 30) while bit 357 is clear
++	// (the ball not yet picked up, room 41's 423: its entry asks the ball's
++	// owner, and only its Pick up sets 357), and Bernard small by bit 185:
++	// kWorldBitsValue + 64 (provisional), 1 the guard there and Bernard big,
++	// 3 the ball taken, 5 the guard there and Bernard small, 7 the ball taken
++	// and small; 0 before the finale.)
++	{5, {0x8000 + 186, 0x8000 + 357, 0x8000 + 185, 0, 0, 0}, {1, 3, 5, 7, 0, 0, 0, 0}},
++	// (+ 65 to + 77: rows other patches fill; none here, a row of no game.)
+ 	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
+ 	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
+ 	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
+@@ -4958,6 +4972,7 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// the barber won over (+ 50) and the dapper pirate's class 6 taken (+ 73,
+ 	// the banjo duel won), bit 0 and bit 1: kWorldBitsValue + 78, at 0 to 3.)
+ 	{9, {kWorldClassValue + 50, kWorldClassValue + 73, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}};
++static const int kWorldLobbyBits = kWorldBitsValue + 64; // (from 0610, provisional: the shared index's slot for Day of the Tentacle's lobby row)
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return game >= 0 && n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr; // (from 0565 game >= 0, as worldKeptClass)
+@@ -5944,6 +5959,21 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// hole (loadRoomWithEgo); with 185 clear, nothing: not gone through. Its
+ 	// clocks, which clear 185 again: kWorldValueClocks.)
+ 	{5, 30, 258, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0}, {5, 41, 425, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0},
++	// (From 0610 the lobby's guard (room 31; its entry, local scripts 203
++	// and 205 and its doors' verbs, read with descumm, nothing copied), by
++	// kWorldLobbyBits: with him there (1 and 5) the doors right of x 281
++	// (262 to room 41, 261 to room 43) are not reached: walked to, Bernard
++	// is shrunk if big (1) and walked back left of 281 either way, nothing
++	// opened or gone through; 264 (to room 30) opened or shut with him there
++	// shrinks Bernard at once (local 205 begun with 1), its door moved too
++	// (g98 or g99), unless small and the door in the picture the verb would
++	// change, a line. With the ball taken (3 and 7) the doors as before the
++	// guard: 261 refused small (a line), 262 and 264 opened or shut, small,
++	// only by their lines in the picture the verb would change (the rest of
++	// the doors' lines small: the next patch's).)
++	{5, 31, 262, kWorldVerbWalk, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 262, kWorldVerbOpen, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
++	{5, 31, 262, kWorldVerbClose, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 261, kWorldVerbWalk, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
++	{5, 31, 264, kWorldVerbOpen, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 264, kWorldVerbClose, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
+ 	// (From 0516 the past's room 23 (its things 158 to 163, its local
+ 	// scripts 203, 204 and 205 and global script 27, read with descumm,
+ 	// nothing copied). 160 starts untouchable; 158 used with bit 49 clear
+@@ -8071,7 +8101,15 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// (From 0603 The Curse's room 15 with 413's class 32 (+ 370): its entry's local 2001 no longer places actor 4 nor starts local 2009.)
+ 	{9, 15, kWorldClassValue + 370, 1, 1, 0, 0, 0, 0, 0, 0},
+ 	// (From 0604 The Curse's cabana with 670's class 32 (+ 375): its entry's local 2000 and 2002, walk boxes 6 to 8; 673, 674 and, lying there, 669 touchable; 676 to 678 not.)
+-	{9, 26, kWorldClassValue + 375, 1, 1, 0, 0, 0, 0, 0, 0}};
++	{9, 26, kWorldClassValue + 375, 1, 1, 0, 0, 0, 0, 0, 0},
++	// (From 0610 the lobby in the finale (room 31; its entry, read with
++	// descumm, nothing copied): with bit 186 its guard there (271 touchable,
++	// local script 205 begun) only while the ball lies in room 41 (bit 357
++	// clear: its `also` at 0); with the ball taken, gone, 271 untouchable, as
++	// the place without the finale has it (so no row of its own: its arrival
++	// would be filed as without it). Arrived at by 260 (the stairs, left of x
++	// 281), so 205 does not shrink Bernard in the arrival itself.)
++	{5, 31, 0x8000 + 186, 1, 1, 0, 0, 0, 0x8000 + 357, 0, 260}};
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+ // played on while it lasts (at most 600 frames), as a player watches it to
+@@ -8156,7 +8194,7 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
+ // 222 at 0), as at the start. A row by bit 154 would be filed as without it
+ // (the start's arrival the same), so none.
+ struct WorldArrivalLetGo { short game, room; };
+-static const WorldArrivalLetGo kWorldArrivalLetGos[] = {{5, 55}};
++static const WorldArrivalLetGo kWorldArrivalLetGos[] = {{5, 55}, {5, 31}}; // (from 0610 the lobby (room 31; its entry, read with descumm, nothing copied): with the ball taken the guard's 271 untouchable again, as before the finale)
+ inline bool worldArrivalLetGo(int game, int room) {
+ 	for (const WorldArrivalLetGo &l : kWorldArrivalLetGos) if (l.game == game && l.room == room) return true;
+ 	return false;
+@@ -8363,6 +8401,20 @@ static inline bool worldWalkClampMoves(const WorldWalkClamp &c, double &x, doubl
+ 	if (x <= c.bandX && y <= c.minY) y = c.minY;
+ 	return x != wasX || y != wasY;
+ }
++// From 0610 a value kept that its game sets only as it takes a thing from
++// `owner` (a place's own, 15): the export, writing it at 1 (as a row's value
++// or one of kWorldValueBits'), gives the thing to the one played, and at 0
++// back to `owner`, so the scripts that ask the thing's owner read it as the
++// value has it. Day of the Tentacle's bowling ball (room 41's 423): bit 357
++// is set only by its Pick up, and the lobby's entry (room 31) asks the
++// ball's owner, not the bit, for the guard (read with descumm, nothing
++// copied; kWorldLobbyBits).
++struct WorldValueOwner { short game; int var, object; short owner; };
++static const WorldValueOwner kWorldValueOwners[] = {{5, 0x8000 + 357, 423, 15}};
++static inline const WorldValueOwner *worldValueOwner(int game, int var) {
++	for (const WorldValueOwner &o : kWorldValueOwners) if (o.game == game && o.var == var) return &o;
++	return nullptr;
++}
+ // From 0475 the markings (read with descumm, nothing copied): a close-up of
+ // `count` things from `first` on, each a mark drawn (its picture 1) or not,
+ // in its own screen (`screen`, a room no place: Zak's room 48, its things
+@@ -8467,12 +8519,20 @@ struct WorldLiveEntry { short game, room; };
+ // turned by local 207, which its entry starts while bit 221.7 is set: see
+ // kWorldArrivalVars) before its lines. Before, it waited on a stroke no
+ // script turned, and the spin said and changed nothing.
++// From 0610 Day of the Tentacle's lobby in the finale (room 31; its entry
++// and local script 205, read with descumm, nothing copied): with the guard
++// there (bit 186, the ball still in room 41) its entry starts 205, which
++// waits until the one played is right of x 281 (the way to room 41's door,
++// 262, and room 43's, 261), then a cut-scene: Bernard shrunk if big (global
++// script 113, bit 185), walked back left of 281 (to 272), and the 15 s
++// grow-back (local 203) begun unless it runs. 264 Open or Close (the door
++// to room 30, at x 280) starts 205 at once. Before, nobody stopped him.
+ // From 0535 Day of the Tentacle's yard (room 49; local scripts 201 and 203,
+ // read with descumm, nothing copied): the cat is touchable only while local
+ // 201 runs, which the entry starts with Laverne disguised (bit 16) and 218
+ // at 0; the chase (203) stops it and makes the cat untouchable. Before, the
+ // runs had the cat untouchable already, and the chase left it there.
+-static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}, {7, 54}, {5, 49}}; // (from 0339 Loom's waterspout: see kWorldValueReaders; from 0527 Full Throttle's room 54: its local script 2009 puts the guard away by bit 118; from 0535 room 49)
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}, {7, 54}, {5, 49}, {5, 31}}; // (from 0610 the lobby in the finale, room 31) (from 0339 Loom's waterspout: see kWorldValueReaders; from 0527 Full Throttle's room 54: its local script 2009 puts the guard away by bit 118; from 0535 room 49)
+ // From 0348 a walk box of a place that plays a thing's answer as the one
+ // played walks into it, while a value kept is so (its game's local script
+ // watching their walk box): the answer of `object` by `kind` there, as a tap
+@@ -9969,6 +10029,7 @@ struct WorldCastWhile { short game, room, costume; int var, unless; };
+ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue + 2, 0x8000 + 56},
+ 	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}, // (from 0397)
+ 	{5, 32, 145, 0x8000 + 354, 0}, // (from 0409)
++	{5, 31, 301, 0x8000 + 186, 0x8000 + 357}, // (from 0610 the lobby's guard in the finale, costume 301, while the ball lies in room 41: see kWorldLiveEntries)
+ 	{6, 55, 228, kWorldClassValue + 52, 0}, // (from 0449 room 55's person once its entry's local 201 has taken 482's class 6: see kWorldValueReaders)
+ 	{6, 53, 266, 0, 0}, {6, 54, 264, 0, 0}, // (from 0462 room 53's of costume 266 and room 54's of 264 always, as their entries dress them: their talks, kWorldTalks)
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+@@ -14164,7 +14225,14 @@ inline bool worldTouchTurns(const WorldTouchRun &r, int kinds, int frames) {
+ struct WorldValueClock { short game, room; int var; short script; int ticks, object, with, also; };
+ static const WorldValueClock kWorldValueClocks[] = {
+ 	{5, 30, 0x8000 + 185, 207, 10 * 60, 0, 0, 0x8000 + 41}, {5, 32, 0x8000 + 185, 207, 10 * 60, 0, 0, 0}, {5, 41, 0x8000 + 185, 204, 10 * 60, 0, 0, 0},
+-	{5, 31, 0x8000 + 185, 203, 3 * 60, 0, 0, 0}, {5, 29, 0x8000 + 185, 34, 10 * 60, 240, 423, 0}};
++	{5, 31, 0x8000 + 185, 203, 3 * 60, 0, 0, 0}, {5, 29, 0x8000 + 185, 34, 10 * 60, 240, 423, 0},
++	// (From 0610 the lobby's guard's shrink (room 31's local script 205, read
++	// with descumm, nothing copied): its grow-back, local 203 begun with 15
++	// unless it runs, by each answer of the doors it guards that shrinks
++	// Bernard. A local script's (numbered from 200): let go as he leaves the
++	// place, as its game stops it there; begun only by an answer that shrinks
++	// him, not by one that finds him small already.)
++	{5, 31, 0x8000 + 185, 203, 15 * 60, 262, 0, 0}, {5, 31, 0x8000 + 185, 203, 15 * 60, 261, 0, 0}, {5, 31, 0x8000 + 185, 203, 15 * 60, 264, 0, 0}};
+ // (A place's row: its clock begun by its entry.)
+ inline const WorldValueClock *worldValueClockIn(int game, int room) {
+ 	for (const WorldValueClock &c : kWorldValueClocks) if (c.game == game && c.room == room && !c.object) return &c;
+@@ -14175,6 +14243,23 @@ inline const WorldValueClock *worldValueClockAfter(int game, int room, int objec
+ 	for (const WorldValueClock &c : kWorldValueClocks) if (c.game == game && c.room == room && c.object && c.object == object && c.with == with) return &c;
+ 	return nullptr;
+ }
++// From 0680 a clock row's index in kWorldValueClocks, found by its fields
++// (the first row equal to it, the row worldValueClockIn and
++// worldValueClockAfter return), never by its address: a row's address from
++// one translation unit's copy of the table is not in another's; -1 if none.
++// (Added here by 0610, word for word as 0680 has it, for 0610's answer
++// clocks: shared with 0680; keep one definition at stack.)
++static inline int worldValueClockIndex(const WorldValueClock *c) {
++	if (c) for (int k = 0; k < (int)(sizeof(kWorldValueClocks) / sizeof(kWorldValueClocks[0])); ++k) {
++		const WorldValueClock &r = kWorldValueClocks[k];
++		if (r.game == c->game && r.room == c->room && r.var == c->var && r.script == c->script && r.ticks == c->ticks && r.object == c->object && r.with == c->with && r.also == c->also) return k;
++	}
++	return -1;
++}
++// (From 0610 an answer's row whose script is its room's own, a local
++// script: Day of the Tentacle's local scripts are numbered from 200, its
++// global ones below. Its clock let go as the one played leaves the room.)
++static inline bool worldValueClockLocal(const WorldValueClock &c) { return c.object && c.game == 5 && c.script >= 200; }
+ // From 0488 a door whose own walk its game answers with nothing at all
+ // unless a value kept is at `value` (its rows of kWorldValueReaders by
+ // `var` file that answer, the way through; at any other value the walk
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 4cdfbf45..41161c25 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -13943,6 +13943,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (!c && scummverseDraftVar(gameIndex, var, slot)) return (scummverseVar(slot) & 0x2000) ? 1 : 0; // (from 0334)
+ 		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(scummverseGameVar(_game.version, var)) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 	};
++	// (From 0610 a value its game sets only as it takes a thing from a place,
++	// kWorldValueOwners: the thing the one played's at 1, back to its place's
++	// at 0, as the scripts that ask its owner read it.)
++	auto valueOwned = [&](int var, int value) {
++		const WorldValueOwner *o = worldValueOwner(gameIndex, var);
++		if (o && o->object > 0 && o->object < _numGlobalObjects) putOwner(o->object, value ? ego : o->owner);
++	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		if (const WorldValueSum *sm = worldValueSum(gameIndex, var)) { writeVar(scummverseGameVar(_game.version, sm->vars[0]), value ^ worldKeptStart(gameIndex, sm->vars[0])); writeVar(scummverseGameVar(_game.version, sm->vars[1]), worldKeptStart(gameIndex, sm->vars[1])); return; } // (from 0604 a sum written as its first at the value, its second at 0: the one way to every sum its script tells apart, its answers filed as what they add, kWorldKeptCounts)
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+@@ -13967,6 +13974,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				if (const WorldPictureValue *pv = worldPictureValue(gameIndex, b->vars[k])) putState(pv->object, value >> k & 1); // (from 0436)
+ 				else if (const WorldKeptClass *kc = worldKeptClass(gameIndex, b->vars[k])) putClass(kc->object, worldKeptClassNumber(*kc), worldKeptClassHas(*kc, value >> k & 1));
+ 				else writeVar(scummverseGameVar(_game.version, b->vars[k]), (value >> k & 1) ^ (worldKeptStart(gameIndex, b->vars[k]) ? 1 : 0)); // (from 0444; from 0600 as its version numbers it)
++				valueOwned(b->vars[k], value >> k & 1); // (from 0610)
+ 			}
+ 		} else if (const WorldSession *k = worldSession(gameIndex, var)) {
+ 			if (value && _currentRoom == k->room && !isScriptRunning(k->script) && k->clock == k->script) {
+@@ -14001,7 +14009,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int k = 0; value && k < kWorldCarriedMost; ++k) if (w->things[k] > 0 && w->things[k] < _numGlobalObjects) putOwner(w->things[k], ego);
+ 		} else if (const WorldKeptClass *c = worldKeptClass(gameIndex, var)) putClass(c->object, worldKeptClassNumber(*c), worldKeptClassHas(*c, value));
+ 		else if (scummverseDraftVar(gameIndex, var, slot)) scummverseVar(slot) = value ? scummverseVar(slot) | 0x2000 : scummverseVar(slot) & ~0x2000; // (from 0334)
+-		else writeVar(scummverseGameVar(_game.version, var), value ^ worldKeptStart(gameIndex, var));
++		else { writeVar(scummverseGameVar(_game.version, var), value ^ worldKeptStart(gameIndex, var)); valueOwned(var, value); } // (from 0610)
+ 	};
+ 	// (From 0285 `at`, a thing of the place (0: none): the one played
+ 	// standing at it as the place's scripts go on, see below. From 0293
+@@ -19182,11 +19190,16 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// once, it cleared the value while the answer played, Bernard
+ 					// grown back as he walks to the mouse hole, or as he comes out of
+ 					// it.)
+-					const WorldValueClock *clockAfter = v.with ? worldValueClockAfter(gameIndex, v.room, v.object, v.with) : nullptr;
++					// (From 0610 one with no second thing too, a door's, and its room's own
++					// local script, checked only where the answer sets the value: the
++					// lobby's guard's shrink, room 31's local 203.)
++					const WorldValueClock *clockAfter = worldValueClockAfter(gameIndex, v.room, v.object, v.with);
++					const int clockWhere = clockAfter && worldValueClockLocal(*clockAfter) ? WIO_LOCAL : WIO_GLOBAL;
++					const bool clockWas = clockAfter && worldValueClockLocal(*clockAfter) && keptRead(clockAfter->var);
+ 					auto held = [&](uint slot) {
+ 						const WorldValueClock *clockHere = worldValueClockIn(gameIndex, _currentRoom);
+ 						if (heldStart && (vm.slot[slot].where == WIO_GLOBAL || vm.slot[slot].where == WIO_LOCAL) && vm.slot[slot].number == heldStart) return true; // (from 0516 a room's local script too: its numbers are past the global scripts')
+-						if (clockAfter && vm.slot[slot].where == WIO_GLOBAL && vm.slot[slot].number == clockAfter->script) return true;
++						if (clockAfter && vm.slot[slot].where == clockWhere && vm.slot[slot].number == clockAfter->script) return true;
+ 						if (clockHere && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == clockHere->script) return true;
+ 		// (From 0574 a cockpit's clock, kWorldCockpits: as a player's time there
+ 		// counts it; let go, an answer's frames would pass all its waits and
+@@ -19347,7 +19360,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (clockAfter) {
+ 						int waits = -1;
+ 						for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
+-							if (vm.slot[s].status == ssPaused && vm.slot[s].where == WIO_GLOBAL && vm.slot[s].number == clockAfter->script) waits = vm.slot[s].delay;
++							if (vm.slot[s].status == ssPaused && vm.slot[s].where == clockWhere && vm.slot[s].number == clockAfter->script) waits = vm.slot[s].delay;
+ 						{
+ 							Common::String live;
+ 							for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead) live += Common::String::format(" %d/%d/%d/%d", vm.slot[s].number, vm.slot[s].where, vm.slot[s].status, (int)vm.slot[s].delay);
+@@ -19357,8 +19370,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						// scripts are cut off before they start it (global script 32's
+ 						// walks, past the shrink, its steps run out): its value left
+ 						// set all the same, for the new engine's clock to clear.)
+-						if (keptRead(clockAfter->var)) {
+-							if (waits == clockAfter->ticks || waits < 0) ++clocksSo[(int)(clockAfter - kWorldValueClocks)];
++						if (keptRead(clockAfter->var) && !clockWas) {
++							if (waits == clockAfter->ticks || waits < 0) { const int row = worldValueClockIndex(clockAfter); if (row >= 0) ++clocksSo[row]; } // (from 0610 by its index, not its address: see worldValueClockIndex, 0680's)
+ 							else warning("SCUMMVERSE world things: %s room %d: %d used with %d leaves %d set, script %d waiting %d ticks, not %d (kWorldValueClocks)", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, clockAfter->var, clockAfter->script, waits, clockAfter->ticks);
+ 						}
+ 						if (waits >= 0) stopScript(clockAfter->script);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 02f0a10b..407ae152 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -5991,6 +5991,9 @@ void SandboxEngine::valueClockStep(int ticks) {
+ 	if (_clockTicks < 0) { _clockTicks = 0; _clockArmed = here && keptValue(_game, here->var); }
+ 	const WorldValueClock *after = _clockAfterRow >= 0 && _clockAfterRow < (int)(sizeof(kWorldValueClocks) / sizeof(kWorldValueClocks[0])) ? &kWorldValueClocks[_clockAfterRow] : nullptr;
+ 	if (_clockAfter >= 0 && (!after || !keptValue(after->game, after->var))) { _clockAfter = -1; _clockAfterRow = -1; after = nullptr; }
++	// (From 0610 a local script's, its room's own: let go once the one played
++	// is elsewhere, as its game stops it as he leaves.)
++	if (after && worldValueClockLocal(*after) && (after->game != _game || after->room != _room)) { _clockAfter = -1; _clockAfterRow = -1; after = nullptr; }
+ 	if (here && !keptValue(_game, here->var)) _clockArmed = false;
+ 	if ((!here || !_clockArmed) && (!after || after->game != _game)) return;
+ 	if (_dialog.phase || !_saying.empty() || _speechClock > 0 || _noticeClock > 0 || _going.room || _closeUp.index >= 0 || _action) return;
+@@ -10791,6 +10794,10 @@ void SandboxEngine::castWhileSent(int game, int var) {
+ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, const int *valued) {
+ 	int leaves[2 * PanelBridge::kMostLeaves], steps[5];
+ 	const int left = PanelBridge::valueLeaves(game, v.room, v.object, v.kind, from, v.with, valued[0], valued[1], leaves, PanelBridge::kMostLeaves);
++	// (From 0610 an answer's clock of its room's own script, kWorldValueClocks:
++	// begun only by an answer that sets its value, not one that finds it set.)
++	const WorldValueClock *clockRow = worldValueClockAfter(game, v.room, v.object, v.with);
++	const bool clockWas = clockRow && keptValue(game, clockRow->var);
+ 	int sets = 0, clears = 0;
+ 	bool paid = false;
+ 	for (int k = 0; k < left; ++k) {
+@@ -10847,8 +10854,9 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 	if (paid) moneyShown(game);
+ 	// (From 0488 an answer that begins a clock of its value, kWorldValueClocks:
+ 	// begun, its value left kept.)
+-	if (const WorldValueClock *c = v.with ? worldValueClockAfter(game, v.room, v.object, v.with) : nullptr)
+-		if (keptValue(game, c->var)) { _clockAfter = 0; _clockAfterRow = (int)(c - kWorldValueClocks); }
++	// (From 0610 one with no second thing too, a door's: the lobby's guard's.)
++	if (const WorldValueClock *c = clockRow)
++		if (keptValue(game, c->var) && (!worldValueClockLocal(*c) || !clockWas)) { _clockAfter = 0; _clockAfterRow = worldValueClockIndex(c); } // (from 0610 by its index, not its address: see worldValueClockIndex, 0680's)
+ 	// (From 0347 things carried it reads that it takes, kWorldCarriedTakes:
+ 	// Monkey Island 2's four pieces of the map, given to Wally.)
+ 	for (const WorldCarriedTake &t : kWorldCarriedTakes) {
+@@ -14502,7 +14510,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// counting; a place's begun again as it is entered.)
+ 			_clockAfter = -1; _clockAfterRow = -1; _clockTicks = -1;
+ 			for (int c = 0; c < (int)(sizeof(kWorldValueClocks) / sizeof(kWorldValueClocks[0])); ++c)
+-				if (kWorldValueClocks[c].object && kWorldValueClocks[c].game < worldGameCount() && keptValue(kWorldValueClocks[c].game, kWorldValueClocks[c].var)) { _clockAfter = 0; _clockAfterRow = c; }
++				if (kWorldValueClocks[c].object && !worldValueClockLocal(kWorldValueClocks[c]) && kWorldValueClocks[c].game < worldGameCount() && keptValue(kWorldValueClocks[c].game, kWorldValueClocks[c].var)) { _clockAfter = 0; _clockAfterRow = c; } // (from 0610 not a local script's: its place's entry begins its own)
+ 			// (From 0278 a state kept before 0278: what the mansion's package
+ 			// and radio keep inside them, shown taken out by their pick-up then,
+ 			// in them again where the one it is in is carried, it is not, and
+@@ -17579,6 +17587,57 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 				"Bernard's clock not counted again from a load (global script 34's, its value kept)");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0610, where its export has them, "tentacle-v66" (provisional):
++		// the lobby's guard in the finale, a case more (room 31's entry and
++		// local scripts 203 and 205, read with descumm, nothing copied). Bit
++		// 186 set, the ball still in room 41 (bit 357 clear), Bernard big: in
++		// the lobby the guard there (271 touchable); 262 walked: shrunk (bit
++		// 185), still there; walked again
++		// small: walked back, still there, his grow-back not begun again; grown
++		// back 15 s after the shrink (local 203 with 15), not a tick before.
++		// 264 opened: open and shrunk at once; through it to room 30, its mouse
++		// hole (258) to room 41, grown back there (local 204), the ball picked
++		// up (bit 357); back through 415 to the lobby: the guard gone (271
++		// untouchable), 262 walked big into room 41. Kept through a save and
++		// a load.)
++		const bool lobby = holes && ok && installed(g, 41) && PanelBridge::valueAnswered(g, 31, 262, kWorldVerbWalk, 0, 0, 0, 1) &&
++			PanelBridge::valueAnswered(g, 31, 264, kWorldVerbOpen, 0, 0, 0, 1);
++		if (lobby) {
++			what = "Day of the Tentacle's finale: the lobby's guard (rooms 31, 30 and 41)";
++			++c.cases;
++			fresh();
++			auto settleLobby = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
++			auto waitLobby = [&](int ticks) { for (int t = 0; t < ticks; ++t) { _speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0; step(1); } };
++			auto through = [&](int room, int object) {
++				const WorldMap *map = worldMap(g);
++				int l = -1;
++				for (int n = 0; map && n < map->linkCount && l < 0; ++n) if (map->links[n].room == room && map->links[n].object == object) l = n;
++				_speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0;
++				const bool went = l >= 0 && _game == g && _room == room && travel(l);
++				settleLobby();
++				return went;
++			};
++			_clockAfter = -1; _clockAfterRow = -1;
++			_kept[g * 65536 + finaleOn] = 1;
++			ok = check(enter(g, 31, 0, problem) && shown(271) && (waitLobby(1), !keptValue(g, small)) && !through(31, 262) && _room == 31 && keptValue(g, small) == 1,
++				"the lobby's guard not shrinking Bernard at 262 as its game has him (local script 205: bit 185, walked back, not gone through)");
++			ok = ok && check(_clockAfter >= 0 && (waitLobby(450), keptValue(g, small) == 1), "Bernard grown back before the lobby's guard's 15 s (local script 203 with 15)");
++			ok = ok && check(!through(31, 262) && _room == 31 && keptValue(g, small) == 1,
++				"small Bernard gone past the lobby's guard at 262 (local script 205 walks him back)");
++			ok = ok && check((waitLobby(449), keptValue(g, small) == 1) && (waitLobby(1), !keptValue(g, small)),
++				"Bernard not grown back 15 s after the lobby's guard's shrink (local script 203 with 15, not begun again small)");
++			ok = ok && check(tap(kWorldVerbOpen, 264) && (settleLobby(), pictureHere(264) == 1) && keptValue(g, small) == 1 && _room == 31,
++				"264 opened with the lobby's guard there not as its game has it (open, and local script 205 begun with 1: bit 185)");
++			ok = ok && check(through(31, 264) && _room == 30 && keptValue(g, small) == 1 && through(30, 258) && _room == 41 && keptValue(g, small) == 1,
++				"small Bernard not through 264 and room 30's mouse hole to room 41");
++			ok = ok && check((waitLobby(600), !keptValue(g, small)) && shown(423) && tap(kWorldVerbPickUp, 423) && (settleLobby(), keptValue(g, taken) == 1) && carriedCount(41, 423) == 1,
++				"the ball not picked up in room 41 once Bernard has grown back (bit 357)");
++			ok = ok && check(through(41, 415) && _room == 31 && !shown(271) && through(31, 262) && _room == 41 && !keptValue(g, small),
++				"the lobby's guard still there with the ball taken (262 walked big into room 41)");
++			ok = ok && check(saved() && keptValue(g, taken) == 1 && keptValue(g, finaleOn) == 1 && enter(g, 31, 0, problem) && through(31, 262) && _room == 41 && !keptValue(g, small),
++				"the lobby's guard gone not kept through a save and a load");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	// (From 0477, where its export has them, "tentacle-v60": Laverne's
+ 	// disguise and the lobby's guards as a player plays them, a case more.

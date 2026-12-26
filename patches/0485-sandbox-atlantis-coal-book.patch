@@ -1,0 +1,288 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 7ae036a2..fc77c1ec 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -668,6 +668,12 @@ static const int kWorldExportVersion = 25;
+ // From 0466 Fate of Atlantis's again (its fist fights' file, kWorldFistFights:
+ // "atlantis-fists.svd"; the desert's chaser fought, kWorldFistCatches, 367 and
+ // bit 52 kept): "atlantis-v42".
++// From 0485 Fate of Atlantis's again (the Lost Dialogue by bit 218 had by the
++// coal and the book: room 3's lump of coal used on room 7's book, the book
++// that falls then picked up, kWorldValueReaders, kWorldValueRevealeds; Omar's
++// house fought in on the fists path, kWorldFistCatches' second row, bit 319
++// kept, its fight's two filed where room 65's local 203 walks them):
++// "atlantis-v43".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -821,7 +827,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 33 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482)
+ 		same(gameid, "samnmax") ? 18 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470)
+-		same(gameid, "atlantis") ? 17 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466)
++		same(gameid, "atlantis") ? 18 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485)
+ 		same(gameid, "loom") ? 21 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -3401,6 +3407,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{4, 0x8000 + 137, {1, 0, 0, 0}}, {4, 0x8000 + 217, {1, 0, 0, 0}}, {4, 0x8000 + 218, {1, 0, 0, 0}}, {4, 0x8000 + 219, {1, 0, 0, 0}},
+ 	{4, 233, {1, 2, 3, 4, 5, 0, 0, 0}}, {4, kWorldClassValue + 37, {1, 0, 0, 0}}, // (and the case of room 4 open, kWorldKeptClasses)
+ 	{4, 367, {1, 2, 3, 0, 0, 0, 0, 0}}, {4, 0x8000 + 52, {1, 0, 0, 0}}, // (from 0466 a fist fight's end, and the desert's chaser beaten: kWorldFistCatches)
++	{4, 0x8000 + 319, {1, 0, 0, 0}}, // (from 0485 Omar's house's fight won, room 65's local 203: kWorldFistCatches)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -3961,6 +3968,7 @@ struct WorldValueRevealed { short game, room; int object; };
+ // touchable by its entry with him there) and Dead Cousin Ted (381, by global
+ // script 63), each made untouchable by its local script 210.
+ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5, 83}, // (from 0400 the dusty chest, made touchable by the big crate's answers, 86 and 87)
++	{4, 7, 133}, // (from 0485 room 7's fallen book, made touchable by the coal used on 132 with 218)
+ 	{7, 49, 258}, // (from 0478 Full Throttle's cave ramp, made touchable by global script 138 as the ramp is brought from room 50)
+ 	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
+ 	{5, 39, 377}, {5, 39, 381},
+@@ -4124,11 +4132,25 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// cat, 112, put in it open: by 219), room 6's bookcase (95, by 218 with
+ 	// its five screws out, their class 6 cleared) and room 7's book (133, by 218 once its
+ 	// local 204 has shown it) are not rows: none of the things they need is
+-	// had in the new engine (see the survey of 0400).)
++	// had in the new engine (see the survey of 0400). From 0485 room 7's book
++	// is: see below.)
+ 	{4, 4, 65, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0}, {4, 4, 65, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
+ 	{4, 4, 68, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0}, {4, 4, 68, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
+ 	{4, 4, 68, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
+ 	{4, 5, 83, kWorldVerbUse, 68, 0, 0, 0, 0x8000 + 217, 0, 0, 0},
++	// (From 0485 the Lost Dialogue given where Costa's talk has it lie by
++	// 218, as its game gives it by the coal and the book: the lump of coal
++	// (room 3's 53, carried) used on the book high in room 7's shelves (132):
++	// the coal's own Use (its verb 8 by the book, bit 215) begins the pile of
++	// books' (130) verb 10, which with 218 set and 220 clear plays room 7's
++	// local 204, a cut-scene: the coal taken, 132 untouchable, the book fallen
++	// (133) in its picture 1 and touchable, bit 221; else local 205, the coal
++	// taken all the same, nothing shown. Then 133 picked up (its verb 11):
++	// the Lost Dialogue (937, bits 218 and 210 cleared), the book untouchable.
++	// Played touchable (kWorldValueRevealeds), as the coal's answer leaves
++	// it. Read with descumm, nothing copied. Room 6's bookcase (95, by 218
++	// with its five screws out) is still not a row.)
++	{4, 7, 132, kWorldVerbUse, 53, 0, 0, 0, 0x8000 + 218, 0, 0, 0}, {4, 7, 133, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 218, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -8622,14 +8644,15 @@ inline const WorldRoadBoxer *worldRoadBoxer(int game, int room) {
+ // for a chaser caught in the cell its 250 names, 1 the other), each read as
+ // the branch's expressions compute it; where each stands as it begins
+ // (`playedX`, `opponentX`, 0 where not filed: room 32's local 200 puts them
+-// so, checked). Whether the 0 key's knock-out is played: global 25's room
++// so, checked; from 0485 a row of 72's own foe's where its script walks them,
++// checked so: room 65's local 203 walks Indy to 250 and his foe to 220). Whether the 0 key's knock-out is played: global 25's room
+ // 97 test, checked. A mismatch fails tools/export_worlds.py ("SCUMMVERSE
+ // world fists: ... not as its script has it").
+ enum { kWorldFistsDefaults = 0, kWorldFistsInline = 1, kWorldFistsDrawn = 2 };
+ struct WorldFistFight { short game, room, script, nth, stats, set, actor, playedX, opponentX; };
+ static const WorldFistFight kWorldFistFights[] = {
+ 	{4, 32, 212, 0, kWorldFistsDrawn, 0, 5, 154, 195}, {4, 32, 212, 0, kWorldFistsDrawn, 1, 5, 154, 195}, // (the desert's chaser, on camels)
+-	{4, 65, 203, 0, kWorldFistsDefaults, 0, 7, 0, 0}, // (Algiers, the house of the fists path)
++	{4, 65, 203, 0, kWorldFistsDefaults, 0, 7, 250, 220}, // (Algiers, the house of the fists path; from 0485 its two where its local 203 walks them, checked)
+ 	{4, 10, 200, 0, kWorldFistsInline, 0, 5, 0, 0}, {4, 33, 202, 0, kWorldFistsInline, 0, 12, 0, 0}, {4, 41, 224, 0, kWorldFistsInline, 0, 5, 0, 0},
+ 	{4, 67, 213, 0, kWorldFistsDefaults, 0, 5, 0, 0}, {4, 67, 213, 1, kWorldFistsDefaults, 0, 5, 0, 0}, {4, 97, 202, 0, kWorldFistsInline, 0, 11, 0, 0},
+ 	{4, 0, 186, 0, kWorldFistsInline, 0, 6, 0, 0}, {4, 0, 187, 0, kWorldFistsInline, 0, 7, 0, 0}, {4, 0, 188, 0, kWorldFistsInline, 0, 8, 0, 0},
+@@ -8655,8 +8678,20 @@ inline bool worldFistFights(int game) {
+ // clear), the cell the new engine's room 20 stands for being 138
+ // (kWorldPresetInstances): bit 52. Its chase (real time) is not played: each
+ // arrival from room 20 while 52 is clear is a catch.
+-struct WorldFistCatch { short game, room, from, script, set; int path; short pathAt, unless; int beaten, result; };
+-static const WorldFistCatch kWorldFistCatches[] = {{4, 32, 20, 212, 0, 238, 1, 934, 0x8000 + 52, 367}};
++// From 0485 `won`: the place a fight won leaves the one played in (0: where
++// he is; backed off, `from`). Fate of Atlantis's Omar's house in Algiers
++// (room 65) on the fists path (read with descumm, nothing copied): its entry,
++// come in from the market (224 at 78) with bit 319 clear, puts Omar, his
++// servant and the man who has come for him (actor 7) in and begins its
++// local 202, which chains 203 once Indy is a few steps in: global 72 with
++// that man (72's own numbers), Indy walked to 250 and he to 220. Won, bit
++// 319 (its entry then has him lie there) and 206, Omar's talk (not played:
++// here the one played stays in the house); backed off, its local 205 walks
++// Indy out to the market (room 78); lost, global 57. Its walk in is not
++// played: each arrival from the market while 319 is clear is a catch.
++struct WorldFistCatch { short game, room, from, script, set; int path; short pathAt, unless; int beaten, result; short won; };
++static const WorldFistCatch kWorldFistCatches[] = {{4, 32, 20, 212, 0, 238, 1, 934, 0x8000 + 52, 367, 20},
++	{4, 65, 78, 203, 0, 238, 1, 0, 0x8000 + 319, 367, 0}}; // (from 0485)
+ inline const WorldFistCatch *worldFistCatch(int game, int room) {
+ 	for (const WorldFistCatch &c : kWorldFistCatches) if (c.game == game && c.room == room) return &c;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 33818c76..e3d9e559 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7441,6 +7441,11 @@ bool ScummEngine::scummverseExportFists(int gameIndex, const Common::Path &file,
+ 		for (uint at = 0; at + 4 <= b.size(); ++at) if (b[at] == 0x01 && b[at + 1] == actor && READ_LE_UINT16(&b[at + 2]) == x) return true;
+ 		return false;
+ 	};
++	// (From 0485 a walkActorTo of `actor` to `x`, its numbers constants.)
++	auto walkedTo = [&](const Common::Array<byte> &b, int actor, int x) {
++		for (uint at = 0; at + 6 <= b.size(); ++at) if (b[at] == 0x1E && b[at + 1] == actor && READ_LE_UINT16(&b[at + 2]) == x) return true;
++		return false;
++	};
+ 	auto numbersOf = [&](const Common::HashMap<int, int> &set, int *out, const char *what) {
+ 		for (int k = 0; k < FB::kFoeNumbers; ++k) {
+ 			out[k * 5] = kFoe[k]; out[k * 5 + 1] = FB::kSet; out[k * 5 + 3] = out[k * 5 + 4] = 0;
+@@ -7485,6 +7490,9 @@ bool ScummEngine::scummverseExportFists(int gameIndex, const Common::Path &file,
+ 		const int row[13] = {f.room, f.script, f.nth, f.set, args[0], args[1], args[2], args[3], args[4], f.playedX, f.opponentX, f.room != 97, f.stats != kWorldFistsDefaults};
+ 		if (f.stats == kWorldFistsDefaults) {
+ 			if (has(b, bit108, 5)) mismatch("a fight's bit 108 set (global 72's foe filed)", f.room, f.script);
++			// (From 0485 where its script walks the two, where filed.)
++			if (f.playedX && !walkedTo(b, 1, f.playedX)) mismatch("where Indy is walked", f.playedX, f.room);
++			if (f.opponentX && !walkedTo(b, f.actor, f.opponentX)) mismatch("where the foe is walked", f.opponentX, f.room);
+ 			FB::writeRow(row, nullptr);
+ 			continue;
+ 		}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index c7c1feee..4bb2bf38 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -8911,9 +8911,11 @@ void SandboxEngine::fistsEnd(bool keep) {
+ 		if (!_testing) saveState();
+ 		return;
+ 	}
++	// (From 0485 won, where its row's `won` has it: Omar's house stays.)
+ 	Common::String problem;
+-	if (installed(f.game, f.row->from) && !startElsewhere(f.game, f.row->from, problem))
+-		warning("SCUMMVERSE sandbox: nowhere to be after a fist fight %s-%d (%s)", kWorldGames[f.game].gameid, f.row->from, problem.c_str());
++	const int to = result == FistsBridge::kWon ? f.row->won : f.row->from;
++	if (to && installed(f.game, to) && !startElsewhere(f.game, to, problem))
++		warning("SCUMMVERSE sandbox: nowhere to be after a fist fight %s-%d (%s)", kWorldGames[f.game].gameid, to, problem.c_str());
+ 	if (!_testing) announce(result == FistsBridge::kWon ? "You won the fight: he is out." : "You backed off the fight.");
+ 	if (!_testing) saveState();
+ }
+@@ -22050,7 +22052,12 @@ SandboxEngine::AtlantisPath SandboxEngine::atlantisPathPlayed() {
+ // Indy's office (room 1) entered: its talk begun (0399's). With 219 kept
+ // instead: the urn used on the chest, no Lost Dialogue, the urn kept.
+ // Before, Costa had no talk, 217 to 219 were not kept, and 937 was never
+-// given.
++// given. From 0485 with 218 kept: room 7's book up in its shelves (132)
++// there, the fallen book (133) not; the lump of coal (53) taken in room 3
++// and used on 132: the coal gone, 132 gone, 133 there; 133 picked up: the
++// Lost Dialogue carried, 218 no longer kept, 133 gone; through a save and a
++// load; Indy's office's talk begun with it. With 217 kept instead: the coal
++// used on 132 gone all the same, nothing fallen, nothing given.
+ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 	AtlantisDialogue c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -22195,6 +22202,36 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 			"the Lost Dialogue given where Costa did not tell, or the urn gone");
+ 		if (ok) ++c.played;
+ 	}
++	// (From 0485 Barnett College by 218: the lump of coal, the book.)
++	const int coal = 53, high = 132, fallen = 133;
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	const bool shelves = exported && installed(g, 1) && installed(g, 3) && installed(g, 7) && PanelBridge::valueAnswered(g, 7, high, kWorldVerbUse, 0, coal, 0, 1) &&
++		PanelBridge::valueAnswered(g, 7, fallen, kWorldVerbPickUp, 0, 0, 0, 1);
++	if (shelves) {
++		what = "the lump of coal used on the book in room 7's shelves with 218 kept, the book fallen picked up (rooms 3, 7 and 1)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + lies[1]] = 1;
++		bool ok = check(enter(g, 7, 0, problem) && there(high) && !there(fallen), "room 7's book not there, or the fallen book there before");
++		ok = ok && check(enter(g, 3, 0, problem) && use(kWorldVerbPickUp, coal, 0) && carriedAt(coal) >= 0, "the lump of coal not taken in room 3");
++		ok = ok && check(enter(g, 7, 0, problem) && use(kWorldVerbUse, high, coal) && carriedAt(coal) < 0 && !there(high) && there(fallen) && !isCarried(g, 68, dialogue),
++			"the coal used on the book: the coal kept, the book still up there, the fallen book not there, or the Lost Dialogue given at once");
++		ok = ok && check(use(kWorldVerbPickUp, fallen, 0) && isCarried(g, 68, dialogue) && !there(fallen) && keptValue(g, lies[1]) == 0, "the fallen book picked up: no Lost Dialogue, the book still there, or 218 still kept");
++		ok = ok && check(saved() && isCarried(g, 68, dialogue) && enter(g, 7, 0, problem) && !there(fallen) && !there(high), "the Lost Dialogue or room 7's books not kept through a save and a load");
++		ok = ok && check(enter(g, 1, 0, problem) && arrivalTalk() && (settle(), _dialog.phase == kDialogChoosing), "Indy's office's talk not begun with it");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (shelves) {
++		what = "the lump of coal used on the book with 217 kept, not 218 (rooms 3 and 7)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + lies[0]] = 1;
++		bool ok = check(enter(g, 3, 0, problem) && use(kWorldVerbPickUp, coal, 0) && carriedAt(coal) >= 0, "the lump of coal not taken in room 3");
++		ok = ok && check(enter(g, 7, 0, problem) && use(kWorldVerbUse, high, coal) && carriedAt(coal) < 0 && there(high) && !there(fallen) && !isCarried(g, 68, dialogue),
++			"the coal used on the book where Costa did not tell: the coal kept, the book fallen, or the Lost Dialogue given");
++		if (ok) ++c.played;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -22211,7 +22248,12 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ // 367 at 3, back in room 20, the catch again on coming in again; won (the
+ // 0 key's punch within reach): 367 at 1 and bit 52 kept, back in room 20,
+ // kept through a save and a load, no catch after. On the wits path (238 at
+-// 2), or with the Sunstone (934) carried, none.
++// 2), or with the Sunstone (934) carried, none. From 0485 Omar's house (room
++// 65) come into from the market (room 78) by its door with 238 at 1: the
++// catch due, global 72's own foe (300); backed off: out in the market, 367
++// at 3; come in again, the fight again; won: still in the house, 367 at 1
++// and bit 319 kept, through a save and a load, no catch after. With 238 at
++// 2 or not kept, none.
+ SandboxEngine::AtlantisFists SandboxEngine::atlantisFistsPlayed() {
+ 	AtlantisFists c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -22323,6 +22365,50 @@ SandboxEngine::AtlantisFists SandboxEngine::atlantisFistsPlayed() {
+ 		ok = ok && check(enter(g, 20, 0, problem) && through(20, desert) && _room == 32 && !_fistsDue, "the Sunstone carried: a catch");
+ 		c.played += ok;
+ 	}
++	// (From 0485 Omar's house in Algiers, room 65, come into from the market,
++	// room 78, by its door 1065.)
++	const int house = 65, market = 78, houseDoor = 1065, omar = 0x8000 + 319;
++	auto upIn = [&](int room) { return _fists.phase == kBoutChoosing && _game == g && _room == room && FistsBridge::bout("result") == FistsBridge::kOn && !_fists.listed.empty(); };
++	auto win = [&](int room) {
++		bool ok = upIn(room);
++		for (int t = 0; t < 2000 && (_fists.phase || _fistsDue > 0) && _fistsEnded != FistsBridge::kWon; ++t) {
++			if (!_fists.phase) { settle(); continue; }
++			const int d = FistsBridge::bout("distance"), w = FistsBridge::bout("winding");
++			const int pick = d < 22 ? FistsBridge::kStepBack : d > 30 ? FistsBridge::kStepIn : w ? w - 3 : FistsBridge::kKnockOut;
++			ok = ok && fistsMove(pick);
++			++c.turns;
++		}
++		return ok && _fistsEnded == FistsBridge::kWon;
++	};
++	if (installed(g, house) && installed(g, market)) {
++		what = "Omar's house on the fists path (rooms 78 and 65)"; ++c.cases;
++		fresh();
++		_kept[g * 65536 + path] = 1;
++		bool ok = check(enter(g, market, 0, problem) && through(market, houseDoor) && _room == house && _fistsDue > 0 && !_fists.phase, "room 65 come into from the market with 238 at 1: no catch due");
++		settle();
++		ok = ok && check(upIn(house) && FistsBridge::bout("playedHealth") == 300 && FistsBridge::bout("opponentHealth") == 300, "his fight not begun, or not with global 72's own foe");
++		ok = ok && check(fistsMove(FistsBridge::kBackOff) && _fistsEnded == FistsBridge::kBackedOff && _room == market && keptValue(g, result) == 3 && !keptValue(g, omar),
++			"Esc: not backed off out to the market with 367 at 3");
++		c.backed += _fistsEnded == FistsBridge::kBackedOff;
++		ok = ok && check(through(market, houseDoor) && _room == house && _fistsDue > 0, "backed off, then come in again: no catch");
++		settle();
++		ok = ok && check(win(house) && _room == house && keptValue(g, result) == 1 && keptValue(g, omar) == 1, "the knock-out punch: not won, still in the house with 367 at 1 and bit 319");
++		c.won += _fistsEnded == FistsBridge::kWon;
++		const bool kept = ok && check(saved() && keptValue(g, omar) == 1, "bit 319 not kept through a save and a load");
++		c.kept += kept;
++		ok = kept && check(enter(g, market, 0, problem) && through(market, houseDoor) && _room == house && !_fistsDue && (settle(), !_fists.phase), "won: a catch again");
++		c.played += ok;
++	}
++	if (installed(g, house) && installed(g, market)) {
++		what = "Omar's house on the wits' or the team's path (rooms 78 and 65)"; ++c.cases;
++		bool ok = true;
++		for (int at : {2, 0}) {
++			fresh();
++			if (at) _kept[g * 65536 + path] = at;
++			ok = ok && check(enter(g, market, 0, problem) && through(market, houseDoor) && _room == house && !_fistsDue && !_fists.phase, "238 not at 1: a catch");
++		}
++		c.played += ok;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -35182,7 +35268,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0400) Where the Lost Dialogue lies, told by Costa, and given in
+ 	// Barnett College: see atlantisDialoguePlayed.
+ 	const AtlantisDialogue lost = atlantisDialoguePlayed();
+-	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Lost Dialogue: %d of %d played as a player plays them (Costa's door opened with Sophia's word of a trade and the figurine: his talk, the figurine given, where it lies picked by chance; his talk over for good; the urn taken from its case and used on the dusty chest: the Lost Dialogue given only where he told; Indy's office's talk begun with it), %d lines said in its talks, picked %d, %d and %d times (217 to 219), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Lost Dialogue: %d of %d played as a player plays them (Costa's door opened with Sophia's word of a trade and the figurine: his talk, the figurine given, where it lies picked by chance; his talk over for good; the urn taken from its case and used on the dusty chest, or the lump of coal on room 7's book and the fallen book picked up: the Lost Dialogue given only where he told; Indy's office's talk begun with it), %d lines said in its talks, picked %d, %d and %d times (217 to 219), %d kept through saves and loads; %d failed",
+ 		lost.played, lost.cases, lost.talked, lost.picks[0], lost.picks[1], lost.picks[2], lost.kept, lost.failed);
+ 	failed += lost.failed;
+ 	// (From 0448) Sophia on the Azores played a while, his word of a trade
+@@ -35200,7 +35286,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0466) The desert's chaser fought on the fists path, frame by
+ 	// frame: see atlantisFistsPlayed.
+ 	const AtlantisFists fists = atlantisFistsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's fist fight: %d of %d played as a player plays them (room 32 from room 20 on the fists path: the chaser's catch, his fight frame by frame; lost, begun again there; backed off, back to room 20, the catch again; won, 367 and bit 52 kept, no catch after; on the team's path or with the Sunstone none), %d turns, %d won, %d lost, %d backed off, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's fist fight: %d of %d played as a player plays them (room 32 from room 20 on the fists path: the chaser's catch, his fight frame by frame; lost, begun again there; backed off, back to room 20, the catch again; won, 367 and bit 52 kept, no catch after; on the team's path or with the Sunstone none; Omar's house from the market on the fists path, backed off to the market, won there, bit 319 kept; on the others none), %d turns, %d won, %d lost, %d backed off, %d kept through saves and loads; %d failed",
+ 		fists.played, fists.cases, fists.turns, fists.won, fists.lost, fists.backed, fists.kept, fists.failed);
+ 	failed += fists.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see

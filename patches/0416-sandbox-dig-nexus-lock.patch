@@ -1,0 +1,706 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 1db8948a..61a89d46 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -340,6 +340,9 @@ static const int kWorldExportVersion = 25;
+ // "dig-v50"; from 0405 The Dig's again (the bones' screen, room 36,
+ // exported with its pieces, the drag played: kWorldLaidPuzzles,
+ // kWorldInsides): "dig-v51".
++// From 0416 The Dig's again (the nexus door's lock, room 96, exported with
++// its dials, the engravings of its code, room 50, with their glyphs, both
++// played: kWorldDialLocks, kWorldInsides): "dig-v52".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -580,7 +583,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
+-		same(gameid, "dig") ? 26 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405)
++		same(gameid, "dig") ? 27 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416)
+ 		same(gameid, "indy3") ? 22 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+@@ -2861,6 +2864,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, 343, {1, 2, 3, 0}}, {8, 356, {1, 2, 3, 0}}, {8, 348, {1, 2, 3, 0}}, // (from 0367 the other spires' settings, likewise)
+ 	{8, kWorldClassValue + 30, {1, 0, 0, 0}}, {8, kWorldClassValue + 31, {1, 0, 0, 0}}, // (from 0368 the canister used, the creature alive: kWorldKeptClasses)
+ 	{8, 0x8000 + 95, {1, 0, 0, 0}}, // (from 0372 the tomb's guardian dealt with: see kWorldValueReaders)
++	{8, 0x8000 + 47, {1, 0, 0, 0}}, // (from 0416 the nexus door opened by its lock: see kWorldDialLocks)
+ 	{6, kWorldClassValue + 38, {1, 0, 0, 0}}, {6, kWorldClassValue + 39, {1, 0, 0, 0}}, // (from 0402 the World of Fish's bolt loosened, Sam on its big fish: kWorldKeptClasses)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+@@ -7281,6 +7285,81 @@ inline bool worldPiecesTurn(const WorldLaidPuzzle &p, WorldPieces &s) {
+ 	s.facing[s.held] = ((s.facing[s.held] + p.turn) % 360 + 360) % 360;
+ 	return true;
+ }
++// From 0416 a lock of dials as its game plays it (The Dig's nexus door; its
++// screen's entry, local scripts 2002 and 2003, its buttons' verbs and global
++// scripts 276 to 280, read with descumm, nothing copied): its panel's tap
++// (`panel`) shows its screen (`screen`, kWorldInsides), the dials drawn
++// there as its entry draws them (2003: actors `firstDial` on, costumes
++// `costumes`, each in its dial's value (`dials`) times 2 plus 4,
++// worldDialPose; at the origin, their elevations under them). A button's
++// tap (`buttons`, verb 3: sound 121, then 2002 with its number, then 280)
++// turns its dial one on (`values`, then 1: 2002's cut-scene, whose start,
++// global 2, freezes the tap's script until its end), then checks the dials
++// (280; 279 against `code`): right, the panel in its picture 1 and, with
++// the power on (`power`: set only by global 175, the power room's), its
++// door opened (`door` in its picture 1, given class 6, `opened` set; room
++// 23 loaded). Any other tap (its exits, actorFollowCamera) leaves it. Its code (`code`, -1 at the start, global
++// script 1) is drawn once, by global 278, as its engravings are shown
++// (`engravings`: the rod `rod` examined, the grid's `examine` held on it,
++// global 67's sentence 4): four of 1 to `values`, drawn again while 276
++// refuses them (the same as one of the codes, its own or `others`' four
++// each, or all 1); 2001 there draws its four glyphs (costume `engraving`,
++// each its value plus 5, worldGlyphPose, at `glyphX`, `glyphY`; scaled
++// `smallScale` for the values `small`, 2000, else `bigScale`). Kept as
++// values (kWorldDialValue: the dials, each less 1; then the code, 0 not
++// drawn); the door opened as its picture and `opened` (kWorldKeptValues).
++// The export checks the entry, the draws, the taps and the glyphs against
++// the scripts (tools/export_worlds.py fails on a mismatch). Before, the
++// panel's tap showed nothing and the code was never drawn or shown.
++struct WorldDialLock { short game, room; int panel; short screen; int buttons[4]; short firstDial; int costumes[4], dials[4], code[4]; short values; int power, door, opened;
++	short engravings; int rod, examine; short engraving, glyphX[4], glyphY[4], small[3], bigScale, smallScale; int others[4]; }; // (from 0416)
++static const WorldDialLock kWorldDialLocks[] = {{8, 23, 178, 96, {706, 707, 708, 709}, 6, {282, 283, 284, 285}, {449, 450, 451, 452}, {337, 338, 339, 340}, 15, 0x8000 + 39, 175, 0x8000 + 47,
++	50, 182, 653, 319, {162, 205, 249, 293}, {93, 67, 41, 15}, {2, 7, 12}, 175, 155, {349, 344, 360, 364}}};
++static const int kWorldDialValue = 0x7B00, kWorldDialsMost = 4; // (from 0416; not kWorldPieceValue's 0x7A00)
++inline const WorldDialLock *worldDialLock(int game, int room, int panel) {
++	for (const WorldDialLock &l : kWorldDialLocks) if (l.game == game && l.room == room && l.panel == panel) return &l;
++	return nullptr;
++}
++// (Its screen's or its engravings'.)
++inline const WorldDialLock *worldDialScreen(int game, int screen) {
++	for (const WorldDialLock &l : kWorldDialLocks) if (l.game == game && (l.screen == screen || l.engravings == screen)) return &l;
++	return nullptr;
++}
++// (Its kept values by its row's place among them: k 0 to 3 a dial, 4 to 7
++// its code.)
++inline int worldDialKept(const WorldDialLock &l, int k) {
++	int row = 0;
++	while (row < (int)(sizeof(kWorldDialLocks) / sizeof(kWorldDialLocks[0])) - 1 && !(kWorldDialLocks[row].game == l.game && kWorldDialLocks[row].screen == l.screen)) ++row;
++	return kWorldDialValue + 16 * row + k;
++}
++// (Whether a game's variable is one of them: a state's read back only so.)
++inline bool worldDialValue(int game, int var) {
++	for (int row = 0; row < (int)(sizeof(kWorldDialLocks) / sizeof(kWorldDialLocks[0])); ++row)
++		if (kWorldDialLocks[row].game == game && var >= kWorldDialValue + 16 * row && var < kWorldDialValue + 16 * row + 8) return true;
++	return false;
++}
++inline int worldDialPose(int value) { return value * 2 + 4; }
++inline int worldGlyphPose(int value) { return value + 5; }
++inline int worldGlyphScale(const WorldDialLock &l, int value) {
++	for (short s : l.small) if (s == value) return l.smallScale;
++	return l.bigScale;
++}
++// 276: a draw refused (true), the same as one of `known` (five codes, each
++// its four values; -1 first: not drawn) or all 1.
++inline bool worldDialRefused(const int draw[4], const int known[5][4]) {
++	for (int c = 0; c < 5; ++c) if (draw[0] == known[c][0] && draw[1] == known[c][1] && draw[2] == known[c][2] && draw[3] == known[c][3]) return true;
++	return draw[0] == 1 && draw[1] == 1 && draw[2] == 1 && draw[3] == 1;
++}
++// A button's tap (`button` 0 to 3), the dials and code its game's values (a
++// code not drawn, -1): its dial turned on, then 2 right with the power on
++// (the panel lit, the door opened); 1 right with it off (the panel lit); 0
++// wrong.
++inline int worldDialPress(const WorldDialLock &l, int dials[4], const int code[4], int button, bool powered) {
++	if (button >= 0 && button < kWorldDialsMost) dials[button] = dials[button] % l.values + 1;
++	bool right = true;
++	for (int k = 0; k < kWorldDialsMost; ++k) right = right && dials[k] == code[k];
++	return right ? powered ? 2 : 1 : 0;
++}
+ struct WorldOwnTapPlace { short game; int object; short room, from; };
+ static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19}};
+ inline const WorldOwnTapPlace *worldOwnTapPlace(int game, int object, int room) {
+@@ -7417,7 +7496,8 @@ struct WorldInside { short game, room; int object; short screen; };
+ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
+ 	{8, 31, 250, 35}, // (from 0361 the light bridge's controls: see kWorldLightBridges)
+ 	{8, 49, 369, 51}, {8, 56, 392, 59}, {8, 61, 425, 69}, {8, 75, 510, 76}, // (from 0367 the other spires' controls, likewise)
+-	{8, 32, 256, 36}}; // (from 0405 the pool's loose bones, their screen: see kWorldLaidPuzzles)
++	{8, 32, 256, 36}, // (from 0405 the pool's loose bones, their screen: see kWorldLaidPuzzles)
++	{8, 23, 178, 96}}; // (from 0416 the nexus door's lock, its dials' screen: see kWorldDialLocks)
+ inline const WorldInside *worldInside(int game, int room, int object) {
+ 	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.room == room && i.object == object) return &i;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 322f5f51..79137f3b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1998,6 +1998,16 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportGuest(laid->costume, posed, problem, pose, true)) warning("SCUMMVERSE_WORLD_GUEST %s puzzle %d piece %d", game->gameid, laid->thing, pose);
+ 				else warning("SCUMMVERSE world export: %s puzzle %d piece %d skipped (%s)", game->gameid, laid->thing, pose, problem.c_str());
+ 			}
++		// (From 0416 a lock's screen, kWorldDialLocks: its dials, each its
++		// costume's animation of each value (worldDialPose), as a pose of it,
++		// in the screen's colours, as drawn.)
++		if (const WorldDialLock *lock = worldDialScreen(gameIndex, room))
++			for (int k = 0; lock->screen == room && k < kWorldDialsMost; ++k)
++				for (int v = 1; v <= lock->values; ++v) {
++					const int pose = worldDialPose(v);
++					const Common::Path posed = dir.appendComponent(Common::String::format("%s-c%d-p%d.svc", game->gameid, lock->costumes[k], pose));
++					if (!scummverseExportGuest(lock->costumes[k], posed, problem, pose, true)) warning("SCUMMVERSE world export: %s lock %d dial %d pose %d skipped (%s)", game->gameid, lock->door, k + 1, pose, problem.c_str());
++				}
+ 		for (int k = 0; k < kWorldMaxGuests; ++k) {
+ 			const WorldGuest *guest = worldGuestAt(worldPlaceKey(gameIndex, room), k);
+ 			bool done = !guest;
+@@ -2039,6 +2049,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		for (const WorldOwnTap &s : screens) twice = twice || (s.game == c.game && s.screen == c.screen);
+ 		if (!twice) { WorldOwnTap s = {c.game, c.object, c.screen}; screens.push_back(s); }
+ 	}
++	// (From 0416 a lock's engravings, kWorldDialLocks, likewise: The Dig's
++	// rod's, its code's glyphs exported with it below.)
++	for (const WorldDialLock &l : kWorldDialLocks) {
++		bool twice = !l.engravings;
++		for (const WorldOwnTap &s : screens) twice = twice || (s.game == l.game && s.screen == l.engravings);
++		if (!twice) { WorldOwnTap s = {l.game, l.rod, l.engravings}; screens.push_back(s); }
++	}
+ 	for (const WorldOwnTap &t : screens) {
+ 		bool listed = t.game != gameIndex || !written;
+ 		for (int r : rooms) listed = listed || r == t.screen;
+@@ -2050,6 +2067,15 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			Common::DumpFile stale;
+ 			if (Common::FSNode(file).exists() && stale.open(file, true)) stale.finalize();
+ 		}
++		// (From 0416 a lock's engravings, kWorldDialLocks: each value's glyph,
++		// its costume's animation (worldGlyphPose), as a pose of it, in their
++		// colours, as drawn; the export's check sees them drawn.)
++		else if (const WorldDialLock *lock = worldDialScreen(gameIndex, t.screen))
++			for (int v = 1; lock->engravings == t.screen && v <= lock->values; ++v) {
++				const int pose = worldGlyphPose(v);
++				const Common::Path posed = dir.appendComponent(Common::String::format("%s-c%d-p%d.svc", game->gameid, lock->engraving, pose));
++				if (!scummverseExportGuest(lock->engraving, posed, problem, pose, true)) warning("SCUMMVERSE world export: %s lock %d glyph %d skipped (%s)", game->gameid, lock->door, v, problem.c_str());
++			}
+ 	}
+ 	// (The mansion's things file goes with its places (what each thing is
+ 	// inside, from 0168): an older one is emptied before the marker, then
+@@ -10295,6 +10321,161 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (wrong) warning("SCUMMVERSE world things: %s room %d's puzzle %d: %d not as its drag's rules play it (kWorldLaidPuzzles)", kWorldGames[gameIndex].gameid, p.room, p.thing, wrong);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's puzzle %d dragged as named", kWorldGames[gameIndex].gameid, p.room, p.thing);
+ 	}
++	// (From 0416 each lock of dials against kWorldDialLocks' rules,
++	// worldDialPress and worldDialRefused: its code drawn by its game's own
++	// draw (its look on its rod, shown its engravings) and each draw's
++	// acceptance by its check (refused: all 1, its own code, another lock's;
++	// one accepted); its screen entered as its game enters it with its dials
++	// set: each dial's actor, costume, animation and place (2003); its
++	// buttons tapped (verb 3, their scripts run out, their cut-scenes
++	// skipped) with the code not drawn and drawn, the power off and on, the
++	// dials wrong and right, one turned round past its last value: the
++	// dials, the panel's and the door's pictures, the door's class 6, the
++	// value `opened` and the place after each compared; then its engravings,
++	// with a code drawn by the look and with one set: each glyph's actor,
++	// costume, animation, place and scale (2001 and 2000). Its draws on its
++	// game's own random source, put back as it was. Told where one is not as
++	// named, tools/export_worlds.py failing.)
++	for (const WorldDialLock &l : kWorldDialLocks) {
++		if (l.game != gameIndex || old || shouldQuit() || l.firstDial + kWorldDialsMost > _numActors || VAR_EGO == 0xFF) continue;
++		int wrong = 0, taps = 0, draws = 0;
++		const uint32 seed = _rnd.getSeed();
++		auto playOut = [&](int frames, int until) {
++			_scummverseStepBudget = 8 * kRunSteps;
++			for (int frame = 0; frame < frames && _scummverseStepBudget && !shouldQuit(); ++frame) {
++				bool running = false;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) running = running || vm.slot[k].status != ssDead;
++				if (!running && !_sentenceNum) break;
++				if (until && _currentRoom == until && !isScriptRunning(2001) && frame > 4) break;
++				scummverseSkipCutscene();
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0;
++				checkAndRunSentenceScript(); runAllScripts(); walkActors(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++			}
++			_scummverseStepBudget = -1;
++		};
++		auto enterScene = [&](int room) {
++			quiet();
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++			_EXCD_offs = 0;
++			_actors[VAR(VAR_EGO)]->putActor(160, 150, l.room);
++			startScene(room, nullptr, 0); quiet();
++			return _currentRoom == room;
++		};
++		int code[4], known[5][4];
++		auto readCodes = [&]() {
++			for (int k = 0; k < kWorldDialsMost; ++k) code[k] = readVar(l.code[k]);
++			for (int c = 0; c < 5; ++c) for (int k = 0; k < kWorldDialsMost; ++k) known[c][k] = readVar((c ? l.others[c - 1] : l.code[0]) + k);
++		};
++		// (Its code drawn as its rod's look draws it, then its glyphs as its
++		// engravings draw them.)
++		auto engrave = [&](const int *preset) {
++			const bool draw = !preset;
++			putBack(); quiet();
++			for (int k = 0; k < kWorldDialsMost; ++k) writeVar(l.code[k], preset ? preset[k] : k ? 0 : -1);
++			if (!enterScene(l.room)) { ++wrong; return; }
++			addObjectToInventory(l.rod, l.room); putOwner(l.rod, VAR(VAR_EGO));
++			doSentence(4, l.rod, 0);
++			playOut(400, l.engravings);
++			readCodes();
++			bool ok = _currentRoom == l.engravings;
++			int refused[4] = {code[0], code[1], code[2], code[3]};
++			if (draw) {
++				known[0][0] = -1;
++				ok = ok && !worldDialRefused(refused, known);
++				++draws;
++			}
++			for (int k = 0; k < kWorldDialsMost; ++k) {
++				const Actor *a = _actors[l.firstDial + k];
++				ok = ok && code[k] >= 1 && code[k] <= l.values && a->isInCurrentRoom() && a->_costume == l.engraving && a->_frame == worldGlyphPose(code[k]) &&
++					a->getPos().x == l.glyphX[k] && a->getPos().y == l.glyphY[k] && a->_scalex == worldGlyphScale(l, code[k]);
++			}
++			if (!ok) {
++				++wrong;
++				const Actor *a = _actors[l.firstDial];
++				debug(1, "SCUMMVERSE world things: %s lock %d's engravings (%d, %d, %d, %d) not as named: room %d, first glyph %d frame %d at %d, %d scale %d", kWorldGames[gameIndex].gameid, l.door, code[0], code[1], code[2], code[3],
++					_currentRoom, a->_costume, a->_frame, a->getPos().x, a->getPos().y, a->_scalex);
++			}
++		};
++		engrave(nullptr);
++		const int set[4] = {l.small[0], l.small[1], l.small[2], l.values};
++		engrave(set);
++		// (Its check's acceptance, 276, of draws: refused or not as named.)
++		putBack(); quiet();
++		for (int k = 0; k < kWorldDialsMost; ++k) { writeVar(l.code[k], 3 + k); writeVar(l.others[0] + k, 9 + k); }
++		readCodes();
++		const int tries[4][4] = {{1, 1, 1, 1}, {3, 4, 5, 6}, {9, 10, 11, 12}, {3, 4, 5, 7}};
++		for (const auto &d : tries) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			for (int k = 0; k < kWorldDialsMost; ++k) args[k] = d[k];
++			runScript(276, false, false, args);
++			playOut(60, 0);
++			wrong += (readVar(222) == 0) != worldDialRefused(d, known);
++		}
++		// (Its screen: the dials as its entry draws them; then the taps.)
++		putBack(); quiet();
++		for (int k = 0; k < kWorldDialsMost; ++k) writeVar(l.code[k], k ? 0 : -1);
++		int dials[4] = {l.small[0], l.values, 1, l.small[2] - 1};
++		for (int k = 0; k < kWorldDialsMost; ++k) writeVar(l.dials[k], dials[k]);
++		writeVar(l.power, 0);
++		const int panelAt = getState(l.panel);
++		bool lit = false;
++		if (!enterScene(l.screen)) ++wrong;
++		auto drawn = [&]() {
++			bool ok = true;
++			for (int k = 0; k < kWorldDialsMost; ++k) {
++				const Actor *a = _actors[l.firstDial + k];
++				ok = ok && a->isInCurrentRoom() && a->_costume == l.costumes[k] && a->_frame == worldDialPose(readVar(l.dials[k])) && a->getPos().x == 0 && a->getPos().y - a->getElevation() == 0;
++			}
++			return ok;
++		};
++		wrong += !drawn();
++		auto press = [&](int k, bool powered) {
++			if (_currentRoom != l.screen) return -1;
++			writeVar(l.power, powered ? 1 : 0);
++			readCodes();
++			const int did = worldDialPress(l, dials, code, k, powered);
++			lit = lit || did;
++			runObjectScript(l.buttons[k], 3, false, false, nullptr);
++			playOut(600, 0);
++			++taps;
++			bool ok = (did == 2) == (_currentRoom == l.room) && getState(l.panel) == (lit ? 1 : panelAt) && (getState(l.door) == 1) == (did == 2) &&
++				(getClass(l.door, 6) != 0) == (did == 2) && (readVar(l.opened) != 0) == (did == 2);
++			for (int j = 0; j < kWorldDialsMost; ++j) ok = ok && readVar(l.dials[j]) == dials[j];
++			if (did != 2) ok = ok && drawn();
++			if (!ok) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s lock %d's tap %d (button %d, %d by the rules) not as its rules play it: room %d, panel %d, door %d class 6 %d, opened %d, dials %d %d %d %d (%d %d %d %d by the rules), frames %d %d %d %d", kWorldGames[gameIndex].gameid, l.door, taps, l.buttons[k], did,
++					_currentRoom, getState(l.panel), getState(l.door), getClass(l.door, 6) ? 1 : 0, readVar(l.opened), readVar(l.dials[0]), readVar(l.dials[1]), readVar(l.dials[2]), readVar(l.dials[3]), dials[0], dials[1], dials[2], dials[3],
++					_actors[l.firstDial]->_frame, _actors[l.firstDial + 1]->_frame, _actors[l.firstDial + 2]->_frame, _actors[l.firstDial + 3]->_frame);
++			}
++			return did;
++		};
++		// (The code not drawn: never right. Drawn one past the dials' last:
++		// that dial turned to it, right with the power off, the panel lit; the
++		// dial at its last value turned round to the first, wrong; round again
++		// to the code, wrong but its last; the code set one on, then turned to
++		// it with the power on, the door opened.)
++		wrong += press(0, true) != 0;
++		for (int k = 0; k < kWorldDialsMost; ++k) writeVar(l.code[k], dials[k] + (k == 3));
++		wrong += press(3, false) != 1;
++		wrong += press(1, false) != 0 || dials[1] != 1;
++		for (int n = 0; n < l.values - 1 && !wrong; ++n) wrong += press(1, false) != (n == l.values - 2 ? 1 : 0);
++		writeVar(l.code[2], dials[2] + 1);
++		wrong += press(2, true) != 2;
++		debug(1, "SCUMMVERSE world things: %s lock %d: %d taps, %d draws, %d wrong", kWorldGames[gameIndex].gameid, l.door, taps, draws, wrong);
++		quiet();
++		putBack();
++		_rnd.setSeed(seed);
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's lock %d: %d not as its dials' rules play it (kWorldDialLocks)", kWorldGames[gameIndex].gameid, l.room, l.door, wrong);
++		else debug(1, "SCUMMVERSE world things: %s room %d's lock %d dialled as named", kWorldGames[gameIndex].gameid, l.room, l.door);
++	}
+ 	for (const WorldDoorTap &d : kWorldDoorTaps) {
+ 		if (d.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
+ 		++tapsTried;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index bdab4c6b..d7c4f79a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -220,7 +220,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside)
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
+ 			}
+ 		}
+ 	}
+@@ -3087,6 +3087,7 @@ bool SandboxEngine::screenShow(int screen, int id) {
+ // else as a launch would start, as a view's end.
+ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	if (piecesTap(screenX, screenY)) return; // (from 0405 a puzzle's screen, kWorldLaidPuzzles)
++	if (dialsTap(screenX, screenY)) return; // (from 0416 a lock's screen, kWorldDialLocks)
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	Common::Array<int> objects, ids;
+@@ -3473,6 +3474,157 @@ void SandboxEngine::piecesLeave(const WorldLaidPuzzle &p, const WorldPieces &s)
+ 	if (!_testing) saveState();
+ }
+ 
++// From 0416 a lock of dials on its screen or its engravings, shown with its
++// dials or its code's glyphs on the stage (kWorldDialLocks: The Dig's nexus
++// door, rooms 96 and 50).
++const WorldDialLock *SandboxEngine::dialsHere() const {
++	const WorldDialLock *l = _game >= 0 && _closeUp.index >= 0 && _closeUp.screen ? worldDialScreen(_closeUp.game, _closeUp.screen) : nullptr;
++	return l && _dialsScreen == _closeUp.game * 1024 + _closeUp.screen && (int)_dialActors.size() == kWorldDialsMost ? l : nullptr;
++}
++
++// (Its dials and code as kept: each dial one past its kept value, as its
++// game starts them at 1; a code not drawn -1 each, as its game's start
++// leaves it.)
++void SandboxEngine::dialsRead(const WorldDialLock &l, int *dials, int *code) const {
++	bool drawn = true;
++	for (int k = 0; k < kWorldDialsMost; ++k) {
++		dials[k] = CLIP<int>(keptValue(l.game, worldDialKept(l, k)), 0, l.values - 1) + 1;
++		code[k] = keptValue(l.game, worldDialKept(l, kWorldDialsMost + k));
++		drawn = drawn && code[k] >= 1 && code[k] <= l.values;
++	}
++	if (!drawn) for (int k = 0; k < kWorldDialsMost; ++k) code[k] = -1;
++}
++
++void SandboxEngine::dialsKeep(const WorldDialLock &l, const int *dials) {
++	for (int k = 0; k < kWorldDialsMost; ++k) {
++		const int key = l.game * 65536 + worldDialKept(l, k);
++		if (dials[k] > 1) _kept[key] = dials[k] - 1;
++		else _kept.erase(key);
++	}
++	_dirty = true;
++}
++
++// (Each dial as its value, or each glyph as its code's: its costume's pose
++// of it, front on, at the origin as its entry puts the dials (their
++// elevations under them), or where its 2001 puts the glyphs.)
++void SandboxEngine::dialsDraw(const WorldDialLock &l) {
++	const bool engraved = _closeUp.screen == l.engravings;
++	for (int k = 0; k < kWorldDialsMost && k < (int)_dialActors.size(); ++k) {
++		StageBridge::seat(_dialActors[k], engraved ? l.glyphX[k] : 0, engraved ? l.glyphY[k] : 0);
++		StageBridge::pose(_dialActors[k], 2, 0, 0);
++	}
++	_dirty = true;
++}
++
++// (Just shown: its dials as kept; or, its engravings, its code drawn first
++// where it is not yet, as its look's 278 draws it (four of 1 to `values`,
++// again while its check would refuse them: all 1, the other locks' codes
++// never drawn here) by the new engine's own draws, each glyph as large as
++// its 2000 scales it.)
++bool SandboxEngine::dialsShow(const WorldDialLock &l, bool engravings) {
++	_dialActors.clear(); _dialsScreen = -1;
++	if (_closeUp.index < 0 || _closeUp.screen != (engravings ? l.engravings : l.screen)) return false;
++	int dials[kWorldDialsMost], code[kWorldDialsMost];
++	dialsRead(l, dials, code);
++	if (engravings && code[0] < 0) {
++		int known[5][4];
++		for (int c = 0; c < 5; ++c) for (int k = 0; k < kWorldDialsMost; ++k) known[c][k] = -1;
++		do for (int k = 0; k < kWorldDialsMost; ++k) code[k] = 1 + (int)_draws.getRandomNumber(l.values - 1);
++		while (worldDialRefused(code, known));
++		for (int k = 0; k < kWorldDialsMost; ++k) _kept[l.game * 65536 + worldDialKept(l, kWorldDialsMost + k)] = code[k];
++	}
++	for (int k = 0; k < kWorldDialsMost; ++k) {
++		Common::Array<byte> data;
++		char error[128] = "";
++		const int costume = engravings ? l.engraving : l.costumes[k], pose = engravings ? worldGlyphPose(code[k]) : worldDialPose(dials[k]);
++		const int n = read(Common::String::format("%s-c%d-p%d.svc", kWorldGames[l.game].gameid, costume, pose), data) ?
++			StageBridge::addActor(data.data(), data.size(), 1.0, pixelAspect(l.game), error, sizeof(error)) : -1;
++		if (n < 0) { warning("SCUMMVERSE sandbox: %s lock %d's costume %d pose %d not shown (%s)", kWorldGames[l.game].gameid, l.door, costume, pose, error); _dialActors.clear(); return false; }
++		if (engravings) StageBridge::resize(n, worldGlyphScale(l, code[k]) / 255.0, -1);
++		_dialActors.push_back(n);
++	}
++	_dialsScreen = l.game * 1024 + _closeUp.screen;
++	dialsDraw(l);
++	if (!_testing) saveState();
++	return true;
++}
++
++// (A tap on its screen, as its buttons' scripts play it: the button whose
++// rectangle holds it (none: false, the screen left as any other's by its
++// tap); its dial turned on, kept; then, right, the panel lit and, with the
++// power on, its door opened (its picture 1, `opened` kept), back where it
++// was shown from as its game loads the nexus again.)
++bool SandboxEngine::dialsTap(int screenX, int screenY) {
++	const WorldDialLock *in = dialsHere();
++	if (!in || _closeUp.screen != in->screen) return false;
++	const WorldDialLock &l = *in;
++	double sx, sy;
++	StageBridge::toScene(screenX, screenY, sx, sy);
++	Common::Array<int> objects, which;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int id, ox, oy, w, h, wx, wy, state;
++		if (!StageBridge::object(o, id, ox, oy, w, h, wx, wy, state)) continue;
++		for (int k = 0; k < kWorldDialsMost; ++k) if (id == l.buttons[k]) { objects.push_back(o); which.push_back(k); }
++	}
++	const int hit = StageBridge::objectAt(sx, sy, objects.data(), objects.size(), 0);
++	int button = -1;
++	for (uint i = 0; i < objects.size(); ++i) if (objects[i] == hit) button = which[i];
++	if (button < 0) return false;
++	// (A thing held used on it: let go, nothing turned, as its verb's other
++	// branch, global 76, only answers it.)
++	if (_holding.kind) { letGo(); _dirty = true; return true; }
++	int dials[kWorldDialsMost], code[kWorldDialsMost];
++	dialsRead(l, dials, code);
++	const int did = worldDialPress(l, dials, code, button, keptValue(l.game, l.power) != 0);
++	dialsKeep(l, dials);
++	if (did) setPicture(l.room, l.panel, 1);
++	if (did == 2) {
++		setPicture(l.room, l.door, 1);
++		_kept[l.game * 65536 + l.opened] = 1;
++		_dialActors.clear(); _dialsScreen = -1;
++		const CloseUp c = _closeUp;
++		if (!closeUpBack()) {
++			_closeUp = CloseUp();
++			Common::String problem;
++			if (!startElsewhere(c.game, c.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after the screen %s-%d (%s)", kWorldGames[c.game].gameid, c.screen, problem.c_str());
++		}
++	} else {
++		Common::Array<byte> data;
++		char error[128] = "";
++		const int pose = worldDialPose(dials[button]);
++		if (!read(Common::String::format("%s-c%d-p%d.svc", kWorldGames[l.game].gameid, l.costumes[button], pose), data) || !StageBridge::dress(_dialActors[button], data.data(), data.size(), error, sizeof(error)))
++			warning("SCUMMVERSE sandbox: %s lock %d's dial %d pose %d not shown (%s)", kWorldGames[l.game].gameid, l.door, button + 1, pose, error);
++		dialsDraw(l);
++	}
++	_dirty = true;
++	if (!_testing) saveState();
++	return true;
++}
++
++// (Two fingers on a cell of the grid, opened: the thing there examined, as
++// the original's Examine (`examine`, which the grid here lacks) held on it
++// examines it (global 67's sentence 4), where it is a lock's rod: its
++// engravings shown, the grid shut, nothing held. False: not one.)
++bool SandboxEngine::dialsExamine(int screenX, int screenY) {
++	if (_game < 0 || _touring.on || _closeUp.index >= 0 || _player < 0 || !PanelBridge::loaded() || !PanelBridge::isOpen()) return false;
++	for (int s = 0; s < PanelBridge::slotCount(); ++s) {
++		int x, y, w, h;
++		if (!PanelBridge::slotRect(s, x, y, w, h) || screenX < x || screenY < y || screenX >= x + w || screenY >= y + h) continue;
++		const int item = PanelBridge::firstItem() + s;
++		if (item < 0 || item >= (int)_carried.size() || _carried[item].game != _game) return false;
++		for (const WorldDialLock &l : kWorldDialLocks) {
++			if (l.game != _game || l.rod != _carried[item].id || !_closeUps.contains(_game * 1024 + l.engravings)) continue;
++			PanelBridge::open(false); PanelBridge::select(-1); PanelBridge::holdItem(-1);
++			_holding = Pair(); _pairing = Pair();
++			if (screenShow(l.engravings, l.rod)) dialsShow(l, true);
++			_dirty = true;
++			return true;
++		}
++		return false;
++	}
++	return false;
++}
++
+ // From 0321 a door whose tap's answer its game plays as it is gone through
+ // (kWorldDoorTaps: The Dig's Flying Pig in the cockpit): as its things file
+ // has it from that picture, the things it sets (the door's own picture
+@@ -3759,6 +3911,7 @@ void SandboxEngine::newKid() {
+ // Full Throttle's box opened or shut.
+ void SandboxEngine::rightClick(int screenX, int screenY) {
+ 	if (piecesTurn()) return; // (from 0405 on a puzzle's screen, kWorldLaidPuzzles: the piece held turned)
++	if (dialsExamine(screenX, screenY)) return; // (from 0416 a lock's rod examined in the grid, kWorldDialLocks: its engravings)
+ 	if (!PanelBridge::loaded() || !PanelBridge::over()) return;
+ 	// (Full Throttle's: a coin held let go of, else its box opened or shut;
+ 	// from 0269 a thing held put back.)
+@@ -4557,7 +4710,12 @@ void SandboxEngine::act() {
+ 	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true)) {
+ 		bridgeDevice(id); // (from 0361: a light bridge's device)
+ 		// (From 0405 a puzzle's screen, kWorldLaidPuzzles: its pieces there.)
+-		if (screenShow(inside->screen, id)) { if (const WorldLaidPuzzle *laid = worldLaidPuzzleScreen(_game, inside->screen)) piecesShow(*laid); return; }
++		// (From 0416 a lock's screen, kWorldDialLocks: its dials there.)
++		if (screenShow(inside->screen, id)) {
++			if (const WorldLaidPuzzle *laid = worldLaidPuzzleScreen(_game, inside->screen)) piecesShow(*laid);
++			if (const WorldDialLock *lock = worldDialScreen(_game, inside->screen)) if (lock->screen == inside->screen) dialsShow(*lock, false);
++			return;
++		}
+ 	}
+ 	// (From 0367 a puzzle's thing, kWorldLaidPuzzles: laid at its tap; from
+ 	// 0405 only where its screen is not shown, above.)
+@@ -10397,8 +10555,11 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// they pack let go.)
+ 			const bool pieced = g >= 0 && g < worldGameCount() && worldPiecesValue(g, var) && value >= 0 && value <= 0x400000;
+ 			if (g >= 0 && g < worldGameCount() && worldEntryClearGate(g, var)) value = value ? 1 : 0; // (from 0411 kWorldEntryClears' gate)
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || pieced || worldEntryClearGate(g, var) ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog)
++			// (From 0416 a lock's dials and code, kWorldDialLocks: one past 15
++			// let go.)
++			const bool dialled = g >= 0 && g < worldGameCount() && worldDialValue(g, var) && value >= 0 && value <= 15;
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || pieced || worldEntryClearGate(g, var) || dialled ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -16867,6 +17028,98 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										}
+ 									}
+ 								}
++								// (From 0416 the nexus door's lock (kWorldDialLocks) as a
++								// player plays it: the purple rod (182) taken in the nexus
++								// (room 23); the panel (178) tapped shows the dials' screen
++								// (room 96), each dial at its first value; a button tapped
++								// turns its dial, a tap off the buttons leaves, the dial kept
++								// through a save and a load and shown again; the rod examined
++								// in the grid (two fingers on its cell) shows its engravings
++								// (room 50), its code drawn (1 to 15 each, not all 1) and
++								// kept, a glyph each, and a tap leaves; the dials then turned
++								// to the code by their buttons, the power off: the panel lit
++								// (its picture 1), the door (175) still shut, the screen still
++								// shown; one dial turned round again with the power on (bit 39,
++								// as global 175 sets it: the power room is not a place here):
++								// on its last tap the door opened (its picture 1, bit 47 kept)
++								// and the nexus shown again; kept through a save and a load.)
++								const WorldDialLock *lock = worldDialLock(g, 23, 178);
++								if (good && current54 && lock && installed(g, lock->room) && _closeUps.contains(g * 1024 + lock->screen) && _closeUps.contains(g * 1024 + lock->engravings)) {
++									auto onDials = [&]() { const WorldDialLock *here = dialsHere(); return here && here->game == lock->game && here->screen == lock->screen && _closeUp.screen == lock->screen; };
++									auto dialsNow = [&](int *dials, int *code) { dialsRead(*lock, dials, code); };
++									auto tapButton = [&](int k) {
++										const int o = thingIn(lock->buttons[k]);
++										int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++										if (!onDials() || o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++										StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++										quiet(); tap(sx, sy); settle();
++										return true;
++									};
++									// (A point of the screen on none of its buttons.)
++									auto tapOff = [&]() {
++										for (int qy = 2; qy < 200; qy += 3)
++											for (int qx = 2; qx < 320; qx += 3) {
++												bool on = false;
++												for (int o = 0; o < StageBridge::objectCount() && !on; ++o) {
++													int oid, ox, oy, w, h, wx, wy, state;
++													if (!StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) || qx < ox - 2 || qx >= ox + w + 2 || qy < oy - 2 || qy >= oy + h + 2) continue;
++													for (int b : lock->buttons) on = on || oid == b;
++												}
++												if (on) continue;
++												int sx, sy;
++												StageBridge::toScreen(qx + 0.5, qy + 0.5, sx, sy);
++												quiet(); tap(sx, sy); settle();
++												return true;
++											}
++										return false;
++									};
++									// (The rod examined as a player examines it: the grid opened
++									// from its button, two fingers on its cell.)
++									auto examine = [&]() {
++										int at = -1, x, y, w, h, bx, by, bw, bh;
++										for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == lock->rod) at = (int)n;
++										_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++										if (at < 0 || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++										tap(bx + bw / 2, by + bh / 2);
++										if (!PanelBridge::isOpen()) return false;
++										for (int turn = 0; turn < 64 && at - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++										if (!PanelBridge::slotRect(at - PanelBridge::firstItem(), x, y, w, h)) return false;
++										rightClick(x + w / 2, y + h / 2); settle();
++										return _closeUp.screen == lock->engravings && dialsHere() && dialsHere()->screen == lock->screen && !PanelBridge::isOpen() && !_holding.kind;
++									};
++									int dials[4], code[4];
++									good = check(shownAsPlayed(lock->room) && there(lock->rod) && tapIt(lock->rod) && carriedCount(lock->room, lock->rod) == 1, "the nexus's purple rod (182) not taken");
++									// (Set here only by the lock: 178 and 175 as drawn till then.)
++									auto setHere = [&](int id) { const Common::HashMap<int, int>::const_iterator k = _pictures.find(thingKey(g, lock->room, id)); return k == _pictures.end() ? 0 : k->_value; };
++									good = good && check(shownAsPlayed(lock->room) && there(lock->panel) && pictureIn(g, lock->room, lock->panel) == 0 && pictureIn(g, lock->room, lock->door) == 0 && tapIt(lock->panel) && onDials(),
++										"the nexus's panel (178) not showing the dials' screen (room 96), or it or the door (175) not in its picture 0 before");
++									dialsNow(dials, code);
++									if (good && ConfMan.hasKey("scummverse_shots")) { present(); shot("dig-dials.png"); }
++									good = good && check(dials[0] == 1 && dials[1] == 1 && dials[2] == 1 && dials[3] == 1 && code[0] == -1, "the dials not at their first values, or a code drawn before the engravings are shown");
++									good = good && check(tapButton(0) && onDials() && (dialsNow(dials, code), dials[0] == 2 && dials[1] == 1), "the first button not turning its dial one on");
++									good = good && check(tapOff() && _closeUp.index < 0 && _room == lock->room, "a tap off the dials' buttons not leaving their screen");
++									good = good && check(saved() && shownAsPlayed(lock->room) && tapIt(lock->panel) && onDials() && (dialsNow(dials, code), dials[0] == 2), "the dial turned not kept through a save and a load");
++									good = good && check(tapOff() && _room == lock->room && examine(), "the rod examined in the grid not showing its engravings (room 50)");
++									dialsNow(dials, code);
++									if (good && ConfMan.hasKey("scummverse_shots")) { present(); shot("dig-engravings.png"); }
++									good = good && check(code[0] >= 1 && code[0] <= 15 && code[1] >= 1 && code[2] >= 1 && code[3] >= 1 && code[3] <= 15 && !(code[0] == 1 && code[1] == 1 && code[2] == 1 && code[3] == 1),
++										"the code not drawn as its engravings are shown (1 to 15 each, not all 1)");
++									const int drawn[4] = {code[0], code[1], code[2], code[3]};
++									good = good && check(tapOff() && _closeUp.index < 0 && _room == lock->room && saved() && (dialsNow(dials, code), code[0] == drawn[0] && code[3] == drawn[3]), "the engravings not left by a tap, or the code not kept");
++									good = good && check(shownAsPlayed(lock->room) && tapIt(lock->panel) && onDials(), "the dials' screen not shown again");
++									for (int k = 0; good && k < 4; ++k)
++										for (int t = 0; good && t < 15 && (dialsNow(dials, code), dials[k] != drawn[k]); ++t) good = check(tapButton(k) && onDials(), "a button's tap leaving the dials' screen before the code");
++									dialsNow(dials, code);
++									good = good && check(dials[0] == drawn[0] && dials[1] == drawn[1] && dials[2] == drawn[2] && dials[3] == drawn[3] && setHere(lock->panel) == 1 &&
++										setHere(lock->door) == 0 && !keptValue(g, lock->opened), "the dials turned to the code with the power off not lighting the panel only (178 in its picture 1, the door shut)");
++									if (good && ConfMan.hasKey("scummverse_shots")) { present(); shot("dig-dials-right.png"); }
++									_kept[g * 65536 + lock->power] = 1;
++									for (int t = 0; good && t < 15 && onDials(); ++t) good = check(tapButton(1), "the second button not tapped");
++									good = good && check(_closeUp.index < 0 && _room == lock->room && pictureIn(g, lock->room, lock->door) == 1 && keptValue(g, lock->opened) == 1 && (dialsNow(dials, code), dials[1] == drawn[1]),
++										"the dial turned round to the code with the power on not opening the door (175 in its picture 1, bit 47) and showing the nexus again");
++									good = good && check(saved() && _room == lock->room && pictureIn(g, lock->room, lock->door) == 1 && keptValue(g, lock->opened) == 1 && pictureIn(g, lock->room, lock->panel) == 1, "the door not kept open through a save and a load");
++									if (good) ++c.dialled;
++								}
+ 								// (From 0371 the wreck's engraved rod (156) used on the
+ 								// sarcophagus chamber's panel (room 46, 888; local script 2003,
+ 								// read with descumm, nothing copied), its answer of two as
+@@ -28666,8 +28919,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e2fd97d9..8b6cbff7 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -375,6 +375,22 @@ private:
+ 	void piecesLeave(const WorldCatalog::WorldLaidPuzzle &p, const WorldCatalog::WorldPieces &s);
+ 	Common::Array<int> _pieceActors; // (their actors on the stage, by piece)
+ 	int _piecesScreen = -1;          // (the screen they were put on: game * 1024 + room; -1 none)
++	// (From 0416 a lock of dials, kWorldDialLocks: the one whose screen or
++	// engravings are shown with its dials or glyphs on the stage (null:
++	// none); its dials and code as kept (its game's values, -1 a code not
++	// drawn) and its dials kept; its code drawn, as its engravings draw it;
++	// shown there (false: a file not read); a button's tap (false: not on its
++	// screen, or none there); its rod examined in the grid, two fingers on
++	// its cell (false: not one).)
++	const WorldCatalog::WorldDialLock *dialsHere() const;
++	void dialsRead(const WorldCatalog::WorldDialLock &l, int *dials, int *code) const;
++	void dialsKeep(const WorldCatalog::WorldDialLock &l, const int *dials);
++	void dialsDraw(const WorldCatalog::WorldDialLock &l);
++	bool dialsShow(const WorldCatalog::WorldDialLock &l, bool engravings);
++	bool dialsTap(int screenX, int screenY);
++	bool dialsExamine(int screenX, int screenY);
++	Common::Array<int> _dialActors; // (their actors on the stage, by dial or glyph)
++	int _dialsScreen = -1;          // (the screen they were put on: game * 1024 + room; -1 none)
+ 	int doorTapped(int game, int room, int id, int from); // (from 0321 kWorldDoorTaps: its tap's answer's things as it is gone through; its lines, -1 none)
+ 	void screenTap(int screenX, int screenY);
+ 	bool screenCall(const CloseUp &c, int button);
+@@ -1051,7 +1067,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

@@ -1,0 +1,238 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index f6d4e0af..24f48dfa 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -469,9 +469,13 @@ static const int kWorldExportVersion = 25;
+ // kWorldChases' `goes`, through room 52: bits 41 and 42; room 59
+ // arrived at with 42, its 663 touchable, its verb 20, kWorldVerbOwn, bit
+ // 43): "monkey2-v47".
++// From 0381 Monkey Island 2's again (Elaine's talk, room 56, begun on
++// arriving there by bit 210 while 40 is clear, kWorldTalkBegins; its
++// choices drawn at random, kWorldTalkDrawsTable: bit 40 at its end):
++// "monkey2-v48".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 22 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380; tentacle 23 from 0357) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 23 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+@@ -5014,6 +5018,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{5, 26, 188, kWorldVerbTalk, 110, 0x8000 + 61, 184, {0x8000 + 52, 0x8000 + 75, 0}}, // (from 0319)
+ 	{1, 14, 127, kWorldVerbTalk, 23, 0x8000 + 753, 0, {kWorldCarriedValue + 0, 0, 0}}, // (from 0320; from 0330 by the ticket carried)
+ 	{1, 53, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 6, 0, {}}, // (from 0363 the mansion's gate with 613 carried: global script 47)
++	{1, 56, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 210, 0, {}}, // (from 0381 Elaine's talk, room 56's local script 201: kWorldTalkBegins)
+ 	{1, 21, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 62, 117, {0x8000 + 107, kWorldCarriedValue + 1, 0x8000 + 509, 0x8000 + 535, 0x8000 + 341, 0x8000 + 259}}, // (from 0330; from 0342 by 535 too; from 0347 by 341 and 259)
+ 	// (From 0332 Day of the Tentacle's kite's: its session's end,
+ 	// kWorldSessionClocks, and Franklin's offer once Hoagie has walked off,
+@@ -5189,11 +5194,35 @@ struct WorldTalkBegin { short game, room; int object, var, value; short x, y; };
+ // (256 not 29: its local script 206), read with descumm, nothing copied.
+ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120},
+ 	{5, 29, 222, 223, 29, 0, 0}, {5, 29, 222, 256, 0, 0, 0}, // (from 0346)
+-	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}}; // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
++	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}, // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
++	{1, 56, kWorldArrivalAnswer, 0x8000 + 40, 0, 0, 0}}; // (from 0381)
+ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
+ 	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
+ 	return nullptr;
+ }
++// From 0381 a talk whose scripts draw its choices at random, a score of
++// theirs (`score`) deciding its end: its menus told apart by that score
++// alone (not by the lines drawn, nor by which were drawn before: told apart
++// so, more menus than a file holds), each menu as the first way to it
++// draws it, its choices played on from there; and its place's `loop` (a
++// script of the place that runs as long as it is there: its music) not the
++// talk's. The new engine plays it as any talk.
++// Monkey Island 2's Elaine (room 56's entry and local scripts 200 to 204,
++// read with descumm, nothing copied): with bit 210 (the gardener gone,
++// 0363) and 40 clear, her talk (201) begins at once: three lines drawn at
++// random each time (202, one of each kind of three, none twice), each
++// adding its worth to the score (variable 311, 25 at first); 50 or more:
++// bit 40 (her piece of the map dropped as she leaves), below 0 by a bad
++// line: she sends the one played off; the fourth choice leaves. Each end
++// leaves by her room's door (648: room 55). (A score kept from one talk to
++// the next, as its game keeps it, is not: each begins at 25; nor a menu's
++// lines drawn anew each time it is come to.)
++struct WorldTalkDraws { short game, room; int object, score; short loop; };
++static const WorldTalkDraws kWorldTalkDrawsTable[] = {{1, 56, kWorldArrivalAnswer, 311, 208}};
++inline const WorldTalkDraws *worldTalkDraws(int game, int room, int object) {
++	for (const WorldTalkDraws &d : kWorldTalkDrawsTable) if (d.game == game && d.room == room && d.object == object) return &d;
++	return nullptr;
++}
+ // (From 0316 a talk begun by arriving at its place by a way of its game, its
+ // row's `object` kWorldArrivalAnswer: see kWorldTalks.)
+ inline const WorldTalk *worldArrivalTalkRow(int game, int room) {
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 920ebaaa..344f0d8d 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6403,10 +6403,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		_talkDelay = 0; _drawObjectQueNr = 0;
+ 	};
+ 	// (Still under way: a sentence waiting, a cut-scene, or a script of the
+-	// talk running (all but the freeze-resistant: a place's animations).)
++	// talk running (all but the freeze-resistant: a place's animations). From
++	// 0381 nor, for a talk of kWorldTalkDrawsTable, its place's `loop`.)
++	const WorldTalkDraws *drawn = nullptr;
+ 	auto busy = [&]() {
+ 		if (_sentenceNum > 0 || vm.cutSceneStackPointer > 0) return true;
+-		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead && !vm.slot[s].freezeResistant) return true;
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++			if (vm.slot[s].status != ssDead && !vm.slot[s].freezeResistant && !(drawn && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == drawn->loop)) return true;
+ 		return false;
+ 	};
+ 	// (From 0318 a game of icons: the things its array holds in its strip's
+@@ -6557,6 +6560,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// `forgetting`, by its phase's forgotten values.)
+ 	auto sameHasAs = [&](const Has &a, const Has &b, bool forgetting) {
+ 		if (boxed) return a.room == b.room && a.crane == b.crane; // (from 0355: its state alone)
++		if (drawn) return a.room == b.room && a.vars.size() == b.vars.size() && drawn->score < (int)a.vars.size() && a.vars[drawn->score] == b.vars[drawn->score]; // (from 0381: its score alone)
+ 		if (a.room != b.room || a.slots != b.slots || a.owners != b.owners || a.states != b.states || a.classes != b.classes || a.vars.size() != b.vars.size() || a.bits.size() != b.bits.size()) return false;
+ 		for (uint v = 0; v < a.vars.size(); ++v)
+ 			if (a.vars[v] != b.vars[v] && !noiseVars[v] && (int)v != choiceVar && !worldTalkScratch(gameIndex, (int)v) && !(forgetting && forgot(a, (int)v))) return false;
+@@ -6796,6 +6800,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// dog's car as a player puts the dog in it, the meat used on it on
+ 		// foot, the place then left and arrived at again, the cab's.)
+ 		boxed = t.object == kWorldArrivalAnswer ? worldTalkBoxes(gameIndex, t.room) : nullptr;
++		drawn = worldTalkDraws(gameIndex, t.room, t.object); // (from 0381)
+ 		if (!snap && boxed && t.reads == boxed->dogVar && value) {
+ 			writeVar(boxed->footBit, 1);
+ 			// (Arrived at on foot as on arriving, its dog's timer (`timer`: its
+@@ -7246,7 +7251,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				if (g.menus[m].shown.ids == r.shown.ids && sameHas(g.menus[m].has, r.has)) {
+ 					if (!set.empty() && onceSet(g.menus[m].has) != set) { back.menu = m; g.backs.push_back(back); keepSnap(r, path); }
+ 					bool texts = true;
+-					for (uint k = 0; k < r.shown.texts.size(); ++k) texts = texts && g.menus[m].shown.texts[k] == r.shown.texts[k];
++					for (uint k = 0; k < r.shown.texts.size(); ++k) texts = texts && (drawn || g.menus[m].shown.texts[k] == r.shown.texts[k]); // (from 0381 one of kWorldTalkDrawsTable: by its score alone)
+ 					// (From 0369 one come to again told apart without its phase's
+ 					// forgotten values, kWorldTalkPhases: each so checked, below.)
+ 					if (texts && !sameHasAs(g.menus[m].has, r.has, false)) { Forgot f; f.menu = m; f.path = path; f.has = r.has; g.forgots.push_back(f); keepSnap(r, path); }
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 19cb7d5c..4345d0d3 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -17233,6 +17233,39 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 			// bit 210, 613 taken, the one played put in room 56; the gate again:
+ 			// the gardener gone, the dog picked up.)
+ 			const bool since0365 = installed(g, 53) && installed(g, 55) && installed(g, 56) && dialogLoad(g) && TalksBridge::find(g, 53, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0;
++			// (From 0381 Elaine's talk (room 56's arrival, kWorldTalkDrawsTable):
++			// begun on arriving there from the gate's talk, its last choice (to
++			// leave) taken: bit 40 clear, the one played out in room 55; later a
++			// way through its menus to a step leaving 40 (found in its file, as
++			// a player finds one), taken from its arrival again.)
++			const int elaine = since0365 && worldTalkDraws(g, 56, kWorldArrivalAnswer) ? TalksBridge::find(g, 56, kWorldArrivalAnswer, kWorldVerbWalk, 0) : -1;
++			Common::Array<int> won;
++			if (elaine >= 0) {
++				Common::Array<Common::Array<int> > ways;
++				Common::Array<int> seen;
++				ways.push_back(Common::Array<int>());
++				auto replay = [&](const Common::Array<int> &way) {
++					if (!TalksBridge::begin(g, elaine, 1, 0)) return false;
++					for (int id : way) {
++						int index = -1;
++						for (int k = 0; TalksBridge::menuUp() && k < TalksBridge::choices(); ++k) { int n; char text[4]; if (TalksBridge::choice(k, n, text, sizeof(text)) && n == id) index = k; }
++						if (index < 0 || !TalksBridge::choose(index)) return false;
++					}
++					return TalksBridge::menuUp();
++				};
++				if (replay(ways[0])) seen.push_back(TalksBridge::menuIndex());
++				for (uint w = 0; w < ways.size() && w < 512 && won.empty(); ++w)
++					for (int k = 0; won.empty() && replay(ways[w]) && k < TalksBridge::choices(); ++k) {
++						int id;
++						char text[4];
++						if (!TalksBridge::choice(k, id, text, sizeof(text)) || !TalksBridge::choose(k)) break;
++						Common::Array<int> further = ways[w];
++						further.push_back(id);
++						for (int l = 0; l < TalksBridge::stepLeaves(); ++l) { int var, value; if (TalksBridge::stepLeave(l, var, value) && var == 0x8000 + 40 && value) won = further; }
++						if (TalksBridge::menuUp() && Common::find(seen.begin(), seen.end(), TalksBridge::menuIndex()) == seen.end()) { seen.push_back(TalksBridge::menuIndex()); ways.push_back(further); }
++					}
++				TalksBridge::end();
++			}
+ 			if (since0365) {
+ 				ok = ok && check(enter(g, 55, 0, problem) && shown(613) && doAt(kWorldVerbPickUp, 613) && carriedAt(55, 613) >= 0, "room 55's 613 not picked up");
+ 				// (Walked in through a door of its, as a player walks in.)
+@@ -17241,17 +17274,25 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 				for (int i = 0; island && i < island->linkCount; ++i) if (island->links[i].target == 53 && island->links[i].room != 53 && installed(g, island->links[i].room) && gate < 0) gate = i;
+ 				if (ok && gate >= 0 && enter(g, island->links[gate].room, 0, problem)) { travel(gate); settle(); }
+ 				bool talked = ok && _dialog.phase != 0;
+-				for (int turn = 0; ok && turn < 24 && _dialog.phase; ++turn) {
++				for (int turn = 0; ok && turn < 24 && _dialog.phase && (elaine < 0 || _dialog.talk != elaine); ++turn) {
+ 					int first = -1;
+ 					char text[8];
+ 					if (_dialog.phase == kDialogChoosing && TalksBridge::choices() > 0 && TalksBridge::choice(0, first, text, sizeof(text)) && choose(first)) continue;
+ 					settle();
+ 				}
+ 				ok = ok && check(talked && keptValue(g, 0x8000 + 210) == 1 && carriedAt(55, 613) < 0 && _room == 56, "the gate walked into with 613: not the gardener's talk, 210, 613 taken, room 56");
++				if (elaine >= 0) {
++					settle();
++					int last = -1;
++					char text[8];
++					ok = ok && check(_dialog.phase == kDialogChoosing && _dialog.talk == elaine && !won.empty(), "room 56 arrived at with 210: not Elaine's talk, or no way in it to bit 40");
++					ok = ok && check(TalksBridge::choice(TalksBridge::choices() - 1, last, text, sizeof(text)) && choose(last) && (settle(), !_dialog.phase) && !keptValue(g, 0x8000 + 40) && _room == 55,
++						"Elaine's talk left by its last choice: bit 40, or the one played not out in room 55");
++				}
+ 				ok = ok && check(enter(g, 53, 0, problem) && !personHere(g, 53, 18) && shown(600) && doAt(kWorldVerbPickUp, 600) && carriedAt(53, 600) >= 0, "the gate again: the gardener there, or the dog not picked up");
+ 			} else ok = ok && check(carry(g, 53, 600, "", 0, false), "the dog not carried by its name");
+ 			// (From 0380 Elaine's piece blown away, as a player chases it: bit 40
+-			// set (her talk, room 56, not played here), the garden (room 53)
++			// set (her talk, room 56: from 0381 played, above and below), the garden (room 53)
+ 			// arrived at, the one played walked to where the export's chase blew
+ 			// it away (kWorldChases): bits 41 and 42, the one played in room 52;
+ 			// the view down from the tree (room 59, through room 58's 662): the
+@@ -17266,7 +17307,31 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 				ok = ok && check(enter(g, 53, 0, problem), "the garden (room 53) not entered");
+ 				if (ok) { StageBridge::walkTo(_player, blown->fromX, blown->fromY); settle(); }
+ 				ok = ok && check(_room == 53 && !keptValue(g, blown->caught), "the piece blown away before bit 40");
+-				_kept[g * 65536 + blown->reads] = 1;
++				if (elaine >= 0) {
++					// (From 0381 room 56 walked into from room 55 (as from the garden):
++					// Elaine's talk again, the way found to bit 40 taken: her piece
++					// dropped, the one played out in room 55; room 56 again: no talk;
++					// the garden walked into.)
++					const WorldMap *island = worldMap(g);
++					int house = -1, garden = -1, out = -1;
++					for (int i = 0; island && i < island->linkCount; ++i) {
++						if (island->links[i].room == 55 && island->links[i].target == 56) house = i;
++						if (island->links[i].room == 55 && island->links[i].target == 53) garden = i;
++						if (island->links[i].room == 56 && island->links[i].target == 55) out = i;
++					}
++					if (ok && house >= 0 && enter(g, 55, 0, problem)) { travel(house); settle(); }
++					ok = ok && check(house >= 0 && garden >= 0 && _dialog.phase == kDialogChoosing && _dialog.talk == elaine, "room 56 walked into with bit 40 clear: not Elaine's talk");
++					for (uint k = 0; ok && k < won.size(); ++k) ok = check(choose(won[k]), "Elaine's talk: a choice of the way to bit 40 not there");
++					settle();
++					ok = ok && check(!_dialog.phase && keptValue(g, blown->reads) == 1 && _room == 55, "Elaine's talk by the way to bit 40: not 40, or the one played not out in room 55");
++					// (Room 56 again with 40: no talk, Elaine gone; out again.)
++					if (ok) { travel(house); settle(); }
++					ok = ok && check(_room == 56 && !_dialog.phase && out >= 0, "room 56 walked into with bit 40: Elaine's talk again");
++					if (ok) { travel(out); settle(); }
++					if (ok) { travel(garden); settle(); }
++					ok = ok && check(_room == 53, "the garden not walked into from room 55");
++					if (ok) { ++c.elaine; StageBridge::walkTo(_player, blown->fromX, blown->fromY); settle(); }
++				} else _kept[g * 65536 + blown->reads] = 1;
+ 				if (ok) { StageBridge::walkTo(_player, blown->x, blown->y); for (int t = 0; t < 30; ++t) step(1); settle(); }
+ 				ok = ok && check(keptValue(g, blown->caught) == 1 && keptValue(g, 0x8000 + 42) == 1 && _room == 52 && !keptValue(g, 0x8000 + 43), "the garden walked through with bit 40: not the piece blown away (41, 42), into room 52");
+ 				const WorldMap *island = worldMap(g);
+@@ -25254,8 +25319,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a3ae254d..6ea7c042 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -936,7 +936,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

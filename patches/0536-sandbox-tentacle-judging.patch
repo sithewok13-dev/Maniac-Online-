@@ -1,0 +1,320 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e31b6c8f..423983f3 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1039,9 +1039,15 @@ static const int kWorldExportVersion = 25;
+ // local scripts 209 and 203, 217 at 2, 218 at 2, the cat by the fence,
+ // 507 touchable; the squeaky toy, 163, used with 507, local 204, 218 at 3,
+ // 508 carried): "tentacle-v66".
++// From 0536 Day of the Tentacle's again (the human show's judging: room 55
++// a place, by room 54's 565 and back by its 581; the judges, 579 and 580,
++// by 222 at 54; their talk, room 55's local script 202, by bits 26, 27,
++// 84, 81, 82 and 83 and 224, its three choices global script 82, won
++// together: bit 154, the one played in room 45, 577 and 576 carried, 222
++// at 0, bit 196): "tentacle-v67".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 41 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+@@ -3049,6 +3055,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 533}, // (from 0517 the human show's name tag, room 52's 533, given only by the registrar's answer, bit 80: see kWorldValueReaders)
+ 	{5, 147}, {5, 185}, {5, 305}, // (from 0518 what the mummy's preparation backstage takes, rooms 21, 26 and 34's 147, 185 and 305, each touchable only by an answer of its place's: see kWorldValueReaders)
+ 	{5, 508}, // (from 0535 the yard's cat caught, room 49's 508, given only by the squeaky toy used with 507: see kWorldValueReaders)
++	{5, 577}, {5, 576}, // (from 0536 room 55's 577 and 576, given only by the judges' talk won: see kWorldTalks)
+ 	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
+ 	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
+ 	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
+@@ -4061,6 +4068,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 24, {1, 0, 0, 0}}, {5, 0x8000 + 25, {1, 0, 0, 0}}, {5, 0x8000 + 80, {1, 0, 0, 0}}, {5, 0x8000 + 103, {1, 0, 0, 0}}, {5, 222, {47, 54, 0, 0}}, // (from 0517 the mummy's skates on, its name tag on, the tag given, the show begun, and where the mummy is: see kWorldValueReaders)
+ 	{5, 224, {1, 2, 0, 0}}, {5, 0x8000 + 26, {1, 0, 0, 0}}, {5, 0x8000 + 27, {1, 0, 0, 0}}, {5, 0x8000 + 84, {1, 0, 0, 0}}, // (from 0518 the mummy's preparation backstage, its first and second step, the show's host gone, and its other two steps: see kWorldValueReaders)
+ 	{5, 217, {2, 0, 0, 0}}, {5, 218, {2, 3, 0, 0}}, // (from 0535 the yard's fence (room 49's 506) opened, and where the cat is, 2 by the fence and 3 caught: see kWorldValueReaders)
++	{5, 0x8000 + 81, {1, 0, 0, 0}}, {5, 0x8000 + 82, {1, 0, 0, 0}}, {5, 0x8000 + 83, {1, 0, 0, 0}}, {5, 0x8000 + 143, {1, 0, 0, 0}}, {5, 0x8000 + 144, {1, 0, 0, 0}}, {5, 0x8000 + 145, {1, 0, 0, 0}},
++	{5, 0x8000 + 154, {1, 0, 0, 0}}, {5, 0x8000 + 196, {1, 0, 0, 0}}, // (from 0536 the human show's judging: each of its three won and asked, all won, and the mummy back from the show: see kWorldTalks)
+ 	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
+ 	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+@@ -4344,7 +4353,20 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// 1 + 206, bit 2 + 207 (kWorldKeptClasses); at 0 and the five its scripts
+ 	// come to (29 never without 12 uncorked): kWorldBitsValue + 26. Its class
+ 	// 18, which no script of the game sets on it, is not kept.)
+-	{6, {kWorldClassValue + 205, kWorldClassValue + 206, kWorldClassValue + 207, 0, 0, 0}, {1, 4, 5, 6, 7, 0, 0, 0}}};
++	{6, {kWorldClassValue + 205, kWorldClassValue + 206, kWorldClassValue + 207, 0, 0, 0}, {1, 4, 5, 6, 7, 0, 0, 0}},
++	// (27 to 43: rows other patches fill; none yet, a row of no game.)
++	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
++	{-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}}, {-1, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},
++	// (From 0536 Day of the Tentacle's human show's judging (room 55; its
++	// local script 202 and global script 82, read with descumm, nothing
++	// copied): the judges' talk offers each of its three choices while its
++	// won bit is clear (81, 82 and 83), and global 82 wins each by the show's
++	// preparation (bit 26, the host gone, with 224 at 2 for 81; bits 84 and 27
++	// for 82 and 83). Bit 0 bit 26, bit 1 bit 27, bit 2 bit 84, bit 3 bit 81,
++	// bit 4 bit 82, bit 5 bit 83; at 0, at 6 (all but the host) and at 7 with
++	// each two or fewer of the three won (all three: bit 154, the judges
++	// gone): kWorldBitsValue + 44, as stacked (+ 27 to + 43 rows of no game).)
++	{5, {0x8000 + 26, 0x8000 + 27, 0x8000 + 84, 0x8000 + 81, 0x8000 + 82, 0x8000 + 83}, {6, 7, 15, 23, 31, 39, 47, 55}}};
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
+@@ -6240,6 +6262,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 23, 161, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, {5, 23, 159, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, // (from 0516 the toy's squeak by the cat off and 161 shown)
+ 	{5, 52, 534, kWorldVerbTalk, 0, 0x8000 + 16, 0x8000 + 80}, // (from 0517 the registrar by the disguise and the name tag given)
+ 	{5, 49, 506, kWorldVerbUse, 350, 0x8000 + 16, 217}, // (from 0535 the yard's fence by the disguise and the fence opened)
++	{5, 45, 457, kWorldVerbPush, 0, 0x8000 + 25, 0x8000 + 196}, // (from 0536 the mummy on skates pushed by its tag on and the show judged, bit 196: then a line)
+ 	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
+ 	{5, 47, 472, kWorldVerbWalk, 0, 0x8000 + 16, 0x8000 + 19}, // (from 0477 the lobby's door to the yard by the disguise and the zoo's humans let out)
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+@@ -7141,6 +7164,7 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// untouchable with 220.5 before it starts 205, which then stops at once,
+ 	// so none is filed.)
+ 	{2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 1, 0}, {2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 0, 0},
++	{5, 55, 222, 54, 54, 0, 0, 0, 0, 0, 0}, // (from 0536 the judging's room, the mummy backstage: its entry's local script 201 puts the judges in, 579 and 580 touchable, but with bit 154, which global script 82 sets with 222 at 0)
+ 	{5, 49, 218, 2, 2, 0, 0, 0, 0x8000 + 16, 1, 0}, // (from 0535 the yard with the cat by the fence, Laverne disguised, bit 16: its entry's local script 206 puts the cat there, 507 touchable (local 202); with 218 at 3 the cat is out, all as its plain arrival)
+ 	{5, 49, 0x8000 + 16, 1, 1, 0, 0, 0, 218, 0, 0}}; // (from 0535 the yard with Laverne disguised and the cat not yet chased, 218 at 0 (its `also` at 0: only while it is clear): local 206 puts the cat in, 505 touchable (local 201))
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+@@ -7218,6 +7242,20 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
+ 		if (o.game == w.game && o.room == w.room && o.first == w.first) return o.var != w.var ? w.var : o.also == w.also && o.alsoValue == w.alsoValue ? 0 : w.also;
+ 	return 0;
+ }
++// From 0536 a place whose arrivals (kWorldValueArrivals) let go what they
++// made touchable or untouchable once it is entered with none of them so, or
++// another: as its entry runs each time, its plain arrival (the start's)
++// again. Day of the Tentacle's judging room (room 55; its local script 201,
++// read with descumm, nothing copied): the judges (579 and 580) touchable
++// by 222 at 54, untouchable again once the judging is won (bit 154, with
++// 222 at 0), as at the start. A row by bit 154 would be filed as without it
++// (the start's arrival the same), so none.
++struct WorldArrivalLetGo { short game, room; };
++static const WorldArrivalLetGo kWorldArrivalLetGos[] = {{5, 55}};
++inline bool worldArrivalLetGo(int game, int room) {
++	for (const WorldArrivalLetGo &l : kWorldArrivalLetGos) if (l.game == game && l.room == room) return true;
++	return false;
++}
+ // From 0300 a class of a thing that the script setting a value kept to
+ // `value` sets (`set` 1) or clears (0) with it, one its own answers read (not
+ // its untouchable class: those are its touches): a row of kWorldValueReaders
+@@ -9364,6 +9402,19 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// kWorldTalkCutAways. Played as Hoagie, his idle left running:
+ 	// kWorldTalkIdles.)
+ 	{5, 13, 86, kWorldVerbTalk, 0, 0x8000 + 12, 0, {0x8000 + 188, 216, 0}},
++	// (From 0536 the human show's judges (room 55, 579; read with descumm,
++	// nothing copied): its Talk (and its Use, not filed) start local script 202, their
++	// menu (verbs 120 to 128 by 177) with 222 at 54 (as room 54's 565 leaves
++	// the mummy there, kWorldTalkBegins): 120, 121 and 122 (each while its
++	// won bit, 81, 83 or 82, is clear) set 146, 148 or 147, which start
++	// global script 82 with 0, 2 or 1 as the talk ends: bit 143, 144 or 145,
++	// and won by the preparation (kWorldBitsValue + 44; 224 for 120); a
++	// cut-scene of room 54's stage and back. All three won: bit 154, then
++	// through room 72 the one played in room 45 (bit 103, 222 at 0, 577 and
++	// 576 carried by global 107, room 45's 457 touchable, bit 196): the
++	// talk's end there (kWorldTalkCutAways). 123 sets 149, a line; 128 ends
++	// it.)
++	{5, 55, 579, kWorldVerbTalk, 0, kWorldBitsValue + 44, 577, {224, 0, 0}},
+ 	// (From 0463 The Dig's, its topics (kWorldTalkTopicsTable, kWorldTopics):
+ 	// Brink (costume 15) tapped in the nest (room 44), by bits 72 and 73; in
+ 	// the crystal cave (room 105), by 117.)
+@@ -9601,7 +9652,11 @@ inline int worldTalkLocalCounted(int game, int script, int local, int value) {
+ // untouchable; it ends in room 11 (its 52 untouchable, 57 touchable), bit 12
+ // cleared, 188 set. Before, its talk was none, and the test showed 600 so.
+ struct WorldTalkCutAway { short game, script; };
+-static const WorldTalkCutAway kWorldTalkCutAways[] = {{5, 19}};
++// From 0536 the human show's judging won (global script 82, begun by the
++// judges' talk, room 55; read with descumm, nothing copied): its cut-scene
++// shows room 54's stage, then room 72, and ends in room 45 with the mummy
++// on skates (457) touchable again.
++static const WorldTalkCutAway kWorldTalkCutAways[] = {{5, 19}, {5, 82}};
+ inline bool worldTalkCutAway(int game, int script) {
+ 	for (const WorldTalkCutAway &c : kWorldTalkCutAways) if (c.game == game && c.script == script) return true;
+ 	return false;
+@@ -9748,6 +9803,7 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	// Captain Smirk's talk only with his fee not paid (bit 107): paid, his
+ 	// training, the duel's, kWorldTalkHandOffs.)
+ 	{0, 30, 401, kWorldThingPicture + 401, 1, 0, 0}, {0, 43, 592, 0x8000 + 107, 0, 0, 0},
++	{5, 55, 579, 222, 54, 0, 0}, // (from 0536 the human show's judges', the mummy backstage, 222 at 54: room 55's entry, local script 201, puts them in only then)
+ 	{5, 29, 222, 223, 1018, 0, 0}, {5, 29, 222, 256, 0, 0, 0}, // (from 0346; from 0422 223 kept, kWorldKeptStarts: 1018 is its 29)
+ 	{9, 29, kWorldArrivalAnswer, 0x8000 + 366, 0, 170, 351}, {9, 29, 703, 0x8000 + 366, 1, 0, 0}, // (from 0445 Murray's: kWorldTalks)
+ 	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}, // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 50ad5337..547c2499 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -282,7 +282,7 @@ static const WorldRoom kWorldMap_tentacleRooms[] = {
+ 	{19, 0, 19}, {20, 0, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26}, {27, 0, 27}, {28, 0, 28},
+ 	{29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {36, 0, 36}, {37, 0, 37}, {38, 0, 38}, {39, 0, 39},
+ 	{40, 0, 40}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {45, 0, 45}, {46, 0, 46}, {47, 0, 47}, {48, 0, 48}, {49, 0, 49},
+-	{50, 0, 50}, {51, 0, 51}, {52, 0, 52}, {53, 0, 53}, {54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {59, 0, 59}, {89, 0, 89},
++	{50, 0, 50}, {51, 0, 51}, {52, 0, 52}, {53, 0, 53}, {54, 0, 54}, {55, 0, 55}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {59, 0, 59}, {89, 0, 89},
+ };
+ static const WorldLink kWorldMap_tentacleLinks[] = {
+ 	{7, 22, 12, 72, 0}, {7, 23, 9, 31, 0}, {7, 27, 9, 31, 0}, {9, 31, 7, 23, 0}, {9, 36, 11, 55, 0}, {9, 37, 11, 60, 0},
+@@ -302,7 +302,7 @@ static const WorldLink kWorldMap_tentacleLinks[] = {
+ 	{44, 440, 46, 464, 0}, {45, 450, 46, 465, 0}, {46, 462, 47, 476, 0}, {46, 463, 54, 560, 0}, {46, 464, 44, 440, 0}, {46, 465, 45, 450, 0},
+ 	{46, 466, 59, 616, 0}, {47, 472, 49, 504, 0}, {47, 473, 50, 511, 0}, {47, 474, 52, 529, 0}, {47, 476, 46, 462, 0}, {47, 490, 53, 538, 0},
+ 	{48, 492, 58, 608, 0}, {48, 493, 52, 531, 0}, {49, 503, 57, 590, 0}, {49, 504, 47, 472, 0}, {50, 511, 47, 473, 0}, {51, 519, 52, 530, 0},
+-	{52, 529, 47, 474, 0}, {52, 530, 51, 519, 0}, {52, 531, 48, 493, 0}, {52, 532, 56, 582, 0}, {53, 538, 47, 475, 0}, {54, 560, 46, 463, 0},
++	{52, 529, 47, 474, 0}, {52, 530, 51, 519, 0}, {52, 531, 48, 493, 0}, {52, 532, 56, 582, 0}, {53, 538, 47, 475, 0}, {54, 560, 46, 463, 0}, {54, 565, 55, 0, 0}, {55, 581, 54, 0, 0},
+ 	{56, 582, 52, 532, 0}, {57, 590, 49, 503, 0}, {57, 593, 11, 50, 0}, {57, 604, 49, 503, 0}, {58, 608, 48, 492, 0}, {59, 616, 46, 466, 0},
+ 	{89, 756, 38, 366, 0},
+ };
+@@ -552,7 +552,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_loomRooms, 42, kWorldMap_loomLinks, 86, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 123, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 260, kWorldMap_atlantisAreas, 3},
+-	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
++	{kWorldMap_tentacleRooms, 51, kWorldMap_tentacleLinks, 117, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 92, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 103, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 70, kWorldMap_digLinks, 164, kWorldMap_digAreas, 3},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 939c0d82..558a34b9 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -9707,6 +9707,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 		if (const WorldSession *k = worldSession(gameIndex, var))
+ 			return _currentRoom == k->room && isScriptRunning(k->script) && VAR(VAR_VERB_SCRIPT) == k->verbs ? 1 : 0;
++		// (From 0536 one of several bits at once, kWorldValueBits, as the
++		// things export reads it (0379): bit k its k-th variable's. Day of the
++		// Tentacle's judges' talk, kWorldBitsValue + 44.)
++		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
++			int bits = 0;
++			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) if (readVar(gameVar(b->vars[k])) ^ (worldKeptStart(gameIndex, b->vars[k]) ? 1 : 0)) bits |= 1 << k;
++			return bits;
++		}
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+ 			bool all = true;
+ 			for (int k = 0; k < kWorldCarriedMost; ++k) all = all && (!w->things[k] || getOwner(w->things[k]) == ego);
+@@ -9743,6 +9751,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
+ 		int slot = 0;
+ 		if (worldSession(gameIndex, var)) return;
++		// (From 0536 one of several bits at once, kWorldValueBits: written to
++		// its variables bit by bit, as the things export writes it (0379).
++		// Before, written as one variable: none such was read by a talk.)
++		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
++			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) writeVar(gameVar(b->vars[k]), (value >> k & 1) ^ (worldKeptStart(gameIndex, b->vars[k]) ? 1 : 0));
++			return;
++		}
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+ 			for (int k = 0; value && k < kWorldCarriedMost; ++k) if (w->things[k] > 0 && w->things[k] < _numGlobalObjects) putOwner(w->things[k], ego);
+ 			return;
+@@ -10945,6 +10960,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (menuUp() || atWait) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
+ 				tookHold = tookHold || taps; // (from 0407 a close-up's menu up: its own verb script's, kWorldTalkTaps)
++				// (From 0536 a game's of kWorldTalkCutAways: its menu up with the
++				// player's hold taken (the input off, or another verb script), as
++				// its talk's script takes it and puts its menu up in one frame.
++				// Day of the Tentacle's judges' talk, room 55's local script 202:
++				// else, its hold given back in the frame its choice is taken, never
++				// over.)
++				tookHold = tookHold || (cutAways && (_userPut <= 0 || VAR(VAR_VERB_SCRIPT) != verbScript));
+ 				// (From 0431 waiting, as a player reads it, while a script of
+ 				// kWorldTalkSettles runs, up to 300 frames.)
+ 				bool settling = false;
+@@ -11662,6 +11684,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			for (const WorldKeptValue &k : kWorldKeptValues)
+ 				if (k.game == gameIndex && var && k.var == var)
+ 					for (short x : k.values) if (x && x >= least && !worldTalkNever(gameIndex, t.room, t.object, var, x)) values.push_back(x); // (from 0421 not one of kWorldTalkNevers)
++			// (From 0536 several values kept at once, kWorldValueBits: at 0 and
++			// at each of its `values`, as kWorldValueReaders' are played. Day of
++			// the Tentacle's judges' talk, by the human show's preparation and
++			// its choices won: kWorldBitsValue + 44.)
++			if (const WorldValueBits *b = var ? worldValueBits(gameIndex, var) : nullptr)
++				for (short x : b->values) if (x && x >= least) values.push_back(x);
+ 			// (From 0316 a fight's bit, kWorldDuels: set too; the Sword Master
+ 			// beaten, bit 20.)
+ 			if (var >= 0x8000 && worldDuelValue(gameIndex, var)) values.push_back(1);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 84712566..4e85dc03 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6769,6 +6769,19 @@ bool SandboxEngine::arrivedWith(int game, int room, int *key) const {
+ // makes them; filled at the kitchen's barrel, kWorldHolders).
+ void SandboxEngine::arrivalShown() {
+ 	int key[2], after, flags, others[4 * 64], count, lines, touched[3 * 64], touchedCount = 0, self = 0;
++	// (From 0536 a place of kWorldArrivalLetGos: what each of its rows not so
++	// now made touchable or untouchable let go first, as its entry runs each
++	// time. Day of the Tentacle's judging room, its judges gone once won.)
++	if (worldArrivalLetGo(_game, _room)) {
++		int now[2] = {-1, -1};
++		const bool so = arrivedWith(_game, _room, now);
++		for (const WorldValueArrival &w : kWorldValueArrivals) {
++			int was[2] = {worldArrivalNeed(w), w.first}, let[3 * 64], letCount = 0, letSelf = 0;
++			if (w.game != _game || w.room != _room || (so && was[0] == now[0] && was[1] == now[1]) ||
++				!PanelBridge::answerTouches(_game, _room, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, let, letCount, 64, letSelf, was)) continue;
++			for (int k = 0; k < letCount; ++k) if (!isCarried(_game, let[3 * k], let[3 * k + 1])) _touched.erase(thingKey(_game, let[3 * k], let[3 * k + 1]));
++		}
++	}
+ 	if (!arrivedWith(_game, _room, key) ||
+ 		!PanelBridge::thingAnswer(_game, _room, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, after, flags, others, count, 64, lines, key)) return;
+ 	for (int k = 0; k < count; ++k)
+@@ -16849,6 +16862,66 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(!shown(507), "the yard entered again: 507 there still (local script 206 with 218 at 3)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0536, where its export has them, "tentacle-v67": the human
++	// show's judging as a player plays it, a case more (read with descumm,
++	// nothing copied). As the preparation's case leaves it (222 at 54, 224
++	// at 2, bits 103, 24, 25, 26, 27 and 84): room 55 by room 54's 565, the
++	// judges there; talked to, 120 (bits 143 and 81), again 122 (145, 82),
++	// again 121 (144, 83): global script 82's win, bit 154, the one played
++	// in room 45, 577 and 576 carried, 222 at 0, bit 196, the mummy on skates
++	// (457) there, pushed only a line. Kept through a save and a load. Then
++	// with the preparation not begun (bit 26 clear): 120 asked, bit 143, none
++	// won, the talk there again.)
++	if (g >= 0 && installed(g, 55) && installed(g, 54) && installed(g, 45) && dialogLoad(g) && TalksBridge::find(g, 55, 579, kWorldVerbTalk, 0) >= 0) {
++		what = "Day of the Tentacle's human show's judging (room 55)";
++		++c.cases;
++		fresh();
++		const int mummyAt = 222, hair = 0x8000 + 81, laugh = 0x8000 + 82, smile = 0x8000 + 83, asked = 0x8000 + 143, won = 0x8000 + 154, back = 0x8000 + 196, begun = 0x8000 + 103;
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto choose = [&](int number) {
++			if (_dialog.phase != kDialogChoosing) return false;
++			int index = -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k;
++			}
++			if (index < 0) return false;
++			dialogChoose(index);
++			talkSettle();
++			return true;
++		};
++		auto talkTo = [&]() { return tap(kWorldVerbTalk, 579) && (talkSettle(), _dialog.phase == kDialogChoosing); };
++		for (int var : {0x8000 + 103, 0x8000 + 24, 0x8000 + 25, 0x8000 + 26, 0x8000 + 27, 0x8000 + 84}) _kept[g * 65536 + var] = 1;
++		_kept[g * 65536 + mummyAt] = 54; _kept[g * 65536 + 224] = 2;
++		auto through = [&](int room, int object) {
++			const WorldMap *map = worldMap(g);
++			int l = -1;
++			for (int n = 0; map && n < map->linkCount && l < 0; ++n) if (map->links[n].room == room && map->links[n].object == object) l = n;
++			_speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0;
++			const bool went = l >= 0 && _game == g && _room == room && travel(l);
++			talkSettle();
++			return went;
++		};
++		bool ok = check(enter(g, 54, 0, problem) && through(54, 565) && _room == 55 && shown(579) && shown(580),
++			"room 54's 565 not into room 55, or the judges not there with the mummy backstage (local script 201)");
++		ok = ok && check(through(55, 581) && _room == 54 && through(54, 565) && _room == 55, "room 55's 581 not back into room 54");
++		ok = ok && check(talkTo() && choose(120) && !_dialog.phase && keptValue(g, asked) == 1 && keptValue(g, hair) == 1 && !keptValue(g, won) && _room == 55,
++			"the judges' 120 not as its game has it (global script 82 with 0: bits 143 and 81, back in room 55)");
++		ok = ok && check(talkTo() && choose(122) && !_dialog.phase && keptValue(g, laugh) == 1 && !keptValue(g, won) && _room == 55,
++			"the judges' 122 not as its game has it (global script 82 with 1: bits 145 and 82)");
++		ok = ok && check(talkTo() && choose(121) && !_dialog.phase && keptValue(g, smile) == 1 && keptValue(g, won) == 1 && _room == 45 && keptValue(g, mummyAt) == 0 &&
++			keptValue(g, back) == 1 && keptValue(g, begun) == 1 && carriedCount(55, 577) == 1 && carriedCount(55, 576) == 1,
++			"the judging not won as its game has it (global script 82 with 2: bits 83 and 154, room 45, 222 at 0, bit 196, 577 and 576 carried)");
++		ok = ok && check(shown(457) && tap(kWorldVerbPush, 457) && keptValue(g, mummyAt) == 0 && _room == 45, "the mummy on skates after the judging not as its game has it (457 there, pushed: a line, bit 196)");
++		ok = ok && check(saved() && keptValue(g, won) == 1 && keptValue(g, back) == 1 && !keptValue(g, mummyAt) && carriedCount(55, 577) == 1 && carriedCount(55, 576) == 1 &&
++			enter(g, 55, 0, problem) && !shown(579) && !shown(580), "the judging won not kept through a save and a load (the judges gone)");
++		fresh();
++		_kept[g * 65536 + mummyAt] = 54; _kept[g * 65536 + begun] = 1;
++		ok = ok && check(enter(g, 55, 0, problem) && shown(579) && talkTo() && choose(120) && !_dialog.phase && keptValue(g, asked) == 1 && !keptValue(g, hair) && !keptValue(g, won) && _room == 55 && talkTo(),
++			"the judges' 120 with the show not prepared not as its game has it (bit 143, nothing won, the talk again)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;

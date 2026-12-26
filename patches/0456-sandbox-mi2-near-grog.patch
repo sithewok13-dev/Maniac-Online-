@@ -1,0 +1,212 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 75918349..30289c12 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -656,7 +656,9 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueReaders): "monkey2-v56"; from 0437 again (the bar's drinking
+ // contest on Phatt Island won, the bricks pulled too, the coffin refused
+ // once Rapp Scallion's talk is over: kWorldTalks, kWorldValueReaders):
+-// "monkey2-v57".
++// "monkey2-v57"; from 0456 again (the near-grog got as a player gets it:
++// the leaflet on the poster, the postman, the envelope in the jail:
++// kWorldValueReaders, kWorldValueArrivals): "monkey2-v58".
+ // From 0408 Day of the Tentacle's again (the Chron-o-John's plug read by
+ // bits 22, 9 and 40 at once, kWorldValueBits' second row: with the battery
+ // and the diamond done too, global script 9 starts its ending, global script
+@@ -710,7 +712,7 @@ static const int kWorldExportVersion = 25;
+ // cave, by the goggles): "ft-v43".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 32 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
+ 		same(gameid, "comi") ? 15 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446)
+ 		same(gameid, "dig") ? 33 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453)
+@@ -2520,6 +2522,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{3, 403}, {3, 406}, {3, 337}, // (from 0373 the Last Crusade's own clothes, given back only by the uniform's answer; its uniform 406, taken only off its hook; pass 337, given only by the officer)
+ 	{1, 269}, // (from 0382 the fishing pole, given only by the fish given to the fisherman by 38, room 28)
+ 	{1, 198}, {1, 200}, // (from 0383 Rapp Scallion's key and his piece of the map, given only by his talk, room 19)
++	{1, 481}, // (from 0456 the leaflet, given only by the woman in the big hat's talk (room 46, local script 209: not exported, a choice of it numbering the pieces of eight carried) and by the poster in room 27 picked up with it on, used on that poster: kWorldValueReaders)
+ 	{1, 391}, {1, 282}, // (from 0437 the bar's grog mug, room 39, picked up only once his grog is served, and the bottle of near-grog, room 29, given only by the vanilla envelope opened, global script 79: kWorldValueReaders)
+ 	{1, 302}, // (from 0436 a book of the library, given only by the librarian's talk (kWorldTalks), used on Governor Phatt's and read: kWorldValueReaders)
+ 	{1, 229}, // (from 0383 the Ashes-2-Go, given only by the voodoo lady's talk, room 21, once Rapp Scallion's ashes are shown her: kWorldTalkUses; from 0384 by her jar, kWorldTalks)
+@@ -2553,7 +2556,8 @@ struct WorldPastPicture { short game, room; int object; short picture; };
+ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
+ 	{5, 58, 613, 2}, // (from 0391 Day of the Tentacle's sweater dried, room 58's entry's local script 203 by 220)
+ 	{5, 33, 289, 2}, // (from 0439 the present's dryer shut with the sweater in, as its Use with 275 leaves it: the quarters put in from it)
+-	{7, 76, 400, 2}}; // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
++	{7, 76, 400, 2}, // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
++	{1, 27, 263, 2}}; // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
+ inline int worldPastPicture(int game, int room, int object) {
+ 	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object) return p.picture;
+ 	return 0;
+@@ -3174,6 +3178,14 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// (245) used on the hook (room 48, 516: its local script 201), which
+ 	// takes the parrot (actor 8) off the mirror (514); see kWorldTalks.)
+ 	{1, 0x8000 + 68, {1, 0, 0, 0}},
++	// (From 0456 the near-grog's way (read with descumm, nothing copied): the
++	// poster in room 27 (263) in its picture 2 once the leaflet (481) is used
++	// on it (its verb 7), which room 27's ways out to rooms 26 and 22 (257,
++	// 262, 264) read with bit 372 clear: the postman's cut-scene (global
++	// script 78), which sets 372 and, at its end, 373 and shows the vanilla
++	// envelope (289) in the jail (room 29). See kWorldValueReaders and
++	// kWorldValueArrivals.)
++	{1, 0x8000 + 372, {1, 0, 0, 0}}, {1, 0x8000 + 373, {1, 0, 0, 0}}, {1, 0x7000 + 263, {1, 2, 0, 0}},
+ 	{1, 0x8000 + 550, {1, 0, 0, 0}}, {1, 0x8000 + 549, {1, 0, 0, 0}}, {1, 0x8000 + 554, {1, 0, 0, 0}}, {1, 0x8000 + 551, {1, 0, 0, 0}}, // (from 0384 the voodoo lady's jar picked up, her talk of it heard, his ashes shown her, the Ashes-2-Go given: kWorldTalks)
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+@@ -4421,6 +4433,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// takes the parrot off the mirror; see kWorldTalks.)
+ 	{1, 48, 516, kWorldVerbUse, 245, 0, 0, 0, 0x8000 + 68, 0, 0, 0},
+ 	{1, 39, 391, kWorldVerbUse, 282, kWorldCarriedNeed, 0, 0, 458, 0, 0, 0},
++	// (From 0456 room 27's ways out to rooms 26 and 22 (257, 262 and 264,
++	// read with descumm, nothing copied): each one's walk, with bit 372
++	// clear and the poster (263) in its picture 2 (the leaflet on it), starts
++	// its verb 29 first: the postman's cut-scene (global script 78), 372 set,
++	// then 373, the vanilla envelope (289) in the jail in its picture 1 and
++	// touchable, and the walk again, out as before. By 372, `also` the
++	// poster's picture (kWorldValueAlsos).)
++	{1, 27, 257, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 372, 0, 0, 0}, {1, 27, 262, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 372, 0, 0, 0},
++	{1, 27, 264, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 372, 0, 0, 0},
++	// (From 0456 the poster picked up with the leaflet on it (its picture 2,
++	// its verb 9; kWorldPastPictures): the leaflet taken back, the poster in
++	// its picture 1; in any other, a line.)
++	{1, 27, 263, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	// (From 0383 Rapp Scallion's stove (room 6, 31; its verbs 5 to 7 one
+ 	// script): with bit 518 set (on, as the game starts it), turned off,
+ 	// 518 cleared, as his talk asks (room 19's local 203, with his key, 198,
+@@ -4575,7 +4600,9 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{1, 39, 395, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 396, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 397, kWorldVerbPush, 0, 0x8000 + 755, 251},
+ 	{1, 39, 392, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 393, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 394, kWorldVerbPull, 0, 0x8000 + 755, 251}, // (from 0437 pulled alike)
+ 	{1, 39, 395, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 396, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 397, kWorldVerbPull, 0, 0x8000 + 755, 251},
+-	{1, 39, 391, kWorldVerbUse, 282, 458, 0x8000 + 33}}; // (from 0437 the near-grog on the mug by bit 33 too)
++	{1, 39, 391, kWorldVerbUse, 282, 458, 0x8000 + 33}, // (from 0437 the near-grog on the mug by bit 33 too)
++	{1, 27, 257, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}, {1, 27, 262, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}, // (from 0456 the poster's picture too)
++	{1, 27, 264, kWorldVerbWalk, 0, 0x8000 + 372, 0x7000 + 263}};
+ #undef SCUMMVERSE_LOOM_CORPSE_TOO
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+@@ -5341,7 +5368,16 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// 617 touchable, 616 and the way back by it (623, kWorldShutDoors) not,
+ 	// the pile 614, or 615 gold; open and gold, 613. Before, the room was
+ 	// always as its start has it, the door open.)
+-	{2, 38, kWorldBitsValue + 12, 3, 3, 0, 0, 0, 0, 0, 0}, {2, 38, kWorldBitsValue + 12, 2, 2, 0, 0, 0, 0, 0, 0}, {2, 38, kWorldBitsValue + 12, 1, 1, 0, 0, 0, 0, 0, 0}};
++	{2, 38, kWorldBitsValue + 12, 3, 3, 0, 0, 0, 0, 0, 0}, {2, 38, kWorldBitsValue + 12, 2, 2, 0, 0, 0, 0, 0, 0}, {2, 38, kWorldBitsValue + 12, 1, 1, 0, 0, 0, 0, 0, 0},
++	// (From 0456 the jail on Phatt Island (room 29) once the postman has
++	// been (bit 372; its `also` 373, which the same cut-scene, global script
++	// 78, sets at its end, and which the jail's entry reads: its cell door
++	// (276) in its picture 0, 290 touchable, the postman there by its local
++	// script 206): the vanilla envelope (289) in its picture 1 and touchable
++	// (kWorldValueClasses, kWorldValuesWith); opened while its class 18 is
++	// set, global script 79: the bottle of near-grog (282) carried. Read with
++	// descumm, nothing copied.)
++	{1, 29, 0x8000 + 372, 1, 1, 0, 0, 0, 0x8000 + 373, 1, 0}};
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ // From 0437 a place's own scene that its entry begins while `unless` is
+ // clear (its local script `begins`), whose script waiting on the one played
+@@ -5418,7 +5454,11 @@ static const WorldValueClass kWorldValueClasses[] = {
+ 	// descumm, nothing copied): Brink (actor 5) put in the crystal cave, his
+ 	// class 8 (following) cleared, which the cave's entry reads (see
+ 	// kWorldValueArrivals).)
+-	{8, 0x8000 + 118, 1, 105, 5, 8, 0}};
++	{8, 0x8000 + 118, 1, 105, 5, 8, 0},
++	// (From 0456 the vanilla envelope in the jail (room 29, 289): the
++	// postman's cut-scene (global script 78) clears its class 32 (touchable)
++	// with bit 372 set (kWorldValuesWith: its picture 1 too).)
++	{1, 0x8000 + 372, 1, 29, 289, 32, 0}};
+ // From 0413 a thing's untouchable class (`cls`) that the script setting a
+ // value kept to `value` sets with it and the place's entry at that value
+ // does not set again (the thing keeps it from then on): set as the export
+@@ -5452,7 +5492,8 @@ static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}
+ 	// script 202, Reflection on Rusty, sets it with his costume and its
+ 	// next, 119 at 103 and 120 at 104, which global script 17 dresses him in
+ 	// at every entry and room 37's 601 reads.)
+-	{2, 0x8000 + 3480, 0, 1, 119, 103}, {2, 0x8000 + 3480, 0, 1, 120, 104}};
++	{2, 0x8000 + 3480, 0, 1, 119, 103}, {2, 0x8000 + 3480, 0, 1, 120, 104},
++	{1, 0x8000 + 372, 0, 1, kWorldThingPicture + 289, 1}}; // (from 0456 the vanilla envelope shown in the jail by the postman's cut-scene, global script 78)
+ // From 0385 a thing's picture read as a value kept (kWorldThingPicture and the
+ // thing, listed in kWorldKeptValues as any, a row's `reads` or `also`), the
+ // thing lying in `room`: the export plays such a row with the thing in each
+@@ -5464,7 +5505,8 @@ static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}
+ // room 57 reads (its local script 200; read with descumm, nothing copied).
+ struct WorldPictureValue { short game, room; int object; };
+ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 386}, {1, 39, 389}, // (from 0436 room 39's shutters and mirror frame: kWorldValueBits)
+-	{5, 28, 202}}; // (from 0438 Dr. Fred's office's door, room 28's 202, open: see kWorldValueReaders)
++	{5, 28, 202}, // (from 0438 Dr. Fred's office's door, room 28's 202, open: see kWorldValueReaders)
++	{1, 27, 263}}; // (from 0456 room 27's poster, the leaflet on it in its picture 2)
+ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ 	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
+ 	return nullptr;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 79abe55d..9163c569 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -22929,6 +22929,44 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 					const int paid = moneyNow(g);
+ 					ok = ok && check(enter(g, 48, 0, problem) && shown(514) && doAt(kWorldVerbPickUp, 514) && choices() == 2 && choose(120) && !_dialog.phase && carriedAny(514) && moneyNow(g) == paid - 15,
+ 						"the mirror picked up with the parrot fed: not his sale, the first choice the mirror carried and 15 paid");
++					// (From 0456 the bottle of near-grog got as a player gets it (read
++					// with descumm, nothing copied): the leaflet (481: carried by the
++					// test, the woman in the big hat's talk that gives it not
++					// exported) used on the poster in Phatt Island's town (room 27,
++					// 263): its picture 2, the leaflet gone; the poster picked up: the
++					// leaflet back, its picture 1; used again; room 27 left by its way to
++					// room 26 (257) before it, nothing more; after it, the postman's
++					// cut-scene (global script 78): bits 372 and 373, the one played in
++					// room 26; the jail (room 29) entered: the vanilla envelope (289)
++					// shown, opened (global script 79): the near-grog carried; opened
++					// again: nothing more given; 372 and 373 kept through a save and a
++					// load. By the test, as before, only from an export before it.)
++					const WorldMap *phattMap = worldMap(g);
++					int townOut = -1;
++					for (int i = 0; phattMap && i < phattMap->linkCount; ++i) if (phattMap->links[i].room == 27 && phattMap->links[i].object == 257) townOut = i;
++					if (ok && townOut >= 0 && installed(g, 27) && installed(g, 26) && installed(g, 29) &&
++						PanelBridge::valueAnswered(g, 27, 257, kWorldVerbWalk, 0, 0, 0, worldValueKey(0, 2))) {
++						what = "Monkey Island 2's near-grog (rooms 27, 29)";
++						for (int k = itemOf(282); k >= 0; k = itemOf(282)) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++						ok = check(carriedAny(481) || carry(g, 27, 481, "", 0, false), "the leaflet (481) not carried");
++						ok = ok && check(enter(g, 27, 0, problem) && pictureIn(g, 27, 263) != 2 && (travel(townOut), settle(), _room == 26) && !keptValue(g, 0x8000 + 372),
++							"room 27 left by 257 before the leaflet is on its poster: not room 26 alone");
++						ok = ok && check(enter(g, 27, 0, problem) && shown(263) && useWith(itemOf(481), 263) && pictureIn(g, 27, 263) == 2 && !carriedAny(481),
++							"the leaflet used on the poster (room 27, 263): not its picture 2, the leaflet gone");
++						// (Picked up with it on: the leaflet back, the poster's picture 1;
++						// used again: its picture 2.)
++						ok = ok && check(doAt(kWorldVerbPickUp, 263) && carriedAny(481) && pictureIn(g, 27, 263) == 1 && useWith(itemOf(481), 263) && pictureIn(g, 27, 263) == 2 && !carriedAny(481),
++							"the poster picked up with the leaflet on it: not the leaflet back, its picture 1; used again: not its picture 2");
++						ok = ok && check((travel(townOut), settle(), _room == 26) && keptValue(g, 0x8000 + 372) == 1 && keptValue(g, 0x8000 + 373) == 1,
++							"room 27 left by 257 with the leaflet on its poster: not the postman's, bits 372 and 373, room 26");
++						ok = ok && check(enter(g, 29, 0, problem) && shown(289) && pictureIn(g, 29, 289) == 1 && doAt(kWorldVerbOpen, 289) && carriedAny(282) && _room == 29,
++							"the jail (room 29) entered after the postman: the vanilla envelope (289) not shown, or opened not the near-grog carried");
++						int bottles = 0;
++						for (const Carried &it : _carried) bottles += it.game == g && it.id == 282;
++						ok = ok && check(doAt(kWorldVerbOpen, 289) && bottles == 1 && itemOf(282) >= 0, "the vanilla envelope opened again: another bottle given");
++						ok = ok && check(saved() && keptValue(g, 0x8000 + 372) == 1 && keptValue(g, 0x8000 + 373) == 1 && carriedAny(282), "372, 373 and the near-grog not kept through a save and a load");
++						if (ok) ++c.postman;
++					}
+ 					// (A way through the bartender's talk to his grog served.)
+ 					const int barTalk = TalksBridge::find(g, 39, kWorldArrivalAnswer, kWorldVerbWalk, 0);
+ 					Common::Array<int> served;
+@@ -31872,8 +31910,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 2fa17ea1..ce8574b2 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1073,7 +1073,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

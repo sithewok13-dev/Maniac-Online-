@@ -1,0 +1,453 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b2c0aed7..8728ac19 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -706,6 +706,10 @@ static const int kWorldExportVersion = 25;
+ // chamber, room 129): "zak-v38". From 0459 Zak's again (room 13's fire
+ // laid and lit, 153 kept, and its drawing lit by it opening the door into
+ // the crystal's chamber, switched): "zak-v39".
++// From 0460 Zak's again (the crayons used on the torn wallpaper or the
++// phone bill leave 193 or 194 at 1, at 2 once he has seen the crystals'
++// map, bit 1456, global script 61; the yellow crystal's charge kept, its state bit 4,
++// kWorldThingCharged): "zak-v40".
+ // From 0450 Full Throttle's again (the parts pile read by the forks had and
+ // the gas and the torch brought, kWorldValueBits' fourteenth row, so the forks
+ // brought third fix the bike; the ride's nitro Vulture and cavefish giving
+@@ -725,7 +729,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+-		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 14 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459)
++		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 33 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453)
+ 		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
+@@ -1227,6 +1231,36 @@ static const WorldAirport kWorldAirports[] = {
+ 	{11, 145, 190, "San Francisco"}, {11, 146, 217, "Cairo"}, {11, 147, 217, "Kinshasa"}, {11, 148, 217, "Kathmandu"},
+ 	{11, 149, 217, "Lima"},
+ };
++// From 0460 a thing carried whose Use alone takes the one played to another
++// place of its game (read with descumm, nothing copied): Zak's yellow
++// crystal (81; its code starts global script 60 while it has no
++// preposition). Only `actor` (Zak, 1) travels so, never from LFL room
++// `notFrom` (19, Kathmandu), and only while it is charged (`charged`, its
++// state bit 4, kWorldThingStates: the shaman's global script 45); then by
++// the first of `maps` the one played carries whose value of `reads` is set
++// (the torn wallpaper 17 by 193, room 29 shown as 153; the phone bill 15 by
++// 194, room 29 as 154: global script 61 leaves them, kWorldValueReaders);
++// else his line. Its map's places are room 29's things 480 to 486, each
++// leaving where to (Var[195]) and at which of its things (Var[81]) as
++// kWorldTripPlaces lists them; 483 and 485 lead nowhere (his line), 485 and
++// 486 are shown only at the value 2 (room 29's entry). Arrived, the one
++// played stands at that thing (loadRoomWithEgo). Not modelled: the map's
++// names, which name a place only once travelled to by it (480's code), its
++// cut-scene (the crystal's sound and Zak's glow) and what 60 stops on the
++// way (switching allowed again, the sea's and the biplane's scripts). The
++// new engine's lines here are its own (none of the game's is filed).
++static const int kWorldThingCharged = 0x7400; // (from 0460 a thing's state bit 4, kWorldThingStates; not kWorldThingPicture's 0x7000, nor kWorldPieceValue's 0x7A00)
++struct WorldTripThing { short game; int thing; short actor, notFrom; int charged; int maps[2], reads[2]; };
++static const WorldTripThing kWorldTripThings[] = {{11, 81, 1, 19, kWorldThingCharged + 81, {17, 15}, {193, 194}}};
++struct WorldTripPlace { short game; int thing; short room, arrival, value; const char *label; };
++static const WorldTripPlace kWorldTripPlaces[] = {
++	{11, 81, 129, 309, 1, "Seattle"}, {11, 81, 130, 309, 1, "Mexico"}, {11, 81, 137, 632, 1, "Peru"},
++	{11, 81, 25, 437, 1, "Egypt"}, {11, 81, 193, 296, 2, "Mars"}};
++static const int kWorldTripPlaceCount = sizeof(kWorldTripPlaces) / sizeof(kWorldTripPlaces[0]);
++inline const WorldTripThing *worldTripThing(int game, int thing) {
++	for (const WorldTripThing &t : kWorldTripThings) if (t.game == game && t.thing == thing) return &t;
++	return nullptr;
++}
+ // The insides of rides, seen on the way (from 0198): exported with the
+ // game's places but not places themselves (no door leads in; never listed
+ // among the game's places or toured). Zak's own rooms: the plane's cabin,
+@@ -1906,6 +1940,7 @@ static const int kWorldSandboxRequest = 1 << 28;
+ static const int kWorldSandboxCastRequest = kWorldSandboxRequest + 2;
+ static const int kWorldSandboxVanRequest = kWorldSandboxRequest + 3; // (board the Shuttle Bug where it is)
+ static const int kWorldSandboxStayRequest = kWorldSandboxRequest + 4;
++static const int kWorldSandboxTripRequest = kWorldSandboxRequest + 5; // (from 0460: + a kWorldTripPlaces index, up to 10)
+ static const int kWorldSandboxGameRequest = kWorldSandboxRequest + 16;
+ // Story play: the original games, each in its own engine as ScummVM runs
+ // it, from Maniac's Worlds menu. kWorldStoryRequest + a game: that game's
+@@ -3295,6 +3330,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 30, {1, 0, 0, 0}}, {5, 0x8000 + 32, {1, 0, 0, 0}}, // (from 0424 Dr. Fred out of his office, his tape in the VCR: see kWorldInsideVerbs)
+ 	{11, 248, {1, 0, 0, 0}}, {11, 0x8000 + 1575, {1, 0, 0, 0}}, {11, 101, {1, 2, 3, 4, 5}}, // (from 0396 Zak's stewardess busy, at the galley, and the bins opened: see kWorldValueReaders)
+ 	{11, 147, {1, 0, 0, 0}}, // (from 0447 Seattle's squirrel fed: see kWorldValueReaders)
++	{11, 0x8000 + 1456, {1, 0, 0, 0}}, {11, 193, {1, 2, 0, 0}}, {11, 194, {1, 2, 0, 0}}, // (from 0460 the crystals' map seen and drawn: see kWorldValueReaders)
++	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
+ 	{11, 153, {1, 2, 3, 4}}, // (from 0459 room 13's fire: 1 its logs laid, 2 the branch, 3 both, 4 burning; see kWorldValueReaders)
+ 	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}, // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
+ 	{3, kWorldClassValue + 42, {1, 0, 0, 0}}, // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
+@@ -4603,6 +4640,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{11, 13, 273, kWorldVerbPickUp, 0, 0, 0, 0, 153, 0, 0, 0}, {11, 13, 273, kWorldVerbPush, 0, 0, 0, 0, 153, 0, 0, 0},
+ 	{11, 13, 273, kWorldVerbPull, 0, 0, 0, 0, 153, 0, 0, 0},
+ 	{11, 13, 282, kWorldVerbUse, 25, 0, 0, 0, 153, 0, 0, 0},
++	// From 0460 the crystals' map drawn (global script 61, which the crayons'
++	// (25, room 2) Use starts with the torn wallpaper (17) or the phone bill
++	// (15, both room 1), read with descumm, nothing copied): drawn the
++	// first time, his line and 193 (the wallpaper) or 194 (the bill) at 1;
++	// once Zak has seen the map of room 152 (bit 1455 + 1, 1456; its 317's
++	// code sets it), at 2 (drawn again so too), which the yellow crystal's
++	// trips read (kWorldTripThings: Mars only at 2). Either way round, where
++	// each lies.
++	{11, 2, 25, kWorldVerbUse, 17, 0, 0, 0, 0x8000 + 1456, 0, 0, 0}, {11, 2, 25, kWorldVerbUse, 15, 0, 0, 0, 0x8000 + 1456, 0, 0, 0},
++	{11, 1, 17, kWorldVerbUse, 25, 0, 0, 0, 0x8000 + 1456, 0, 0, 0}, {11, 1, 15, kWorldVerbUse, 25, 0, 0, 0, 0x8000 + 1456, 0, 0, 0},
+ 	// (From 0455 the zeppelin's door to the radio room, room 39's 584 (read
+ 	// with descumm, nothing copied): its Open (event 1) says a line while
+ 	// the radioman (actor 7) is in room 40 and global 79 is not running, else
+@@ -5630,6 +5677,18 @@ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ // kWorldKeptValues.)
+ struct WorldThingOwner { short game; int object; short owner; };
+ static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}};
++// From 0460 a thing's state bit 4 read as a value kept (kWorldThingCharged
++// and the thing, listed in kWorldKeptValues as any): 1 while it is set, as
++// its game's scripts read it (getState04); the export reads and writes it
++// so, the new engine keeps it as any. Zak's yellow crystal (81) charged by
++// the shaman (global script 45 sets it), which its trips need (global
++// script 60, kWorldTripThings). Read with descumm, nothing copied.
++struct WorldThingState { short game; int object; };
++static const WorldThingState kWorldThingStates[] = {{11, 81}};
++inline const WorldThingState *worldThingState(int game, int var) {
++	for (const WorldThingState &t : kWorldThingStates) if (t.game == game && var == kWorldThingCharged + t.object) return &t;
++	return nullptr;
++}
+ inline const WorldThingOwner *worldThingOwner(int game, int var) {
+ 	for (const WorldThingOwner &o : kWorldThingOwners) if (o.game == game && var == kWorldThingOwned + o.object) return &o;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 056479f5..a6c595cf 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4788,6 +4788,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
+ 			if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
++			if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 			const WorldKeptClass *k = worldKeptClass(gameIndex, var);
+ 			int slot = 0;
+ 			if (!k && scummverseDraftVar(gameIndex, var, slot)) return (scummverseVar(slot) & 0x2000) ? 1 : 0; // (from 0334)
+@@ -4797,6 +4798,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+ 			if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
+ 			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) { if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO)); return; } // (from 0410: 0 the one played's)
++			if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
+ 			int slot = 0;
+ 			if (const WorldKeptClass *k = worldKeptClass(gameIndex, var)) putClass(k->object, worldKeptClassNumber(*k), worldKeptClassHas(*k, value));
+ 			else if (scummverseDraftVar(gameIndex, var, slot)) scummverseVar(slot) = value ? scummverseVar(slot) | 0x2000 : scummverseVar(slot) & ~0x2000; // (from 0334)
+@@ -7158,6 +7160,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
++		if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 		if (const WorldSession *k = worldSession(gameIndex, var))
+ 			return _currentRoom == k->room && isScriptRunning(k->script) && VAR(VAR_VERB_SCRIPT) == k->verbs ? 1 : 0;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+@@ -7182,6 +7185,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO));
+ 			return;
+ 		} // (from 0410: 0 the one played's)
++		if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
+ 		int slot = 0;
+ 		if (worldSession(gameIndex, var)) return;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+@@ -9394,6 +9398,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
++		if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 		int bitSlot = 0, bitAt = 0;
+ 		if (oldBit(var, bitSlot, bitAt)) return (_scummVars[bitSlot] >> bitAt) & 1; // (from 0396)
+ 		if (const WorldSession *k = worldSession(gameIndex, var)) return sessionOn(k) ? 1 : 0;
+@@ -9411,6 +9416,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
+ 		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) { if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO)); return; } // (from 0410: 0 the one played's)
++		if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
+ 		int slot = 0, bitAt = 0;
+ 		if (oldBit(var, slot, bitAt)) { if (value) _scummVars[slot] |= 1 << bitAt; else _scummVars[slot] &= ~(1 << bitAt); return; } // (from 0396)
+ 		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 3c8e08c0..27558e88 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -4434,6 +4434,9 @@ void SandboxEngine::useItem(int item, int kind) {
+ 	// value kept (a row of kWorldCarriedNeed: the Last Crusade's uniform put
+ 	// on): so, not held for a second thing.)
+ 	if (kind == kWorldVerbUse && carriedAnswer(item, kind)) return;
++	// (From 0460 one that takes the one played elsewhere, Zak's yellow
++	// crystal: alone, as its code starts global script 60.)
++	if (kind == kWorldVerbUse && tripUse(item)) return;
+ 	if (twoThings(kind, true)) { hold(kind, verb, item, -1); return; }
+ 	if (item >= 0 && item < (int)_carried.size() && _carried[item].game == _game && sessionVerb(_carried[item].id, kind, 0)) return; // (from 0331; from 0332 its talk begun)
+ 	char name[80];
+@@ -9095,7 +9098,9 @@ void SandboxEngine::request(int code) {
+ 		vanBoard();
+ 		return;
+ 	}
+-	if (code == kWorldSandboxStayRequest) { rideStay(); return; }
++	// (From 0460 a place the yellow crystal goes to, chosen.)
++	if (code >= kWorldSandboxTripRequest && code < kWorldSandboxTripRequest + 10) { tripChosen(code - kWorldSandboxTripRequest); return; }
++	if (code == kWorldSandboxStayRequest) { _tripValue = 0; rideStay(); return; }
+ 	if (code == kWorldStoryModeRequest) { tourEnd(false); enterStoryMode(); return; }
+ 	if (code < kGameRequest) return;
+ 	const int game = code - kGameRequest;
+@@ -9907,6 +9912,68 @@ void SandboxEngine::rideOff() {
+ 	_riding = Riding();
+ }
+ 
++// From 0460 Zak's yellow crystal used alone (kWorldTripThings; global
++// script 60, read with descumm, nothing copied): only Zak travels so, only
++// with it charged, never from Kathmandu's room 19, and only by a map he
++// carries that is drawn (the torn wallpaper by 193, else the phone bill by
++// 194); then where to, the places of kWorldTripPlaces its value shows, by
++// the iPhone's list (the map, room 29, is not exported). Each refusal is
++// one of the new engine's own lines (his are not filed). Before, it was
++// used as any thing carried: held for a second thing.
++bool SandboxEngine::tripUse(int item) {
++	if (item < 0 || item >= (int)_carried.size() || _carried[item].game != _game) return false;
++	const WorldTripThing *t = worldTripThing(_game, _carried[item].id);
++	if (!t) return false;
++	sentence("");
++	_tripValue = 0;
++	// (Who is played here: kWorldPlayedIn's, else the one its start plays, Zak.)
++	const int played = worldPlayedIn(_game, _room);
++	if ((played ? played : 1) != t->actor) { announce("Only Zak can travel by it."); return true; }
++	if (!keptValue(_game, t->charged)) { announce("Nothing happens. It needs charging."); return true; }
++	const WorldMap *map = worldMap(_game);
++	for (int i = 0; map && i < map->roomCount; ++i)
++		if (map->rooms[i].room == _room && map->rooms[i].resource == t->notFrom) { announce("Nothing happens here."); return true; }
++	if (_aboard || _tram.riding || _riding.phase > kRideBoarded) { announce("You're already on your way."); return true; }
++	int value = 0;
++	for (int m = 0; m < 2 && !value; ++m) {
++		bool carried = false;
++		for (const Carried &c : _carried) carried = carried || (c.game == _game && c.id == t->maps[m]);
++		if (carried && t->maps[m]) value = keptValue(_game, t->reads[m]);
++	}
++	if (!value) { announce("You need a map of where to go."); return true; }
++	rideOff();
++	_phone.placesBegin("Travel by the crystal to");
++	_phone.placesCancel(kWorldSandboxStayRequest);
++	int offered = 0;
++	for (int i = 0; i < kWorldTripPlaceCount && i < 10; ++i) {
++		const WorldTripPlace &p = kWorldTripPlaces[i];
++		if (p.game == _game && p.thing == t->thing && p.value <= value && installed(p.game, p.room) && p.room != _room) { _phone.placesItem(p.label, kWorldSandboxTripRequest + i); ++offered; }
++	}
++	if (!offered) { announce("Nowhere to go."); return true; }
++	_tripValue = value;
++	_tripThing = t->thing;
++	_phone.placesShow();
++	return true;
++}
++
++// There: at the place's thing its map names (loadRoomWithEgo at Var[81]).
++void SandboxEngine::tripChosen(int index) {
++	const int value = _tripValue;
++	_tripValue = 0;
++	if (!value || index < 0 || index >= kWorldTripPlaceCount) return;
++	const WorldTripPlace &p = kWorldTripPlaces[index];
++	if (p.game != _game || p.thing != _tripThing || p.value > value || !installed(p.game, p.room) || p.room == _room) return;
++	if (_closeUp.index >= 0) closeUpLeave();
++	Common::String problem;
++	if (!enter(p.game, p.room, p.arrival, problem)) {
++		warning("SCUMMVERSE sandbox: the crystal's trip to %s-%d not shown (%s)", kWorldGames[p.game].gameid, p.room, problem.c_str());
++		announce("The crystal couldn't take you there.");
++		return;
++	}
++	announce(Common::String::format("The crystal takes you to %s.", p.label).c_str());
++	if (!_testing) saveState();
++}
++
+ // Parked in a place no longer installed (a game taken away, exported
+ // again): back at its own landing site, else it could never be boarded.
+ void SandboxEngine::vanHome() {
+@@ -24138,6 +24205,19 @@ SandboxEngine::Revealed SandboxEngine::revealedPlayed() {
+ // used again; the thing carried looked at by a tap on its slot), picking up
+ // a door is refused, and out of reach nothing is done; all kept through the
+ // state file. A picture of each panel in use.
++// From 0460 the verbs check's stand-in for the iPhone's list of places (the
++// yellow crystal's where to), as the rides check's (FakePlaces).
++namespace TripPlaces {
++static Common::Array<int> requests;
++static Common::String title;
++static int shown = 0, cancel = 0;
++static void begin(const char *t) { title = t; requests.clear(); cancel = 0; }
++static void item(const char *, int request) { requests.push_back(request); }
++static void cancelWith(int request) { cancel = request; }
++static void show() { ++shown; }
++static void hide() { requests.clear(); }
++} // End of namespace TripPlaces
++
+ Common::Error SandboxEngine::verbsTest() {
+ 	int panels = 0, verbs = 0, chosen = 0, failed = 0, paired = 0, given = 0, lookedAtPerson = 0, unmoved = 0, pairedOwn = 0, givenOwn = 0;
+ 	int looked = 0, opened = 0, closed = 0, pushed = 0, taken = 0, refused = 0, unreached = 0, items = 0, gone = 0, declined = 0, withThings = 0;
+@@ -29811,7 +29891,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -30244,6 +30324,132 @@ Common::Error SandboxEngine::verbsTest() {
+ 				_carried.clear(); PanelBridge::clearItems(); forgetThings(); _kept.erase(zak * 65536 + 153);
+ 			}
+ 		}
++		// (From 0460 the crystals' map drawn and the yellow crystal's trips
++		// (global scripts 61 and 60): the crayons (25) used with the torn
++		// wallpaper (17), both carried, before Zak has seen the map (bit 1456):
++		// his line, 193 at 1; after, again, 193 at 2, kept through a save and a
++		// load. The crystal (81) used alone: held for nothing, no list of where
++		// to while it is not charged (with a map drawn or not), without a map
++		// drawn and carried, in
++		// Kathmandu's room 19 or on Mars (Melissa played there); charged, with
++		// the map, a list of each place kWorldTripPlaces names at 2 (Mars too)
++		// but where Zak is, its list closed taking him nowhere, and each place
++		// chosen in turn reached, at its thing; at 1 none on Mars; by the phone
++		// bill (15) and 194 likewise. Wherever Zak's export is of this version
++		// and answers the crayons so.)
++		{
++			const bool exported = _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists();
++			const int seen = 0x8000 + 1456, charged = kWorldThingCharged + 81;
++			auto itemAt = [&](int id) {
++				for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].id == id) return (int)c;
++				return -1;
++			};
++			auto clean = [&]() {
++				_carried.clear(); PanelBridge::clearItems(); forgetThings(); _holding = Pair();
++				for (int v : {seen, 193, 194, charged}) _kept.erase(zak * 65536 + v);
++			};
++			Common::String missed;
++			bool ok = true;
++			auto so = [&](bool well, const char *what) { if (ok && !well) missed = what; ok = ok && well; };
++			if (exported && installed(zak, 1) && installed(zak, 2) && PanelBridge::valueAnswered(zak, 2, 25, kWorldVerbUse, 0, 17, 0, 1)) {
++				++zakMapAll;
++				clean();
++				auto drawn = [&]() {
++					Pair p;
++					p.kind = kWorldVerbUse; p.item = itemAt(25); p.withItem = itemAt(17);
++					if (p.item < 0 || p.withItem < 0) return false;
++					_speech.clear();
++					pairUp(p);
++					settle();
++					return !_speech.empty();
++				};
++				so(carry(zak, 2, 25, "", 0, false) && carry(zak, 1, 17, "", 0, false) && enter(zak, 1, 0, problem), "not carried or entered");
++				so(drawn() && keptValue(zak, 193) == 1 && isCarried(zak, 2, 25), "the map not drawn at 1 before Zak has seen it, or no line");
++				if (ok) _kept[zak * 65536 + seen] = 1;
++				so(drawn() && keptValue(zak, 193) == 2 && !keptValue(zak, 194) && isCarried(zak, 1, 17), "the map seen: 193 not at 2, or the wallpaper used up");
++				if (ok) {
++					saveState();
++					_kept.erase(zak * 65536 + 193);
++					int sg, sr;
++					double sx, sy;
++					so(loadState(sg, sr, sx, sy) && keptValue(zak, 193) == 2, "193 not kept through a save and a load");
++				}
++				if (ok) ++zakMap;
++				else fail(Common::String::format("the crystals' map (global script 61) not drawn as its game draws it: %s", missed.c_str()).c_str(), zak);
++				clean();
++			}
++			ok = true;
++			int places = 0;
++			for (const WorldTripPlace &tp : kWorldTripPlaces) places += tp.game == zak && installed(zak, tp.room);
++			if (exported && places == kWorldTripPlaceCount && installed(zak, 144) && installed(zak, 19) && installed(zak, 182)) {
++				++zakTripsAll;
++				clean();
++				const Phone phone = _phone;
++				_phone.placesBegin = TripPlaces::begin; _phone.placesItem = TripPlaces::item; _phone.placesShow = TripPlaces::show;
++				_phone.placesCancel = TripPlaces::cancelWith; _phone.placesHide = TripPlaces::hide;
++				// (Used alone: a list asked for, or not.)
++				auto used = [&]() {
++					const int before = TripPlaces::shown;
++					TripPlaces::requests.clear();
++					_notice.clear();
++					useItem(itemAt(81), kWorldVerbUse);
++					return TripPlaces::shown != before;
++				};
++				auto refused = [&](const char *what) {
++					const int game = _game, room = _room;
++					const bool listed = used();
++					so(!listed && !_tripValue && _game == game && _room == room && !_holding.kind && !_notice.empty() && itemAt(81) >= 0, what);
++					zakTripRefused += ok;
++				};
++				so(carry(zak, 134, 81, "", 0, false) || carry(zak, 0, 81, "yellow crystal", 0, false), "the crystal not carried");
++				so(enter(zak, 144, 0, problem), "not entered");
++				refused("taken somewhere uncharged, without a map");
++				_kept[zak * 65536 + charged] = 1;
++				refused("taken somewhere with no map carried");
++				so(carry(zak, 1, 17, "", 0, false), "the wallpaper not carried");
++				refused("taken somewhere by a map not drawn");
++				_kept[zak * 65536 + 193] = 2;
++				_kept.erase(zak * 65536 + charged);
++				refused("taken somewhere uncharged, by a map drawn");
++				_kept[zak * 65536 + charged] = 1;
++				so(enter(zak, 19, 0, problem), "room 19 not entered");
++				refused("taken somewhere from Kathmandu's room 19");
++				so(enter(zak, 182, 0, problem), "room 182 not entered");
++				refused("taken somewhere by Melissa, played on Mars");
++				so(enter(zak, 144, 0, problem), "not entered again");
++				// (Its list closed unchosen: nowhere.)
++				so(used() && TripPlaces::cancel == kWorldSandboxStayRequest && (int)TripPlaces::requests.size() == places && TripPlaces::title.contains("crystal"), "no list of every place, or no way to close it");
++				if (ok) { request(kWorldSandboxStayRequest); request(kWorldSandboxTripRequest); }
++				so(_game == zak && _room == 144 && !_tripValue, "taken somewhere by a list closed");
++				// (Each place in turn, from the last: never where Zak is.)
++				for (int i = 0; ok && i < kWorldTripPlaceCount; ++i) {
++					const WorldTripPlace &tp = kWorldTripPlaces[i];
++					so(used() && (int)TripPlaces::requests.size() == places - (_room == 144 ? 0 : 1) && Common::find(TripPlaces::requests.begin(), TripPlaces::requests.end(), kWorldSandboxTripRequest + i) != TripPlaces::requests.end(), "a place not offered, or where Zak is offered");
++					if (ok) request(kWorldSandboxTripRequest + i);
++					const int at = ok ? thingIn(tp.arrival) : -1;
++					double px = 0, py = 0, tx = 0, ty = 0;
++					if (_player >= 0) StageBridge::position(_player, px, py);
++					so(_game == zak && _room == tp.room && at >= 0 && doorPoint(at, tx, ty) && fabs(px - tx) + fabs(py - ty) < 40 && itemAt(81) >= 0 && itemAt(17) >= 0, "a place not reached at its thing, or the crystal or map left");
++				}
++				// (At 1, drawn before the map was seen: not Mars.)
++				_kept[zak * 65536 + 193] = 1;
++				so(enter(zak, 144, 0, problem) && used() && (int)TripPlaces::requests.size() == places - 1, "Mars offered by a map drawn at 1");
++				if (ok) request(kWorldSandboxStayRequest);
++				// (By the phone bill and 194.)
++				if (ok) { clean(); _kept[zak * 65536 + charged] = 1; }
++				so(carry(zak, 134, 81, "", 0, false) || carry(zak, 0, 81, "yellow crystal", 0, false), "the crystal not carried again");
++				refused("taken somewhere by the wallpaper left behind");
++				so(carry(zak, 1, 15, "", 0, false), "the phone bill not carried");
++				_kept[zak * 65536 + 194] = 2;
++				so(used() && (int)TripPlaces::requests.size() == places, "no list by the phone bill");
++				if (ok) request(kWorldSandboxTripRequest + 1);
++				so(_room == kWorldTripPlaces[1].room, "not taken there by the phone bill");
++				_phone = phone;
++				if (ok) ++zakTrips;
++				else fail(Common::String::format("the yellow crystal (81, global script 60) not travelled by as its game travels: %s", missed.c_str()).c_str(), zak);
++				clean();
++			}
++		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+ 		// picked up as a player takes it, the panel's Pick up and a tap on it
+@@ -30443,8 +30649,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakUsual, zakUsedUp, zakBothCarried);
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+-		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll);
++		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused)",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index ce8574b2..e6857551 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -889,6 +889,14 @@ private:
+ 	void rideSite(int site);             // (the van's)
+ 	void rideStay();                     // (its list closed unchosen)
+ 	void rideOff();                      // none taken (its list withdrawn)
++	// From 0460 a thing carried whose Use alone takes the one played to
++	// another place of its game (kWorldTripThings: Zak's yellow crystal).
++	// tripUse: true when it is one (its list of where to shown, or the one
++	// played told why not); _tripValue, the value its map is drawn at while
++	// that list is up (0: none up); tripChosen, a kWorldTripPlaces index.
++	bool tripUse(int item);
++	void tripChosen(int index);
++	int _tripValue = 0, _tripThing = 0;
+ 	// A ride's inside on the way (kWorldRideScenes, where exported; from
+ 	// 0198): the plane's cabin, everyone aboard seated; the Shuttle Bug's
+ 	// cockpit, everyone at its controls out of sight. _aboard while it is

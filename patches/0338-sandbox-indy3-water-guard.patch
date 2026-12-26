@@ -1,0 +1,835 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ad86c365..a1838026 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -336,13 +336,19 @@ static const int kWorldExportVersion = 25;
+ // door map's link left out; the egg there after, its class 24 kept,
+ // kWorldKeptClasses, room 9 arrived at so, kWorldValueArrivals, the egg
+ // drawn as an actor, kWorldActorThings; drafts heard, kWorldDraftHeard, by
+-// rows of kWorldValueReaders): "loom-v29".
++// rows of kWorldValueReaders): "loom-v29"; from 0338 the Last Crusade's
++// again (the catacombs' water level kept, its plug pulled out, read by the
++// ways across and down, kWorldValueWays and kWorldLeftValues; a door's own
++// walk answered by a value kept, the guard's capture out of the pit and the
++// gap across, kWorldValueReaders' rows of Walk, kWorldAwayAnswers; the
++// castle's brick's swing, kWorldLedges; the bottle's water and the torch,
++// kWorldDoorVerbs): "indy3-v34".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 16 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337)
+-		same(gameid, "indy3") ? 8 : // (from 0305; 8 from 0333)
++		same(gameid, "indy3") ? 9 : // (from 0305; 8 from 0333, 9 from 0338)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 4 : 0); // (from 0312; 4 from 0334)
+@@ -2225,7 +2231,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{8, 58, 7}, {8, 63, 17}, {8, 68, 17}, // (from 0327 The Dig's pig's hatch open, its charges armed: see kWorldValueReaders)
+ 	{5, 121, -32}, // (from 0328 the maid's soap left out: see kWorldValueReaders)
+ 	{3, 749, 6}, // (from 0333 the Last Crusade's hook screwed into the catacombs' plug: see kWorldValueReaders)
+-	{2, 270, -24}}; // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
++	{2, 270, -24}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
++	{3, 203, 10}, {3, 669, -6}}; // (from 0338 the Last Crusade's bottle's water, the catacombs' torch's mud washed away: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2382,7 +2389,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 72, {1, 0, 0, 0}}, {1, 0x8000 + 62, {1, 0, 0, 0}}, {1, 0x8000 + 107, {1, 0, 0, 0}}, {1, 0x8000 + 509, {1, 0, 0, 0}}, // (from 0330)
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}}, // (from 0328)
+ 	{2, kWorldClassValue + 20, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 1, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 2, {1, 0, 0, 0}},
+-	{2, kWorldDraftHeard + 4, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 9, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 10, {1, 0, 0, 0}}}; // (from 0334)
++	{2, kWorldDraftHeard + 4, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 9, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 10, {1, 0, 0, 0}}, // (from 0334)
++	{3, 118, {1, 2, 0, 0}}, {3, 132, {1, 2, 0, 0}}, {3, kWorldClassValue + 21, {1, 0, 0, 0}}, {3, kWorldClassValue + 22, {1, 0, 0, 0}}}; // (from 0338)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2398,7 +2406,9 @@ inline bool worldKeptValue(int game, int var) {
+ struct WorldKeptCount { short game; int var; };
+ // From 0322 Day of the Tentacle's things given to Red Edison for his
+ // battery (213: his local script 205 adds one for each).
+-static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}};
++// From 0338 the Last Crusade's guard's captures (132: global script 53 adds
++// one each time, its line by it; the third the game's end).
++static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}};
+ inline bool worldKeptCount(int game, int var) {
+ 	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2730,7 +2740,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ #define SCUMMVERSE_INDY3_SLABS(room) SCUMMVERSE_INDY3_SLAB(room, 253), SCUMMVERSE_INDY3_SLAB(room, 254), SCUMMVERSE_INDY3_SLAB(room, 255), \
+ 	SCUMMVERSE_INDY3_SLAB(room, 256), SCUMMVERSE_INDY3_SLAB(room, 257), SCUMMVERSE_INDY3_SLAB(room, 258), SCUMMVERSE_INDY3_SLAB(room, 259), \
+ 	SCUMMVERSE_INDY3_SLAB(room, 260), SCUMMVERSE_INDY3_SLAB(room, 261)
+-	SCUMMVERSE_INDY3_SLABS(179), SCUMMVERSE_INDY3_SLABS(180), SCUMMVERSE_INDY3_SLABS(181), SCUMMVERSE_INDY3_SLABS(182), SCUMMVERSE_INDY3_SLABS(183)};
++	SCUMMVERSE_INDY3_SLABS(179), SCUMMVERSE_INDY3_SLABS(180), SCUMMVERSE_INDY3_SLABS(181), SCUMMVERSE_INDY3_SLABS(182), SCUMMVERSE_INDY3_SLABS(183),
++	// (From 0338 the Last Crusade's doors whose own walk its scripts answer
++	// by a value kept: the catacombs' gap (room 61, 758) by the water level
++	// (118), the pit's hole (room 19, 278) by the guard's captures (132): see
++	// below.)
++	{3, 61, 758, kWorldVerbWalk, 0, 0, 0, 0, 118, 0, 0, 0}, {3, 19, 278, kWorldVerbWalk, 0, 0, 0, 0, 132, 0, 0, 0},
++	// (From 0338 the castle's brick used with the whip: see kWorldLedges.)
++	{3, 13, 164, kWorldVerbUse, 202, 0, 0, 0, 0, 0, 0, 0},
++	// (From 0338 the bottle filled at a fountain, the catacombs' torch's mud
++	// washed away with its water and the torch pulled: see below.)
++	{3, 15, 204, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0}, {3, 1, 24, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0},
++	{3, 55, 707, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0}, {3, 51, 669, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0},
++	{3, 51, 669, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 22, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_SLABS
+ #undef SCUMMVERSE_INDY3_SLAB
+ // (From 0322 the rows of kWorldValueReaders reading a second value, by
+@@ -2740,7 +2762,61 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
+-	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}};
++	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
++	{3, 51, 669, kWorldVerbUse, 203, kWorldClassValue + 21, kWorldClassValue + 5}}; // (from 0338 the bottle used with the torch: its water, else its wine)
++// From 0338 the Last Crusade's bottle's water and the catacombs' torch (read
++// with descumm, nothing copied). The bottle (203) used with a fountain
++// (room 15's 204, room 1's 24, the catacombs' room 55's 707; global script
++// 127) fills it with water (its class 10, kept, kWorldKeptClasses; its wine,
++// class 6, gone), else it is already full. Used with the torch (room 51,
++// 669; its local script) while it holds water: the mud holding the torch
++// washed away (669's class 6 taken, kept as its negative), the water used
++// up; while it holds wine (class 6, kWorldValueAlsos), not enough to, the
++// wine gone; else nothing in it. The torch pulled (its way on, a door of its
++// map, kWorldDoorVerbs): held fast by the mud until it is washed away; then
++// the wall turns, into room 60 (at 727). Before, the torch's way on was a
++// door from the start and the bottle's water was never had.
++// From 0338 a door its game goes through by a verb of its own on it
++// (`kind`), not by a walk: gone through as that verb's answer (a row of
++// kWorldValueReaders of it), as a door's own walk is (SandboxEngine::travel).
++// The Last Crusade's catacombs' torch (room 51, 669), pulled.
++struct WorldDoorVerb { short game, room; int door; short kind; };
++static const WorldDoorVerb kWorldDoorVerbs[] = {{3, 51, 669, kWorldVerbPull}};
++inline int worldDoorVerb(int game, int room, int door) {
++	for (const WorldDoorVerb &d : kWorldDoorVerbs) if (d.game == game && d.room == room && d.door == door) return d.kind;
++	return kWorldVerbWalk;
++}
++// From 0338 a row's answer that takes the one played to another part of its
++// own place that no walk joins to where they began (its walk boxes): filed
++// going there, at the spot its game leaves them (its things file's "goes",
++// its own place), as the new engine then shows them (placed as near as its
++// walk boxes allow). The Last Crusade's castle's brick (room 13, 164; read
++// with descumm, nothing copied), once pushed out (its picture 1: the castle
++// room 155's loose stone, 338, pushed, kWorldValueReaders' plain record),
++// used with the whip (local script 204): the swing up onto the ledge above
++// (at 400, 51), its local script 205 then making the window there (163)
++// touchable and the one below (165) not; from its picture 0 the one played's
++// line. Before, the swing waited for ever on its camera's pan (the camera's
++// variable not set as its game's loop sets it) and was never filed.
++struct WorldLedge { short game, room; int object; short kind; int with; };
++static const WorldLedge kWorldLedges[] = {{3, 13, 164, kWorldVerbUse, 202}};
++inline bool worldLedge(int game, int room, int object, int kind, int with) {
++	for (const WorldLedge &l : kWorldLedges) if (l.game == game && l.room == room && l.object == object && l.kind == kind && l.with == with) return true;
++	return false;
++}
++// From 0338 values a row's script reads that a script of another place
++// leaves (`var` at `value`), set as the export plays that row: the Last
++// Crusade's pit's hole (room 19, 278, Walk) by the slab last broken open
++// (room 18's local script 201, read with descumm, nothing copied, sets the
++// reading room it was in, 133, and the slab, 119, which the guard's capture,
++// global script 53, takes the one played back up to; other places' scripts
++// use both for their own): reading room 180's 253, a wrong slab as the
++// export's start's library has it; the library's first visit's line said
++// (bit 1495, its start's global script 118 sets it, the reading rooms'
++// entry starts their local script 205 while it is set, which clears it), as
++// it has been by the time a slab is broken open.
++struct WorldRowVar { short game, room; int object; short kind; int var, value; };
++static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 180}, {3, 19, 278, kWorldVerbWalk, 119, 253}, {3, 19, 278, kWorldVerbWalk, 0x8000 + 1495, 0}};
+ inline int worldValueAlso(const WorldValueReader &v) {
+ 	for (const WorldValueAlso &a : kWorldValueAlsos)
+ 		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
+@@ -2898,10 +2974,11 @@ inline int worldValueAlso(const WorldValueReader &v) {
+ // new engine. Before, the post and the cordon were never touched (the
+ // reading rooms' things listed without their entry, kWorldEntriesWithPlayed),
+ // each slab was a door into the pit, which no door leaves, and no way led
+-// into the catacombs. (Not played: the guard's capture from the pit, global
++// into the catacombs. (From 0338 the guard's capture from the pit, global
+ // script 53, which takes the one played back into the reading room and out
+-// onto the piazza, room 15, the third time the game's end, script 83; the
+-// new engine's way back from the pit is the arrow into the reading room.)
++// onto the piazza, room 15, the third time the game's end, script 83: see
++// below. Before, the new engine's way back from the pit was the arrow into
++// the reading room.)
+ // From 0333 the Last Crusade's catacombs' wooden plug (room 61, 749; read
+ // with descumm, nothing copied), high over the water: the old pirate's hook
+ // (room 52, 676, picked up) used with it is screwed in (class 6, kept as
+@@ -2911,9 +2988,29 @@ inline int worldValueAlso(const WorldValueReader &v) {
+ // the whip (202, kWorldStartThings) used with it pulls it out (its Use hands
+ // on to a thing of class 18), the water let out (751, global script 51; the
+ // plug untouchable), else that wouldn't work. Before, the whip was never
+-// carried and the hook screwed in was forgotten. (Not played: the water's
+-// level, variable 118, which the catacombs' ways read, room 47's 638 into
+-// room 56 once it is down, room 61's 758 across to 91 only while it is up.)
++// carried and the hook screwed in was forgotten. (From 0338 the water's
++// level, variable 118, kept: see below.)
++// From 0338 the Last Crusade's catacombs' water level (variable 118; read
++// with descumm, nothing copied), kept (kWorldKeptValues): the plug pulled
++// out with the whip (751's local script starting global script 51) sets it
++// to 1, the water running out, and to 2 once room 61 is left
++// (kWorldLeftValues); room 61's gap (758) its walk answers (a row of Walk on
++// it, filed by the export): across to room 91 while it is 0, else the one
++// played's line, not gone through; room 47's 638 into room 56 (at 709) once
++// it is 2, else room 55 as before (kWorldValueWays). Before, the plug pulled
++// out changed neither, and room 56's lower way (709) had no way in.
++// From 0338 the Last Crusade's pit (room 19) left by its hole (278; global
++// script 53, read with descumm, nothing copied): the guard's capture, the
++// one played taken up into the reading room whose slab they broke (133,
++// kWorldRowVars), his line by how many times he has caught them (132,
++// kept, kWorldKeptCounts: a row of Walk on the hole, played there a while,
++// kWorldAwayAnswers), then out onto the piazza (room 15, at the library's
++// door, 178), the metal post put back in its reading room (its owner the
++// room: kWorldAnswerPlaces' `back`). The third time its game ends (script 83,
++// its score and a restart): not filed, the hole then a door onto the piazza
++// as the first two, nothing said. Before, the pit was left by the new
++// engine's arrow alone, back into the reading room; none now (the hole
++// leads on).
+ // From 0307 Fate of Atlantis's Tikal temple (rooms 76 and 77, read with
+ // descumm, nothing copied), the lamp's and the spiral's class 6 kept
+ // (kWorldKeptClasses, as their negatives). Its kerosene lamp (1050), carried,
+@@ -3085,18 +3182,24 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
+ // (Bobbin in the water); the boat tapped then sails to the
+ // waterspout (room 13; its 324 leads back to the shore). Without wading in,
+ // the boat is drawn there but untouchable.
+-struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade; };
++// From 0338 `drawn` (0: not): every thing its entry draws so listed as it
++// draws it, one as exported too, so that what an answer of the place left
++// it in is let go: the Last Crusade's catacombs' room 61 (its entry, read
++// with descumm, nothing copied) once its water is down (118 at 2), dry,
++// whatever picture of the water running out the plug's answer left.
++struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade, drawn; };
+ // From 0304 Monkey Island 2's Bloody Lip kitchen (room 11; its entry, read
+ // with descumm, nothing copied) once the cook's job is offered (bit 94, set
+ // by the bartender's local script 203): the cook (98) untouchable, his actor
+ // out, as its entry leaves them.
+-static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0},
+-	{1, 11, 0x8000 + 94, 1, 1, 0, 0}, // (from 0304)
+-	{2, 10, 0x8000 + 3530, 1, 1, 0, 3}, // (from 0312)
+-	{0, 61, 0x8000 + 89, 1, 1, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0}, // (from 0316)
+-	{5, 19, 0x8000 + 13, 1, 1, 0, 0}, // (from 0325 Ben Franklin indoors: room 19's entry, its 201)
+-	{5, 9, kWorldSessionValue + 0, 1, 1, 0, 0}, // (from 0331 the kite's session, kWorldSessions)
+-	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0}}; // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
++static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0, 0},
++	{1, 11, 0x8000 + 94, 1, 1, 0, 0, 0}, // (from 0304)
++	{2, 10, 0x8000 + 3530, 1, 1, 0, 3, 0}, // (from 0312)
++	{0, 61, 0x8000 + 89, 1, 1, 0, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0, 0}, // (from 0316)
++	{5, 19, 0x8000 + 13, 1, 1, 0, 0, 0}, // (from 0325 Ben Franklin indoors: room 19's entry, its 201)
++	{5, 9, kWorldSessionValue + 0, 1, 1, 0, 0, 0}, // (from 0331 the kite's session, kWorldSessions)
++	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0, 0}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
++	{3, 61, 118, 2, 2, 0, 0, 1}}; // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -3345,10 +3448,12 @@ struct WorldStoryPlace { short game, room, from; };
+ // STORY_PLACES, which keep their doors).
+ static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}};
+ // From 0333 places only an answer takes the one played to, no door of its
+-// map leading in and none out: kept by tools/world_maps.py (its
++// map leading in (from 0338 out, only one its own script answers: the pit's
++// hole, tools/world_maps.py's ANSWER_DOORS): kept by tools/world_maps.py (its
+ // ANSWER_PLACES), reached from `from` (one of the places whose answer goes
+ // there). Unlike a story place, the way back into where the answer was
+-// played is the new engine's arrow (worldNoWayBackInto none). The Last
++// played is the new engine's arrow (worldNoWayBackInto none), where its own
++// door leads nowhere on (from 0338 the pit's hole does: none). The Last
+ // Crusade's pit under the library's slabs (19), from its reading rooms (179
+ // to 183): a wrong slab broken open with the metal post (kWorldValueReaders).
+ // `back` (0: none), a thing its answer used up that its game puts back lying
+@@ -3356,7 +3461,8 @@ static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}};
+ // back, the new engine shows it there again, touchable. The metal post
+ // (272), which the slab's script lets go and the guard's capture (global
+ // script 53) puts back in its reading room (182, where the export's start
+-// stands it: kWorldValueReaders), so that another slab can be tried.
++// stands it: kWorldValueReaders), so that another slab can be tried; from
++// 0338 left by any way (the hole's capture too).
+ struct WorldAnswerPlace { short game, room, from; int back; short backRoom; };
+ static const WorldAnswerPlace kWorldAnswerPlaces[] = {{3, 19, 180, 272, 182}};
+ // From 0316 a place whose entry reads where the one played came from (its
+@@ -3399,7 +3505,11 @@ inline bool worldEntryFromDoor(int game, int room, int door) {
+ // row of 486); touched then (Pick up, his 205), Meathook joins the crew (bit
+ // 88) and the one played is back on his island's far side (48, at 596).
+ struct WorldAwayAnswer { short game, room; int object; short kind; int with; short away; };
+-static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive, 940, 44}, {0, 37, 486, kWorldVerbOpen, 0, 50}, {0, 37, 486, kWorldVerbPickUp, 0, 0}};
++// From 0338 the Last Crusade's pit's hole (room 19, 278) walked to: the
++// guard's capture plays its line in the reading room (180, as the export's
++// start's slab, kWorldRowVars), then out onto the piazza.
++static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive, 940, 44}, {0, 37, 486, kWorldVerbOpen, 0, 50}, {0, 37, 486, kWorldVerbPickUp, 0, 0},
++	{3, 19, 278, kWorldVerbWalk, 0, 180}}; // (from 0338)
+ inline const WorldAwayAnswer *worldAwayAnswer(int game, int room, int object, int kind, int with) {
+ 	for (const WorldAwayAnswer &w : kWorldAwayAnswers) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.with == with) return &w;
+ 	return nullptr;
+@@ -3418,12 +3528,17 @@ inline const WorldAwayAnswer *worldAwayAnswer(int game, int room, int object, in
+ // the Sword Master and Otis, and the ship) 276 at 3, Stan's; else while the
+ // ghost ship has not been seen sailing (bit 449 clear) at 2, the lookout's;
+ // else the harbour street (33) as before.
++// From 0338 one to a place with its own ways back (worldNoWayBackInto none),
++// its `var` the value it needs (its arrival sets it as it is): the Last
++// Crusade's catacombs' room 47's 638 (read with descumm, nothing copied)
++// into room 56 (at 709) once the water is down (118 at 2), else room 55.
+ static const int kWorldValueWayNeeds = 5;
+ struct WorldValueWay { short game, room; int door; short to; int arrival; int var; short value; int needs[kWorldValueWayNeeds]; short at[kWorldValueWayNeeds]; };
+ static const WorldValueWay kWorldValueWays[] = {
+ 	{0, 35, 458, 83, 863, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 35, 458, 83, 863, 276, 2, {195, 0x8000 + 449}, {3, 0}},
+ 	{0, 38, 494, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 38, 494, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}},
+-	{0, 85, 872, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 85, 872, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}}};
++	{0, 85, 872, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 85, 872, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}},
++	{3, 47, 638, 56, 709, 118, 2, {118}, {2}}}; // (from 0338)
+ inline bool worldValueWayDoor(int game, int room, int door) {
+ 	for (const WorldValueWay &w : kWorldValueWays) if (w.game == game && w.room == room && w.door == door) return true;
+ 	return false;
+@@ -3433,8 +3548,13 @@ inline bool worldValueWayDoor(int game, int room, int door) {
+ // into the one by the story only and out of it by its own doors, the dock
+ // by the idol from the water under the harbour, which no door leaves, and
+ // onto the harbour street, 33, by its two ends: no arrow back into either.)
++// (From 0338 nor into a place only an answer takes the one played to,
++// kWorldAnswerPlaces, once left by its own door: the Last Crusade's pit, no
++// arrow back down into it from the piazza. Its own way back, the arrow into
++// the reading room, as before.)
+ inline bool worldNoWayBackInto(int game, int room) {
+ 	for (const WorldStoryPlace &p : kWorldStoryPlaces) if (p.game == game && (p.room == room || p.from == room)) return true;
++	for (const WorldAnswerPlace &p : kWorldAnswerPlaces) if (p.game == game && p.room == room) return true;
+ 	return false;
+ }
+ // From 0300 things a place's entry draws so each time it is entered, whatever
+@@ -3829,6 +3949,16 @@ struct WorldDoorValue { short game, room; int door, var; short value; int sets;
+ static const WorldDoorValue kWorldDoorValues[] = {{1, 14, 126, 166, 1, 0x8000 + 361, 1}};
+ struct WorldEntryValue { short game, room; int var; short value; };
+ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0}};
++// From 0338 a value kept that a script its game starts turns as the one
++// played leaves a place (`var` at `value`: to `to`), however they leave it;
++// checked by the export: that script (`script`, global) started there, at
++// `value`, the place left by its door `door`, at `to` (a mismatch fails
++// tools/export_worlds.py). The Last Crusade's catacombs' water level (118):
++// global script 51 (read with descumm, nothing copied), which the plug
++// pulled out starts in room 61, sets 1 and waits on the room left, then 2.
++// Not on the tour's way (it leaves every place as it finds it).
++struct WorldLeftValue { short game, room; int var; short value, to; int door; short script; };
++static const WorldLeftValue kWorldLeftValues[] = {{3, 61, 118, 1, 2, 757, 51}};
+ // From 0320 a value kept that a place's entry turns into another as its
+ // script does on arriving with it so (`var` at `value`: `sets` to `to`,
+ // `var` back to 0), as kWorldDoorValues' door does on leaving; checked by
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index e9e6e880..4a7f3ccb 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -206,7 +206,7 @@ static const WorldLink kWorldMap_indy3Links[] = {
+ 	{60, 732, 66, 778, 0}, {60, 733, 57, 715, 0}, {60, 734, 57, 716, 0}, {60, 735, 59, 724, 0}, {60, 736, 59, 725, 0}, {61, 757, 60, 728, 0},
+ 	{61, 758, 91, 925, 0}, {62, 759, 60, 730, 0}, {62, 760, 60, 731, 1}, {63, 775, 49, 662, 0}, {63, 776, 60, 729, 0}, {66, 777, 58, 717, 0},
+ 	{66, 778, 60, 732, 0}, {73, 830, 1, 28, 1}, {77, 845, 12, 155, 0}, {77, 846, 12, 154, 0}, {77, 847, 35, 522, 0}, {81, 858, 82, 861, 0},
+-	{91, 925, 61, 758, 0},
++	{91, 925, 61, 758, 0}, {19, 278, 15, 178, 0},
+ };
+ static const WorldArea kWorldMap_indy3Areas[] = {
+ 	{132, "Castle Brunwald corridor"},
+@@ -547,7 +547,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 39, kWorldMap_loomLinks, 93, kWorldMap_loomAreas, 2},
+-	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
++	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index c98a3292..7799babb 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8746,6 +8746,80 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		scummverseUnlistedNames()[o] = name;
+ 		debug(2, "SCUMMVERSE world things: %s %d its start gives from room %d carried (its owner %d, %s)", kWorldGames[gameIndex].gameid, o, s.room, owners[o], inHand ? "in hand" : "in none's");
+ 	}
++	// (From 0338 a value kept that a script its game starts turns as the one
++	// played leaves a place, kWorldLeftValues: from the game put back, that
++	// place arrived at, the script started there, played on; the place left
++	// by its door as a player walks through it, played on until it settles;
++	// checked at `value` there and at `to` once left, else told
++	// (tools/export_worlds.py fails). And the ways by values kept of a game
++	// no talks file checks (kWorldValueWays: the Last Crusade's room 47's
++	// 638), as the talks export checks the others': each door walked through
++	// with its row's values so (taken to its place, its value so) and with
++	// each of them not so (not so), else told likewise.)
++	int ownWalk = 0, leftSo = 0, waysSo = 0;
++	for (const WorldVerb &w : kWorldVerbs) if (!ownWalk && w.game == gameIndex && w.kind == kWorldVerbWalk) ownWalk = w.verb;
++	auto playOn = [&](int frames, int var, int until) {
++		for (int f = 0; f < frames && (!var || keptRead(var) != until) && !shouldQuit(); ++f) {
++			checkAndRunSentenceScript();
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++			_talkDelay = 0; _drawObjectQueNr = 0;
++			runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++			scummverseSkipCutscene(); scummverseDropAnimCommands(); dropTexts();
++		}
++	};
++	auto walkThrough = [&](int room, int door) {
++		int x = 0, y = 0, dir = 0;
++		getObjectXYPos(door, x, y, dir);
++		_actors[ego]->putActor(x, y, here(room));
++		_scummverseStepBudget = kRunSteps;
++		doSentence(ownWalk, door, 0);
++		for (int f = 0; f < 600 && _currentRoom == here(room) && _scummverseStepBudget && !shouldQuit(); ++f) playOn(1, 0, 0);
++		const bool left = _scummverseStepBudget && _currentRoom != here(room);
++		_scummverseStepBudget = -1;
++		return left;
++	};
++	for (const WorldLeftValue &l : kWorldLeftValues) {
++		if (old || l.game != gameIndex) continue;
++		putBack();
++		_rnd.setSeed(0x5C0BE + l.room);
++		keptWrite(l.var, 0);
++		bool set = false, left = false;
++		if (arrive(l.room, 0) && getObjectIndex(l.door) > 0 && ownWalk && l.script > 0 && l.script < _numGlobalScripts) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			runScript(l.script, false, false, args);
++			playOn(10, 0, 0);
++			set = keptRead(l.var) == l.value;
++			left = walkThrough(l.room, l.door);
++			if (left) playOn(600, l.var, l.to);
++		}
++		const int now = keptRead(l.var);
++		quiet(); putBack();
++		if (!set || !left || now != l.to)
++			warning("SCUMMVERSE world things: %s room %d: %d not turned from %d to %d as the place is left by %d (kWorldLeftValues: %s, %s, %d after)", kWorldGames[gameIndex].gameid, l.room, l.var, l.value, l.to, l.door,
++				set ? "set by its script" : "not set by its script", left ? "left" : "not left", now);
++		else ++leftSo;
++	}
++	for (const WorldValueWay &w : kWorldValueWays) {
++		if (old || w.game != gameIndex || worldTalks(gameIndex)) continue;
++		for (int flip = -1; flip < kWorldValueWayNeeds && !shouldQuit(); ++flip) {
++			if (flip >= 0 && !w.needs[flip]) break;
++			auto values = [&]() { for (int k = 0; k < kWorldValueWayNeeds && w.needs[k]; ++k) keptWrite(w.needs[k], k == flip ? (w.at[k] ? 0 : 1) : w.at[k]); };
++			putBack();
++			_rnd.setSeed(0x5C0BE + w.room);
++			values();
++			const bool at = arrive(w.room, 0) && getObjectIndex(w.door) > 0 && ownWalk;
++			values();
++			const bool there = at && walkThrough(w.room, w.door) && _currentRoom == here(w.to) && keptRead(w.var) == w.value;
++			const int in = _currentRoom;
++			quiet(); putBack();
++			if (!at) warning("SCUMMVERSE world things: %s room %d: a way's place or door %d not there (kWorldValueWays)", kWorldGames[gameIndex].gameid, w.room, w.door);
++			else if (there != (flip < 0)) warning("SCUMMVERSE world things: %s room %d: the way by values kept of %d (%d not so) not as its script takes it, to room %d (kWorldValueWays)", kWorldGames[gameIndex].gameid, w.room, w.door, flip, in);
++			else ++waysSo;
++		}
++	}
++	if (leftSo || waysSo) debug(1, "SCUMMVERSE world things: %s %d values kept turned as their places are left, %d ways by values kept as their scripts take them", kWorldGames[gameIndex].gameid, leftSo, waysSo);
+ 	// (From 0304 what its game gives only by an answer played after these
+ 	// (one an answer of two reveals, or one a value kept shows), where it lies
+ 	// in a place exported, kWorldLateCarried: Monkey Island 2's cheese and rat.)
+@@ -9428,6 +9502,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 			int verb = v.kind == kWorldVerbUse && v.with ? useVerb : v.kind == kWorldVerbGive ? giveVerb : 0;
+ 			for (uint k = 0; !verb && k < kinds.size(); ++k) if (kinds[k] == v.kind) verb = verbs[k];
++			// (From 0338 a door's own walk, by its game's own verb for it, as
++			// its walk to the door plays it: the Last Crusade's catacombs' gap
++			// and its pit's hole. Not Loom's, whose controls have no verbs.)
++			for (const WorldVerb &w : kWorldVerbs) if (!verb && !distaff && !v.with && v.kind == kWorldVerbWalk && w.game == gameIndex && w.kind == kWorldVerbWalk) verb = w.verb;
+ 			if (heldThing && v.with) verb = heldThing->verb; // (from 0327)
+ 			// (From 0312 Loom's by its own controls, as run plays them: no verb
+ 			// of their own, a kind of kinds; never with a second.)
+@@ -9510,6 +9588,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					Actor *a = _actors[ego];
+ 					a->putActor(ox, oy, shownRoom);
+ 					if (as) a->adjustActorPos();
++					const byte startBox = a->_walkbox; // (from 0338: kWorldLedges)
+ 					if (carriedThing) carry(v.object, ego);
+ 					// (From 0311 one of its cast it needs beside the one played, as its
+ 					// entries put them in, dressed so: Sternhart at the lamp.)
+@@ -9538,6 +9617,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					}
+ 					// (From 0319 its entry's scripts running again, kWorldLiveEntries.)
+ 					if (worldLiveEntry(gameIndex, v.room)) runEntryScript();
++					// (From 0338 what its script reads that another place's leaves,
++					// kWorldRowVars: the Last Crusade's slab last broken open.)
++					for (const WorldRowVar &r : kWorldRowVars)
++						if (r.game == gameIndex && r.room == v.room && r.object == v.object && r.kind == v.kind && !v.with) writeVar(r.var, r.value);
+ 					// (From 0331 in a session, kWorldSessions: its clock left to its
+ 					// own waits; its `late` thing's verbs with its clock run out.)
+ 					const WorldSession *session = worldSession(gameIndex, v.reads) && x ? worldSession(gameIndex, v.reads) :
+@@ -9608,6 +9691,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 						_talkDelay = 0; _drawObjectQueNr = 0;
+ 						runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++						// (From 0338 the camera's place in its variable as its game's own
++						// loop sets it each frame (scummLoop_updateScummVars), not only as
++						// a scroll script asks: the Last Crusade's swing at the castle's
++						// brick, whose cut-scene waits on its camera's pan.)
++						if (_game.version >= 3 && _game.version <= 6 && VAR_CAMERA_POS_X != 0xFF) VAR(VAR_CAMERA_POS_X) = camera._cur.x;
+ 						if (waiting && waitedFrames <= 2 && !isScriptRunning(waited->script)) waitedEarly = true;
+ 						for (int n = 1; n < _numActors; ++n)
+ 							if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+@@ -9704,6 +9792,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					const int why = gone && !spent ? whyNot(v.room, a) : -1;
+ 					const bool going = why == 0 || why == 2;
+ 					if (spent || (gone && !going)) { quiet(); ++valuedLeft; continue; }
++					// (From 0338 one of kWorldLedges that leaves the one played in a
++					// part of its place no walk joins to where they began: filed going
++					// there, its own place.)
++					const bool within = !gone && worldLedge(gameIndex, v.room, v.object, v.kind, v.with) && a->_walkbox != startBox && getNextBox(startBox, a->_walkbox) < 0;
+ 					auto arrivedIn = [&](int o) { return going && whereIsObject(o) == WIO_ROOM; };
+ 					Common::Array<int> setBefore;
+ 					for (int s : set) if (!arrivedIn(s < 0 ? -s : s)) setBefore.push_back(s);
+@@ -9723,18 +9815,27 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						const uint ek = entryIn[at] >> 16, ei = entryIn[at] & 0xFFFF;
+ 						if (ek < things.size() && ei + 2 < things[ek].size() && (things[ek][ei + 2] & Scummverse::PanelBridge::kThingAway)) wasBefore[o] = true;
+ 					}
+-					const uint most = 3 * (going ? 62 : 64);
++					const uint most = 3 * (going || within ? 62 : 64);
+ 					e.after = as ? 0 : pictureOf(v.object);
+ 					e.taken = !as && getOwner(v.object) != owned[v.object] && getOwner(v.object) == ego;
+ 					e.secondGone = v.with && getOwner(v.with) != ego;
+ 					Common::HashMap<int, bool> listed;
++					// (From 0338 one played a while elsewhere that goes on to another
++					// place, kWorldAwayAnswers (the Last Crusade's guard's capture): of
++					// what it sets, only its own place's things, not those of the room
++					// it plays in a while (the reading room's entry's), nor one its
++					// place's entry gives by its owner that the place gone to gives
++					// (kWorldEntryOwned: the piazza's whip, which a player has by then).)
++					const bool awayGone = awayToo && awayToo->away && going;
+ 					for (int other : setBefore) {
+ 						if (other <= 0 || other == v.object || other == v.with || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= most) continue;
++						if (awayGone && placeIn(other, v.room) != v.room) continue;
+ 						listed[other] = true;
+ 						e.others.push_back(placeIn(other, v.room)); e.others.push_back(other); e.others.push_back(pictureOf(other));
+ 					}
+ 					for (int o = 1; o < (int)owned.size() && e.others.size() < most; ++o)
+-						if (o != v.object && o != v.with && owned[o] != ego && getOwner(o) == ego && (placeOf.contains(o) || unlisted.contains(o)) && !ridden.contains(o)) {
++						if (o != v.object && o != v.with && owned[o] != ego && getOwner(o) == ego && (placeOf.contains(o) || unlisted.contains(o)) && !ridden.contains(o) &&
++							!(awayGone && worldStartThing(gameIndex, o) && worldStartThing(gameIndex, o)->entry == kWorldEntryOwned)) {
+ 							e.others.push_back(placeIn(o, v.room)); e.others.push_back(o); e.others.push_back(ScummverseAnswer::kGiven);
+ 						}
+ 					// (From 0304 the one used put back here, one of kWorldPutBacks, as the
+@@ -9780,6 +9881,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						e.others.push_back(goesRoom); e.others.push_back(goesX); e.others.push_back(kScummverseGoes | goesFacing);
+ 						e.others.push_back(goesRoom); e.others.push_back(goesY); e.others.push_back(kScummverseGoesY);
+ 						debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d from %d played with %d at %d goes to %d, at %d,%d facing %d", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, from, v.reads, x, goesRoom, goesX, goesY, goesFacing);
++					} else if (within) { // (from 0338)
++						const Common::Point at = feet(a);
++						const int dir = a->getFacing(), facing = dir >= 225 && dir < 315 ? 0 : dir >= 45 && dir < 135 ? 1 : dir >= 135 && dir < 225 ? 2 : 3;
++						e.others.push_back(v.room); e.others.push_back(at.x); e.others.push_back(kScummverseGoes | facing);
++						e.others.push_back(v.room); e.others.push_back(at.y); e.others.push_back(kScummverseGoesY);
++						debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d from %d played with %d at %d goes within it, to %d,%d facing %d", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, from, v.reads, x, at.x, at.y, facing);
+ 					}
+ 					quiet();
+ 					if (e.lines.empty() && e.line.empty() && e.after == from && !e.taken && !e.secondGone && e.others.empty() && leaves.empty()) { ++valuedSilent; continue; }
+@@ -10169,7 +10276,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			_rnd.setSeed(0x5C0BE + w.room);
+ 			_scummverseStepBudget = kRunSteps;
+ 			valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade; // (from 0303 its `need` in its picture 1 too; from 0312 waded in)
++			// (From 0338 what its entry draws, for a row's `drawn`.)
++			Common::Array<int> drew;
++			if (w.drawn) _scummverseStatesSet = &drew;
+ 			const bool there = k < rooms.size() && k < things.size() && !worldRideScene(gameIndex, w.room) && arrive(w.room, 0) && _currentRoom == here(w.room);
++			_scummverseStatesSet = nullptr;
+ 			valueSet = ValueSet();
+ 			_scummverseStepBudget = -1;
+ 			if (!there) { quiet(); warning("SCUMMVERSE world things: %s room %d not arrived at with %d at %d (kWorldValueArrivals)", kWorldGames[gameIndex].gameid, w.room, w.var, w.first); continue; }
+@@ -10181,6 +10292,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				if (o <= 0 || o >= _numGlobalObjects || worldLinkFrom(gameIndex, w.room, o) || ridden.contains(o) || getObjectIndex(o) <= 0) continue;
+ 				const int picture = pictureOf(o);
+ 				const bool away = untouchable(o) || getOwner(o) != OF_OWNER_ROOM, wasAway = (things[k][i + 2] & Scummverse::PanelBridge::kThingAway) != 0;
++				// (From 0338 a row's `drawn`: one its entry draws as exported listed
++				// too, in that picture.)
++				if (picture == things[k][i + 1] && away == wasAway && picture <= 255 && Common::find(drew.begin(), drew.end(), o) != drew.end()) {
++					e.others.push_back(w.room); e.others.push_back(o); e.others.push_back(picture);
++					continue;
++				}
+ 				if ((picture == things[k][i + 1] && away == wasAway) || picture > 255) continue;
+ 				const int touch = away == wasAway ? 0 : away ? kScummverseMadeUntouchable : kScummverseMadeTouchable;
+ 				e.others.push_back(w.room); e.others.push_back(o); e.others.push_back(picture | touch | (picture == things[k][i + 1] ? kScummverseTouchOnly : 0));
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 465e983e..ca880b16 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -520,6 +520,12 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// taken, nor back from a close-up of it, as its game runs its entry only
+ 	// so. Before, choosing another to play there put him to sleep again.)
+ 	const bool arriving = !_enteringCloseUp && (game != _game || room != _room) && !(game == _game && worldCloseUpScene(game, _room));
++	// (From 0338 a value kept that a script its game starts turns as the one
++	// played leaves a place, kWorldLeftValues, however they leave it: turned
++	// so. The Last Crusade's catacombs' water, running out once room 61 is
++	// left, down (118 at 2). Not on the tour's way.)
++	for (const WorldLeftValue &l : kWorldLeftValues)
++		if (arriving && (!_touring.on || _touring.paused) && _game >= 0 && l.game == _game && l.room == _room && keptValue(_game, l.var) == l.value) _kept[_game * 65536 + l.var] = l.to;
+ 	for (const WorldEntryPicture &e : kWorldEntryPictures)
+ 		if (arriving && e.game == game && e.room == room) _pictures.erase(thingKey(game, room, e.object));
+ 	for (int i = 0; i < StageBridge::objectCount(); ++i) {
+@@ -6187,15 +6193,7 @@ void SandboxEngine::goBack() {
+ 	double x = 0, y = 0;
+ 	if (_player >= 0) StageBridge::position(_player, x, y);
+ 	Common::String problem;
+-	// (From 0333 out of a place only an answer reaches, what its game puts
+-	// back as the one played leaves it, kWorldAnswerPlaces' `back`, shown
+-	// lying in its place again, touchable, unless carried: the Last
+-	// Crusade's metal post, back in its reading room once out of the pit.)
+-	for (const WorldAnswerPlace &p : kWorldAnswerPlaces)
+-		if (w.game >= 0 && p.game == game && p.room == room && p.back && !isCarried(p.game, p.backRoom, p.back)) {
+-			_touched.erase(thingKey(p.game, p.backRoom, p.back));
+-			_pictures.erase(thingKey(p.game, p.backRoom, p.back));
+-		}
++	if (w.game >= 0) answerPlaceLeft(game, room);
+ 	if (w.game >= 0 && installed(w.game, w.room) && enter(w.game, w.room, w.door, problem)) {
+ 		if (!_testing) saveState();
+ 		return;
+@@ -6208,6 +6206,19 @@ void SandboxEngine::goBack() {
+ 	announce("There's no way back from here.");
+ }
+ 
++// From 0333 out of a place only an answer reaches, what its game puts back
++// as the one played leaves it, kWorldAnswerPlaces' `back`, shown lying in
++// its place again, touchable, unless carried: the Last Crusade's metal post,
++// back in its reading room once out of the pit (from 0338 by any way: its
++// hole's capture too).
++void SandboxEngine::answerPlaceLeft(int game, int room) {
++	for (const WorldAnswerPlace &p : kWorldAnswerPlaces)
++		if (p.game == game && p.room == room && p.back && !isCarried(p.game, p.backRoom, p.back)) {
++			_touched.erase(thingKey(p.game, p.backRoom, p.back));
++			_pictures.erase(thingKey(p.game, p.backRoom, p.back));
++		}
++}
++
+ bool SandboxEngine::travel(int index) {
+ 	const WorldMap *map = worldMap(_game);
+ 	if (!map || index < 0 || index >= map->linkCount) return false;
+@@ -6221,6 +6232,28 @@ bool SandboxEngine::travel(int index) {
+ 	// first; not on the tour's way.)
+ 	const WorldValueWay *valued = !_touring.on || _touring.paused ? valueWay(_game, link.room, link.object) : nullptr;
+ 	if (valued) { link.target = valued->to; link.arrival = valued->arrival; }
++	// (From 0338 one whose own walk its game's script answers by a value kept
++	// (kWorldValueReaders' rows of Walk on it), where its things file has that
++	// answer at the value now: one that goes nowhere said here, not gone
++	// through (the Last Crusade's catacombs' gap, the water down); else gone
++	// through, its lines said there, the values it leaves left (its pit's
++	// hole, the guard's capture: his line by how many times). Not on the
++	// tour's way.)
++	// (From 0338 too one its game goes through by a verb of its own,
++	// kWorldDoorVerbs: the catacombs' torch, pulled, held fast by its mud
++	// until washed away.)
++	int walkKey[2] = {0, 0}, walkLines = 0;
++	const int walkFrom = pictureIn(_game, _room, link.object), walkKind = worldDoorVerb(_game, _room, link.object);
++	const WorldValueReader *walked = !_touring.on || _touring.paused ? valueReader(_game, _room, link.object, walkKind, walkFrom, 0, walkKey) : nullptr;
++	if (walked) {
++		int after, flags, others[4 * 64], count, place, gx, gy, facing;
++		if (!PanelBridge::thingAnswer(_game, _room, link.object, walkKind, walkFrom, 0, after, flags, others, count, 64, walkLines, walkKey)) walked = nullptr;
++		else if (!PanelBridge::answerGoes(_game, _room, link.object, walkKind, walkFrom, 0, place, gx, gy, facing, walkKey)) {
++			sayAnswer(_game, _room, link.object, walkKind, walkFrom, 0, walkLines, walkKey);
++			valuesAfter(_game, *walked, walkFrom, walkKey);
++			return false;
++		}
++	}
+ 	if (!installed(_game, link.target)) {
+ 		if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way isn't installed yet."));
+ 		return false;
+@@ -6253,9 +6286,14 @@ bool SandboxEngine::travel(int index) {
+ 	const WorldDoorTap *doorTap = ownWay ? worldDoorTap(game, from, link.object) : nullptr;
+ 	const int doorFrom = doorTap ? pictureIn(game, from, link.object) : -1;
+ 	const int doorLines = doorTap && doorFrom == doorTap->from ? doorTapped(game, from, link.object, doorFrom) : -1;
++	if (ownWay) answerPlaceLeft(game, from); // (from 0338)
+ 	if (enter(game, link.target, arrival, problem)) {
+ 		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); arrivalTalk(); }
+ 		if (doorLines > 0) sayAnswer(game, from, link.object, kWorldVerbAct, doorFrom, 0, doorLines);
++		if (walked) { // (from 0338)
++			if (walkLines > 0) sayAnswer(game, from, link.object, walkKind, walkFrom, 0, walkLines, walkKey);
++			valuesAfter(game, *walked, walkFrom, walkKey);
++		}
+ 		if (opened >= 0) _pictures[thingKey(game, from, link.object)] = opened;
+ 		// (Shut behind them, as its game does.)
+ 		bool shuts = false;
+@@ -10991,6 +11029,14 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ // looked at, the whip pulling it out (untouchable); each kept through saves
+ // and loads. Before, the post was never touched, every slab was a door into
+ // the pit, the catacombs had no way in, and the whip was never carried.
++// From 0338 the catacombs' water let out with the plug (118 at 1, then 2 once
++// room 61 is left), the gap across refused then, room 47's way down into
++// room 56, room 61 dry; the guard's capture out of the pit by its hole, his
++// line by the times, the post put back, the third time nothing said; the
++// bottle's water from a fountain washing the torch's mud away, the torch
++// pulled into room 60; the castle's brick pushed out from room 155, the
++// whip's swing up onto the ledge above; each kept through saves and loads.
++// Before, none of them was played.
+ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 	Indy3Things c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -11109,16 +11155,27 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		ok = ok && check(saved() && carriedAt(15, 203) >= 0 && enter(g, 15, 0, problem) && !there(203), "the bottle not kept through a save and a load, or shown again");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0338 a door of its map gone through as a player taps it, there.)
++	auto through = [&](int room, int object) {
++		const WorldMap *map = worldMap(g);
++		int l = -1;
++		for (int n = 0; map && n < map->linkCount && l < 0; ++n) if (map->links[n].room == room && map->links[n].object == object) l = n;
++		quiet();
++		const bool went = l >= 0 && _game == g && _room == room && travel(l);
++		settle();
++		return went;
++	};
+ 	// (From 0333 the Venice library's reading rooms: the metal post taken
+ 	// with its cordon in room 182, where the export's start stood it; a slab
+ 	// no door; used with the post without the diary, the one played's line,
+ 	// here still; with it (from Indy's office, room 2), a wrong slab (180's
+ 	// 253) into the pit (19), the post let go, the arrow back into the reading
+-	// room, taken, the post back in 182 (kWorldAnswerPlaces' `back`), taken
+-	// again; the slab over the catacombs (180's 260) into them (room 50), the
+-	// post let go, kept through a save and a load.)
++	// room (from 0338 its hole onto the piazza, room 15, no arrow), taken, the
++	// post back in 182 (kWorldAnswerPlaces' `back`), taken again; the slab
++	// over the catacombs (180's 260) into them (room 50), the post let go,
++	// kept through a save and a load.)
+ 	const bool slabsFiled = PanelBridge::valueAnswered(g, 180, 260, kWorldVerbUse, 0, 272, kWorldAlsoCarried + 68, 0) && PanelBridge::valueAnswered(g, 180, 253, kWorldVerbUse, 0, 272, kWorldAlsoCarried + 68, 0);
+-	if (installed(g, 182) && installed(g, 180) && installed(g, 2) && installed(g, 19) && installed(g, 50) && slabsFiled) {
++	if (installed(g, 182) && installed(g, 180) && installed(g, 2) && installed(g, 19) && installed(g, 50) && installed(g, 15) && slabsFiled) {
+ 		what = "the library's metal post and slabs (rooms 182, 180, 19 and 50)";
+ 		++c.cases;
+ 		fresh();
+@@ -11130,8 +11187,11 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			check(useWith(carriedAt(182, 272), 260) && spoke(180, 260, kWorldVerbUse, 0, 272, 0, -1) && at(180), "the slab used with the post without the diary: not the one played's line alone, here still");
+ 		ok = ok && check(enter(g, 2, 0, problem) && tap(kWorldVerbPickUp, 68) && carriedAt(2, 68) >= 0, "the diary not taken at Indy's office") &&
+ 			check(saved() && carriedAt(2, 68) >= 0 && carriedAt(182, 272) >= 0, "the diary or the post not kept through a save and a load");
+-		ok = ok && check(enter(g, 180, 0, problem) && useWith(carriedAt(182, 272), 253) && at(19) && _wayBack.game == g && _wayBack.room == 180, "a wrong slab broken open with the diary: not into the pit, or no way back") &&
+-			check(carriedAt(182, 272) < 0 && (goBack(), at(180)), "the way back from the pit not into the reading room, or the post kept");
++		// (From 0338 out of the pit by its hole, the guard's capture onto the
++		// piazza, no arrow: it leads on. Before, the new engine's arrow back
++		// into the reading room.)
++		ok = ok && check(enter(g, 180, 0, problem) && useWith(carriedAt(182, 272), 253) && at(19) && _wayBack.game < 0, "a wrong slab broken open with the diary: not into the pit, or an arrow back") &&
++			check(carriedAt(182, 272) < 0 && through(19, 278) && at(15), "the way out of the pit not onto the piazza, or the post kept");
+ 		ok = ok && check(enter(g, 182, 0, problem) && there(272) && tap(kWorldVerbPickUp, 272) && carriedAt(182, 272) >= 0, "the post not put back in its reading room by the way out of the pit, or not taken again") &&
+ 			check(enter(g, 180, 0, problem) && useWith(carriedAt(182, 272), 260) && at(50) && carriedAt(2, 68) >= 0, "the slab over the catacombs broken open with the diary: not into them") &&
+ 			check(saved() && enter(g, 50, 0, problem) && carriedAt(182, 272) < 0 && carriedAt(2, 68) >= 0, "the catacombs entered, the post let go, not kept through a save and a load");
+@@ -11163,6 +11223,105 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		ok = ok && check(saved() && whips() == 1 && enter(g, 61, 0, problem) && !there(749), "the plug pulled out, or the whip, not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0338 the catacombs' water: up as they start, room 47's 638 into
++	// room 55 and the gap (room 61, 758) across to room 91; the plug hooked
++	// and pulled out, the water running out (118 at 1), the gap not crossed,
++	// the one played's line; room 61 left, the water down (2), kept through a
++	// save and a load; room 61 dry as its entry draws it then, the gap still
++	// not crossed, room 47's 638 into room 56.)
++	const int water = 118;
++	if (installed(g, 15) && installed(g, 52) && installed(g, 61) && installed(g, 60) && installed(g, 91) && installed(g, 47) && installed(g, 55) && installed(g, 56) && startUsed(g, 202) &&
++		PanelBridge::valueAnswered(g, 61, 758, kWorldVerbWalk, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, 61, 758, kWorldVerbWalk, 0, 0, 0, 1) && PanelBridge::valueAnswered(g, 61, 758, kWorldVerbWalk, 0, 0, 0, 2)) {
++		what = "the catacombs' water let out (rooms 61, 60, 91, 47, 55 and 56)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 47, 0, problem) && through(47, 638) && _room == 55, "room 47's 638 not into room 55 while the water is up") &&
++			check(enter(g, 61, 0, problem) && through(61, 758) && _room == 91, "the gap not crossed while the water is up");
++		_startGiving = true;
++		ok = ok && check(enter(g, 15, 0, problem) && carriedAt(0, 202) >= 0, "the whip not given by the piazza's entry");
++		_startGiving = false;
++		ok = ok && check(enter(g, 52, 0, problem) && tap(kWorldVerbPickUp, 676) && carriedAt(52, 676) >= 0, "the hook not taken") &&
++			check(enter(g, 61, 0, problem) && useWith(carriedAt(52, 676), 749) && useWith(carriedAt(0, 202), 749) && !there(749) && keptValue(g, water) == 1, "the plug hooked and pulled out: the water not running out (118 at 1)");
++		ok = ok && check(!through(61, 758) && _game == g && _room == 61 && spoke(61, 758, kWorldVerbWalk, pictureIn(g, 61, 758), 0, 0, 1), "the gap crossed with the water running out, or not the one played's line");
++		ok = ok && check(through(61, 757) && _room == 60 && keptValue(g, water) == 2, "room 61 left: the water not down (118 at 2)") &&
++			check(saved() && keptValue(g, water) == 2, "the water down not kept through a save and a load");
++		ok = ok && check(enter(g, 61, 0, problem) && picture(749) == 1 && picture(737) == 0 && picture(756) == 0 && !through(61, 758) && _room == 61, "room 61 not dry once the water is down, or the gap crossed") &&
++			check(enter(g, 47, 0, problem) && through(47, 638) && _room == 56, "room 47's 638 not into room 56 once the water is down");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0338 the bottle's water and the catacombs' torch (room 51, 669):
++	// the bottle looked at and taken at the piazza (room 15), its wine used
++	// with the torch, not enough (the wine gone); the torch pulled, held fast
++	// by its mud, not gone through; the bottle filled at the piazza's
++	// fountain (204), its water kept through a save and a load; used with the
++	// torch, the mud washed away (669's class 6 taken, kept), the water used
++	// up; the torch pulled then, into room 60; kept through a save and a
++	// load.)
++	const int water10 = kWorldClassValue + 21, mud = kWorldClassValue + 22;
++	if (installed(g, 15) && installed(g, 51) && installed(g, 60) && PanelBridge::valueAnswered(g, 15, 204, kWorldVerbUse, 0, 203, 0, 0) &&
++		PanelBridge::valueAnswered(g, 51, 669, kWorldVerbPull, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, 51, 669, kWorldVerbPull, 0, 0, 0, 1)) {
++		what = "the bottle's water and the catacombs' torch (rooms 15, 51 and 60)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 15, 0, problem) && tap(kWorldVerbLook, 203) && tap(kWorldVerbPickUp, 203) && carriedAt(15, 203) >= 0 && keptValue(g, bottle) == 1, "the bottle not taken once looked at");
++		ok = ok && check(enter(g, 51, 0, problem) && useWith(carriedAt(15, 203), 669) && keptValue(g, bottle) == 0 && keptValue(g, mud) == 0 && carriedAt(15, 203) >= 0, "the bottle's wine used with the torch: not too little, or the mud washed away") &&
++			check(!through(51, 669) && _room == 51 && spoke(51, 669, kWorldVerbPull, pictureIn(g, 51, 669), 0, 0, 0), "the torch pulled, held fast by its mud: gone through, or not the one played's line");
++		ok = ok && check(enter(g, 15, 0, problem) && useWith(carriedAt(15, 203), 204) && keptValue(g, water10) == 1, "the bottle not filled at the fountain") &&
++			check(saved() && keptValue(g, water10) == 1 && carriedAt(15, 203) >= 0, "the bottle's water not kept through a save and a load");
++		ok = ok && check(enter(g, 51, 0, problem) && useWith(carriedAt(15, 203), 669) && keptValue(g, mud) == 1 && keptValue(g, water10) == 0, "the bottle's water used with the torch: the mud not washed away, or the water kept") &&
++			check(through(51, 669) && _room == 60, "the torch pulled once washed: not into room 60") &&
++			check(saved() && keptValue(g, mud) == 1, "the torch washed not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0338 the castle's brick (room 13, 164) and the whip, on the ledge
++	// below (arrived at by room 155's window, at 162): as it starts, their
++	// line, the one played there still; the loose stone in the castle's room
++	// 155 (338) pushed, the brick out (its picture 1); the whip used with it
++	// then, the swing up onto the ledge above (kWorldLedges: there, at 400,
++	// 51, its way down, 165, touchable); kept through a save and a load.)
++	if (installed(g, 15) && installed(g, 155) && installed(g, 13) && startUsed(g, 202) && PanelBridge::valueAnswered(g, 13, 164, kWorldVerbUse, 1, 202, 0, 0) &&
++		PanelBridge::valueAnswered(g, 13, 164, kWorldVerbUse, 0, 202, 0, 0)) {
++		what = "the castle's brick and the whip (rooms 155 and 13)";
++		++c.cases;
++		fresh();
++		double px = 0, py = 0;
++		_startGiving = true;
++		bool ok = check(enter(g, 15, 0, problem) && carriedAt(0, 202) >= 0, "the whip not given by the piazza's entry");
++		_startGiving = false;
++		ok = ok && check(enter(g, 13, 162, problem) && (StageBridge::position(_player, px, py), py > 80) && picture(164) == 0 && useWith(carriedAt(0, 202), 164) &&
++			spoke(13, 164, kWorldVerbUse, 0, 202, 0, 0) && _room == 13 && (StageBridge::position(_player, px, py), py > 80), "the whip used with the brick as it starts: not their line alone, on the ledge below still");
++		ok = ok && check(enter(g, 155, 0, problem) && tap(kWorldVerbPush, 338) && pictureIn(g, 13, 164) == 1, "the loose stone pushed: the brick not out");
++		ok = ok && check(enter(g, 13, 162, problem) && picture(164) == 1 && useWith(carriedAt(0, 202), 164) && _game == g && _room == 13 && _player >= 0 &&
++			(StageBridge::position(_player, px, py), fabs(py - 51) < 16 && fabs(px - 400) < 24) && there(165) && carriedAt(0, 202) >= 0,
++			"the swing: not up on the ledge above, by its way down, or the whip lost");
++		ok = ok && check(saved() && pictureIn(g, 13, 164) == 1 && carriedAt(0, 202) >= 0, "the brick out not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0338 the guard's capture: a wrong slab (180's 253, then 254 and
++	// 255) broken open with the post, the diary carried, into the pit; its hole (278) onto the
++	// piazza (room 15), his line by the times he has caught them (132), the
++	// post back in its reading room (182), no arrow back down into the pit;
++	// kept through a save and a load; the second time his second line; the
++	// third (its game's end, not filed) onto the piazza, nothing said, 132
++	// still 2.)
++	const int captures = 132;
++	if (installed(g, 182) && installed(g, 180) && installed(g, 2) && installed(g, 19) && installed(g, 15) &&
++		PanelBridge::valueAnswered(g, 19, 278, kWorldVerbWalk, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, 19, 278, kWorldVerbWalk, 0, 0, 0, 1) && !PanelBridge::valueAnswered(g, 19, 278, kWorldVerbWalk, 0, 0, 0, 2)) {
++		what = "the guard's capture out of the pit (rooms 182, 180, 2, 19 and 15)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 2, 0, problem) && tap(kWorldVerbPickUp, 68) && carriedAt(2, 68) >= 0 && enter(g, 182, 0, problem) && tap(kWorldVerbPickUp, 272) && carriedAt(182, 272) >= 0, "the diary or the post not taken");
++		for (int time = 0; time < 3 && ok; ++time) {
++			ok = check(enter(g, 180, 0, problem) && useWith(carriedAt(182, 272), 253 + time) && _game == g && _room == 19, "a wrong slab broken open with the diary: not into the pit");
++			const int from = pictureIn(g, 19, 278);
++			ok = ok && check(through(19, 278) && _room == 15 && keptValue(g, captures) == (time < 2 ? time + 1 : 2) && (time == 2 ? _speech.empty() && _notice.empty() : spoke(19, 278, kWorldVerbWalk, from, 0, 0, time)),
++				"the pit's hole not the guard's capture onto the piazza, his line by the times he has caught them") &&
++				check(_wayBack.game < 0 || _wayBack.room != 19, "an arrow back down into the pit from the piazza") &&
++				check(enter(g, 182, 0, problem) && there(272) && tap(kWorldVerbPickUp, 272) && carriedAt(182, 272) >= 0, "the post not put back in its reading room by the capture, or not taken again");
++			if (time == 0) ok = ok && check(saved() && keptValue(g, captures) == 1 && carriedAt(182, 272) >= 0, "the capture not kept through a save and a load");
++		}
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -21490,7 +21649,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 99bc0797..4bbc6428 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -264,6 +264,7 @@ private:
+ 	bool _noWayOn = false;                  // (as entered: past a door with no way back)
+ 	bool backSign(int &x0, int &y0, int &x1, int &y1) const; // the arrow back on screen (false: none)
+ 	void goBack();
++	void answerPlaceLeft(int game, int room); // (from 0338: kWorldAnswerPlaces' `back`, by any way out)
+ 	int _spreadGroup = -1;                  // the part of the place the others were put in
+ 	void spreadOthers();
+ 	void keepOthersNear();                  // (the one played moved to another part: the others too)
+@@ -873,7 +874,9 @@ private:
+ 	// by its plant, the small key made at the office's jar, the chest
+ 	// unlocked and opened, the old book taken; Venice's wine bottle given once
+ 	// looked at; from 0333 the library's metal post and slabs into the pit
+-	// or the catacombs, the whip and the catacombs' plug). Counted; `failed`
++	// or the catacombs, the whip and the catacombs' plug; from 0338 the
++	// catacombs' water and its ways, the guard's capture, the torch and the
++	// bottle's water, the castle's brick and the whip). Counted; `failed`
+ 	// where one is not as its things file has it.)
+ 	struct Indy3Things { int cases = 0, played = 0, kept = 0, failed = 0; };
+ 	Indy3Things indy3ThingsPlayed();

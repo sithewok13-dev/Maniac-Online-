@@ -1,0 +1,575 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index bd13831d..bca24f53 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -288,12 +288,15 @@ static const int kWorldExportVersion = 25;
+ // kWorldTalkOnces; his spit made touchable by his business asked about, a
+ // talk's touches, its talks file "SVQ4", and taken on the paper; his
+ // grandfather's grave dug, its cut-scene skipped, kWorldSkippeds):
+-// "monkey2-v41".
++// "monkey2-v41"; from 0321 The Dig's again (the pig's
++// flight played as its door is gone through, kWorldDoorTaps; the pig's
++// inside, room 17, a screen whose things are taken there, kWorldInsides):
++// "dig-v36".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 14 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 10 : // (from 0310; 10 from 0317)
++		same(gameid, "dig") ? 11 : // (from 0310; 10 from 0317, 11 from 0321)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 9 : // (from 0306; 8 from 0314, 9 from 0318)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -3638,12 +3641,74 @@ inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
+ // 93 then 94) detonates the charges (global script 153) only once they are
+ // set in rooms 5 and 6 (63 and 68 armed), from the explosive units that
+ // lie in the pig (room 17, no place: never carried here), so it is no row.
++// (From 0321 they are carried, kWorldInsides; arming them, by their bit
++// variables 193 and 194 and the class 17 of 63 and 68, which global script
++// 154 reads to set variable 315 at 1, is not modelled: still no row.)
+ struct WorldCall { short game, screen; int button; short var, who; int topic; short from; };
+ static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2}};
+ inline const WorldCall *worldCall(int game, int screen, int button) {
+ 	for (const WorldCall &c : kWorldCalls) if (c.game == game && c.screen == screen && c.button == button) return &c;
+ 	return nullptr;
+ }
++// From 0321 a door whose own tap's answer its game plays as it is gone
++// through (its tap's script takes the one played to where the door leads):
++// the export plays that tap from `from`, the picture an answer shows it in
++// (the door then touchable), until it ends, and files it as an answer of one
++// thing (its room, the door, the game's tap, `from`): its lines, the things
++// it sets and what it makes touchable or untouchable, the place it leads to
++// too (not as an arrival's entry leaves them, as a run's are); the new
++// engine plays it as the door is gone through from that picture. The Dig's
++// Flying Pig (room 2, 44; its verb 3, global script 152, read with
++// descumm, nothing copied): the pig in room 4 (58) made touchable, the pig
++// in the cockpit back in its picture 0 and untouchable. Before, the pig flew
++// the one played to room 4 and stayed in the cockpit, room 4's pig never
++// touchable.
++struct WorldDoorTap { short game, room; int object; short from; };
++static const WorldDoorTap kWorldDoorTaps[] = {{8, 2, 44, 1}};
++inline const WorldDoorTap *worldDoorTap(int game, int room, int object) {
++	for (const WorldDoorTap &d : kWorldDoorTaps) if (d.game == game && d.room == room && d.object == object) return &d;
++	return nullptr;
++}
++// From 0321 a thing of a place whose tap shows a screen (`screen`, a room no
++// place) whose things are taken there: its export lists the screen's
++// things as a place's (but one its start gives, kWorldStartThings) and plays
++// them so, its scene a close-up's; taken, they are carried as any thing,
++// their pictures from its scene. The new engine shows the screen as the
++// thing is tapped (nobody in view, back where it was shown from), its
++// things' taps there as their answers take them, any other tap back. The
++// Dig's Flying Pig in room 4 (58; its verb 3 opens its hatch, its class
++// 135, then shows its inside, room 17: shown here at the first tap): the
++// shovel (137), the zero-G digger (140), the explosive units Alpha and Beta
++// (142, 143), each taken by its tap (verb 3: global script 18 picks it up);
++// the flashlight (139) is its start's (kWorldStartThings); the asteroid
++// (138) goes back. Before, none of the four was ever carried (all read with
++// descumm, nothing copied).
++// From 0321 a thing of a place whose answers of two its export plays from
++// `picture` too, touchable then (as the answer that shows it leaves it):
++// one its game starts in a picture past 1, or one its game starts
++// untouchable that another's answer of two shows (pictures 0 and 1 only
++// before, and as untouchable as the place starts it: its game's sentence
++// then answered nothing). The Dig's target surface of room 5 (63, its
++// picture 3: the zero-G digger used on it digs it, room 5's local script
++// 2001, its picture 0 then, where an explosive unit is set) and room 6's
++// surface (68, shown by the shovel used on the boulder, 69: an explosive
++// unit is set there); read with descumm, nothing copied.
++struct WorldPairPicture { short game, room; int object; short picture; };
++static const WorldPairPicture kWorldPairPictures[] = {{8, 5, 63, 3}, {8, 6, 68, 0}, {8, 6, 68, 1}};
++inline const WorldPairPicture *worldPairPicture(int game, int room, int object, int picture = -1) {
++	for (const WorldPairPicture &w : kWorldPairPictures) if (w.game == game && w.room == room && w.object == object && (picture < 0 || w.picture == picture)) return &w;
++	return nullptr;
++}
++struct WorldInside { short game, room; int object; short screen; };
++static const WorldInside kWorldInsides[] = {{8, 4, 58, 17}};
++inline const WorldInside *worldInside(int game, int room, int object) {
++	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.room == room && i.object == object) return &i;
++	return nullptr;
++}
++inline const WorldInside *worldInsideScreen(int game, int screen) {
++	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.screen == screen) return &i;
++	return nullptr;
++}
+ // A game whose verbs are a coin held over a thing (Full Throttle's and The
+ // Curse of Monkey Island's, the new engine's step 2f; "<game>-ui.svi" all
+ // the same, as "SVI3"). The coin is a costume (`coin`) in animation `idle`,
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 59b275d8..01bf76da 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1860,6 +1860,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			for (int r : rooms) listed = listed || r == shown;
+ 			if (!listed) rooms.push_back(shown);
+ 		}
++	// (From 0321 the screens whose things are taken there, kWorldInsides: no
++	// places, their things listed as a place's.)
++	for (const WorldInside &i : kWorldInsides) {
++		bool listed = i.game != gameIndex;
++		for (int r : rooms) listed = listed || r == i.screen;
++		if (!listed) rooms.push_back(i.screen);
++	}
+ 	Common::Array<int> costumes;
+ 	int written = 0;
+ 	for (int room : rooms) {
+@@ -2106,8 +2113,16 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		Room r;
+ 		r.room = room;
+ 		Common::String why;
+-		if (scummverseExportScene(room, Common::Path(), why, true, nullptr, 0, nullptr, &r.things)) found.push_back(r);
+-		else warning("SCUMMVERSE world things: %s room %d not set up (%s)", kWorldGames[gameIndex].gameid, room, why.c_str());
++		if (scummverseExportScene(room, Common::Path(), why, true, nullptr, 0, nullptr, &r.things)) {
++			// (From 0321 a screen whose things are taken there, kWorldInsides:
++			// not one its start gives, kWorldStartThings, carried from the
++			// start: The Dig's flashlight, in the pig's inside.)
++			for (uint i = 0; worldInsideScreen(gameIndex, room) && i + 4 < r.things.size();) {
++				if (worldStartThing(gameIndex, r.things[i])) for (int k = 0; k < 5; ++k) r.things.remove_at(i);
++				else i += 5;
++			}
++			found.push_back(r);
++		} else warning("SCUMMVERSE world things: %s room %d not set up (%s)", kWorldGames[gameIndex].gameid, room, why.c_str());
+ 	}
+ 	if (reversed) Common::reverse(found.begin(), found.end());
+ 	putBack();
+@@ -7747,12 +7762,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// what it makes touchable or untouchable, those it reveals played on as
+ 	// any revealed. None where it ends elsewhere than its place or the
+ 	// screen, overruns its steps or says and changes nothing; told.)
+-	int ownTaps = 0, calls = 0, tapsTried = 0;
++	int ownTaps = 0, calls = 0, tapsTried = 0, tapVerb = 0;
++	for (uint v = 0; v < kinds.size(); ++v) if (kinds[v] == kWorldVerbAct) tapVerb = verbs[v];
+ 	for (const WorldOwnTap &t : kWorldOwnTaps) {
+ 		if (t.game != gameIndex || old || shouldQuit()) continue;
+ 		++tapsTried;
+-		int tapVerb = 0;
+-		for (uint v = 0; v < kinds.size(); ++v) if (kinds[v] == kWorldVerbAct) tapVerb = verbs[v];
+ 		const WorldStartThing *start = worldStartThing(gameIndex, t.object);
+ 		auto shown = [&](int from) {
+ 			putBack();
+@@ -7853,10 +7867,123 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 		}
+ 	}
++	// (From 0321 a thing of a place whose tap shows a screen whose things
++	// are taken there, kWorldInsides (The Dig's Flying Pig in room 4):
++	// checked, the place arrived at, the thing touchable, its tap (a second,
++	// where the first opens it as the pig's hatch) run until the screen is
++	// shown, else told (tools/export_worlds.py fails). Then each door whose
++	// tap its game plays as it is gone through, kWorldDoorTaps (the cockpit's
++	// pig): the place arrived at, the door touchable in the picture an
++	// answer shows it in, its tap run until it ends; filed as an answer of
++	// one thing (the door, the game's tap, that picture): its lines, the
++	// things it sets and what it makes touchable or untouchable, those of the
++	// place it leads to too, as they were before it ran; none where it says
++	// and changes nothing, or overruns its steps; told.)
++	auto tapOnce = [&](int obj, int until) {
++		_charsetBuffer[0] = 0;
++		doSentence(tapVerb, obj, 0);
++		bool running = true;
++		for (int frame = 0; frame < 1200 && (frame < 2 || running) && _currentRoom != until && _scummverseStepBudget && !shouldQuit(); ++frame) {
++			checkAndRunSentenceScript();
++			running = _sentenceNum > 0;
++			for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) {
++				if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				running = running || vm.slot[k].status == ssRunning;
++			}
++			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++			_talkDelay = 0; _drawObjectQueNr = 0;
++			runAllScripts(); walkActors(); _sound->stopAllSounds(); scummverseDropAnimCommands(); dropTexts();
++		}
++	};
++	int insides = 0, doorTaps = 0;
++	for (const WorldInside &w : kWorldInsides) {
++		if (w.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
++		++tapsTried;
++		putBack();
++		ego = startEgo;
++		_rnd.setSeed(0x5C0BE + w.room);
++		_scummverseStepBudget = kRunSteps;
++		bool shown = false;
++		if (arrive(w.room, 0) && _currentRoom == w.room && getObjectIndex(w.object) > 0) {
++			putClass(w.object, kObjectClassUntouchable, false);
++			for (int tap = 0; tap < 2 && !shown && _scummverseStepBudget; ++tap) { tapOnce(w.object, w.screen); shown = _currentRoom == w.screen; }
++		}
++		quiet();
++		_scummverseStepBudget = -1;
++		if (shown) { ++insides; debug(1, "SCUMMVERSE world things: %s room %d: %d's tap shows its inside %d, as named", kWorldGames[gameIndex].gameid, w.room, w.object, w.screen); }
++		else warning("SCUMMVERSE world things: %s room %d: %d's tap does not show its inside %d: not as named (kWorldInsides)", kWorldGames[gameIndex].gameid, w.room, w.object, w.screen);
++	}
++	for (const WorldDoorTap &d : kWorldDoorTaps) {
++		if (d.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
++		++tapsTried;
++		putBack();
++		ego = startEgo;
++		_rnd.setSeed(0x5C0BE + d.room);
++		_scummverseStepBudget = kRunSteps;
++		const WorldLink *link = worldLinkFrom(gameIndex, d.room, d.object);
++		if (!link || !arrive(d.room, 0) || _currentRoom != d.room || getObjectIndex(d.object) <= 0) {
++			quiet(); _scummverseStepBudget = -1;
++			warning("SCUMMVERSE world things: %s room %d: door %d's tap not played (no such door, or its place not arrived at)", kWorldGames[gameIndex].gameid, d.room, d.object);
++			continue;
++		}
++		putClass(d.object, kObjectClassUntouchable, false);
++		showAs(d.object, d.from);
++		const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
++		const Common::Array<bool> was = untouchables();
++		Common::Array<int> set;
++		_scummverseStatesSet = &set;
++		if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++		for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++		ScummverseAnswer e;
++		e.room = d.room; e.id = d.object; e.kind = kWorldVerbAct; e.from = d.from;
++		round = false;
++		_charsetBuffer[0] = 0;
++		doSentence(tapVerb, d.object, 0);
++		for (int frame = 0; frame < 1200 && !shouldQuit(); ++frame) {
++			checkAndRunSentenceScript();
++			bool running = _sentenceNum > 0;
++			for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) {
++				if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				running = running || vm.slot[k].status == ssRunning;
++			}
++			heard(e);
++			if (!running && frame > 1) break;
++			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++			_talkDelay = 0; _drawObjectQueNr = 0;
++			runAllScripts(); walkActors(); _sound->stopAllSounds();
++			for (int n = 1; n < _numActors; ++n)
++				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++			scummverseDropAnimCommands(); dropTexts();
++		}
++		heard(e);
++		e.line = e.lines.empty() ? Common::String() : e.lines[0].text;
++		_scummverseStatesSet = nullptr;
++		const bool spent = _scummverseStepBudget == 0;
++		_scummverseStepBudget = -1;
++		e.after = pictureOf(d.object);
++		Common::HashMap<int, bool> listed;
++		for (int other : set) {
++			if (other <= 0 || other == d.object || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= 3 * 64) continue;
++			listed[other] = true;
++			e.others.push_back(placeIn(other, d.room)); e.others.push_back(other); e.others.push_back(pictureOf(other));
++		}
++		if (!spent) touches(e.others, d.room, d.object, false, Common::Array<int>(), was, set, owned);
++		while (e.others.size() > 3 * 64) e.others.resize(e.others.size() - 3);
++		const int ended = _currentRoom;
++		quiet();
++		if (spent || (e.lines.empty() && e.others.empty() && e.after == d.from)) {
++			warning("SCUMMVERSE world things: %s room %d: door %d's tap from %d not recorded (%s)", kWorldGames[gameIndex].gameid, d.room, d.object, d.from, spent ? "its steps spent" : "it says and changes nothing");
++			continue;
++		}
++		answers.push_back(e); ++doorTaps;
++		byKind[e.kind] = (byKind.contains(e.kind) ? byKind[e.kind] : 0) + 1;
++		debug(1, "SCUMMVERSE world things: %s room %d: door %d's tap from %d, ending in room %d (its door leads to %d): %d lines, %d others, its picture after %d", kWorldGames[gameIndex].gameid, d.room, d.object, d.from,
++			ended, link->target, (int)e.lines.size(), (int)e.others.size() / 3, e.after);
++	}
+ 	if (tapsTried) {
+ 		putBack();
+ 		ego = startEgo;
+-		debug(1, "SCUMMVERSE world things: %s %d own taps showing their screens, %d calls recorded", kWorldGames[gameIndex].gameid, ownTaps, calls);
++		debug(1, "SCUMMVERSE world things: %s %d own taps showing their screens, %d calls recorded, %d insides shown, %d doors' taps recorded", kWorldGames[gameIndex].gameid, ownTaps, calls, insides, doorTaps);
+ 	}
+ 	for (uint k = 0; k < rooms.size() && k < things.size(); ++k)
+ 		for (uint i = 0; i + 4 < things[k].size(); i += 5)
+@@ -8144,6 +8271,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		placesOf[ranList[k + 1]].push_back(ranList[k]);
+ 		if (!carryable.contains(ranList[k + 1])) for (int from = 0; from < 2; ++from) targets.push_back({ranList[k], ranList[k + 1], from, false, 0, 0, false});
+ 	}
++	// (From 0321 a thing played from a picture past 1 too, kWorldPairPictures:
++	// The Dig's surface of room 5 as its game starts it.)
++	for (const WorldPairPicture &w : kWorldPairPictures) {
++		bool listed = !pairs || w.game != gameIndex || carryable.contains(w.object);
++		for (const Target &t : targets) listed = listed || (t.room == w.room && t.id == w.object && t.from == w.picture && !t.carried && !t.actor);
++		if (!listed) targets.push_back({w.room, w.object, w.picture, false, 0, 0, false});
++	}
+ 	for (uint k = 0; pairs && !heldThing && k < carriedOnes.size(); ++k) targets.push_back({carryable[carriedOnes[k]], carriedOnes[k], 0, true, 0, 0, false});
+ 	// (From 0260 who can be given to: each of the game's people (its cast,
+ 	// by costume) in a place exported as its game sets it up on arriving, but
+@@ -8317,6 +8451,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			++pairRuns;
+ 			const int shownRoom = here(target.room);
+ 			if (target.carried) carry(target.id, ego); else if (!target.actor) showAs(target.id, target.from);
++			// (From 0321 touchable as the answer that shows it leaves it.)
++			if (!target.carried && !target.actor && worldPairPicture(gameIndex, target.room, target.id, target.from)) putClass(target.id, kObjectClassUntouchable, false);
+ 			carry(first, ego);
+ 			int x = 0, y = 0, dir = 0;
+ 			// (Someone given to: beside them, towards the middle of the place.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4088b299..15bee6de 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -211,7 +211,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too)
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside)
+ 			}
+ 		}
+ 	}
+@@ -443,7 +443,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (A ride's inside only on the way, by rideInside; a close-up only as its
+ 	// thing shows it, by closeUpShow.)
+ 	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
+-	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too)
++	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside)
+ 	Common::Array<byte> data;
+ 	char error[128];
+ 	// (The one played must be there before the stage changes.)
+@@ -2469,7 +2469,9 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		// reader answers it so (kWorldPastPictures: Monkey Island 2's box
+ 		// opened, the stick and the cheese laid in it).)
+ 		const int from = t.thing >= 0 ? (later ? pictureNow(t.thing, id) : thingBit(t.thing, id)) : 0;
+-		if (from < 0 || (from > 1 && !(later && valuedNow(game, room, id, p.kind, from, with)))) continue;
++		// (From 0321 so too one played from there, kWorldPairPictures: The
++		// Dig's surface of room 5 dug with the zero-G digger.)
++		if (from < 0 || (from > 1 && !(later && (valuedNow(game, room, id, p.kind, from, with) || worldPairPicture(game, room, id, from))))) continue;
+ 		// (From 0265 a later game's answer whole, as its one thing's are read
+ 		// (thingAnswer, its things file's "SVO9"): an other in a picture past
+ 		// 1 too, which the older reader leaves out (Monkey Island 2's room 22,
+@@ -2760,19 +2762,25 @@ bool SandboxEngine::ownTap(int item) {
+ 	if (_closeUp.index >= 0) return false;
+ 	if (!t || !_closeUps.contains(_game * 1024 + t->screen)) return false;
+ 	PanelBridge::open(false); PanelBridge::select(-1); PanelBridge::holdItem(-1);
++	return screenShow(t->screen, _carried[item].id);
++}
++
++// (From 0321 ownTap's for any screen: kWorldOwnTaps' and kWorldInsides'.)
++bool SandboxEngine::screenShow(int screen, int id) {
++	if (_game < 0 || !_closeUps.contains(_game * 1024 + screen) || _player < 0 || _closeUp.index >= 0) return false;
+ 	_holding = Pair(); _pairing = Pair();
+ 	sentence("");
+ 	CloseUp c;
+-	c.index = kScreenShown; c.game = _game; c.room = _room; c.id = _carried[item].id; c.screen = t->screen;
++	c.index = kScreenShown; c.game = _game; c.room = _room; c.id = id; c.screen = screen;
+ 	StageBridge::position(_player, c.x, c.y);
+ 	c.stood = standing(); c.left = customLeft();
+ 	_closeUp = c;
+ 	Common::String problem;
+ 	_enteringCloseUp = true;
+-	const bool shown = enter(c.game, t->screen, 0, problem);
++	const bool shown = enter(c.game, screen, 0, problem);
+ 	_enteringCloseUp = false;
+ 	if (!shown) {
+-		warning("SCUMMVERSE sandbox: screen %s-%d not shown (%s)", kWorldGames[c.game].gameid, t->screen, problem.c_str());
++		warning("SCUMMVERSE sandbox: screen %s-%d not shown (%s)", kWorldGames[c.game].gameid, screen, problem.c_str());
+ 		if (_game != c.game || _room != c.room) closeUpBack();
+ 		_closeUp = CloseUp();
+ 		return false;
+@@ -2802,6 +2810,21 @@ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	const int hit = StageBridge::objectAt(x, y, objects.data(), objects.size(), 0);
+ 	int button = 0;
+ 	for (uint i = 0; i < objects.size(); ++i) if (objects[i] == hit) button = ids[i];
++	// (From 0321 an inside's things, kWorldInsides: one its tap takes, taken
++	// as its answer has it (carried; its lines), the screen still shown.)
++	if (worldInsideScreen(_closeUp.game, _closeUp.screen)) {
++		Common::Array<int> things;
++		for (int o = 0; o < StageBridge::objectCount(); ++o) if (isThing(o)) things.push_back(o);
++		const int thing = StageBridge::objectAt(x, y, things.data(), things.size(), 0);
++		int oid, ox, oy, w, h, wx, wy, state, after, flags, others[4 * 64], count, lines;
++		if (thing >= 0 && StageBridge::object(thing, oid, ox, oy, w, h, wx, wy, state) && !isCarried(_game, _room, oid) &&
++			PanelBridge::thingAnswer(_game, _room, oid, kWorldVerbAct, pictureNow(thing, oid), 0, after, flags, others, count, 64, lines) && (flags & 1) &&
++			ownAnswer(oid, kWorldVerbAct, thing)) {
++			_going = Going();
++			if (!_testing) saveState();
++			return;
++		}
++	}
+ 	const CloseUp c = _closeUp;
+ 	if (!closeUpBack()) {
+ 		_closeUp = CloseUp();
+@@ -2839,6 +2862,26 @@ bool SandboxEngine::screenCall(const CloseUp &c, int button) {
+ 	return true;
+ }
+ 
++// From 0321 a door whose tap's answer its game plays as it is gone through
++// (kWorldDoorTaps: The Dig's Flying Pig in the cockpit): as its things file
++// has it from that picture, the things it sets (the door's own picture
++// after too) and what it makes touchable or untouchable, here or in the
++// place it leads to (the pig in room 4). Its lines (-1: no record).
++int SandboxEngine::doorTapped(int game, int room, int id, int from) {
++	loadThings(game);
++	int after, flags, others[4 * 64], count, lines;
++	if (!PanelBridge::thingAnswer(game, room, id, kWorldVerbAct, from, 0, after, flags, others, count, 64, lines)) return -1;
++	for (int k = 0; k < count; ++k) {
++		const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
++		if (isCarried(game, r, o)) continue;
++		if (others[4 * k + 3]) carryGiven(game, others, count, k);
++		else setPicture(r, o, picture);
++	}
++	setPicture(room, id, after);
++	touchesAfter(game, room, id, kWorldVerbAct, from, 0);
++	return lines;
++}
++
+ // From 0269, a thing held as the pointer used on a thing here or given to
+ // someone, where its game's sentence has the thing held first (Full
+ // Throttle's, The Curse of Monkey Island's: kWorldHeldThings): its own script
+@@ -3757,6 +3800,9 @@ void SandboxEngine::act() {
+ 		(px >= ox - reach && px <= ox + w + reach && py >= oy - reach && py <= oy + h + reach);
+ 	// (The Dig's tap needs a hand only for what it takes or opens: looking does not.)
+ 	const bool acting = kind == kWorldVerbAct;
++	// (From 0321 one whose tap shows its inside, kWorldInsides: The Dig's
++	// pig in room 4, reached: its inside shown.)
++	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (screenShow(inside->screen, id)) return;
+ 	// (From 0312 Loom's second tap on a thing (its double click, chosen
+ 	// already: chooseThing) with no answer of its own where its tap has one:
+ 	// that tap's, as the original's double click goes on with its click's
+@@ -5990,8 +6036,16 @@ bool SandboxEngine::travel(int index) {
+ 	// values its entry sets, kWorldEntryValues, likewise only arriving so.)
+ 	const bool ownWay = !_touring.on || _touring.paused;
+ 	if (valued) _kept[game * 65536 + valued->var] = valued->value;
++	// (From 0321 a door whose tap its game plays as it is gone through,
++	// kWorldDoorTaps: from the picture its row names, the things its answer
++	// sets and makes touchable or untouchable before the place it leads to
++	// is shown, its lines there. Not on the tour's way.)
++	const WorldDoorTap *doorTap = ownWay ? worldDoorTap(game, from, link.object) : nullptr;
++	const int doorFrom = doorTap ? pictureIn(game, from, link.object) : -1;
++	const int doorLines = doorTap && doorFrom == doorTap->from ? doorTapped(game, from, link.object, doorFrom) : -1;
+ 	if (enter(game, link.target, arrival, problem)) {
+ 		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); arrivalTalk(); }
++		if (doorLines > 0) sayAnswer(game, from, link.object, kWorldVerbAct, doorFrom, 0, doorLines);
+ 		if (opened >= 0) _pictures[thingKey(game, from, link.object)] = opened;
+ 		// (Shut behind them, as its game does.)
+ 		bool shuts = false;
+@@ -11578,6 +11632,96 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 		fresh();
+ 		ok = ok && check(shownAsPlayed(19) && penTapped() && callMiles() && _room == 19 && pictureIn(g, 2, toolChest) == 0 && _speech.empty(), "Miles called from the wreck changing something");
+ 		if (ok) { ++c.played; ++c.kept; }
++		// (From 0321 the pig's flight, kWorldDoorTaps, and its inside,
++		// kWorldInsides, then the charges set (kWorldPairPictures): the pig
++		// released, flown from the cockpit: its flight's lines in turn in
++		// room 4, the pig there (58) a thing, the cockpit's no door, its
++		// picture 0; through a save and a load. The pig in room 4 tapped: its
++		// inside (room 17) shown, the one played hidden; its shovel, digger and
++		// two explosive units each taken by a tap there, carried by their
++		// names, the inside still shown; any other tap back in room 4; shown
++		// again, none of them there; kept through a save and a load. Then the
++		// zero-G digger used on room 5's target surface (63, its picture 3):
++		// dug (its picture 0); explosive unit Alpha used on it: set (its
++		// picture 1), used up. The shovel used on room 6's boulder (69): its
++		// surface (68) a thing then; Beta used on it: set, used up.)
++		const WorldDoorTap *flight = worldDoorTap(g, 2, pig);
++		const WorldInside *inside = worldInside(g, 4, 58);
++		int flightLines = 0;
++		const bool insideExported = ok && flight && inside && _closeUps.contains(g * 1024 + inside->screen) && installed(g, 5) && installed(g, 6) &&
++			PanelBridge::thingAnswer(g, 2, pig, kWorldVerbAct, flight->from, 0, after, flags, others, count, 64, flightLines);
++		if (insideExported) {
++			what = "The Dig's Flying Pig flown, its inside (room 17) and the charges set in rooms 5 and 6";
++			++c.cases;
++			fresh();
++			const int shovel = 137, digger = 140, alpha = 142, beta = 143, surface5 = 63, surface6 = 68, boulder = 69;
++			const int pigThere = inside->object;
++			bool good = check(shownAsPlayed(2) && penTapped() && callMiles() && _room == 2, "the pig not released");
++			settle();
++			if (good) {
++				const int o = thingIn(pig);
++				int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++				good = check(o >= 0 && isDoor(o) && StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state), "the released pig not a door");
++				if (good) { StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy); quiet(); tap(sx, sy); }
++				for (int t = 0; good && t < 40000 && (StageBridge::moving(_player) || _going.room); ++t) step(1);
++			}
++			good = good && check(_game == g && _room == 4, "the pig not flown to room 4");
++			for (int l = 0; good && l < flightLines; ++l) {
++				int speaker, costume, color;
++				char text[256];
++				if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++				const Common::String said = !_speech.empty() ? _speech : _notice;
++				good = check(PanelBridge::answerLine(g, 2, pig, kWorldVerbAct, flight->from, 0, l, speaker, costume, color, text, sizeof(text)) && said == text, "a line of the pig's flight not said in turn as its record has it");
++				c.said += good;
++			}
++			settle();
++			good = good && check(flightLines > 0 && there(pigThere) && pictureIn(g, 2, pig) == 0, "the pig not in room 4 a thing, or the cockpit's pig not back in its picture 0");
++			good = good && check(saved() && shownAsPlayed(2) && thingIn(pig) >= 0 && !isDoor(thingIn(pig)) && shownAsPlayed(4) && there(pigThere), "the pig not kept flown through a save and a load (the cockpit's a door still, or room 4's gone)");
++			if (good) { quiet(); tapThing(pigThere); settle(); }
++			good = good && check(_closeUp.screen == inside->screen && _room == inside->screen && StageBridge::hidden(_player), "the pig in room 4 tapped not showing its inside");
++			// (Tapped where a tap finds it: its things overlap.)
++			auto tapFound = [&](int id) {
++				const int o = thingIn(id);
++				int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++				if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++				Common::Array<int> things;
++				for (int k = 0; k < StageBridge::objectCount(); ++k) if (isThing(k)) things.push_back(k);
++				for (int k = 0; k < 81; ++k) {
++					const double tx = ox + w * (k % 9 + 0.5) / 9.0, ty = oy + h * (k / 9 + 0.5) / 9.0;
++					if (StageBridge::objectAt(tx, ty, things.data(), things.size(), 0) != o) continue;
++					StageBridge::toScreen(tx, ty, sx, sy);
++					tap(sx, sy);
++					return true;
++				}
++				return false;
++			};
++			for (int id : {shovel, digger, alpha, beta}) {
++				if (!good) break;
++				quiet(); good = check(tapFound(id), "one of the pig's things where no tap finds it"); settle();
++				good = good && check(carriedCount(inside->screen, id) == 1 && !_carried[carriedAt(inside->screen, id)].name.empty() && !there(id) && _room == inside->screen, "one of the pig's things not taken by its tap there, or the inside let go");
++			}
++			if (good) { tap(_width / 2, 2); settle(); }
++			good = good && check(_closeUp.index < 0 && _room == 4 && !StageBridge::hidden(_player), "a tap elsewhere in the pig's inside not back in room 4");
++			if (good) { quiet(); tapThing(pigThere); settle(); }
++			good = good && check(_room == inside->screen && !there(shovel) && !there(alpha), "the pig's things there again once taken");
++			if (good) { tap(_width / 2, 2); settle(); }
++			good = good && check(saved() && carriedCount(inside->screen, beta) == 1 && carriedCount(inside->screen, digger) == 1, "the pig's things not kept through a save and a load");
++			// (The charges.)
++			auto useOnThing = [&](int item, int id) {
++				if (!holdIt(carriedAt(inside->screen, item))) return false;
++				quiet();
++				if (!tapThing(id)) return false;
++				settle();
++				return true;
++			};
++			good = good && check(shownAsPlayed(5) && pictureIn(g, 5, surface5) == 3 && useOnThing(digger, surface5) && pictureIn(g, 5, surface5) == 0 && carriedCount(inside->screen, digger) == 1,
++				"the digger not digging room 5's surface (its picture 0), or used up");
++			good = good && check(useOnThing(alpha, surface5) && pictureIn(g, 5, surface5) == 1 && carriedCount(inside->screen, alpha) == 0, "explosive unit Alpha not set in room 5 (its picture 1), or not used up");
++			good = good && check(shownAsPlayed(6) && !there(surface6) && useOnThing(shovel, boulder) && there(surface6), "the shovel used on the boulder not showing room 6's surface");
++			good = good && check(useOnThing(beta, surface6) && pictureIn(g, 6, surface6) == 1 && carriedCount(inside->screen, beta) == 0, "explosive unit Beta not set in room 6 (its picture 1), or not used up");
++			good = good && check(saved() && pictureIn(g, 5, surface5) == 1 && pictureIn(g, 6, surface6) == 1, "the charges not kept set through a save and a load");
++			if (good) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+@@ -18935,7 +19079,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 			int room, id, kind, from, with = 0;
+ 			// (From 0317 not a screen's call, kWorldCalls: no place's thing;
+ 			// played with its screen, digThingsPlayed.)
+-			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id);
++			// (From 0321 nor an inside's, kWorldInsides, nor a door's tap gone
++			// through, kWorldDoorTaps: played with them, digThingsPlayed.)
++			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id) && !worldInsideScreen(g, room) && !worldDoorTap(g, room, id);
+ 		}
+ 		// (From 0271 Loom's records as its game answers its drafts: on most of
+ 		// the things with any answer, and told apart: on some thing one draft
+@@ -19126,7 +19272,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 			backOn();
+ 			const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
+ 			int room, id, kind, from, with = 0;
+-			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room)) continue;
++			// (From 0321 not a door's tap gone through, kWorldDoorTaps: digThingsPlayed.)
++			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id)) continue;
+ 			if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
+ 			const int o = thingIn(id);
+ 			// (From 0301 a value kept that its rows of kWorldValueReaders read
+@@ -20333,7 +20480,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed);
+ 	failed += digThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 1410b09e..f97fd997 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -324,6 +324,8 @@ private:
+ 	// so, or not shown); a tap there, a call of it, kWorldCalls.)
+ 	static const int kScreenShown = 0x7FFF;
+ 	bool ownTap(int item);
++	bool screenShow(int screen, int id); // (from 0321 any screen: kWorldOwnTaps', kWorldInsides')
++	int doorTapped(int game, int room, int id, int from); // (from 0321 kWorldDoorTaps: its tap's answer's things as it is gone through; its lines, -1 none)
+ 	void screenTap(int screenX, int screenY);
+ 	bool screenCall(const CloseUp &c, int button);
+ 	Common::HashMap<int, bool> _closeUps;   // close-ups exported: game * 1024 + room (not places)

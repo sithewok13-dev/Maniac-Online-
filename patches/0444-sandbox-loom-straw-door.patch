@@ -1,0 +1,296 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4fd2ee3c..d0e7eb5a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -544,7 +544,9 @@ static const int kWorldExportVersion = 25;
+ // 0443 Loom's again (the halls' first walk-in, room 37's box 8, global
+ // script 86 to room 38, bit 217.10 kept, 602 and 603 shut until then; the
+ // straw spun to gold, bit 217.12, and room 37's 605, bit 217.5, kept; the
+-// corpse's other drafts): "loom-v43".
++// corpse's other drafts): "loom-v43"; from 0444 Loom's again (the straw
++// room's door, bit 3459, kept: shut by the halls' first walk-in, its way
++// back, 609, a line and 623 untouchable until it is opened): "loom-v44".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -677,7 +679,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+-		same(gameid, "loom") ? 18 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443)
++		same(gameid, "loom") ? 19 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -3158,6 +3160,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, 209, {1, 2, 0, 0}}, {2, 0x8000 + 3480, {1, 0, 0, 0}}, {2, 0x8000 + 3533, {1, 0, 0, 0}}, // (from 0428 the Forge's Rusty woken and met, Bobbin and he in each other's looks, his look's vision: see kWorldValueArrivals)
+ 	{2, 0x8000 + 3485, {1, 0, 0, 0}}, {2, 0x8000 + 3527, {1, 0, 0, 0}}, {2, 0x8000 + 3528, {1, 0, 0, 0}}, // (from 0429 Rusty dead, bit 217.13, his vision by his corpse, 220.7, and healed, 220.8: see kWorldValueArrivals)
+ 	{2, 0x8000 + 3482, {1, 0, 0, 0}}, {2, 0x8000 + 3484, {1, 0, 0, 0}}, {2, 0x8000 + 3477, {1, 0, 0, 0}}, // (from 0443 the halls' first walk-in had, bit 217.10, the straw spun to gold, 217.12, and room 37's 605 drawn, 217.5: see kWorldBoxAnswers, kWorldValueBits' twelfth row and kWorldValueArrivals)
++	{2, 0x8000 + 3459, {1, 0, 0, 0}}, // (from 0444 the straw room's door shut, bit 3459 as its negative: see kWorldKeptStarts)
+ 	{2, kWorldClassValue + 40, {1, 0, 0, 0}}, // (from 0414 the dark path's 828 given class 24 by Night Vision, global script 78: see kWorldValueWays)
+ 	// (From 0385 Day of the Tentacle's hamster, 219 1 to 7, bits 23 and 22
+ 	// (its first run in the generator, the generator charged), the
+@@ -3207,7 +3210,14 @@ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180
+ 	{1, 493, 147}, // (from 0436 Governor Phatt's book's number, 147, as Monkey Island 2's start numbers it: kWorldKeptValues)
+ 	{1, 0x8000 + 518, 1}, // (from 0383 Monkey Island 2's Rapp Scallion's stove on, as its global script 1 starts it: room 6's 31 turns it off)
+ 	{4, 238, 3},
+-	{5, 223, 999}}; // (from 0422 Day of the Tentacle's Dr. Fred nowhere, as its boot, global script 1, starts him: see kWorldValueReaders)
++	{5, 223, 999}, // (from 0422 Day of the Tentacle's Dr. Fred nowhere, as its boot, global script 1, starts him: see kWorldValueReaders)
++	// (From 0444 Loom's straw room's door (room 38; global scripts 1 and 86,
++	// its entry and local scripts 200, 201 and 203, read with descumm,
++	// nothing copied): its start sets bit 3459, the door open; the halls'
++	// first walk-in (86), the only way in, clears it, the door shut; Opening
++	// on it (617, 203) sets it again and Closing (on 616) clears it. Kept 1
++	// shut.)
++	{2, 0x8000 + 3459, 1}};
+ inline int worldKeptStart(int game, int var) {
+ 	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
+ 	return 0;
+@@ -3302,7 +3312,14 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	{1, {0x8000 + 558, 0x5000 + 45, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}}, {1, {0x8000 + 558, 0x5000 + 46, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}},
+ 	{1, {0x8000 + 558, 0x5000 + 47, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}},
+ 	{5, {0x8000 + 32, 0x8000 + 99, 0x8000 + 87, 0x8000 + 98, 0, 0}, {1, 3, 5, 7, 9, 11, 13, 15}}, // (from 0438 the VCR's play by the tape in, at its end, recorded and slow: see kWorldValueReaders)
+-	{2, {0x8000 + 3484, 0x8000 + 3485, 0x8000 + 3480}, {1, 4, 5, 2, 3}}}; // (from 0443)
++	{2, {0x8000 + 3484, 0x8000 + 3485, 0x8000 + 3480}, {1, 4, 5, 2, 3}}, // (from 0443)
++	// (From 0444 the straw room's door and its pile: its local scripts 200
++	// and 201 (the door open and shut, by 203, Opening on 617 and Closing on
++	// 616) and 202 (Straw into Gold on 610 and backwards) each draw the pile
++	// by both bits (612 straw and 613 gold with the door open, 614 and 615
++	// shut): bit 0 217.12, bit 1 3459 kept (shut, kWorldKeptStarts; each bit
++	// read and written so).)
++	{2, {0x8000 + 3484, 0x8000 + 3459}, {1, 2, 3}}};
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
+@@ -3697,7 +3714,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// 586, untouchable as exported, is named only by its event 0x39 (the
+ 	// arrival's verbs play named things only).)
+ 	{2, 38, 610, kWorldVerbLook, 0, 0, 0, 0, kWorldBitsValue + 11, 0, 0, 0},
+-	{2, 38, 610, 33, 0, 0, 0, 0, 0x8000 + 3484, 0, 0, 0}, {2, 38, 610, 49, 0, 0, 0, 0, 0x8000 + 3484, 0, 0, 0},
++	// (From 0444 Straw into Gold and backwards by kWorldValueBits' thirteenth row:
++	// the door too, by which 202 draws the pile. The door (616 open, 617
++	// shut): Closing on 616 and Opening on 617 (local script 203, which turns
++	// it by 3459, whichever is spun) by that row likewise; its way back to
++	// room 37 (609, its walk-onto: with 3459 set its way, else local 204, a
++	// line) by 3459.)
++	{2, 38, 610, 33, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0}, {2, 38, 610, 49, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0},
++	{2, 38, 616, 48, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0}, {2, 38, 617, 32, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0},
++	{2, 38, 609, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 3459, 0, 0, 0},
+ 	{2, 37, 604, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 3477, 0, 0, 0}, {2, 37, 604, 38, 0, 0, 0, 0, 0x8000 + 3477, 0, 0, 0},
+ 	{2, 37, 604, 54, 0, 0, 0, 0, 0x8000 + 3477, 0, 0, 0},
+ 	SCUMMVERSE_LOOM_CORPSE(kWorldVerbLook), SCUMMVERSE_LOOM_CORPSE(32), SCUMMVERSE_LOOM_CORPSE(33), SCUMMVERSE_LOOM_CORPSE(34), SCUMMVERSE_LOOM_CORPSE(35),
+@@ -5159,7 +5184,12 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// gold (613, by its door open, bit 3459, as the export has it; 615 with
+ 	// it shut, as global script 86 leaves it: that bit not followed).)
+ 	{2, 37, 0x8000 + 3477, 1, 1, 0, 0, 0, 0x8000 + 3482, 1, 0}, {2, 37, 0x8000 + 3482, 1, 1, 0, 0, 0, 0, 0, 0},
+-	{2, 38, 0x8000 + 3484, 1, 1, 0, 0, 0, 0, 0, 0}};
++	// (From 0444 by kWorldValueBits' thirteenth row, its door too (bit 3459 kept,
++	// kWorldKeptStarts): shut (as the halls' first walk-in leaves it, 201),
++	// 617 touchable, 616 and the way back by it (623, kWorldShutDoors) not,
++	// the pile 614, or 615 gold; open and gold, 613. Before, the room was
++	// always as its start has it, the door open.)
++	{2, 38, kWorldBitsValue + 12, 3, 3, 0, 0, 0, 0, 0, 0}, {2, 38, kWorldBitsValue + 12, 2, 2, 0, 0, 0, 0, 0, 0}, {2, 38, kWorldBitsValue + 12, 1, 1, 0, 0, 0, 0, 0, 0}};
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ // From 0437 a place's own scene that its entry begins while `unless` is
+ // clear (its local script `begins`), whose script waiting on the one played
+@@ -5398,7 +5428,14 @@ inline bool worldWalkedPast(const WorldWalkPast &p, double was, double now) {
+ struct WorldShutDoor { short game, room; int door, thing; short kind; int var; short value; int opens; short openValue; };
+ static const WorldShutDoor kWorldShutDoors[] = {{2, 23, 419, 422, 40, kWorldClassValue + 28, 1, 0, 0}, {2, 28, 465, 466, 40, 202, 1, 202, 2},
+ 	{2, 35, 588, 589, 32, 0, 0, 0x8000 + 3480, 1}, {2, 35, 596, 589, 32, 0, 0, 0x8000 + 3480, 1}, // (from 0428 the Forge's gate, its two ways in: opened by Opening on it, 589, or by its guard to Bobbin in Rusty's look, its arrival with bit 217.8)
+-	{2, 37, 602, 604, kWorldVerbWalk, 0, 0, 0x8000 + 3482, 1}, {2, 37, 603, 604, kWorldVerbWalk, 0, 0, 0x8000 + 3482, 1}}; // (from 0443 the Forge's halls' ways on: opened by their first walk-in, its arrival with bit 217.10; see kWorldBoxAnswers)
++	{2, 37, 602, 604, kWorldVerbWalk, 0, 0, 0x8000 + 3482, 1}, {2, 37, 603, 604, kWorldVerbWalk, 0, 0, 0x8000 + 3482, 1}, // (from 0443 the Forge's halls' ways on: opened by their first walk-in, its arrival with bit 217.10; see kWorldBoxAnswers)
++	// (From 0444 the straw room's way back by its door (room 38, 623; its
++	// entry and local scripts 200 and 201, read with descumm, nothing
++	// copied): untouchable while the door is shut, as the halls' first
++	// walk-in leaves it (bit 3459 kept 1); Opening on the door (617) opens
++	// it. Each arrival by kWorldValueBits' thirteenth row files it so, open or
++	// shut.)
++	{2, 38, 623, 617, 32, 0, 0, kWorldBitsValue + 12, 1}, {2, 38, 623, 617, 32, 0, 0, kWorldBitsValue + 12, 2}, {2, 38, 623, 617, 32, 0, 0, kWorldBitsValue + 12, 3}};
+ inline const WorldShutDoor *worldShutDoor(int game, int room, int door) {
+ 	for (const WorldShutDoor &d : kWorldShutDoors) if (d.game == game && d.room == room && d.door == door) return &d;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index a98d26af..6ae456ec 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -9193,7 +9193,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// reads and writes them (0330): 1 while each is carried; set so, each
+ 	// carried. Monkey Island 2's pieces of the map to Big Whoop.)
+ 	// (From 0379 one of several bits at once, kWorldValueBits: read from those
+-	// variables and written to them, bit by bit.)
++	// variables and written to them, bit by bit. From 0444 each bit as it is
++	// kept, by one its game starts otherwise (kWorldKeptStarts): Loom's straw
++	// room's door, bit 3459.)
+ 	// (From 0396 an oldest game's bit variable, 0x8000 and its number, as its
+ 	// scripts' setBitVar sets it: bit n of its variable n / 16. Zak's 1575:
+ 	// kWorldValueStands.)
+@@ -9210,7 +9212,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				// kWorldKeptClasses, as such.)
+ 				const WorldPictureValue *pv = worldPictureValue(gameIndex, b->vars[k]);
+ 				const WorldKeptClass *kc = pv ? nullptr : worldKeptClass(gameIndex, b->vars[k]);
+-				if (pv ? getState(pv->object) : kc ? worldKeptClassValue(*kc, getClass(kc->object, worldKeptClassNumber(*kc))) : readVar(b->vars[k])) bits |= 1 << k;
++				if (pv ? getState(pv->object) : kc ? worldKeptClassValue(*kc, getClass(kc->object, worldKeptClassNumber(*kc))) : (readVar(b->vars[k]) != 0) != (worldKeptStart(gameIndex, b->vars[k]) != 0)) bits |= 1 << k; // (from 0444 a bit kept as its negative, kWorldKeptStarts, as its value)
+ 			}
+ 			return bits;
+ 		}
+@@ -9238,7 +9240,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) {
+ 				if (const WorldPictureValue *pv = worldPictureValue(gameIndex, b->vars[k])) putState(pv->object, value >> k & 1); // (from 0436)
+ 				else if (const WorldKeptClass *kc = worldKeptClass(gameIndex, b->vars[k])) putClass(kc->object, worldKeptClassNumber(*kc), worldKeptClassHas(*kc, value >> k & 1));
+-				else writeVar(b->vars[k], value >> k & 1);
++				else writeVar(b->vars[k], (value >> k & 1) ^ (worldKeptStart(gameIndex, b->vars[k]) ? 1 : 0)); // (from 0444)
+ 			}
+ 		} else if (const WorldSession *k = worldSession(gameIndex, var)) {
+ 			if (value && _currentRoom == k->room && !isScriptRunning(k->script)) runScript(k->script, false, false, nullptr);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 02308d93..c1bc0524 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -4076,7 +4076,22 @@ void SandboxEngine::spin(int draft) {
+ 	// thing just tapped, its tap's answer on arriving yet to come: as Loom's
+ 	// own distaff, which spins nothing short of the thing chosen. The walk
+ 	// and that answer go on; before, the draft took the answer's place.)
+-	if (loomOwn() && _chosen >= 0 && _action == kWorldVerbWalk && _target == _chosen) { say("I can't reach that."); return; }
++	// (From 0444 one whose walk-onto its game answers by a value kept and
++	// whose draft it answers by that value too (kWorldValueReaders' rows of
++	// both): the draft spun once that walk-onto has played and the one played
++	// is back there, as its game's sentence goes on after the walk-onto's
++	// cut-scene. Loom's corpse (room 34, 586) before Rusty's vision (global
++	// script 98, bit 220.7): 98, then the draft. Before, a line, and once
++	// there no draft answered it before the vision.)
++	if (loomOwn() && _chosen >= 0 && _action == kWorldVerbWalk && _target == _chosen) {
++		int id, ox, oy, w, h, wx, wy, state;
++		bool reads = false;
++		if (StageBridge::object(_chosen, id, ox, oy, w, h, wx, wy, state) && valuedNow(_game, _room, id, kWorldVerbWalk, pictureNow(_chosen, id), 0))
++			for (const WorldValueReader &v : kWorldValueReaders) reads = reads || (v.game == _game && v.room == _room && v.object == id && v.kind == kWorldVerbDraft + draft && !v.with);
++		if (reads) { _walkDraft = draft; _walkDraftGame = _game; _walkDraftRoom = _room; _walkDraftId = id; return; }
++		say("I can't reach that.");
++		return;
++	}
+ 	if (loomOwn() && _chosen >= 0 && isThing(_chosen)) { useOn(kWorldVerbDraft + draft, -1, _chosen); return; }
+ 	const int kind = draft == kWorldDraftOpening ? kWorldVerbOpen : draft == kWorldDraftOpening + 16 ? kWorldVerbClose : 0;
+ 	if (kind && !loomOwn() && _chosen >= 0 && isThing(_chosen)) { useOn(kind, -1, _chosen); return; }
+@@ -8703,6 +8718,20 @@ void SandboxEngine::step(int ticks) {
+ 		if ((_opening -= ticks) <= 0) { _opening = 0; if (_door >= 0) travel(_door); }
+ 	} else if (_door >= 0 && !StageBridge::moving(_player)) reachDoor();
+ 	if (_action && !StageBridge::moving(_player)) act();
++	// (From 0444 a draft spun on the way to a thing whose walk-onto plays
++	// first (spin): on it once that has played and the one played stands
++	// there again, else let go.)
++	if (_walkDraft >= 0 && !_action && !_going.room && _saying.empty() && !StageBridge::moving(_player)) {
++		const int draft = _walkDraft;
++		_walkDraft = -1;
++		for (int o = 0; _game == _walkDraftGame && _room == _walkDraftRoom && o < StageBridge::objectCount(); ++o) {
++			int id, ox, oy, w, h, wx, wy, state;
++			if (!StageBridge::object(o, id, ox, oy, w, h, wx, wy, state) || id != _walkDraftId || !isThing(o)) continue;
++			_chosen = o;
++			useOn(kWorldVerbDraft + draft, -1, o);
++			break;
++		}
++	}
+ 	if (_speechClock > 0 && (_speechClock -= ticks) <= 0) { _speech.clear(); StageBridge::talk(_speaker, false); _speaker = -1; _dirty = true; }
+ 	if (_noticeClock > 0 && (_noticeClock -= ticks) <= 0) { _notice.clear(); _dirty = true; }
+ 	if (_closeUp.view && _closeUp.clock > 0 && (_closeUp.clock -= ticks) <= 0) viewEnd(); // (a view shown as long as its game shows it)
+@@ -20135,6 +20164,14 @@ SandboxEngine::LoomIsland SandboxEngine::loomCrystalgardPlayed() {
+ // backwards and forwards turns it (kept). Sleep and Reflection on Rusty's
+ // corpse change nothing. Before, 602 and 603 were doors from the start, the
+ // walk-in never played, and the gold and 605 not kept.
++// From 0444 the straw room's door (bit 3459 kept): the walk-in leaves it
++// shut (614 drawn), its way back (609) a line and 623 no way; the straw
++// spun to gold so draws 615; Opening on it opens it (613, 623 a way, 609
++// back to room 37), Closing shuts it again, each kept through a save and a
++// load. Before, the room was always as its start has it, the door open.
++// From 0444 too Healing spun on Rusty's corpse on the way to it before his
++// vision: the vision (global script 98) first, then the healing, kept
++// through a save and a load. Before, a line, and nothing spun.
+ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 	LoomIsland c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -20572,6 +20609,60 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 			chosen(586) && spun(reflection) && _room == 34 && keptValue(g, dead) == 1 && keptValue(g, healed) == 0 && shown(586), "Sleep or Reflection on Rusty's corpse changing anything");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0444 the straw room's door, bit 3459 kept: shut by the halls'
++	// first walk-in, opened and shut by Opening and Closing, the pile drawn
++	// by it and the gold.)
++	const int doorShut = 0x8000 + 3459;
++	const WorldValueBits *pile = g >= 0 ? worldValueBits(g, kWorldBitsValue + 12) : nullptr;
++	if (hall && hall->own && pile && pile->vars[1] == doorShut && worldKeptValue(g, doorShut) && worldKeptStart(g, doorShut) == 1 && worldShutDoor(g, 38, 623) && installed(g, 36) && installed(g, 37) && installed(g, 38) &&
++		PanelBridge::valueAnswered(g, 38, 617, kWorldVerbDraft + kWorldDraftOpening, 0, 0, 0, 2) && PanelBridge::valueAnswered(g, 38, 609, kWorldVerbWalk, 0, 0, 0, 1)) {
++		what = "the straw room's door shut by the halls' first walk-in, opened and shut again, the pile by it (rooms 36, 37 and 38)";
++		++c.cases;
++		auto walkBox = [&](int box) {
++			double bx, by;
++			if (!StageBridge::sourceBoxMiddle(box, bx, by)) return false;
++			quiet();
++			StageBridge::walkTo(_player, bx, by);
++			settle();
++			return true;
++		};
++		auto pileIs = [&](int drawn) {
++			for (int o = 612; o <= 615; ++o) if ((pictureIn(g, 38, o) == 1) != (o == drawn)) return false;
++			return true;
++		};
++		auto shutHere = [&]() { return _room == 38 && keptValue(g, doorShut) == 1 && shown(617) && !shown(616) && !doorIn(623); };
++		auto openHere = [&]() { return _room == 38 && keptValue(g, doorShut) == 0 && shown(616) && !shown(617) && doorIn(623); };
++		fresh();
++		_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++		_kept[g * 65536 + met] = 2;
++		bool ok = check(enter(g, 36, 0, problem) && through(36, 599) && _room == 37 && walkBox(0) && walkBox(8) && _game == g && shutHere() && pileIs(614),
++			"the halls' first walk-in not leaving the straw room's door shut (614 drawn, 617 touchable, 616 and the way back by it, 623, not)");
++		ok = ok && check((quiet(), true) && !through(38, 609) && _game == g && _room == 38 && keptValue(g, doorShut) == 1, "the way back (609) with the door shut leading back to room 37, not a line");
++		ok = ok && check(chosen(610) && spun(strawIntoGold) && keptValue(g, gold) == 1 && shutHere() && pileIs(615), "Straw into Gold with the door shut not drawing the gold so (615)");
++		ok = ok && check(saved() && enter(g, 38, 0, problem) && shutHere() && pileIs(615), "the door shut and the gold not kept through a save and a load");
++		ok = ok && check(chosen(617) && spun(kWorldDraftOpening) && openHere() && pileIs(613), "Opening on the door not opening it (616 touchable, 623 a way, 613 drawn)");
++		ok = ok && check(through(38, 609) && _game == g && _room == 37 && through(37, 602) && openHere() && pileIs(613), "the way back with the door open not leading to room 37, or the room open again");
++		ok = ok && check(chosen(616) && spun(kWorldDraftOpening + 16) && shutHere() && pileIs(615), "Closing on the door not shutting it");
++		ok = ok && check(chosen(610) && spun(strawIntoGold + 16) && keptValue(g, gold) == 0 && shutHere() && pileIs(614), "Straw into Gold backwards with the door shut not drawing the straw so (614)");
++		ok = ok && check(saved() && enter(g, 38, 0, problem) && shutHere() && pileIs(614), "the door shut again not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0444 a draft spun on the corpse on the way to it before Rusty's
++	// vision: the vision (global script 98) first, then the draft.)
++	if (installed(g, 34) && worldComesBack(g, 98) && PanelBridge::valueAnswered(g, 34, 586, kWorldVerbWalk, 0, 0, 0, worldValueKey(0, 1)) &&
++		PanelBridge::valueAnswered(g, 34, 586, kWorldVerbDraft + healing, 0, 0, 0, worldValueKey(1, 1))) {
++		what = "a draft on Rusty's corpse spun on the way to it before his vision (room 34)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++		_kept[g * 65536 + met] = 2;
++		_kept[g * 65536 + dead] = 1;
++		bool ok = check(enter(g, 34, 0, problem) && shown(586) && keptValue(g, ghost) == 0, "the Forge with Rusty dead not showing his corpse");
++		ok = ok && check(tapMiddle(586) && _chosen == thingIn(586) && StageBridge::moving(_player) && spun(healing) && (step(1), settle(), true) && _game == g && _room == 34 &&
++			keptValue(g, ghost) == 1 && keptValue(g, healed) == 1 && keptValue(g, dead) == 0 && !shown(586), "Healing spun on the way to the corpse not his vision (98) first, then healing him");
++		ok = ok && check(saved() && keptValue(g, ghost) == 1 && keptValue(g, healed) == 1, "the vision and the healing not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -29675,7 +29766,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// start: one an earlier record left (Monkey Island 2's 864's class,
+ 			// given by the first verb on it) put back first.)
+ 			for (const WorldValueReader &v : kWorldValueReaders)
+-				if (v.game == g && v.room == room && v.object == id && v.kind == kind && !v.with && v.reads) _kept.erase(g * 65536 + v.reads);
++				if (v.game == g && v.room == room && v.object == id && v.kind == kind && !v.with && v.reads) {
++					_kept.erase(g * 65536 + v.reads);
++					// (From 0444 one of several bits at once, kWorldValueBits: each
++					// of them. Loom's straw room's pile by its door and the gold,
++					// which the records before left.)
++					if (const WorldValueBits *b = worldValueBits(g, v.reads)) for (int n = 0; n < kWorldBitsMost && b->vars[n]; ++n) _kept.erase(g * 65536 + b->vars[n]);
++				}
+ 			// (From 0438 so too the value a row of kWorldInsideVerbs shows its
+ 			// inside by, which an earlier record may leave: Day of the
+ 			// Tentacle's television, room 28's 207, looked at, by bit 30, which
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e3825a2f..05aa5e6a 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1291,6 +1291,7 @@ private:
+ 	int _saveClock = 0;
+ 	bool _verbs = true;                     // the panel shown (scummverse_verbs)
+ 	int _action = 0, _target = -1;          // a verb's kind, the object walked to with it
++	int _walkDraft = -1, _walkDraftGame = -1, _walkDraftRoom = -1, _walkDraftId = 0; // (from 0444) a draft spun on the way to a thing whose walk-onto plays first, its place and thing
+ 	Common::String _speech;                 // what is said, over the speaker's head
+ 	int _speaker = -1;                      // (an actor; -1: no one)
+ 	int _speechClock = 0;

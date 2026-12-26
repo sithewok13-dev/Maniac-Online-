@@ -1,0 +1,1116 @@
+diff --git a/common/module.mk b/common/module.mk
+index e46f0288..2f1910c5 100644
+--- a/common/module.mk
++++ b/common/module.mk
+@@ -38,6 +38,7 @@ MODULE_OBJS := \
+ 	scummverse_restore.o \
+ 	scummverse_duel.o \
+ 	scummverse_duel_fists.o \
++	scummverse_duel_echo.o \
+ 	scummverse_talks.o \
+ 	rational.o \
+ 	rendermode.o \
+diff --git a/common/scummverse_duel_echo.cpp b/common/scummverse_duel_echo.cpp
+new file mode 100644
+index 00000000..fc6a2626
+--- /dev/null
++++ b/common/scummverse_duel_echo.cpp
+@@ -0,0 +1,210 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: The Curse of Monkey Island's banjo challenge (from 0503). See
++// common/scummverse_duel_echo.h.
++#include "common/scummverse_duel_echo.h"
++
++#include <cstring>
++#include <map>
++#include <mutex>
++
++namespace Scummverse {
++namespace Duel {
++
++namespace {
++struct Reader {
++	const uint8_t *p, *end; bool ok;
++	int u8() { if (p >= end) { ok = false; return 0; } return *p++; }
++	int u16() { const int lo = u8(), hi = u8(); return lo | hi << 8; }
++};
++}
++
++bool Echo::valid() const {
++	auto modeOk = [&](const EchoMode &m) { return m.lastRound >= firstRound && m.lastRound <= 30 && m.clock >= 1 && m.clock <= 10000; };
++	if (frameTicks < 1 || frameTicks > 60 || strings < 1 || strings > 9 || firstRound < 0 || firstRound > 30 || !modeOk(normal) || !modeOk(easy)) return false;
++	for (const std::string &l : lines) if (l.empty() || l.size() > 255) return false;
++	return true;
++}
++
++// ---- The file ("SVE1", little-endian) ----
++// "SVE1"; u8 frameTicks, strings, firstRound; u8 the last round, u16 the
++// clock (normal, then easy); per line (again, not now) u8 its length and
++// its bytes.
++bool parseEcho(const uint8_t *data, size_t size, Echo &out, std::string &error) {
++	out = Echo();
++	if (!data || size < 4 || std::memcmp(data, "SVE1", 4)) { error = "not an echo file"; return false; }
++	Reader r = {data + 4, data + size, true};
++	out.frameTicks = r.u8(); out.strings = r.u8(); out.firstRound = r.u8();
++	for (EchoMode *m : {&out.normal, &out.easy}) { m->lastRound = r.u8(); m->clock = r.u16(); }
++	for (std::string &l : out.lines) {
++		const int n = r.u8();
++		for (int k = 0; k < n && r.ok; ++k) l += (char)r.u8();
++	}
++	if (!r.ok) { error = "cut short"; out = Echo(); return false; }
++	if (r.p != r.end) { error = "more after its end"; out = Echo(); return false; }
++	if (!out.valid()) { error = "its numbers"; out = Echo(); return false; }
++	return true;
++}
++
++std::vector<uint8_t> writeEcho(const Echo &e) {
++	std::vector<uint8_t> o = {'S', 'V', 'E', '1'};
++	auto u8 = [&](int v) { o.push_back((uint8_t)v); };
++	auto u16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
++	u8(e.frameTicks); u8(e.strings); u8(e.firstRound);
++	for (const EchoMode *m : {&e.normal, &e.easy}) { u8(m->lastRound); u16(m->clock); }
++	for (const std::string &l : e.lines) {
++		const size_t n = l.size() < 255 ? l.size() : 255;
++		u8((int)n);
++		for (size_t k = 0; k < n; ++k) u8((uint8_t)l[k]);
++	}
++	return o;
++}
++
++int EchoDraws::range(int from, int to) {
++	if (to <= from) return from;
++	_state ^= _state << 13; _state ^= _state >> 17; _state ^= _state << 5;
++	return from + (int)(_state % (uint32_t)(to - from + 1));
++}
++
++// (2004: elements 0 to the last round, each a draw of 1 to the strings.)
++void EchoGame::draw() {
++	_notes.assign(_mode.lastRound + 1, 0);
++	for (int &n : _notes) { n = _draws.range(1, _strings); ++_drawn; }
++	_echoed = 0; _clock = 0; _listening = true;
++}
++
++bool EchoGame::start(const Echo &e, bool easy, uint32_t seed) {
++	*this = EchoGame();
++	if (!e.valid()) return false;
++	_mode = e.mode(easy);
++	_strings = e.strings; _firstRound = e.firstRound; _round = e.firstRound;
++	_draws.reseed(seed);
++	_result = EchoBridge::kOn;
++	draw();
++	return true;
++}
++
++bool EchoGame::heard() {
++	if (over() || !_listening) return false;
++	_listening = false; _clock = 0;
++	return true;
++}
++
++bool EchoGame::play(int string) {
++	if (over() || _listening || string < 1 || string > _strings) return false;
++	// (2012: every note so far against those played; a wrong one, 214.)
++	if (string != _notes[_echoed]) { _result = EchoBridge::kWrongNote; return true; }
++	++_echoed; _clock = 0;
++	if (_echoed <= _round) return true;
++	// (216: the round over, 428 on; past the last, 191.)
++	if (++_round > _mode.lastRound) { _result = EchoBridge::kWon; _round = _mode.lastRound; return true; }
++	draw();
++	return true;
++}
++
++// (2013: while its count is not past 688, one more each frame; then 213.)
++void EchoGame::frames(int count) {
++	for (int k = 0; k < count && !over() && !_listening; ++k)
++		if (++_clock > _mode.clock) _result = EchoBridge::kTimedOut;
++}
++
++} // End of namespace Duel
++
++// ---- The bridge. ----
++namespace EchoBridge {
++namespace {
++std::mutex &lock() { static std::mutex m; return m; }
++std::map<int, Duel::Echo> &files() { static std::map<int, Duel::Echo> f; return f; }
++struct Under { int game = -1; Duel::EchoGame echo; bool on = false; };
++Under &under() { static Under u; return u; }
++Duel::Echo &building() { static Duel::Echo e; return e; }
++void copy(const std::string &s, char *out, size_t capacity) {
++	if (!out || !capacity) return;
++	const size_t n = s.size() < capacity - 1 ? s.size() : capacity - 1;
++	std::memcpy(out, s.data(), n); out[n] = 0;
++}
++}
++
++bool load(int game, const unsigned char *data, size_t size, char *error, size_t capacity) {
++	std::lock_guard<std::mutex> g(lock());
++	Duel::Echo e;
++	std::string why;
++	if (!Duel::parseEcho(data, size, e, why)) { files().erase(game); copy(why, error, capacity); return false; }
++	files()[game] = e;
++	return true;
++}
++
++bool loaded(int game) { std::lock_guard<std::mutex> g(lock()); return files().count(game) != 0; }
++
++void clear() { std::lock_guard<std::mutex> g(lock()); files().clear(); under() = Under(); }
++
++int number(int game, const char *name) {
++	std::lock_guard<std::mutex> g(lock());
++	auto it = files().find(game);
++	if (it == files().end() || !name) return -1;
++	const Duel::Echo &e = it->second;
++	const struct { const char *name; int value; } n[] = {{"frameTicks", e.frameTicks}, {"strings", e.strings}, {"firstRound", e.firstRound},
++		{"lastRound", e.normal.lastRound}, {"clock", e.normal.clock}, {"easyLastRound", e.easy.lastRound}, {"easyClock", e.easy.clock}};
++	for (const auto &x : n) if (!std::strcmp(x.name, name)) return x.value;
++	return -1;
++}
++
++bool line(int game, int which, char *out, size_t capacity) {
++	std::lock_guard<std::mutex> g(lock());
++	auto it = files().find(game);
++	if (it == files().end() || which < 0 || which >= kLines) return false;
++	copy(it->second.lines[which], out, capacity);
++	return true;
++}
++
++bool begin(int game, bool easy, unsigned seed) {
++	std::lock_guard<std::mutex> g(lock());
++	under() = Under();
++	auto it = files().find(game);
++	if (it == files().end() || !under().echo.start(it->second, easy, seed)) return false;
++	under().game = game; under().on = true;
++	return true;
++}
++
++bool heard() { std::lock_guard<std::mutex> g(lock()); return under().on && under().echo.heard(); }
++
++bool play(int string) { std::lock_guard<std::mutex> g(lock()); return under().on && under().echo.play(string); }
++
++void frames(int count) { std::lock_guard<std::mutex> g(lock()); if (under().on) under().echo.frames(count); }
++
++int state(const char *name) {
++	std::lock_guard<std::mutex> g(lock());
++	if (!under().on || !name) return -1;
++	const Duel::EchoGame &e = under().echo;
++	const struct { const char *name; int value; } n[] = {{"result", e.result()}, {"round", e.round()}, {"rounds", e.rounds()}, {"roundIndex", e.roundIndex()},
++		{"notes", e.notes()}, {"echoed", e.echoed()}, {"listening", e.listening() ? 1 : 0}, {"clock", e.clock()}, {"clockMost", e.clockMost()}, {"draws", e.draws()}};
++	for (const auto &x : n) if (!std::strcmp(x.name, name)) return x.value;
++	return -1;
++}
++
++int note(int k) { std::lock_guard<std::mutex> g(lock()); return under().on ? under().echo.note(k) : -1; }
++
++void end() { std::lock_guard<std::mutex> g(lock()); under() = Under(); }
++
++void writeBegin(const int *numbers) {
++	std::lock_guard<std::mutex> g(lock());
++	Duel::Echo &e = building();
++	e = Duel::Echo();
++	e.frameTicks = numbers[0]; e.strings = numbers[1]; e.firstRound = numbers[2];
++	e.normal.lastRound = numbers[3]; e.normal.clock = numbers[4]; e.easy.lastRound = numbers[5]; e.easy.clock = numbers[6];
++}
++
++void writeLine(int which, const char *text) {
++	std::lock_guard<std::mutex> g(lock());
++	if (which >= 0 && which < kLines) building().lines[which] = text ? text : "";
++}
++
++int written(unsigned char *out, int capacity) {
++	std::lock_guard<std::mutex> g(lock());
++	if (!building().valid()) return -1;
++	const std::vector<uint8_t> b = Duel::writeEcho(building());
++	if (out && capacity >= (int)b.size()) std::memcpy(out, b.data(), b.size());
++	return (int)b.size();
++}
++
++} // End of namespace EchoBridge
++} // End of namespace Scummverse
+diff --git a/common/scummverse_duel_echo.h b/common/scummverse_duel_echo.h
+new file mode 100644
+index 00000000..786c0625
+--- /dev/null
++++ b/common/scummverse_duel_echo.h
+@@ -0,0 +1,103 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: The Curse of Monkey Island's banjo challenge by its own rules
++// (from 0503; its global scripts 213 to 217 and 191 and room 25's local
++// scripts 2004, 2006, 2007 and 2011 to 2013, read with descumm, nothing
++// copied), timed frame by frame as its scripts time it, for the new engine
++// (engines/scummverse). Plain C++, no ScummVM types; tools/test_echo.cpp.
++//
++// What an echo file holds ("<game>-echo.svd", "SVE1", written by the
++// game's own SCUMM engine as it exports its places, from its scripts: see
++// ScummEngine::scummverseExportEcho): the frame's ticks (VAR_TIMER_NEXT),
++// the strings (five), the first round (216's variable 428 at its start,
++// 3), its last round and its clock (216's variables 687 and 688: 5 and 60,
++// or 4 and 75 with its easy bit, 65), and global 215's two choices after a
++// loss (the game's own lines, from its data at export time; none are
++// written here).
++//
++// A challenge, as its scripts play it (Echo): rounds from the first to the
++// last (216's loop on 428). Each round room 25's local 2004 draws its notes
++// afresh (array 429, elements 0 to the last round: each a draw of 1 to 5),
++// global 217 plays the round's first `round + 1` of them (its loop of 0 to
++// 428), then 216 begins the clock (2013) and waits until that many are
++// echoed (686 past 428). A string struck (room 25's 2011, by its box or
++// its key) is checked with every note so far (2012): one not as played
++// loses at once (global 214); else the clock begins again. The clock
++// counts its frames (one breakHere each) and on the frame after its
++// variable 688's (`clock + 1` frames on) loses (global 213). A round's last
++// note echoed: the next round (217's loadRoom stops the clock, 2006
++// counts afresh); the last round's: won (global 191: bit 59 set, the
++// clearing, room 22, at 700, 402).
++// The draws are its game's getRandomNumberRange (1 to 5) from a seeded
++// generator of its own; each round draws as 2004 does, the last round + 1
++// of them.
++#ifndef COMMON_SCUMMVERSE_DUEL_ECHO_H
++#define COMMON_SCUMMVERSE_DUEL_ECHO_H
++
++#include "common/scummverse_duel_echo_engine.h"
++
++#include <stddef.h>
++#include <stdint.h>
++#include <string>
++#include <vector>
++
++namespace Scummverse {
++namespace Duel {
++
++struct EchoMode { int lastRound = 0, clock = 0; };
++struct Echo {
++	int frameTicks = 0, strings = 0, firstRound = 0;
++	EchoMode normal, easy;
++	std::string lines[EchoBridge::kLines];
++	const EchoMode &mode(bool isEasy) const { return isEasy ? easy : normal; }
++	bool valid() const;
++};
++bool parseEcho(const uint8_t *data, size_t size, Echo &out, std::string &error);
++std::vector<uint8_t> writeEcho(const Echo &e);
++
++// Its game's getRandomNumberRange: `from` to `to`, both included; seeded.
++class EchoDraws {
++public:
++	explicit EchoDraws(uint32_t seed = 1) { reseed(seed); }
++	void reseed(uint32_t seed) { _state = seed ? seed : 0x6C8E9CF5u; }
++	int range(int from, int to);
++private:
++	uint32_t _state;
++};
++
++class EchoGame {
++public:
++	// Begun (216): its first round's notes drawn (2004), being told (217).
++	bool start(const Echo &e, bool easy, uint32_t seed);
++	// The round's notes told: its clock begun (216's 2013).
++	bool heard();
++	// A string struck (2011, 2012): false when not taken now.
++	bool play(int string);
++	// The clock `count` frames on.
++	void frames(int count);
++	int result() const { return _result; }
++	bool over() const { return _result != EchoBridge::kOn; }
++	int round() const { return _round; }
++	int rounds() const { return _mode.lastRound - _firstRound + 1; }
++	int roundIndex() const { return _round - _firstRound + 1; }
++	int notes() const { return _round + 1; }
++	int note(int k) const { return k >= 0 && k < notes() && k < (int)_notes.size() ? _notes[k] : -1; }
++	int echoed() const { return _echoed; }
++	bool listening() const { return _listening; }
++	int clock() const { return _clock; }
++	int clockMost() const { return _mode.clock; }
++	int draws() const { return _drawn; }
++
++private:
++	void draw();
++	EchoMode _mode;
++	int _strings = 0, _firstRound = 0, _round = 0, _echoed = 0, _clock = 0, _drawn = 0;
++	int _result = EchoBridge::kWon;
++	bool _listening = false;
++	std::vector<int> _notes;
++	EchoDraws _draws;
++};
++
++} // End of namespace Duel
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_duel_echo_engine.h b/common/scummverse_duel_echo_engine.h
+new file mode 100644
+index 00000000..f1c0cdbc
+--- /dev/null
++++ b/common/scummverse_duel_echo_engine.h
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: The Curse of Monkey Island's banjo challenge, engine-facing
++// bridge (plain types only; from 0503) for the new engine
++// (engines/scummverse) and the export (engines/scumm). Holds a game's echo
++// file and the challenge under way. See common/scummverse_duel_echo.h.
++#ifndef COMMON_SCUMMVERSE_DUEL_ECHO_ENGINE_H
++#define COMMON_SCUMMVERSE_DUEL_ECHO_ENGINE_H
++
++#include <stddef.h>
++
++namespace Scummverse {
++namespace EchoBridge {
++
++// A challenge's end as its scripts end it: on, won (its last round echoed:
++// global 191), a wrong note (room 25's local 2012: global 214) or too slow
++// (its clock, local 2013: global 213).
++enum { kOn = 0, kWon = 1, kWrongNote = 2, kTimedOut = 3 };
++// The lines of its file (the game's own, from the user's data at export
++// time): global 215's two choices after a loss, again (its verb 500) and
++// not now (501).
++enum { kLineAgain = 0, kLineNotNow = 1, kLines = 2 };
++
++// A game's echo file (bytes of its "-echo.svd", uncompressed): false (with
++// `error`) when malformed. Kept per game until clear().
++bool load(int game, const unsigned char *data, size_t size, char *error, size_t capacity);
++bool loaded(int game);
++void clear();
++// Its numbers by name ("frameTicks", "strings", "firstRound", "lastRound",
++// "clock", "easyLastRound", "easyClock"); -1 when none.
++int number(int game, const char *name);
++// Its line `which` (kLineAgain, kLineNotNow) into `out`; false when none.
++bool line(int game, int which, char *out, size_t capacity);
++
++// The challenge under way (one at a time): its file's rules, easy or not
++// (its easy bit), its notes drawn from `seed`; false when none.
++bool begin(int game, bool easy, unsigned seed);
++// Its current round's notes told: its clock begun.
++bool heard();
++// A string struck (1 to its strings): false when not taken now (none
++// under way, the notes not told yet, or over).
++bool play(int string);
++// Its clock `frames` frames on (while echoing).
++void frames(int count);
++// Of the challenge: "result" (kOn..kTimedOut), "round" (its variable 428),
++// "rounds" (how many), "roundIndex" (from 1), "notes" (to echo this round),
++// "echoed" (this round, its variable 686), "listening" (1 while its notes
++// are told, its clock not yet begun), "clock" (frames since its clock
++// began), "clockMost" (its variable 688), "draws"; -1 none.
++int state(const char *name);
++// The current round's note `k` (0 on: 1 to its strings); -1 none.
++int note(int k);
++void end();
++
++// The export's: the file built (its numbers: frameTicks, strings,
++// firstRound, lastRound, clock, easyLastRound, easyClock), its lines,
++// written (its size; bytes when `out` holds them; -1 when not valid).
++void writeBegin(const int *numbers);
++void writeLine(int which, const char *text);
++int written(unsigned char *out, int capacity);
++
++} // End of namespace EchoBridge
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index bcc62e56..a8393c13 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -461,6 +461,9 @@ static const int kWorldExportVersion = 25;
+ // 196, into the barbershop, room 21, the dapper pirate's class 6 taken,
+ // kWorldClassValue + 73, kWorldValueReaders; the export's camera as its
+ // game's start has it): "comi-v44".
++// From 0503 The Curse of Monkey Island's again (the banjo challenge, room
++// 25, kWorldEchoes: "comi-echo.svd"; won, bit 59 and the clearing, room 22,
++// as global script 191 leaves them): "comi-v45".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -902,7 +905,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+-		same(gameid, "comi") ? 19 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497)
++		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 19 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496)
+@@ -7484,6 +7487,39 @@ inline const WorldSwords *worldSwords(int game) {
+ 	for (const WorldSwords &w : kWorldSwords) if (w.game == game) return &w;
+ 	return nullptr;
+ }
++// From 0503 a game's banjo challenge, a tune echoed string by string (The
++// Curse of Monkey Island's: the dapper pirate's, room 25; its global
++// scripts 191 and 213 to 217 and room 25's local scripts 2004, 2006, 2007
++// and 2011 to 2013, read with descumm, nothing copied; the rules themselves
++// are common/scummverse_duel_echo.h, Duel::EchoGame). The export writes
++// "<game>-echo.svd" from the game's own scripts
++// (ScummEngine::scummverseExportEcho): `script` (216) played as its game
++// plays it, from its place (`room`, which 216 loads) with its easy bit
++// (`easyBit`, 65) clear and set: its first round, its last and its clock as
++// it sets them, the notes 2004 draws, each round's as many as the round +
++// 1 echoed by its keys (2011) ending that round and one fewer not, a wrong
++// one losing (global 214), the clock losing on the frame after its count
++// (global 213), every round echoed won (`won`, 191: its bit `wonBit` set,
++// the one played in `wonRoom` at `wonX`, `wonY`); after a loss global 215's
++// two choices, their lines, the first beginning `script` again, the second
++// back to `fromRoom` (the barbershop, by the dapper pirate, `person`).
++// Checked against the scripts, each a mismatch told ("SCUMMVERSE world
++// duel: ... not as its script has it", tools/export_worlds.py fails). In
++// the new engine (SandboxEngine::echoBegin) its notes are told over the
++// place and its strings are choices, each tapped in time; won, `wonBit`
++// kept and the one played in the clearing (from there 0483's banjo duel);
++// lost, global 215's two choices: again, or back to the barbershop. Not
++// yet begun by play: the dapper pirate's talk (room 21's local 2021, its
++// one jump to global 184) and the duelling field's banjo (room 24's 651,
++// global 212) lead to it in the original; here only its self-test begins
++// it, as 0476's sword fights are. Bit 65 is read as kept (its start, 0:
++// the rounds to 5, the clock 60).
++struct WorldEcho { short game, room, script, easyBit; int wonBit; short won, wonRoom, wonX, wonY, fromRoom; int person; };
++static const WorldEcho kWorldEchoes[] = {{9, 25, 216, 65, 0x8000 + 59, 191, 22, 700, 402, 21, 556}};
++inline const WorldEcho *worldEcho(int game) {
++	for (const WorldEcho &e : kWorldEchoes) if (e.game == game) return &e;
++	return nullptr;
++}
+ // (Its values kept apart from its arrays: the wins, the rival beaten, the
+ // bonus.)
+ inline bool worldSwordValue(int game, int var) {
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 643c648d..b5ee1cbe 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -27,6 +27,7 @@
+ #include "common/scummverse_camera_engine.h"
+ #include "common/scummverse_duel_engine.h" // (from 0298: the export of insult sword fighting)
+ #include "common/scummverse_duel_fists_engine.h" // (from 0466: the export of fist fights)
++#include "common/scummverse_duel_echo_engine.h" // (from 0503: the export of the banjo challenge)
+ #include "common/scummverse_talks_engine.h" // (from 0302: the export of conversations)
+ 
+ #include "common/endian.h"
+@@ -1659,6 +1660,7 @@ protected:
+ 	// (From 0298 a game's insult sword fighting, kWorldDuels: "<game>-duel.svd".)
+ 	bool scummverseExportDuel(int game, const Common::Path &file, Common::String &problem);
+ 	bool scummverseExportSwords(int game, const Common::Path &file, Common::String &problem); // (from 0476)
++	bool scummverseExportEcho(int game, const Common::Path &file, Common::String &problem); // (from 0503: kWorldEchoes, "<game>-echo.svd")
+ 	// (From 0364 a game's boxing, kWorldBoxings: "<game>-box.svd".)
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0426 a game's flight, kWorldFlights: "<game>-flight.svd".)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 7a78d488..0a0baeb1 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2223,6 +2223,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportTalks(gameIndex, talks, problem)) warning("SCUMMVERSE_WORLD_TALKS %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s talks skipped (%s)", game->gameid, problem.c_str()); empty(talks); }
+ 			}
++			// (From 0503 its banjo challenge, kWorldEchoes, from the same start,
++			// after its talks: "<game>-echo.svd".)
++			const Common::Path echo = dir.appendComponent(Common::String::format("%s-echo.svd", game->gameid));
++			if (worldEcho(gameIndex)) {
++				if (scummverseExportEcho(gameIndex, echo, problem)) warning("SCUMMVERSE_WORLD_DUEL %s echo", game->gameid);
++				else { warning("SCUMMVERSE world export: %s banjo challenge skipped (%s)", game->gameid, problem.c_str()); empty(echo); }
++			}
+ 			// (From 0389 its road ridden, kWorldRoadRides, from the same start,
+ 			// last: "<game>-ride.svd".)
+ 			const Common::Path ride = dir.appendComponent(Common::String::format("%s-ride.svd", game->gameid));
+@@ -7522,6 +7529,280 @@ bool ScummEngine::scummverseExportSwords(int gameIndex, const Common::Path &file
+ 	return true;
+ }
+ 
++// From 0503 a game's banjo challenge (kWorldEchoes; "<game>-echo.svd",
++// "SVE1": see common/scummverse_duel_echo.h): from the start its things'
++// export left, the game kept before and put back after; its draws seeded
++// the same each time. The Curse of Monkey Island's, read with descumm,
++// nothing copied. Each run begins `script` (216) as its game begins it,
++// with its easy bit (`easyBit`) as the case has it, its arrays named as its
++// game's start names them, and plays its scripts on frame by frame (waits
++// let go, a line's wait as it is said, the camera moved), a string struck
++// as its key does (room 25's local 2011 with 48 + the string), a menu's
++// choice (its verbs 500 on, variable 255) answered as the case has it.
++// Read from its scripts, each checked (a mismatch told: "SCUMMVERSE world
++// duel: ... not as its script has it", tools/export_worlds.py fails):
++// - 216's first round (428), its last (687) and its clock (688), easy and
++//   not: 3, 5 and 60, or 3, 4 and 75; the strings (five);
++// - each round's notes (array 429, elements 0 to 687: 1 to 5, drawn
++//   afresh by 2004), echoed: one fewer than the round + 1 not ending it,
++//   the round + 1 ending it (428 one on); the last round's, 216's end and
++//   `won` (191) begun: at its end `wonBit` set, the one played in
++//   `wonRoom` at `wonX`, `wonY`; no loss begun on the way;
++// - a wrong note: global 214 begun at once;
++// - no note: global 213 begun on the frame after 688's count (that many
++//   frames on from the clock's start, 2013), not before;
++// - after a loss (213), global 215's menu: its two choices' lines (verbs
++//   500 and 501, the user's data as shown) written to the file; 500 begins
++//   216 again, 501 back in `fromRoom` (bit 406 set, 46 cleared, `person`
++//   touchable again).
++bool ScummEngine::scummverseExportEcho(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace EchoBridge = ::Scummverse::EchoBridge;
++	const WorldEcho *w = worldEcho(gameIndex);
++	if (!w || _game.version != 8 || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF || VAR_TIMER_NEXT == 0xFF) { problem = "no banjo challenge"; return false; }
++	// (Its scripts' own numbers (descumm): the round (428), the last round
++	// (687), the clock's count (688), the notes echoed (686), its phase (689:
++	// 1 while echoing), the notes (array 429); room 25's draw (2004), its
++	// input (2011, a key's argument 48 + the string) and its clock (2013);
++	// the notes played (217), the losses (213 slow, 214 wrong), the menu after
++	// (215), its choice (255) and verbs (500 to 539), its bits (46 the
++	// challenge on, 406 declined).)
++	static const int kRound = 428, kLast = 687, kClockMost = 688, kEchoed = 686, kPhase = 689, kNotes = 429;
++	static const int kInput = 2011, kNoteFirst = 2014, kClock = 2013, kTell = 217, kSlow = 213, kWrong = 214, kAfter = 215;
++	static const int kChoice = 255, kMenuFirst = 500, kMenuLast = 539, kMakeMenu = 5, kKeyBase = 48, kOnBit = 46, kDeclinedBit = 406;
++	static const int kStrings = 5, kFirst = 3, kLastRounds[2] = {5, 4}, kClocks[2] = {60, 75};
++	ScummverseKept kept;
++	scummverseKeep(kept);
++	const int ego = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	const char *gameid = kWorldGames[gameIndex].gameid;
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world duel: %s banjo challenge: %s %d (%d) not as its script has it", gameid, what, a, b);
++		++mismatches;
++	};
++	auto menuOff = [&]() { for (int i = 1; i < _numVerbs; ++i) if (_verbs[i].verbid >= kMenuFirst && _verbs[i].verbid <= kMenuLast) _verbs[i].curmode = 0; };
++	auto quiet = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++		_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0;
++		for (int k = 0; k < kMaxCutsceneNum; ++k) vm.cutScenePtr[k] = 0;
++		stopTalk(); _sound->stopAllSounds(); scummverseDropAnimCommands();
++#ifdef ENABLE_SCUMM_7_8
++		((ScummEngine_v7 *)this)->removeBlastTexts();
++#endif
++		_cursor.state = cursorState; _userPut = userPut;
++	};
++	auto bit = [&](int n) { return readVar(scummverseGameVar(_game.version, 0x8000 | n)); };
++	auto setBit = [&](int n, int value) { writeVar(scummverseGameVar(_game.version, 0x8000 | n), value); };
++	auto printable = [&](const byte *s, int most) {
++		Common::String line;
++		for (int c = 0; s && c < most && s[c] && line.size() < 255; ++c) {
++			const byte b = s[c];
++			if (b == 0xFF && c + 1 < most) {
++				const byte code = s[++c];
++				if (code >= 9 && code <= 14) c += 2;
++				continue;
++			}
++			if (b >= 32 && b < 127) line += (char)b;
++			else if (!line.empty() && line.lastChar() != ' ') line += ' ';
++		}
++		while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
++		return line;
++	};
++	auto run = [&](int script, std::initializer_list<int> args) {
++		int a[NUM_SCRIPT_LOCAL];
++		memset(a, 0, sizeof(a));
++		int k = 0;
++		for (int v : args) if (k < NUM_SCRIPT_LOCAL) a[k++] = v;
++		runScript(script, false, false, a);
++	};
++	auto fresh = [&](uint32 seed, int easy) {
++		quiet();
++		scummverseRestore(kept);
++		// (The arrays its game's index file makes (429 among them), named
++		// again as its game's start names them, as the sword fights' export.)
++		for (uint k = 0; k + 1 < _scummverseIndexArrays.size(); k += 2) {
++			const int var = _scummverseIndexArrays[k], id = _scummverseIndexArrays[k + 1];
++			if (!readVar(var) && id > 0 && id < (int)_res->_types[rtString].size() && _res->_types[rtString][id]._address) writeVar(var, id);
++		}
++		if (!getVerbSlot(kMenuFirst, 0) || !getVerbSlot(kMenuLast, 0)) { run(kMakeMenu, {kMakeMenu}); quiet(); }
++		// (The camera's acceleration as its game's start sets it: 216 and 191
++		// pan and wait for it.)
++		if (VAR_CAMERA_ACCEL_X != 0xFF && !VAR(VAR_CAMERA_ACCEL_X)) VAR(VAR_CAMERA_ACCEL_X) = 100;
++		if (VAR_CAMERA_ACCEL_Y != 0xFF && !VAR(VAR_CAMERA_ACCEL_Y)) VAR(VAR_CAMERA_ACCEL_Y) = 100;
++		_sentenceNum = 0; _drawObjectQueNr = 0;
++		menuOff();
++		setBit(w->easyBit, easy); setBit(kOnBit, 1); setBit(w->wonBit - 0x8000, 0);
++		_rnd.setSeed(seed);
++	};
++	auto frame = [&]() {
++		VAR(VAR_HAVE_MSG) = 0;
++		_talkDelay = 0; _drawObjectQueNr = 0;
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++		runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++		scummverseDropAnimCommands();
++		VAR(VAR_HAVE_MSG) = 0; stopTalk();
++	};
++	auto lost = [&]() { return isScriptRunning(kSlow) || isScriptRunning(kWrong); };
++	// (Played on until its notes are echoed (the clock begun, 689 at 1):
++	// false when not within 3000 frames.)
++	auto echoing = [&]() {
++		for (int f = 0; f < 3000 && !shouldQuit(); ++f) {
++			if (readVar(kPhase) == 1 && isScriptRunning(kClock) && isScriptRunning(w->script) && !isScriptRunning(kTell)) return true;
++			if (lost() || !isScriptRunning(w->script)) return false;
++			frame();
++		}
++		return false;
++	};
++	// (A string struck as its key does (2011), then played on while that
++	// note's own cut-scene (2010's 2014 to 2018: its animation, input off,
++	// as a player could not strike again) runs: the frames that took.)
++	auto noting = [&]() { for (int k = 0; k < 5; ++k) if (isScriptRunning(kNoteFirst + k)) return true; return false; };
++	auto strike = [&](int string) {
++		run(kInput, {0, 0, kKeyBase + string});
++		int n = 1;
++		frame();
++		for (; n < 60 && noting() && !lost() && !shouldQuit(); ++n) frame();
++		return n;
++	};
++	auto playOn = [&](int script) { for (int f = 0; f < 3000 && isScriptRunning(script) && !shouldQuit(); ++f) frame(); return !isScriptRunning(script); };
++	auto menuUp = [&]() {
++		for (int i = 1; i < _numVerbs; ++i) if (_verbs[i].verbid >= kMenuFirst && _verbs[i].verbid <= kMenuLast && _verbs[i].curmode == 1) return true;
++		return false;
++	};
++	auto menuLine = [&](int id) {
++		const int slot = getVerbSlot(id, 0);
++		if (!slot || _verbs[slot].curmode != 1) return Common::String();
++		const byte *t = getResourceAddress(rtVerb, slot);
++		byte shown[512];
++		memset(shown, 0, sizeof(shown));
++		if (t) convertMessageToString(t, shown, sizeof(shown) - 1);
++		return printable(shown, sizeof(shown));
++	};
++	// (A loss by the clock, then 215's menu up: false when not so.)
++	auto toMenu = [&](uint32 seed) {
++		fresh(seed, 0);
++		run(w->script, {});
++		if (!echoing()) return false;
++		for (int f = 0; f < 3000 && !isScriptRunning(kAfter) && !shouldQuit(); ++f) frame();
++		for (int f = 0; f < 3000 && isScriptRunning(kAfter) && !(menuUp() && readVar(kChoice) == 0) && !shouldQuit(); ++f) frame();
++		return isScriptRunning(kAfter) && menuUp();
++	};
++	const uint32 seed = 0xEC401;
++	int numbers[7] = {0, kStrings, 0, 0, 0, 0, 0};
++	// ---- Won, easy and not: every round echoed. ----
++	for (int easy = 0; easy < 2 && !shouldQuit(); ++easy) {
++		fresh(seed + easy, easy);
++		if (!easy) numbers[0] = VAR(VAR_TIMER_NEXT); // (the ticks a frame, as its game's start sets it)
++		run(w->script, {});
++		const int first = readVar(kRound), last = readVar(kLast), clock = readVar(kClockMost);
++		if (first != kFirst || last != kLastRounds[easy] || clock != kClocks[easy]) mismatch("its first round, last or clock", first * 10000 + last * 1000 + clock, easy);
++		if (!easy) { numbers[2] = first; numbers[3] = last; numbers[4] = clock; }
++		else { numbers[5] = last; numbers[6] = clock; }
++		int rounds = 0;
++		for (int round = first; round <= last && !shouldQuit(); ++round) {
++			if (!echoing()) { mismatch("a round's notes not echoed in time", round, easy); break; }
++			if (readVar(kRound) != round || readVar(kEchoed) != 0) mismatch("a round not begun afresh", readVar(kRound), round);
++			for (int k = 0; k <= last; ++k) {
++				const int n = scummverseArrayAt(kNotes, k);
++				if (n < 1 || n > kStrings) mismatch("a note drawn", n, k);
++			}
++			for (int k = 0; k < round; ++k) strike(scummverseArrayAt(kNotes, k));
++			for (int f = 0; f < 3; ++f) frame();
++			if (readVar(kRound) != round || readVar(kEchoed) != round || lost()) mismatch("a round ended by one note fewer than the round + 1, or lost", readVar(kEchoed), round);
++			strike(scummverseArrayAt(kNotes, round));
++			for (int f = 0; f < 3 && readVar(kRound) == round; ++f) frame();
++			if (lost() || readVar(kRound) != round + 1) { mismatch("a round not ended by the round + 1 notes", readVar(kRound), round); break; }
++			++rounds;
++		}
++		if (rounds != last - first + 1) mismatch("rounds echoed", rounds, easy);
++		// (Played on until its won script begins, as 216 begins it (nested:
++		// 216 is held while it runs) once its last round is echoed; then while
++		// it runs, the clearing (room 22) and the one played at its place, as
++		// 191 puts them; over, bit 59 set. What comes after its end (its
++		// cut-scene's end, room 22's 2000) is not checked here: in the
++		// export's state it leaves for a room of its start.)
++		for (int f = 0; f < 300 && !isScriptRunning(w->won) && isScriptRunning(w->script) && !shouldQuit(); ++f) frame();
++		if (!isScriptRunning(w->won) || readVar(kRound) != last + 1) mismatch("its end not its won script", w->won, easy);
++		bool placed = false;
++		int f = 0;
++		for (; f < 3000 && isScriptRunning(w->won) && !shouldQuit(); ++f) {
++			const Actor *e = ego > 0 && ego < _numActors ? _actors[ego] : nullptr;
++			placed = placed || (_currentRoom == w->wonRoom && e && e->getRealPos().x == w->wonX && e->getRealPos().y == w->wonY);
++			frame();
++		}
++		if (isScriptRunning(w->won)) mismatch("its won script not over", w->won, easy);
++		if (!placed || bit(w->wonBit - 0x8000) != 1) mismatch("won: not the clearing and the one played's place while its won script ran, or its bit not set", placed * 10 + bit(w->wonBit - 0x8000), easy);
++		debug(1, "SCUMMVERSE world duel: %s banjo challenge: won (easy %d): global %d over in %d frames, placed %d, bit %d", gameid, easy, w->won, f, placed, bit(w->wonBit - 0x8000));
++	}
++	// ---- A wrong note: 214 at once. ----
++	for (int at = 0; at < 3 && !shouldQuit(); ++at) {
++		fresh(seed + 10 + at, 0);
++		run(w->script, {});
++		if (!echoing()) { mismatch("the first round not echoed", at, 0); continue; }
++		for (int k = 0; k < at; ++k) strike(scummverseArrayAt(kNotes, k));
++		if (lost()) mismatch("a right note lost", at, 0);
++		run(kInput, {0, 0, kKeyBase + scummverseArrayAt(kNotes, at) % kStrings + 1});
++		if (!isScriptRunning(kWrong) || isScriptRunning(kSlow)) mismatch("a wrong note not lost at once", at, 0);
++	}
++	// ---- No note: 213 on the frame after 688's count. ----
++	for (int easy = 0; easy < 2 && !shouldQuit(); ++easy) {
++		fresh(seed + 20 + easy, easy);
++		run(w->script, {});
++		const int clock = readVar(kClockMost);
++		if (!echoing()) { mismatch("the first round not echoed", 0, easy); continue; }
++		int n = 0;
++		for (; n < 3 * clock && !isScriptRunning(kSlow) && !shouldQuit(); ++n) frame();
++		if (n != clock + 1 || isScriptRunning(kWrong)) mismatch("the clock's loss not on the frame after its count", n, clock);
++		debug(1, "SCUMMVERSE world duel: %s banjo challenge: the clock lost %d frames on (688 at %d)", gameid, n, clock);
++		// (After a right note: counted from its strike, its cut-scene in it,
++		// as 2011 begins 2013 afresh; 213 on that count's frame after, or
++		// by as many as its cut-scene's frames later.)
++		fresh(seed + 22 + easy, easy);
++		run(w->script, {});
++		if (!echoing()) { mismatch("the first round not echoed", 1, easy); continue; }
++		n = strike(scummverseArrayAt(kNotes, 0));
++		const int noted = n;
++		for (; n < 3 * clock && !isScriptRunning(kSlow) && !shouldQuit(); ++n) frame();
++		if (n < clock + 1 || n > clock + 1 + noted || isScriptRunning(kWrong)) mismatch("the clock's loss after a note not on the frame after its count", n, clock);
++		debug(1, "SCUMMVERSE world duel: %s banjo challenge: the clock lost %d frames after a note (its cut-scene %d; 688 at %d)", gameid, n, noted, clock);
++	}
++	// ---- After a loss: 215's menu, its two lines and choices. ----
++	Common::String lines[EchoBridge::kLines];
++	if (!toMenu(seed + 30)) mismatch("a loss's menu not up", kAfter, 0);
++	else {
++		lines[EchoBridge::kLineAgain] = menuLine(kMenuFirst); lines[EchoBridge::kLineNotNow] = menuLine(kMenuFirst + 1);
++		if (lines[0].empty() || lines[1].empty() || menuLine(kMenuFirst + 2).size()) mismatch("a loss's menu not two lines", (int)lines[0].size(), (int)lines[1].size());
++		menuOff(); writeVar(kChoice, kMenuFirst);
++		for (int f = 0; f < 3000 && isScriptRunning(kAfter) && !shouldQuit(); ++f) frame();
++		if (isScriptRunning(kAfter) || !isScriptRunning(w->script) || bit(kOnBit) != 1) mismatch("again: its script not begun again", kMenuFirst, 0);
++	}
++	if (!toMenu(seed + 31)) mismatch("a loss's menu not up", kAfter, 1);
++	else {
++		menuOff(); writeVar(kChoice, kMenuFirst + 1);
++		playOn(kAfter);
++		if (isScriptRunning(kAfter) || bit(kDeclinedBit) != 1 || bit(kOnBit) != 0 || _currentRoom != w->fromRoom || getClass(w->person, 32))
++			mismatch("not now: not back in its room, or its bits", _currentRoom * 100 + bit(kDeclinedBit) * 10 + bit(kOnBit), w->fromRoom);
++	}
++	quiet();
++	scummverseRestore(kept);
++	quiet();
++	EchoBridge::writeBegin(numbers);
++	for (int k = 0; k < EchoBridge::kLines; ++k) EchoBridge::writeLine(k, lines[k].c_str());
++	const int size = EchoBridge::written(nullptr, 0);
++	if (size <= 0) { problem = "not a whole echo file"; if (mismatches) warning("SCUMMVERSE world duel: %s banjo challenge %d not as its script has it", gameid, mismatches); return false; }
++	Common::Array<byte> bytes;
++	bytes.resize(size);
++	EchoBridge::written(bytes.data(), size);
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(bytes.data(), bytes.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	if (mismatches) warning("SCUMMVERSE world duel: %s banjo challenge %d not as its script has it", gameid, mismatches);
++	debug(1, "SCUMMVERSE world duel: %s banjo challenge %d bytes", gameid, size);
++	return true;
++}
++
+ // From 0364 a game's boxing (kWorldBoxings; "<game>-box.svd", "SVB1": see
+ // common/scummverse_duel.h and DuelBridge::boxingBegin): from the start its
+ // things' export left, the game kept before and put back after. Each kind's
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7397fae2..81d9894f 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -34,6 +34,7 @@
+ #include "common/scummverse_panel_engine.h"
+ #include "common/scummverse_duel_engine.h"
+ #include "common/scummverse_duel_fists_engine.h"
++#include "common/scummverse_duel_echo_engine.h"
+ #include "common/scummverse_talks_engine.h"
+ #include "common/scummverse_stage_engine.h"
+ #include "common/scummverse_story.h"
+@@ -205,6 +206,7 @@ void SandboxEngine::scan() {
+ 	_roadUnread.clear(); // (from 0388: road files too)
+ 	_rideUnread.clear(); // (from 0389: ride files too)
+ 	_fistsUnread.clear(); FistsBridge::clear(); // (from 0466: fists files too)
++	_echoUnread.clear(); EchoBridge::clear(); // (from 0503: echo files too)
+ 	_dialogUnread.clear(); TalksBridge::clear(); // (from 0302: talks files likewise)
+ 	Common::FSList files;
+ 	_folder.getChildren(files, Common::FSNode::kListFilesOnly);
+@@ -604,6 +606,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	_catchDue = 0; // (from 0352: a guard's catch due here let go)
+ 	if (_bout.phase) boutEnd(false); // (from 0364: a fight let go)
+ 	_fistsDue = 0; if (_fists.phase) fistsEnd(false); // (from 0466: a fist fight, or its catch due, let go)
++	if (_echo.phase) echoEnd(false); // (from 0503: a banjo challenge let go)
+ 	if (_ride.phase) roadRideOff(); // (from 0389: a ride let go, nothing kept)
+ 	if (_flightPlay.phase) flightEnd(false); // (from 0426: a flight let go, nothing more kept)
+ 	_stepAway.row = -1; _stepAway.off = true; // (from 0292: a keeper sent away back, uncounted)
+@@ -2092,6 +2095,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (_bout.phase && boutTapWhile(screenX, screenY)) return;
+ 	// (From 0466 a fist fight under way: its moves.)
+ 	if (_fists.phase && fistsTapWhile(screenX, screenY)) return;
++	// (From 0503 a banjo challenge under way: its strings.)
++	if (_echo.phase && echoTapWhile(screenX, screenY)) return;
+ 	// (From 0389 a ride under way: its menu.)
+ 	if (_ride.phase && rideTapWhile(screenX, screenY)) return;
+ 	// (From 0426 a flight under way: its headings.)
+@@ -9254,6 +9259,171 @@ void SandboxEngine::fistsEnd(bool keep) {
+ 	if (!_testing) saveState();
+ }
+ 
++// ---- From 0503 The Curse's banjo challenge (kWorldEchoes) ----
++
++// (Its phases: off, its strings up, its two choices after a loss.)
++enum { kEchoOff, kEchoChoosing, kEchoAfter };
++// (After a loss, its choices: again, not now.)
++enum { kEchoAgain = 100, kEchoNotNow = 101 };
++
++// A game's echo file, read once (none: no challenge). One that could not be
++// read is not read again until the worlds are scanned again.
++bool SandboxEngine::echoLoad(int game) {
++	if (game < 0 || game >= worldGameCount() || !worldEcho(game) || _echoUnread.contains(game)) return false;
++	if (EchoBridge::loaded(game)) return true;
++	Common::Array<byte> data;
++	char error[128];
++	if (!read(Common::String::format("%s-echo.svd", kWorldGames[game].gameid), data)) { _echoUnread[game] = true; return false; }
++	if (!EchoBridge::load(game, data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s banjo challenge not read (%s)", kWorldGames[game].gameid, error);
++		_echoUnread[game] = true;
++		return false;
++	}
++	return true;
++}
++
++// Begun (global 216): its rounds by its easy bit as kept, its notes drawn,
++// told over the place, its strings up. False: none so (no echo file, or
++// busy). Not yet begun by play (see kWorldEchoes): the self-test's.
++bool SandboxEngine::echoBegin() {
++	if (_game < 0 || _player < 0 || _closeUp.index >= 0 || _dialog.phase || _duel.phase || _bout.phase || _fists.phase || _echo.phase) return false;
++	const WorldEcho *w = worldEcho(_game);
++	if (!w || !echoLoad(_game)) return false;
++	if (!EchoBridge::begin(_game, keptValue(_game, 0x8000 + w->easyBit) != 0, _random.getRandomNumber(0x7FFFFFFE) + 1)) return false;
++	_echo = EchoPlay();
++	_echo.game = _game;
++	_echoEnded = 0;
++	if (!_testing) announce("The banjo challenge: echo his tune, string by string.");
++	echoTold();
++	echoList();
++	return _echo.phase == kEchoChoosing;
++}
++
++// A round's notes told over the place (the app's own words; numbers of its
++// strings), its clock begun once told; or how far along it is.
++void SandboxEngine::echoTold() {
++	Common::String t;
++	if (EchoBridge::state("listening") == 1) {
++		t = Common::String::format("Round %d of %d. He plays:", EchoBridge::state("roundIndex"), EchoBridge::state("rounds"));
++		for (int k = 0; k < EchoBridge::state("notes"); ++k) t += Common::String::format(" %d", EchoBridge::note(k));
++		t += ".";
++		EchoBridge::heard();
++	} else t = Common::String::format("%d of %d.", EchoBridge::state("echoed"), EchoBridge::state("notes"));
++	_echo.told = t;
++	if (!_testing) announce(t.c_str());
++}
++
++// Its strings, as room 25's boxes 1 to 5 take them.
++void SandboxEngine::echoList() {
++	static const char *const names[] = {"String 1", "String 2", "String 3", "String 4", "String 5", "String 6", "String 7", "String 8", "String 9"};
++	const int strings = MIN<int>(EchoBridge::number(_echo.game, "strings"), ARRAYSIZE(names));
++	if (strings <= 0) { echoEnd(false); return; }
++	Common::Array<const char *> pointers;
++	_echo.listed.clear();
++	for (int k = 1; k <= strings; ++k) { _echo.listed.push_back(k); pointers.push_back(names[k - 1]); }
++	PanelBridge::setChoices(pointers.data(), pointers.size());
++	_echo.phase = kEchoChoosing;
++	_dirty = true;
++}
++
++void SandboxEngine::echoChoose(int index) {
++	if (!_echo.phase || index < 0 || index >= (int)_echo.listed.size()) return;
++	const int chosen = _echo.listed[index];
++	PanelBridge::clearChoices();
++	if (_echo.phase == kEchoAfter) {
++		const int g = _echo.game;
++		echoEnd(true);
++		if (chosen == kEchoAgain) { echoBegin(); return; }
++		// (Global 215's second: bit 406 and the barbershop, by the dapper
++		// pirate, as its scripts leave them; 406 not kept yet.)
++		const WorldEcho *w = worldEcho(g);
++		if (w && g == _game && _room != w->fromRoom && installed(g, w->fromRoom)) {
++			Going go;
++			go.game = g; go.from = _room; go.room = w->fromRoom; go.facing = 2; go.final = true;
++			_going = go;
++			if (!goThere()) _going = Going();
++		}
++		if (!_testing) saveState();
++		return;
++	}
++	if (!EchoBridge::play(chosen)) { echoEnd(false); return; }
++	if (EchoBridge::state("result") != EchoBridge::kOn) { echoOver(); return; }
++	echoTold();
++	echoList();
++}
++
++bool SandboxEngine::echoString(int string) {
++	for (uint k = 0; _echo.phase && k < _echo.listed.size(); ++k) if (_echo.listed[k] == string) { echoChoose((int)k); return true; }
++	return false;
++}
++
++bool SandboxEngine::echoTapWhile(int screenX, int screenY) {
++	if (!_echo.phase) return false;
++	const int at = PanelBridge::choiceAt(screenX, screenY, _width, _height);
++	if (at >= 0) echoChoose(at);
++	else if (at == PanelBridge::kChoiceUp || at == PanelBridge::kChoiceDown) PanelBridge::scrollChoices(at == PanelBridge::kChoiceUp ? -1 : 1, _width, _height);
++	_dirty = true;
++	return true;
++}
++
++// Its clock (room 25's 2013): a frame each of its frame's ticks while its
++// strings are up; too slow, lost.
++void SandboxEngine::echoClock(int ticks) {
++	if (_echo.phase != kEchoChoosing || ticks <= 0) return;
++	const int each = MAX(1, EchoBridge::number(_echo.game, "frameTicks"));
++	_echo.ticks += ticks;
++	const int frames = _echo.ticks / each;
++	_echo.ticks %= each;
++	if (frames <= 0) return;
++	EchoBridge::frames(frames);
++	if (EchoBridge::state("result") != EchoBridge::kOn) echoOver();
++}
++
++// Its end: won (global 191), `wonBit` kept and the one played in the
++// clearing at its place, from where 0483's banjo duel goes on; lost (214 or
++// 213, then 215), its two choices (its lines from the user's data).
++void SandboxEngine::echoOver() {
++	const int result = EchoBridge::state("result");
++	const int g = _echo.game;
++	_echoEnded = result;
++	if (result == EchoBridge::kWon) {
++		const WorldEcho *w = worldEcho(g);
++		echoEnd(true);
++		if (!w) return;
++		_kept[g * 65536 + w->wonBit] = 1;
++		if (!_testing) announce("You echoed every tune: the challenge won.");
++		if (g == _game && installed(g, w->wonRoom)) {
++			Going go;
++			go.game = g; go.from = _room; go.room = w->wonRoom; go.x = w->wonX; go.y = w->wonY; go.facing = 2; go.final = true;
++			_going = go;
++			if (!goThere()) _going = Going();
++		} else if (!_testing) announce("The clearing is not here yet: here you stay.");
++		if (!_testing) saveState();
++		return;
++	}
++	if (!_testing) announce(result == EchoBridge::kWrongNote ? "A wrong note: the challenge lost." : "Too slow: the challenge lost.");
++	EchoBridge::end();
++	char again[256] = "", notNow[256] = "";
++	if (!EchoBridge::line(g, EchoBridge::kLineAgain, again, sizeof(again)) || !EchoBridge::line(g, EchoBridge::kLineNotNow, notNow, sizeof(notNow)) || !*again || !*notNow) { echoEnd(true); return; }
++	const char *pointers[2] = {again, notNow};
++	_echo.listed.clear();
++	_echo.listed.push_back(kEchoAgain); _echo.listed.push_back(kEchoNotNow);
++	PanelBridge::setChoices(pointers, 2);
++	_echo.phase = kEchoAfter;
++	_dirty = true;
++}
++
++// Over (or let go: `keep` false, as a place is entered; nothing kept).
++void SandboxEngine::echoEnd(bool keep) {
++	const int g = _echo.game;
++	_echo = EchoPlay();
++	PanelBridge::clearChoices();
++	EchoBridge::end();
++	_dirty = true;
++	if (!keep) _echoEnded = -1;
++	if (keep && g >= 0 && !_testing) saveState();
++}
++
+ // The money's thing carried while there is any, named by its count as its
+ // game names it (its talks file); none, not carried.
+ void SandboxEngine::moneyShown(int game) {
+@@ -10338,6 +10508,7 @@ void SandboxEngine::step(int ticks) {
+ 	showingStep(ticks); // (from 0419)
+ 	if (_catchDue > 0 && (_catchDue -= ticks) <= 0) { _catchDue = 0; catchBegin(); } // (from 0352)
+ 	if (_fistsDue > 0 && (_fistsDue -= ticks) <= 0) { _fistsDue = 0; fistsBegin(); } // (from 0466)
++	echoClock(ticks); // (from 0503)
+ 	sessionStep(ticks); // (from 0332)
+ 	runStep(ticks); // (from 0483)
+ 	if (!_touring.on) valueClockStep(ticks); // (from 0488)
+@@ -20170,6 +20341,7 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 	if (g < 0) return c;
+ 	loadThings(g);
+ 	auto fresh = [&]() {
++		if (_echo.phase) echoEnd(false); // (from 0503)
+ 		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
+ 		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
+ 		PanelBridge::open(false); PanelBridge::select(-1);
+@@ -20735,6 +20907,60 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		ok = ok && check(keptArray(g, sw->loot, 1) == 1 && keptArray(g, sw->insults, 1) == 0, "an older state's arrays not at their start");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0503 the banjo challenge (room 25; read with descumm, nothing
++	// copied), begun by the test in the barbershop (room 21), as nothing in
++	// play begins it yet: its first round three, four notes, its strings
++	// up; a wrong note lost at once, global 215's two choices (their lines
++	// the user's data), again begun afresh; no note, lost on the frame after
++	// its clock's count and not before; not now, still in the barbershop,
++	// nothing won; every tune echoed (rounds 3 to 5: four, five and six
++	// notes), won: bit 59 kept, the one played in the clearing (room 22) at
++	// global 191's place, the banjo player touchable there (0483's duel on),
++	// through a save and a load; with bit 65 (easy) kept, two rounds and its
++	// longer clock. Before, bit 59 was set by no play: the tests set it.)
++	const WorldEcho *echo = worldEcho(g);
++	if (echo && installed(g, echo->fromRoom) && installed(g, echo->wonRoom) && echoLoad(g)) {
++		what = "the banjo challenge (room 25's tunes echoed)";
++		++c.cases;
++		fresh();
++		auto echoed = [&](int rounds) {
++			for (int r = 0; r < rounds; ++r) {
++				if (_echo.phase != kEchoChoosing || EchoBridge::state("listening") != 0 || EchoBridge::state("roundIndex") != r + 1) return false;
++				Common::Array<int> notes;
++				for (int k = 0; k < EchoBridge::state("notes"); ++k) notes.push_back(EchoBridge::note(k));
++				if ((int)notes.size() != 4 + r || _echo.listed.size() != 5) return false;
++				for (int n : notes) if (!echoString(n)) return false;
++			}
++			return !_echo.phase && _echoEnded == EchoBridge::kWon;
++		};
++		const int frameTicks = EchoBridge::number(g, "frameTicks"), clock = EchoBridge::number(g, "clock");
++		bool ok = check(frameTicks > 0 && clock > 0 && enter(g, echo->fromRoom, 0, problem) && echoBegin() && _echo.phase == kEchoChoosing && EchoBridge::state("rounds") == 3 &&
++			EchoBridge::state("round") == 3 && EchoBridge::state("notes") == 4 && EchoBridge::state("listening") == 0 && _echo.listed.size() == 5,
++			"begun in the barbershop: not three rounds from round 3, its four notes told, its five strings up");
++		ok = ok && check(echoString(EchoBridge::note(0) % 5 + 1) && _echo.phase == kEchoAfter && _echoEnded == EchoBridge::kWrongNote && _echo.listed.size() == 2 && keptValue(g, echo->wonBit) == 0,
++			"a wrong note: not lost at once, or not global 215's two choices after");
++		ok = ok && check(echoString(kEchoAgain) && _echo.phase == kEchoChoosing && EchoBridge::state("roundIndex") == 1 && EchoBridge::state("echoed") == 0, "again: not begun afresh");
++		for (int t = 0; ok && t < clock * frameTicks; ++t) step(1);
++		ok = ok && check(_echo.phase == kEchoChoosing && EchoBridge::state("clock") == clock, "the clock: lost before its count");
++		for (int t = 0; ok && t < frameTicks; ++t) step(1);
++		ok = ok && check(_echo.phase == kEchoAfter && _echoEnded == EchoBridge::kTimedOut, "the clock: not lost on the frame after its count");
++		ok = ok && check(echoString(kEchoNotNow) && !_echo.phase && _room == echo->fromRoom && keptValue(g, echo->wonBit) == 0, "not now: not still in the barbershop, or won");
++		ok = ok && check(echoBegin() && echoed(3), "every tune echoed: not won after three rounds of four, five and six notes");
++		settled();
++		double px = 0, py = 0;
++		if (_player >= 0) StageBridge::position(_player, px, py);
++		ok = ok && check(_room == echo->wonRoom && keptValue(g, echo->wonBit) == 1 && ABS(px - echo->wonX) < 40 && ABS(py - echo->wonY) < 40 && there(590),
++			"won: not in the clearing at global 191's place, bit 59 not kept, or the banjo player not touchable there");
++		ok = ok && check(saved() && _room == echo->wonRoom && keptValue(g, echo->wonBit) == 1, "won: not kept through a save and a load");
++		// (Easy: bit 65 kept, its two rounds and its clock.)
++		fresh();
++		_kept[g * 65536 + 0x8000 + echo->easyBit] = 1;
++		ok = ok && check(enter(g, echo->fromRoom, 0, problem) && echoBegin() && EchoBridge::state("rounds") == 2 && EchoBridge::state("clockMost") == EchoBridge::number(g, "easyClock") &&
++			EchoBridge::number(g, "easyClock") != clock && echoed(2) && keptValue(g, echo->wonBit) == 1, "easy (bit 65): not two rounds with its own clock, or not won");
++		settled();
++		if (_echo.phase) echoEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	// (From 0483 the banjo duel (read with descumm, nothing copied): in the
+ 	// clearing (room 22) with bit 59 (the duel on, as global script 191 leaves
+ 	// it) the banjo player (590) and the way to the field (588) touchable;
+@@ -36743,7 +36969,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken; from 0503 the banjo challenge begun by the test, a wrong note and its clock lost, again and not now, every tune echoed into the clearing with bit 59, easy in two rounds), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a5cf9df2..0c5e8115 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -749,6 +749,27 @@ private:
+ 	bool fistsTapWhile(int screenX, int screenY);
+ 	void fistsEnd(bool keep);
+ 	bool fistsMove(int move); // (the self-test's: a move as a player taps it)
++	// From 0503 The Curse's banjo challenge played frame by frame
++	// (kWorldEchoes; its echo file, common/scummverse_duel_echo_engine.h):
++	// its phase (its strings up, or after a loss its two choices), the game,
++	// the choices listed (strings 1 to 5, or kEchoAgain and kEchoNotNow),
++	// what was told last, the ticks not yet a frame of its clock. Not kept:
++	// a load, or another place entered, lets it go (nothing kept).
++	// `_echoEnded`: how the last ended (the self-test's).
++	struct EchoPlay { int phase = 0, game = -1, ticks = 0; Common::Array<int> listed; Common::String told; };
++	EchoPlay _echo;
++	int _echoEnded = 0;
++	Common::HashMap<int, bool> _echoUnread;
++	bool echoLoad(int game);
++	bool echoBegin();
++	void echoTold();
++	void echoList();
++	void echoChoose(int index);
++	bool echoTapWhile(int screenX, int screenY);
++	void echoClock(int ticks);
++	void echoOver();
++	void echoEnd(bool keep);
++	bool echoString(int string); // (the self-test's: a string, or kEchoAgain or kEchoNotNow, as a player taps it)
+ 	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0, gates = 0; /* (from 0451 the gates kept as it began, kWorldRoadGates) */ int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false, goggles = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
+ 	RidePlay _ride;
+ 	bool rideBegin(int id, int kind);

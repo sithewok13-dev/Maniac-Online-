@@ -1,0 +1,2457 @@
+diff --git a/common/module.mk b/common/module.mk
+index 37ec3b33..5cb1bfc6 100644
+--- a/common/module.mk
++++ b/common/module.mk
+@@ -41,6 +41,7 @@ MODULE_OBJS := \
+ 	scummverse_duel_echo.o \
+ 	scummverse_talks.o \
+ 	scummverse_endscene.o \
++	scummverse_mines.o \
+ 	rational.o \
+ 	rendermode.o \
+ 	rotationmode.o \
+diff --git a/common/scummverse_mines.cpp b/common/scummverse_mines.cpp
+new file mode 100644
+index 00000000..d071516f
+--- /dev/null
++++ b/common/scummverse_mines.cpp
+@@ -0,0 +1,681 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse minefield (see scummverse_mines.h). Plain C++11, unit-tested by
++// tools/test_mines.cpp.
++#include "common/scummverse_mines.h"
++#include "common/scummverse_mines_engine.h"
++
++#include <algorithm>
++#include <cstdlib>
++#include <cstring>
++#include <string>
++
++namespace Scummverse {
++namespace Mines {
++
++namespace {
++enum Ending { kNoEnd, kEndMine, kEndLife, kEndOut };
++bool inGrid(int col, int row) { return col >= 0 && col < kCols && row >= 0 && row < kRows; }
++bool cleared(int value) { return value == kTrail || value == kCrater; } // isAnyOf [2,3]
++}
++
++bool cellOf(int x, int y, int &col, int &row) {
++	// (Local script 2007: both bounds included.)
++	if (x >= kLeft && x <= kRight && y >= kTop && y <= kBottom) {
++		col = (x - kLeft) / kCellW; row = (y - kTop) / kCellH;
++		return true;
++	}
++	col = row = -1;
++	return false;
++}
++
++int Draws::number(int n) {
++	if (!_forced.empty()) {
++		const int v = _forced.front();
++		_forced.pop_front();
++		return n <= 0 ? 0 : std::max(0, std::min(n, v));
++	}
++	if (_source) { const int v = _source(_context, n); return n <= 0 ? 0 : std::max(0, std::min(n, v)); }
++	// (xorshift32: the same on every platform.)
++	_state ^= _state << 13; _state ^= _state >> 17; _state ^= _state << 5;
++	return n <= 0 ? 0 : (int)(_state % (uint32_t)(n + 1));
++}
++
++// ---- State ----
++
++void Field::emit(Event::Kind kind, int a, int b, int c, int d) {
++	Event e; e.kind = kind; e.a = a; e.b = b; e.c = c; e.d = d;
++	_events.push_back(e);
++}
++
++std::vector<Event> Field::takeEvents() {
++	std::vector<Event> out;
++	out.swap(_events);
++	return out;
++}
++
++int Field::cell(int col, int row) const { return inGrid(col, row) ? _grid[col][row] : -1; }
++
++void Field::setCell(int col, int row, int value) {
++	if (inGrid(col, row) && value >= kUnknown && value <= kBunnyCell) _grid[col][row] = (uint8_t)value;
++}
++
++void Field::write(int col, int row, int value) {
++	if (!inGrid(col, row) || _grid[col][row] == value) return;
++	emit(Event::kCellChanged, col, row, _grid[col][row], value);
++	_grid[col][row] = (uint8_t)value;
++}
++
++void Field::trail(int col, int row) {
++	// (2010: a last cell of 0 or 4 becomes 2.)
++	const int v = cell(col, row);
++	if (v == kUnknown || v == kBunnyCell) write(col, row, kTrail);
++}
++
++bool *Field::bitAt(int n) {
++	switch (n) {
++	case 195: return &_b195;
++	case 196: return &_b196;
++	case 200: return &_b200;
++	case 302: return &_b302;
++	case 110: return &_b110;
++	case 316: return &_b316;
++	default: return nullptr;
++	}
++}
++
++bool Field::bit(int n) const { const bool *b = const_cast<Field *>(this)->bitAt(n); return b && *b; }
++void Field::setBit(int n, bool on) { if (bool *b = bitAt(n)) *b = on; }
++
++void Field::changeBit(int n, bool on) {
++	bool *b = bitAt(n);
++	if (!b || *b == on) return;
++	*b = on;
++	emit(Event::kBitChanged, n, on ? 1 : 0);
++}
++
++const Bunny *Field::bunny(int actor) const {
++	const int s = actor - kFirstActor;
++	return s >= 0 && s < kSlots && _bunnies[s].phase != Bunny::kFree ? &_bunnies[s] : nullptr;
++}
++
++int Field::used() const {
++	int n = 0;
++	for (int s = 0; s < kSlots; ++s) n += _bunnies[s].phase != Bunny::kFree;
++	return n;
++}
++
++void Field::freeSlot(int actor) {
++	// (Local script 2002: the actor to 0,0 in room 0, array448 cleared.)
++	const int s = actor - kFirstActor;
++	if (s < 0 || s >= kSlots || _bunnies[s].phase == Bunny::kFree) return;
++	_bunnies[s] = Bunny();
++	emit(Event::kBunnyFreed, actor);
++}
++
++void Field::slotsCheck() {
++	// (2006 and 2009: with 316 set, 2001 counts; no slot used clears 316.)
++	if (_b316 && used() == 0) changeBit(316, false);
++}
++
++// ---- Entry, laying, exit ----
++
++void Field::enter() {
++	changeBit(316, false);
++	lay();
++	_walking = true;
++	_var445 = _var446 = 0; _var449 = _var450 = -1;
++}
++
++void Field::lay() {
++	// Local script 2011: every slot freed (2002 on 5..22), the array
++	// cleared 0..25 x 0..12.
++	for (int s = 0; s < kSlots; ++s) _bunnies[s] = Bunny();
++	_releaseLeft = _releaseWait = 0;
++	for (int c = 0; c < kCols; ++c) for (int r = 0; r < kRows; ++r) _grid[c][r] = kUnknown;
++	// Rows 0 to 5 fixed: x = 0, 2 .. 24 at [x][0], [x+1][1], [x][2], [x+1][3], [x][4], [x+1][5].
++	for (int x = 0; x <= 24; x += 2)
++		for (int r = 0; r < 6; ++r) _grid[x + (r & 1)][r] = kMine;
++	// Rows 6 to 10 (row <= 12 - 2), columns 0..24: a draw of
++	// getRandomNumberRange(0, 5 - k) of 0 lays one; columns 1..24 only with
++	// no mine left, right, below or above (a refusal leaves k as it is);
++	// column 0 freely. Any other draw: k = min(k + 1, 4). Rows 11, 12 stay 0.
++	for (int r = 6; r <= 10; ++r) {
++		int k = 0;
++		for (int c = 0; c <= 24; ++c) {
++			if (draws.range(0, 5 - k) != 0) { k = std::min(k + 1, 4); continue; }
++			if (c >= 1 && (_grid[c - 1][r] == kMine || _grid[c + 1][r] == kMine ||
++			               _grid[c][r + 1] == kMine || _grid[c][r - 1] == kMine)) continue;
++			k = 0;
++			_grid[c][r] = kMine;
++		}
++	}
++}
++
++void Field::leave() {
++	// The exit: with 196 set, 482 shown (state 1, Untouchable cleared),
++	// 195 and 196 cleared; 2008 stopped. The room's local scripts end.
++	if (_b196) {
++		emit(Event::kBatteryShown);
++		changeBit(195, false);
++		changeBit(196, false);
++	}
++	for (int s = 0; s < kSlots; ++s) _bunnies[s] = Bunny();
++	_releaseLeft = _releaseWait = 0;
++	_walking = false;
++}
++
++// ---- The player's walk (2008) and the trails (2012) ----
++
++WalkResult Field::walk(const Walker &p) {
++	WalkResult r = { false, p.x, p.y, -1, false, false };
++	if (!_walking) return r;
++	int col, row;
++	// 1. Inside the rectangle, on a checked cell (cols 0..24, rows 0..11):
++	// 4 says its line and stops, 0 and 1 stop, 2 and 3 pass.
++	if (cellOf(p.x, p.y, col, row) && col < kCheckedCols && row < kCheckedRows) {
++		const int v = _grid[col][row];
++		if (v == kUnknown || v == kMine || v == kBunnyCell) {
++			r.cellLine = v == kBunnyCell;
++			r.stopped = true;
++			if (_var449 >= 0) { r.backX = _var449; r.backY = _var450; }
++			// The reaction only once var445 is set: getRandomNumber(7);
++			// 1, 3, 5, 4 four lines (in the script's order), 0, 2, 6, 7 one.
++			if (_var445) {
++				const int d = draws.number(7);
++				r.reaction = d == 1 ? 1 : d == 3 ? 2 : d == 5 ? 3 : d == 4 ? 4 : 0;
++			}
++			emit(Event::kPlayerStopped, r.backX, r.backY, r.reaction, r.cellLine ? 1 : 0);
++		}
++	}
++	// 2. Walk box 11: 468 untouchable, jumpToScript 149 (2008 ends).
++	if (p.box == kGoalBox) {
++		r.goal = true;
++		_walking = false;
++		emit(Event::kGoal);
++		return r;
++	}
++	// 3. The position read at 1 kept (var449, var450), a stop frame's too.
++	_var449 = p.x; _var450 = p.y;
++	// 4. Moving frames: var445 set once var446 passes 6 (var446 then 10).
++	if (p.moving) {
++		if (_var446 > 6) { _var445 = 1; _var446 = 10; }
++		++_var446;
++	} else {
++		_var445 = _var446 = 0;
++	}
++	// 5. 2012 (and 2013, the stamps: the engine's), every frame.
++	fill();
++	return r;
++}
++
++void Field::fill() {
++	// Local script 2012: rows 1..11, cols 1..24, in place: a cell of 2 or 3
++	// whose lower diagonal (either side) is 2 or 3 while the cell beside it
++	// is not sets the cell below it to 2, whatever it held (row 12 too).
++	for (int r = 1; r <= 11; ++r)
++		for (int c = 1; c <= 24; ++c) {
++			if (!cleared(_grid[c][r])) continue;
++			if (cleared(_grid[c - 1][r + 1]) && !cleared(_grid[c - 1][r])) write(c, r + 1, kTrail);
++			if (cleared(_grid[c + 1][r + 1]) && !cleared(_grid[c + 1][r])) write(c, r + 1, kTrail);
++		}
++}
++
++// ---- The bunnies (2000, 2010, 2009) ----
++
++int Field::startBunny(int x, int y, bool released) {
++	// Local script 2000: the first free slot of 18.
++	int s = 0;
++	while (s < kSlots && _bunnies[s].phase != Bunny::kFree) ++s;
++	if (s == kSlots) return 0;
++	const int actor = kFirstActor + s;
++	// Local script 2010: every start while 195 is set sets 196.
++	if (_b195) changeBit(196, true);
++	Bunny &b = _bunnies[s];
++	b = Bunny();
++	b.x = x; b.y = y;
++	b.life = released ? draws.range(kLifeMin, kLifeMax) : kPlacedLife;
++	emit(Event::kBunnyStarted, actor, x, y, b.life);
++	beginStep(b);
++	return actor;
++}
++
++void Field::beginStep(Bunny &b) {
++	// 2010's loop top: a new direction (0..3) when the step reaches
++	// nextDraw, held for getRandomNumber(5) more steps; then its delay.
++	++b.step;
++	if (b.step >= b.nextDraw) {
++		b.dir = draws.number(3);
++		b.nextDraw = b.step + draws.number(5);
++	}
++	b.phase = Bunny::kMoving;
++	b.wait = b.dir == 3 ? kPauseFrames : kMoveFrames;
++}
++
++void Field::finishStep(Bunny &b, int actor) {
++	++_moves;
++	// Directions 0, 1, 2: one pixel up-left, up, up-right; 3 a pause that
++	// forces a new draw next step. (lastDir picks a turn animation only.)
++	if (b.dir <= 2) {
++		b.x += b.dir - 1; b.y -= 1;
++		emit(Event::kBunnyMoved, actor, b.x, b.y, b.dir);
++	} else {
++		b.nextDraw = b.step;
++	}
++	b.lastDir = b.dir;
++	int col, row;
++	cellOf(b.x, b.y, col, row);
++	int ending = kNoEnd;
++	if (b.x >= kLeft && b.x <= kRight && b.y >= kTop) {
++		if (b.y <= kBottom) { // (below the field nothing is checked)
++			if ((col != b.lastCol || row != b.lastRow) && b.lastCol != -1 && b.lastRow != -1)
++				trail(b.lastCol, b.lastRow);
++			const int v = _grid[col][row];
++			if (v == kMine) ending = kEndMine;
++			else if (v == kUnknown) write(col, row, kBunnyCell);
++			if (ending == kNoEnd && b.step > b.life) ending = kEndLife;
++		}
++	} else {
++		ending = kEndOut; // (2007 gave -1, -1: no crater)
++	}
++	if (ending != kNoEnd) {
++		// Class 32 set, a breakHere, then the rest (endDying). The last
++		// cell is kept for it.
++		b.untouchable = true;
++		b.end = ending; b.endCol = col; b.endRow = row;
++		b.phase = Bunny::kDying; b.wait = 1;
++		return;
++	}
++	b.lastCol = col; b.lastRow = row;
++	if (b.caught) b.phase = Bunny::kStanding; // (class 14: the loop ends)
++	else beginStep(b);
++}
++
++void Field::endDying(Bunny &b) {
++	// A mine or the sides and top: the last cell of 0 or 4 to 2. Then 2009,
++	// unless class 14 was set meanwhile.
++	if (b.end != kEndLife && b.lastCol != -1 && b.lastRow != -1) trail(b.lastCol, b.lastRow);
++	b.lastCol = b.endCol; b.lastRow = b.endRow;
++	if (b.caught) { b.phase = Bunny::kStanding; return; }
++	// Local script 2009 begins: classes 14 and 32 set, the explosion.
++	b.caught = true;
++	b.phase = Bunny::kBlowing; b.stage = 0; b.wait = kCraterFrames;
++	emit(Event::kBunnyBlown, (int)(&b - _bunnies) + kFirstActor, b.x, b.y, b.endCol != -1 && b.endRow != -1 ? 1 : 0);
++}
++
++void Field::advanceBunny(Bunny &b, int actor) {
++	if (b.wait > 0 && --b.wait > 0) return;
++	switch (b.phase) {
++	case Bunny::kMoving: finishStep(b, actor); break;
++	case Bunny::kDying: endDying(b); break;
++	case Bunny::kBlowing:
++		if (b.stage == 0) {
++			// 2009 after its first delay: 200 set, the crater, and with
++			// 195 set 196 set (the battery to be shown).
++			changeBit(200, true);
++			if (b.endCol != -1 && b.endRow != -1) write(b.endCol, b.endRow, kCrater);
++			b.stage = _b195 ? 2 : 1;
++			if (_b195) changeBit(196, true);
++			b.wait = kBlowEndFrames;
++		} else {
++			if (b.stage == 2) {
++				emit(Event::kBatteryShown);
++				changeBit(196, false);
++				changeBit(195, false);
++			}
++			freeSlot(actor);
++			slotsCheck();
++		}
++		break;
++	default: break;
++	}
++}
++
++void Field::frame() {
++	for (int s = 0; s < kSlots; ++s) {
++		Bunny &b = _bunnies[s];
++		if (b.phase == Bunny::kMoving || b.phase == Bunny::kDying || b.phase == Bunny::kBlowing)
++			advanceBunny(b, kFirstActor + s);
++	}
++	// (2004 after the bunnies: one started this frame waits from the next.)
++	if (_releaseWait > 0 && --_releaseWait == 0 && _releaseLeft > 0) releaseOne();
++}
++
++int Field::turn() {
++	const long start = _moves;
++	int n = 0;
++	for (; n < 1000 && _moves == start; ++n) {
++		bool busy = _releaseLeft > 0;
++		for (int s = 0; s < kSlots; ++s) {
++			const int ph = _bunnies[s].phase;
++			busy = busy || ph == Bunny::kMoving || ph == Bunny::kDying || ph == Bunny::kBlowing;
++		}
++		if (!busy) break;
++		frame();
++	}
++	return n;
++}
++
++bool Field::moveNow(int actor) {
++	const int s = actor - kFirstActor;
++	if (s < 0 || s >= kSlots || _bunnies[s].phase != Bunny::kMoving) return false;
++	_bunnies[s].wait = 0;
++	finishStep(_bunnies[s], actor);
++	return true;
++}
++
++// ---- The player's controls ----
++
++bool Field::releaseRefused(int x, int y) {
++	return x >= kLeft && x <= kRight && y >= kTop && y < kBottom; // (o468: y < 155)
++}
++
++bool Field::releaseActs(int x, int y) {
++	// getDistPtPt: the larger of the two distances.
++	return std::max(std::abs(x - kPlayerReleaseX), std::abs(y - kPlayerReleaseY)) < 5;
++}
++
++Released Field::release() {
++	Released r;
++	r.firstTime = !_b110;
++	changeBit(302, true);
++	changeBit(110, true);
++	startRelease(); // (2005's jumpToScript 2004)
++	return r;
++}
++
++void Field::startRelease() {
++	changeBit(316, true);
++	_releaseLeft = kReleaseCount;
++	releaseOne();
++}
++
++void Field::releaseOne() {
++	// One of 2004's eight: 2000, then 2010 released at 152,184 (no slot:
++	// nothing), then delayFrames(5).
++	startBunny(kReleaseX, kReleaseY, true);
++	--_releaseLeft;
++	_releaseWait = kReleaseGap;
++}
++
++int Field::place(int object, int x, int y) {
++	// Local script 2015: the object given up (owner 0) before the slot.
++	if (used() == kSlots) { emit(Event::kBunnyLost, object); return 0; }
++	int col, row;
++	if (cellOf(x, y, col, row)) return startBunny(col * kCellW + kLeft + 5, row * kCellH + kTop, false);
++	return startBunny(x - 8, y - 2, false);
++}
++
++int Field::catchBunny(int actor, unsigned carried) {
++	const int s = actor - kFirstActor;
++	if (s < 0 || s >= kSlots) return -1;
++	Bunny &b = _bunnies[s];
++	if (b.untouchable || (b.phase != Bunny::kMoving && b.phase != Bunny::kStanding)) return -1;
++	// Local script 2006, verb 9: with 195 set 196 cleared; class 14 set.
++	if (_b195) changeBit(196, false);
++	b.caught = true;
++	int object = 0;
++	for (int i = 0; i < kCarriedCount && !object; ++i)
++		if (!(carried & (1u << i))) object = kFirstCarried + i;
++	emit(Event::kBunnyCaught, actor, object);
++	if (object) {
++		// The bunny's step under way would end before 2006 frees it: done
++		// now, with no 2009.
++		if (b.phase == Bunny::kMoving) {
++			b.wait = 0;
++			finishStep(b, actor);
++			if (b.phase == Bunny::kDying) endDying(b);
++		}
++		emit(Event::kBunnyGiven, object);
++		freeSlot(actor);
++	}
++	// (All ten carried: a line; the bunny stands, its slot held.)
++	slotsCheck();
++	return object;
++}
++
++} // End of namespace Mines
++
++// ---- The bridge (from 0631; see scummverse_mines_engine.h) ----
++
++namespace MinesBridge {
++
++namespace {
++struct Stamp { int width = 0, height = 0, dx = 0, dy = 0; std::vector<unsigned char> pixels; };
++struct File {
++	int numbers[kNumbers] = {};
++	std::string lines[kLines];
++	std::vector<int> records[kRecords];
++	Stamp stamps[kStamps];
++	std::vector<unsigned char> palette;
++};
++File g_writing, g_read;
++bool g_loaded = false;
++Mines::Field *g_field = nullptr;
++std::deque<Mines::Event> g_pending; // (taken from the field, not yet given out)
++unsigned g_seed = 0;
++
++const int kModule[kPauseFrames + 1] = {
++	Mines::kLeft, Mines::kRight, Mines::kTop, Mines::kBottom, Mines::kCellW, Mines::kCellH, Mines::kCols, Mines::kRows,
++	Mines::kCheckedCols, Mines::kCheckedRows, Mines::kFirstActor, Mines::kSlots, Mines::kFirstCarried, Mines::kCarriedCount,
++	Mines::kGoalBox, Mines::kPlayerReleaseX, Mines::kPlayerReleaseY, Mines::kReleaseX, Mines::kReleaseY, Mines::kReleaseCount,
++	Mines::kReleaseGap, Mines::kLifeMin, Mines::kLifeMax, Mines::kPlacedLife, Mines::kMoveFrames, Mines::kPauseFrames};
++
++void put32(std::vector<unsigned char> &out, int v) {
++	const uint32_t u = (uint32_t)v;
++	for (int k = 0; k < 4; ++k) out.push_back((unsigned char)(u >> (8 * k)));
++}
++struct Reader {
++	const unsigned char *p; size_t left; bool bad;
++	Reader(const unsigned char *data, size_t size) : p(data), left(size), bad(false) {}
++	int get32() {
++		if (left < 4) { bad = true; return 0; }
++		const uint32_t u = (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
++		p += 4; left -= 4;
++		return (int)u;
++	}
++	bool bytes(size_t n, const unsigned char *&at) {
++		if (left < n) { bad = true; return false; }
++		at = p; p += n; left -= n;
++		return true;
++	}
++};
++void fail(char *error, size_t capacity, const char *what) {
++	if (error && capacity) { strncpy(error, what, capacity - 1); error[capacity - 1] = 0; }
++}
++bool gridFrom(Mines::Field &f, const int *grid, int count) {
++	if (!grid || count != Mines::kCols * Mines::kRows) return false;
++	for (int c = 0; c < Mines::kCols; ++c) for (int r = 0; r < Mines::kRows; ++r) f.setCell(c, r, grid[c * Mines::kRows + r]);
++	return true;
++}
++} // namespace
++
++int moduleNumber(int which) { return which >= 0 && which <= kPauseFrames ? kModule[which] : -1; }
++bool cellOf(int x, int y, int &col, int &row) { return Mines::cellOf(x, y, col, row); }
++
++void writeBegin() { g_writing = File(); }
++void writeNumber(int which, int value) { if (which >= 0 && which < kNumbers) g_writing.numbers[which] = value; }
++void writeModuleNumbers() { for (int k = 0; k <= kPauseFrames; ++k) g_writing.numbers[k] = kModule[k]; }
++void writeLine(int which, const char *text) { if (which >= 0 && which < kLines) g_writing.lines[which] = text ? text : ""; }
++void writeItem(int record, int kind, int a, int b) {
++	if (record < 0 || record >= kRecords) return;
++	g_writing.records[record].push_back(kind); g_writing.records[record].push_back(a); g_writing.records[record].push_back(b);
++}
++void writeStamp(int which, int width, int height, int dx, int dy, const unsigned char *pixels) {
++	if (which < 0 || which >= kStamps || width <= 0 || height <= 0 || !pixels) return;
++	Stamp &s = g_writing.stamps[which];
++	s.width = width; s.height = height; s.dx = dx; s.dy = dy;
++	s.pixels.assign(pixels, pixels + (size_t)width * height);
++}
++void writePalette(const unsigned char *palette) { if (palette) g_writing.palette.assign(palette, palette + 768); }
++
++int written(unsigned char *out, int capacity) {
++	std::vector<unsigned char> b;
++	const char magic[4] = {'S', 'V', 'M', '1'};
++	b.insert(b.end(), magic, magic + 4);
++	put32(b, kNumbers);
++	for (int k = 0; k < kNumbers; ++k) put32(b, g_writing.numbers[k]);
++	put32(b, kLines);
++	for (int k = 0; k < kLines; ++k) { put32(b, (int)g_writing.lines[k].size()); b.insert(b.end(), g_writing.lines[k].begin(), g_writing.lines[k].end()); }
++	put32(b, kRecords);
++	for (int k = 0; k < kRecords; ++k) { put32(b, (int)g_writing.records[k].size()); for (int v : g_writing.records[k]) put32(b, v); }
++	put32(b, kStamps);
++	for (int k = 0; k < kStamps; ++k) {
++		const Stamp &s = g_writing.stamps[k];
++		put32(b, s.width); put32(b, s.height); put32(b, s.dx); put32(b, s.dy);
++		b.insert(b.end(), s.pixels.begin(), s.pixels.end());
++	}
++	put32(b, (int)g_writing.palette.size());
++	b.insert(b.end(), g_writing.palette.begin(), g_writing.palette.end());
++	if (out && capacity >= (int)b.size()) memcpy(out, b.data(), b.size());
++	return (int)b.size();
++}
++
++bool load(const unsigned char *data, size_t size, char *error, size_t capacity) {
++	clear();
++	Reader in(data, size);
++	const unsigned char *magic;
++	if (!data || !in.bytes(4, magic) || memcmp(magic, "SVM1", 4)) { fail(error, capacity, "not a mines file"); return false; }
++	File f;
++	if (in.get32() != kNumbers) { fail(error, capacity, "not this build's numbers"); return false; }
++	for (int k = 0; k < kNumbers; ++k) f.numbers[k] = in.get32();
++	if (in.get32() != kLines) in.bad = true;
++	for (int k = 0; k < kLines && !in.bad; ++k) {
++		const int n = in.get32();
++		const unsigned char *at;
++		if (n < 0 || n > 4096 || !in.bytes((size_t)n, at)) { in.bad = true; break; }
++		f.lines[k].assign((const char *)at, (size_t)n);
++	}
++	if (!in.bad && in.get32() != kRecords) in.bad = true;
++	for (int k = 0; k < kRecords && !in.bad; ++k) {
++		const int n = in.get32();
++		if (n < 0 || n % 3 || (size_t)n * 4 > in.left) { in.bad = true; break; }
++		for (int i = 0; i < n; ++i) f.records[k].push_back(in.get32());
++	}
++	if (!in.bad && in.get32() != kStamps) in.bad = true;
++	for (int k = 0; k < kStamps && !in.bad; ++k) {
++		Stamp &s = f.stamps[k];
++		s.width = in.get32(); s.height = in.get32(); s.dx = in.get32(); s.dy = in.get32();
++		const unsigned char *at;
++		if (s.width < 0 || s.height < 0 || s.width > 1024 || s.height > 1024 || !in.bytes((size_t)s.width * s.height, at)) { in.bad = true; break; }
++		s.pixels.assign(at, at + (size_t)s.width * s.height);
++	}
++	const int colours = in.bad ? 0 : in.get32();
++	const unsigned char *at;
++	if (in.bad || (colours != 0 && colours != 768) || !in.bytes((size_t)colours, at)) { fail(error, capacity, "a mines file cut short"); return false; }
++	f.palette.assign(at, at + colours);
++	for (int k = 0; k <= kPauseFrames; ++k)
++		if (f.numbers[k] != kModule[k]) { fail(error, capacity, "its module's numbers not this build's"); return false; }
++	g_read = f;
++	g_loaded = true;
++	return true;
++}
++
++bool loaded() { return g_loaded; }
++void clear() { g_read = File(); g_loaded = false; }
++int number(int which) { return g_loaded && which >= 0 && which < kNumbers ? g_read.numbers[which] : -1; }
++const char *line(int which) { return g_loaded && which >= 0 && which < kLines ? g_read.lines[which].c_str() : ""; }
++int record(int which, int *items, int capacity) {
++	if (!g_loaded || which < 0 || which >= kRecords) return 0;
++	const std::vector<int> &r = g_read.records[which];
++	for (int i = 0; items && i < (int)r.size() && i < capacity; ++i) items[i] = r[i];
++	return (int)r.size() / 3;
++}
++bool stamp(int which, int &width, int &height, int &dx, int &dy, const unsigned char *&pixels) {
++	if (!g_loaded || which < 0 || which >= kStamps || g_read.stamps[which].pixels.empty()) return false;
++	const Stamp &s = g_read.stamps[which];
++	width = s.width; height = s.height; dx = s.dx; dy = s.dy; pixels = s.pixels.data();
++	return true;
++}
++const unsigned char *palette() { return g_loaded && g_read.palette.size() == 768 ? g_read.palette.data() : nullptr; }
++
++void begin(unsigned seed) {
++	end(); // (and what it left untaken)
++	g_field = new Mines::Field();
++	g_field->draws.reseed(seed);
++	g_seed = seed;
++}
++bool on() { return g_field != nullptr; }
++void end() { delete g_field; g_field = nullptr; g_pending.clear(); }
++unsigned seedNow() { return g_seed; }
++void setBit(int n, bool value) { if (g_field) g_field->setBit(n, value); }
++bool bit(int n) { return g_field && g_field->bit(n); }
++void enter() { if (g_field) g_field->enter(); }
++void leave() { if (g_field) g_field->leave(); }
++void walk(int x, int y, bool moving, int box, int *out) {
++	Mines::WalkResult r = {false, x, y, -1, false, false};
++	if (g_field) { Mines::Walker w = {x, y, moving, box}; r = g_field->walk(w); }
++	if (out) { out[0] = r.stopped; out[1] = r.backX; out[2] = r.backY; out[3] = r.reaction; out[4] = r.cellLine; out[5] = r.goal; }
++}
++bool walking() { return g_field && g_field->walking(); }
++void frame() { if (g_field) g_field->frame(); }
++int events(int *out, int capacity) {
++	if (g_field) {
++		const std::vector<Mines::Event> e = g_field->takeEvents();
++		for (size_t i = 0; i < e.size(); ++i) g_pending.push_back(e[i]);
++	}
++	int n = 0;
++	while (out && !g_pending.empty() && (n + 1) * kEventInts <= capacity) {
++		const Mines::Event &e = g_pending.front();
++		int *o = out + n * kEventInts;
++		o[0] = e.kind; o[1] = e.a; o[2] = e.b; o[3] = e.c; o[4] = e.d;
++		g_pending.pop_front();
++		++n;
++	}
++	return n;
++}
++int cell(int col, int row) { return g_field ? g_field->cell(col, row) : -1; }
++void setCell(int col, int row, int value) { if (g_field) g_field->setCell(col, row, value); }
++bool bunny(int actor, int &x, int &y, int &phase, bool &untouchable) {
++	const Mines::Bunny *b = g_field ? g_field->bunny(actor) : nullptr;
++	if (!b) return false;
++	x = b->x; y = b->y; phase = b->phase; untouchable = b->untouchable;
++	return true;
++}
++int used() { return g_field ? g_field->used() : 0; }
++bool releaseRefused(int x, int y) { return Mines::Field::releaseRefused(x, y); }
++bool releaseActs(int x, int y) { return Mines::Field::releaseActs(x, y); }
++bool release() { return g_field && g_field->release().firstTime; }
++int place(int object, int x, int y) { return g_field ? g_field->place(object, x, y) : 0; }
++int catchBunny(int actor, unsigned carried) { return g_field ? g_field->catchBunny(actor, carried) : -1; }
++
++int layDiffers(const int *grid, int count, Source source, void *context) {
++	if (!grid || count != Mines::kCols * Mines::kRows) return -1;
++	Mines::Field f;
++	f.draws.setSource(source, context);
++	f.lay();
++	int differs = 0;
++	for (int c = 0; c < Mines::kCols; ++c) for (int r = 0; r < Mines::kRows; ++r) differs += f.cell(c, r) != grid[c * Mines::kRows + r];
++	return differs;
++}
++
++int fillDiffers(const int *before, const int *after, int count) {
++	Mines::Field f;
++	if (!after || !gridFrom(f, before, count)) return -1;
++	f.fill();
++	int differs = 0;
++	for (int c = 0; c < Mines::kCols; ++c) for (int r = 0; r < Mines::kRows; ++r) differs += f.cell(c, r) != after[c * Mines::kRows + r];
++	return differs;
++}
++
++int bunnyRun(int x, int y, bool released, const int *grid, int count, Source source, void *context, int frames,
++	int *places, int capacity, int *after, bool &blown) {
++	blown = false;
++	Mines::Field f;
++	if (!gridFrom(f, grid, count)) return 0;
++	f.setBit(195, false); // (the battery's rule played elsewhere)
++	f.draws.setSource(source, context);
++	const int actor = f.startBunny(x, y, released);
++	int n = 0;
++	for (int t = 0; t < frames && actor && f.bunny(actor); ++t) {
++		f.frame();
++		for (const Mines::Event &e : f.takeEvents()) {
++			if (e.kind == Mines::Event::kBunnyMoved && e.a == actor && places && 2 * n + 1 < capacity) { places[2 * n] = e.b; places[2 * n + 1] = e.c; ++n; }
++			if (e.kind == Mines::Event::kBunnyBlown && e.a == actor) blown = true;
++		}
++	}
++	for (int c = 0; after && c < Mines::kCols; ++c) for (int r = 0; r < Mines::kRows; ++r) after[c * Mines::kRows + r] = f.cell(c, r);
++	return n;
++}
++
++} // End of namespace MinesBridge
++} // End of namespace Scummverse
+diff --git a/common/scummverse_mines.h b/common/scummverse_mines.h
+new file mode 100644
+index 00000000..f6580a39
+--- /dev/null
++++ b/common/scummverse_mines.h
+@@ -0,0 +1,204 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse minefield: Full Throttle's room 95 as plain rules, the way its
++// local scripts 2000 to 2015, its entry and its exit have them. The grid
++// (array447, laid by local script 2011), the bunnies (2010 with 2009), their
++// slots (2000 to 2002), the release (2005 and 2004), the placing (2015), the
++// catch (2006, verb 9), the trail fill (2012), the player's walk check (2008)
++// and the battery rule (bits 195 and 196 to object 482).
++//
++// It draws nothing and knows no engine. It is advanced by the original's
++// frames (each bunny's delayFrames counted exactly); how many sandbox steps
++// make one original frame is the engine's business. What happens comes back
++// as events. Its draws come from a seeded source of its own (the same seed,
++// the same field), which a test can script or save and put back.
++// Plain C++11; unit-tested by tools/test_mines.cpp.
++#ifndef COMMON_SCUMMVERSE_MINES_H
++#define COMMON_SCUMMVERSE_MINES_H
++
++#include <cstddef>
++#include <cstdint>
++#include <deque>
++#include <vector>
++
++namespace Scummverse {
++namespace Mines {
++
++// The array: 26 columns by 13 rows (2011 clears 0..25 x 0..12). The player
++// is only checked on columns 0..24, rows 0..11 (2008).
++const int kCols = 26, kRows = 13, kCheckedCols = 25, kCheckedRows = 12;
++enum Cell { kUnknown = 0, kMine = 1, kTrail = 2, kCrater = 3, kBunnyCell = 4 };
++// The rectangle over the screen (both bounds included) and a cell's size.
++const int kLeft = 35, kRight = 285, kTop = 95, kBottom = 155, kCellW = 10, kCellH = 5;
++const int kFirstActor = 5, kSlots = 18;           // bunnies are actors 5..22
++const int kFirstCarried = 471, kCarriedCount = 10; // carried bunnies 471..480
++const int kGoalBox = 11;
++const int kPlayerReleaseX = 200, kPlayerReleaseY = 192; // 2005
++const int kReleaseX = 152, kReleaseY = 184, kReleaseCount = 8, kReleaseGap = 5; // 2004
++const int kLifeMin = 30, kLifeMax = 125, kPlacedLife = 5000; // 2010
++const int kMoveFrames = 6, kPauseFrames = 3;                 // 2010's delayFrames
++const int kCraterFrames = 3, kBlowEndFrames = 3 + 16;        // 2009's delayFrames
++
++// Local script 2007: the cell under a point; false (and -1,-1) outside the
++// rectangle. x 285 is column 25, y 155 row 12.
++bool cellOf(int x, int y, int &col, int &row);
++
++// Its game's getRandomNumber (0..n, both included) and
++// getRandomNumberRange (a..b, both included) from a seeded xorshift32.
++// Forced draws (a test's) are used first, in order, each kept within range.
++class Draws {
++public:
++	explicit Draws(uint32_t seed = 1) { reseed(seed); }
++	void reseed(uint32_t seed) { _state = seed ? seed : 0x9E3779B9u; }
++	uint32_t state() const { return _state; }
++	void setState(uint32_t state) { reseed(state); }
++	int number(int n);
++	int range(int a, int b) { return a + number(b - a); }
++	void force(const std::vector<int> &draws) { _forced.insert(_forced.end(), draws.begin(), draws.end()); }
++	size_t forced() const { return _forced.size(); }
++	void unforce() { _forced.clear(); }
++	// (From its first use, 0631) another source of the draws (0..n each,
++	// kept within range), after the forced ones: the export's, its game's
++	// own generator, so that a field laid or a bunny run here can be laid
++	// or run from the very draws its scripts were given. Null: its own.
++	typedef int (*Source)(void *context, int n);
++	void setSource(Source source, void *context) { _source = source; _context = context; }
++private:
++	uint32_t _state;
++	std::deque<int> _forced;
++	Source _source = nullptr;
++	void *_context = nullptr;
++};
++
++struct Event {
++	enum Kind {
++		kBunnyStarted,  // a: actor, b,c: x,y, d: life (2010's set-up)
++		kBunnyMoved,    // a: actor, b,c: new x,y, d: direction 0..2
++		kBunnyBlown,    // a: actor, b,c: x,y, d: 1 with a crater, 0 without (2009 begins)
++		kBunnyFreed,    // a: actor (2002: its slot freed, the actor gone)
++		kBunnyCaught,   // a: actor, b: the object given (0: all ten carried, the bunny stays)
++		kBunnyGiven,    // a: object 471..480 given to the player
++		kBunnyLost,     // a: object given up by 2015 with no free slot
++		kCellChanged,   // a,b: col,row, c: old value, d: new value
++		kPlayerStopped, // a,b: put back at x,y, c: reaction (-1 none, 0 the shared line, 1..4), d: 1 cell 4's line first
++		kGoal,          // 468 made untouchable, global 149 runs (2008 ends)
++		kBatteryShown,  // 482 state 1, untouchable cleared
++		kBitChanged     // a: bit (195, 196, 200, 302, 110, 316), b: value
++	};
++	Kind kind;
++	int a, b, c, d;
++};
++
++// The player as 2008 reads them each frame: position, whether walking, and
++// the walk box (getActorWalkBox).
++struct Walker { int x, y; bool moving; int box; };
++
++// One frame of 2008.
++struct WalkResult {
++	bool stopped;     // stop the walk, put the player at backX, backY
++	int backX, backY;
++	int reaction;     // -1 none; 0 the shared line (draws 0, 2, 6, 7); 1..4 (draws 1, 3, 4, 5)
++	bool cellLine;    // a cell of 4: its own line before the stop
++	bool goal;        // box 11: 468 untouchable, global 149
++};
++
++// What 2005 sets on acting (the engine applies those outside the module):
++// bit 302 set; box 10 OFF (flag 128) and the box matrix rebuilt; 288 state
++// 0, Untouchable cleared, owner 255; 469 state 1, Untouchable cleared; the
++// player put at 200,192. Bit 110 is set the first time only (a sound gate).
++struct Released { bool firstTime; };
++
++struct Bunny {
++	enum Phase { kFree, kMoving, kDying, kBlowing, kStanding };
++	int phase = kFree;
++	int x = 0, y = 0, life = 0, step = 0, nextDraw = 0, dir = 0, lastDir = 1;
++	int lastCol = -1, lastRow = -1, wait = 0;
++	bool caught = false;      // class 14 set by 2006 (the loop ends)
++	bool untouchable = false; // class 32
++	int end = 0, endCol = -1, endRow = -1, stage = 0; // the ending and 2009's progress
++};
++
++class Field {
++public:
++	Draws draws;
++	// The entry: bit 316 cleared, the field laid (2011), 2008 started.
++	void enter();
++	// Local script 2011 alone: the grid laid, every slot freed.
++	void lay();
++	// The exit: with 196 set, 482 shown and 195 and 196 cleared; the
++	// bunnies, the release and 2008 stopped.
++	void leave();
++
++	int cell(int col, int row) const;
++	void setCell(int col, int row, int value); // a test's or a seed (no event)
++	bool bit(int n) const;                     // 195, 196, 200, 302, 110, 316
++	void setBit(int n, bool on);               // the engine's seed (no event)
++
++	// Local script 2008, one frame (with 2012's fill at its end). Nothing
++	// once the goal is reached or before enter().
++	WalkResult walk(const Walker &player);
++	bool walking() const { return _walking; }
++
++	// One original frame of the release (2004) and every bunny.
++	void frame();
++	void advance(int frames) { for (int i = 0; i < frames; ++i) frame(); }
++	// Turn-based: frames until the first bunny's next move or pause is
++	// done, played (0: nothing moving).
++	int turn();
++	// Turn-based too: one bunny's wait cut short, its move done now.
++	bool moveNow(int actor);
++
++	// 2000 and 2010: a bunny started at x,y (released: a released life);
++	// its actor, or 0 with no free slot.
++	int startBunny(int x, int y, bool released);
++	// Object 468's verb 33: refused (a line) with the player inside x
++	// 35..285, y 95..154.
++	static bool releaseRefused(int x, int y);
++	// 2005 after its walk to 200,192: acts only within (getDistPtPt) < 5.
++	static bool releaseActs(int x, int y);
++	// 2005's settings and then 2004's release (8 bunnies, 5 frames apart).
++	Released release();
++	void startRelease(); // 2004 alone: bit 316 set, the bunnies scheduled
++	// 2015: a carried bunny (object) placed from the player's x,y; its
++	// actor, or 0 (no slot: the object is lost). The engine sets its owner
++	// to 0 either way.
++	int place(int object, int x, int y);
++	// 2006's verb 9 on a bunny actor. `carried`: bit i set when 471+i is
++	// the player's. The object given, 0 (all ten carried: a line, the bunny
++	// stays) or -1 (no such bunny, or untouchable).
++	int catchBunny(int actor, unsigned carried);
++
++	// Local script 2012: the trails filled, in place.
++	void fill();
++
++	const Bunny *bunny(int actor) const;
++	int used() const; // 2001: slots in use
++	const std::vector<Event> &events() const { return _events; }
++	std::vector<Event> takeEvents();
++
++private:
++	void emit(Event::Kind kind, int a = 0, int b = 0, int c = 0, int d = 0);
++	void write(int col, int row, int value);
++	void trail(int col, int row); // a cell of 0 or 4 to 2
++	void changeBit(int n, bool on);
++	bool *bitAt(int n);
++	void releaseOne();
++	void endDying(Bunny &b); // after 2010's breakHere: the last cell, then 2009
++	void beginStep(Bunny &b);
++	void finishStep(Bunny &b, int actor);
++	void advanceBunny(Bunny &b, int actor);
++	void freeSlot(int actor);
++	void slotsCheck(); // 316 cleared with no slot in use
++	uint8_t _grid[kCols][kRows] = {};
++	long _moves = 0; // steps finished (turn())
++	Bunny _bunnies[kSlots];
++	bool _b195 = true, _b196 = false, _b200 = false, _b302 = false, _b110 = false, _b316 = false;
++	bool _walking = false;
++	int _var445 = 0, _var446 = 0, _var449 = -1, _var450 = -1;
++	int _releaseLeft = 0, _releaseWait = 0;
++	std::vector<Event> _events;
++};
++
++} // End of namespace Mines
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_mines_engine.h b/common/scummverse_mines_engine.h
+new file mode 100644
+index 00000000..afe03044
+--- /dev/null
++++ b/common/scummverse_mines_engine.h
+@@ -0,0 +1,120 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: Full Throttle's minefield, engine-facing bridge (plain types
++// only; from 0631) for the new engine (engines/scummverse) and the export
++// (engines/scumm). Holds a game's mines file ("<game>-mines.svm", "SVM1")
++// and the field played now (one at a time). See common/scummverse_mines.h.
++#ifndef COMMON_SCUMMVERSE_MINES_ENGINE_H
++#define COMMON_SCUMMVERSE_MINES_ENGINE_H
++
++#include <stddef.h>
++
++namespace Scummverse {
++namespace MinesBridge {
++
++// The file's numbers, in this order: the module's own (its rectangle, its
++// cells, its grid, its bunnies' actors and slots, the carried bunnies, the
++// goal's walk box, the release points and count, the lives, the delays),
++// then the game's as its export read them (an original frame's ticks, the
++// bunnies' costume, the field's things), then how its scripts were checked.
++enum Number {
++	kLeft, kRight, kTop, kBottom, kCellW, kCellH, kCols, kRows, kCheckedCols, kCheckedRows,
++	kFirstActor, kSlots, kFirstCarried, kCarriedCount, kGoalBox, kPlayerReleaseX, kPlayerReleaseY,
++	kReleaseX, kReleaseY, kReleaseCount, kReleaseGap, kLifeMin, kLifeMax, kPlacedLife, kMoveFrames, kPauseFrames,
++	kFrameTicks, kCostume, kField, kBattery, kShown, kReleaser, kWayBack, kSeedsChecked, kMismatches,
++	kNumbers
++};
++// Its lines, by index (their text only in the file): the stop's reactions
++// (0 the shared one, 1..4 the others, as Field::walk numbers them), a cell
++// of 4's own (5), the release refused inside the field (6).
++enum { kLines = 7, kLineCell = 5, kLineRefused = 6 };
++// Its records, each a list of triples (kind, a, b), applied by the new
++// engine: the release (2005 acting) and the goal (2008's box 11, then
++// global 149 to its settle). A value kept (a its variable, 0x8000 + n a
++// bit), a thing's picture, a thing touchable (b 1) or not, a thing's owner,
++// a walk box off, the place settled in, where there.
++enum { kRecordRelease = 0, kRecordGoal = 1, kRecords = 2 };
++enum { kItemValue = 1, kItemPicture = 2, kItemTouch = 3, kItemOwner = 4, kItemBoxOff = 5, kItemRoom = 6, kItemAt = 7 };
++// Its stamps (local script 2013): a crater, a trail; palette indices, 255
++// none, dx, dy from the stamp's point.
++enum { kStampCrater = 0, kStampTrail = 1, kStamps = 2 };
++// The cells' values (Mines::Cell).
++enum { kCellUnknown = 0, kCellMine = 1, kCellTrail = 2, kCellCrater = 3, kCellBunny = 4 };
++// The module's own numbers (kLeft .. kPauseFrames), and local script
++// 2007's cell under a point (-1, -1 outside), for an engine that does not
++// include the module.
++int moduleNumber(int which);
++bool cellOf(int x, int y, int &col, int &row);
++// A field event, five numbers: kind (Mines::Event::Kind, in its order), a,
++// b, c, d.
++static const int kEventInts = 5;
++enum { kEventBunnyStarted, kEventBunnyMoved, kEventBunnyBlown, kEventBunnyFreed, kEventBunnyCaught, kEventBunnyGiven, kEventBunnyLost,
++	kEventCellChanged, kEventPlayerStopped, kEventGoal, kEventBatteryShown, kEventBitChanged };
++
++// ---- Writing (the export) ----
++void writeBegin();
++void writeNumber(int which, int value);
++// The module's own constants into the numbers (kLeft .. kPauseFrames).
++void writeModuleNumbers();
++void writeLine(int which, const char *text);
++void writeItem(int record, int kind, int a, int b);
++void writeStamp(int which, int width, int height, int dx, int dy, const unsigned char *pixels);
++void writePalette(const unsigned char *palette);
++int written(unsigned char *out, int capacity); // its size (copied when it fits)
++
++// ---- Reading (the new engine) ----
++// False (with `error`) when malformed, or when its module's numbers are not
++// this one's (a file of another build).
++bool load(const unsigned char *data, size_t size, char *error, size_t capacity);
++bool loaded();
++void clear();
++int number(int which);
++const char *line(int which); // "" when none
++int record(int which, int *items, int capacity); // its triples (copied as they fit)
++bool stamp(int which, int &width, int &height, int &dx, int &dy, const unsigned char *&pixels);
++const unsigned char *palette(); // 768 bytes, or null
++
++// ---- The field played (one at a time) ----
++void begin(unsigned seed); // a new field, its draws from `seed`; nothing laid
++bool on();
++void end();
++unsigned seedNow();
++void setBit(int n, bool value);
++bool bit(int n);
++void enter(); // 316 cleared, the field laid, 2008 on
++void leave(); // the exit rule (482 shown with 196 set; 195, 196 cleared)
++// One frame of 2008: out[0] stopped, [1] [2] put back at, [3] reaction (-1
++// none), [4] a cell of 4's line first, [5] the goal.
++void walk(int x, int y, bool moving, int box, int *out);
++bool walking();
++void frame();
++int events(int *out, int capacity); // events taken (each kEventInts), at most capacity / kEventInts; their count (the rest wait)
++int cell(int col, int row);
++void setCell(int col, int row, int value); // (a test's)
++// A bunny's actor's where and phase (Mines::Bunny::Phase), untouchable;
++// false when it has none.
++bool bunny(int actor, int &x, int &y, int &phase, bool &untouchable);
++int used();
++bool releaseRefused(int x, int y);
++bool releaseActs(int x, int y);
++bool release(); // 2005 then 2004: true the first time (110 clear)
++int place(int object, int x, int y);
++int catchBunny(int actor, unsigned carried);
++
++// ---- The export's checks, by the module's rules, from draws given ----
++typedef int (*Source)(void *context, int n);
++// The cells (col * rows + row) the module lays from those draws that are not
++// `grid`'s; -1 when the grid is not whole.
++int layDiffers(const int *grid, int count, Source source, void *context);
++// The cells the module's fill (2012) leaves of `before` not as `after`.
++int fillDiffers(const int *before, const int *after, int count);
++// One bunny released at x, y on `grid` (its cells as the export's 2011 laid
++// them), from those draws, for at most `frames` original frames: its places
++// after each step (x, y pairs, the most `capacity` / 2) and the grid after
++// (count cells); the number of places; `blown` set when it was blown.
++int bunnyRun(int x, int y, bool released, const int *grid, int count, Source source, void *context, int frames,
++	int *places, int capacity, int *after, bool &blown);
++
++} // End of namespace MinesBridge
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index c3d48cc4..6577fad6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1159,6 +1159,8 @@ static const int kWorldExportVersion = 25;
+ // rooms 54 and 55, kWorldRcDrives: 482 used on 293, or 287's hand, and
+ // room 55's box 15 setting bit 118; 284 refused while it is driven):
+ // "ft-v51" (provisional).
++// From 0631 Full Throttle's again (the minefield, room 95, played, kWorldMines:
++// "ft-mines.svm" and the bunnies' costume, 323): "ft-v52" (provisional).
+ // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+@@ -1225,7 +1227,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+-		same(gameid, "ft") ? 26 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
++		same(gameid, "ft") ? 27 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+@@ -1592,7 +1594,10 @@ struct WorldPresetVar { short game; int var; short value; };
+ // cell 157 (room 51's entry draws it 1 to 3 at random on the first arrival
+ // in cell 177; 146's 610, 157's 647 and 648, 171's and 174's 695 and 696
+ // read it): its maps' doors static (read with descumm, nothing copied).
+-static const WorldPresetVar kWorldPresetVars[] = {{8, 430, 5}, {5, 0x8000 + 31, 1}, {6, 252, 345}, {4, 412, 1}};
++// From 0631 Full Throttle's bit 195 (global script 1 sets it as the game
++// starts: the first bunny blown in the minefield shows the battery, 482),
++// kWorldMines.
++static const WorldPresetVar kWorldPresetVars[] = {{8, 430, 5}, {5, 0x8000 + 31, 1}, {6, 252, 345}, {4, 412, 1}, {7, 0x8000 + 195, 1}};
+ struct WorldPresetScript { short game, room, script; };
+ static const WorldPresetScript kWorldPresetScripts[] = {
+ 	{8, 31, 2000}, {8, 49, 2000}, {8, 56, 2002}, {8, 61, 2002}, {8, 75, 2001},
+@@ -4003,7 +4008,20 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// lines the first time, which gives it class 4, then one: kWorldClassValue
+ 	// + 311, read with bit 216.5 by 177's second tap (kWorldValueAlsos).)
+ 	{2, 177, 4},
+-	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	// (From 0631 Full Throttle's minefield, room 95, kWorldMines: the
++	// battery (482) touchable once shown (2009 or the exit: setClass 482
++	// [32], its class 32 taken), + 320; 469 touchable once the bunnies are
++	// released (2005: setClass 469 [32]; 2011 gives it class 32 again on
++	// every entry, setClass [160]), + 321; the field (468) untouchable once
++	// its far side is reached (2008's box 11: setClass 468 [160], class 32
++	// given), + 322. In setClass an argument of 128 and more gives the class
++	// (its number less 128), one below 128 takes it. Read with descumm,
++	// nothing copied.)
++	{7, 482, -32},
++	{7, 469, -32},
++	{7, 468, 32},
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	// (From 0603 The Curse's room 15 (read with descumm, nothing copied):
+ 	// 413, given class 32 by global script 142's reveal (its menu's 501
+ 	// with 412 carried): + 370, 1 once given; 410, which its game starts
+@@ -4376,6 +4394,9 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, kWorldClassValue + 90, {1, 0, 0, 0}}, {7, 0x8000 + 54, {1, 0, 0, 0}}, // (from 0526 room 51's bike parked (+ 90) and got on, bit 54: local script 2003, global scripts 145 and 144)
+ 	{7, 0x8000 + 65, {1, 0, 0, 0}}, // (from 0526 the road's end, the hideout once the minefield is crossed: global script 147 reads it, 149 sets it)
+ 	{7, 0x8000 + 302, {1, 0, 0, 0}}, {7, 0x8000 + 303, {1, 0, 0, 0}}, {7, 0x8000 + 118, {1, 0, 0, 0}}, // (from 0526 the minefield's way back: 467 by 302 and 303, global script 150 sets 303 and 118)
++	{7, 0x8000 + 195, {1, 0, 0, 0}}, {7, 0x8000 + 196, {1, 0, 0, 0}}, {7, 0x8000 + 200, {1, 0, 0, 0}}, // (from 0631 the minefield, kWorldMines: the battery's bits (195 kept as cleared, kWorldKeptStarts), a bunny blown,
++	{7, 0x8000 + 290, {1, 0, 0, 0}}, {7, 0x8000 + 300, {1, 0, 0, 0}}, {7, 0x8000 + 110, {1, 0, 0, 0}}, // its entry's first and second visits, the release's first time)
++	{7, kWorldClassValue + 320, {1, 0, 0, 0}}, {7, kWorldClassValue + 321, {1, 0, 0, 0}}, {7, kWorldClassValue + 322, {1, 0, 0, 0}}, // (from 0631: kWorldKeptClasses' 482, 469 and 468)
+ 	{7, 0x8000 + 241, {1, 0, 0, 0}}, {7, 0x8000 + 242, {1, 0, 0, 0}}, {7, 0x8000 + 119, {1, 0, 0, 0}}, // (from 0527 room 54's guard looking away and back, 288's first line: local scripts 2013, 2014 and 2004)
+ 	{7, 0x8000 + 120, {1, 0, 0, 0}}, {7, 0x8000 + 121, {1, 0, 0, 0}}, {7, 0x8000 + 122, {1, 0, 0, 0}}, {7, 0x8000 + 123, {1, 0, 0, 0}}, // (from 0527 the guard's questions asked, local script 2020: kept through saves; no talk onces, see kWorldTalks)
+ 	{7, 0x8000 + 124, {1, 0, 0, 0}}, {7, 0x8000 + 125, {1, 0, 0, 0}}, {7, 0x8000 + 126, {1, 0, 0, 0}}, {7, 0x8000 + 127, {1, 0, 0, 0}},
+@@ -4731,6 +4752,7 @@ struct WorldKeptStart { short game; int var; short value; };
+ // first time, bit 79, sets it at 3, the team's; read with descumm, nothing
+ // copied): kept 0 the team's, 2 the fists' (its 1), 1 the wits' (its 2).
+ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180, 403},
++	{7, 0x8000 + 195, 1}, // (from 0631 Full Throttle's battery still to be shown, as its global script 1 starts it: kept 1 once cleared, kWorldMines)
+ 	{1, 493, 147}, // (from 0436 Governor Phatt's book's number, 147, as Monkey Island 2's start numbers it: kWorldKeptValues)
+ 	{1, 0x8000 + 518, 1}, // (from 0383 Monkey Island 2's Rapp Scallion's stove on, as its global script 1 starts it: room 6's 31 turns it off)
+ 	{4, 238, 3},
+@@ -9298,6 +9320,42 @@ inline const WorldRcDrive *worldRcDrive(int game, int room) {
+ 	for (const WorldRcDrive &d : kWorldRcDrives) if (d.game == game && (d.room == room || d.toRoom == room)) return &d;
+ 	return nullptr;
+ }
++// From 0631 Full Throttle's minefield (room 95; its local scripts 2000 to
++// 2015, its entry and exit, read with descumm, nothing copied), played by
++// the new engine through common/scummverse_mines (its rules) and the
++// export's "ft-mines.svm" (common/scummverse_mines_engine.h: the module's
++// numbers, checked against the scripts: 2011 laid under eight seeds by the
++// module from the same draws, 2012 and 2007 run on cells and points, one
++// 2010 bunny run, the constants of 2005, 2008, 2013 and 468's verb 33 in
++// their bytes; a mismatch "SCUMMVERSE world mines: ... not as its scripts
++// have it", which tools/export_worlds.py fails on). Its rows: the place,
++// the field (468), its way back (467), the battery (482), 469, the thing
++// that releases the bunnies (288, from room 54), the carried bunnies (471
++// and nine more), their costume (323), the goal's walk box (11, then
++// global script 149), the box 2005 turns off (10); the bits the module
++// keeps (195 the battery still to come, 196 a bunny out with it, 200 a
++// bunny blown, 302 the release, 110 its first time), the entry's first and
++// second visits (290: 2003, 200 set, its lines and cut-scene skipped; 300:
++// its cut-scene skipped), and the kept classes of 482, 469 and 468
++// (kWorldKeptClasses' + 320 to + 322). Saved mid-field, only the values
++// kept are; the grid is laid again on entry, as its entry lays it.
++struct WorldMines {
++	short game, room, field, wayBack, battery, shown, releaser, firstCarried, carriedCount, costume, goalBox, boxOff;
++	int bits[5];               // (195, 196, 200, 302, 110: as the module numbers them, 0x8000 + n)
++	int firstVisit, secondVisit; // (290, 300)
++	int batteryTouch, shownTouch, fieldUntouched; // (kWorldClassValue + 320 to + 322)
++};
++static const WorldMines kWorldMines[] = {{7, 95, 468, 467, 482, 469, 288, 471, 10, 323, 11, 10,
++	{0x8000 + 195, 0x8000 + 196, 0x8000 + 200, 0x8000 + 302, 0x8000 + 110}, 0x8000 + 290, 0x8000 + 300,
++	kWorldClassValue + 320, kWorldClassValue + 321, kWorldClassValue + 322}};
++inline const WorldMines *worldMines(int game, int room) {
++	for (const WorldMines &m : kWorldMines) if (m.game == game && m.room == room) return &m;
++	return nullptr;
++}
++inline const WorldMines *worldMinesOf(int game) {
++	for (const WorldMines &m : kWorldMines) if (m.game == game) return &m;
++	return nullptr;
++}
+ inline const WorldLeadDress *worldLeadDress(int game, int room, int lead) {
+ 	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && d.room == room && d.lead == lead) return &d;
+ 	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && !d.room && d.lead == lead) return &d; // (from 0428 `room` 0: any place)
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index ae654214..790ff6ea 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -28,6 +28,7 @@
+ #include "common/scummverse_duel_engine.h" // (from 0298: the export of insult sword fighting)
+ #include "common/scummverse_duel_fists_engine.h" // (from 0466: the export of fist fights)
+ #include "common/scummverse_duel_echo_engine.h" // (from 0503: the export of the banjo challenge)
++#include "common/scummverse_mines_engine.h" // (from 0631: the export of the minefield)
+ #include "common/scummverse_talks_engine.h" // (from 0302: the export of conversations)
+ #include "common/scummverse_endscene_engine.h" // (from 0628a: the export of an end's closing scenes)
+ 
+@@ -1676,6 +1677,7 @@ protected:
+ 	// its film's stand-in, called where the export passes a film over; an
+ 	// array's item read or written, a version 6 game's.)
+ 	bool scummverseExportRide(int game, const Common::Path &dir, const Common::Path &file, Common::String &problem);
++	bool scummverseExportMines(int game, const Common::Path &dir, const Common::Path &file, Common::String &problem); // (from 0631: kWorldMines)
+ 	void scummverseRideFilm();
+ 	virtual int scummverseArrayItem(int array, int item, int value, bool write) { return 0; }
+ 	struct ScummverseRide { bool armed = false; int films = 0, roadRoom = 0, array = 0, first = 0, third = -1, gates = 0, end = -1, chainFirst = 0, chainSecond = 0; int ins[16] = {}; int outSet = -1; };
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 84082596..5e7ed971 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2479,6 +2479,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportRide(gameIndex, dir, ride, problem)) warning("SCUMMVERSE_WORLD_RIDE %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s ride skipped (%s)", game->gameid, problem.c_str()); empty(ride); }
+ 			}
++			// (From 0631 its minefield, kWorldMines, from the same start, after
++			// its ride: "<game>-mines.svm".)
++			const Common::Path mines = dir.appendComponent(Common::String::format("%s-mines.svm", game->gameid));
++			if (worldMinesOf(gameIndex)) {
++				if (scummverseExportMines(gameIndex, dir, mines, problem)) warning("SCUMMVERSE_WORLD_MINES %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s mines skipped (%s)", game->gameid, problem.c_str()); empty(mines); }
++			}
+ 		}
+ 	}
+ 	return written;
+@@ -22587,3 +22594,400 @@ bool ScummEngine_v2::scummverseExportPanelOld(int gameIndex, const Common::Path
+ 	ui.fonts[0] = font; ui.fonts[1] = font;
+ 	return scummverseWriteUi(ui, file, problem);
+ }
++
++// From 0631 Full Throttle's minefield (room 95, kWorldMines): "<game>-mines.svm"
++// (common/scummverse_mines_engine.h, "SVM1"): the module's numbers, checked
++// here against the game's own scripts (read with descumm, nothing copied):
++// local script 2011 run under eight seeds and laid by the module from the
++// very same draws (its game's generator as the module's source), cell by
++// cell; 2007 run on points about the rectangle's edges; 2012 run on grids
++// made here, against the module's fill; one bunny of 2010 released and
++// played frame by frame against the module's from the same grid and draws;
++// the constants of 2005, 2004, 2008, 2010, 2013, 2015 and 468's verb 33 in
++// their bytes. A mismatch is told "SCUMMVERSE world mines: ... not as its
++// scripts have it" (tools/export_worlds.py fails on it). Its lines (2008's
++// reactions by the draw each needs, its cell of 4's, 468's refusal) as its
++// scripts say them, written to the file only; its stamps (2013's crater and
++// trail, costume 323's animations 9 and 12 as stamped); room 95's palette;
++// the release's record (2005 played to its end from 200,192, unskipped: what
++// it changes of 302, 110, 288, 469 and box 10) and the goal's (2008's box
++// 11: 468 untouchable, then global script 149 played, its cut-scene skipped
++// as a player skips it: bit 65, the place it settles in and where). The
++// bunnies' costume is written as a guest's ("<game>-c323.svc").
++static int scummverseMinesDraw(void *context, int n) {
++	// (o6_getRandomNumber and o6_getRandomNumberRange: one draw of 0..32767,
++	// its remainder.)
++	Common::RandomSource *r = (Common::RandomSource *)context;
++	return (int)(r->getRandomNumber(0x7FFF) % (uint)(n + 1));
++}
++
++bool ScummEngine::scummverseExportMines(int gameIndex, const Common::Path &dir, const Common::Path &file, Common::String &problem) {
++	namespace MB = ::Scummverse::MinesBridge;
++	const WorldMines *m = worldMinesOf(gameIndex);
++	const char *gameid = kWorldGames[gameIndex].gameid;
++	if (!m || _game.version != 7 || VAR_EGO == 0xFF || m->room <= 0 || m->room >= (int)_res->_types[rtRoom].size() || !_res->_types[rtRoom][m->room]._roomno) { problem = "no minefield"; return false; }
++	ScummverseKept kept;
++	scummverseKeep(kept);
++	const uint32 seedKept = _rnd.getSeed();
++	const int ego = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world mines: %s %s %d (%d) not as its scripts have it", gameid, what, a, b);
++		++mismatches;
++	};
++	auto dropTexts = [&]() {
++#ifdef ENABLE_SCUMM_7_8
++		((ScummEngine_v7 *)this)->removeBlastTexts();
++#endif
++	};
++	auto quiet = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++		_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0;
++		for (int k = 0; k < kMaxCutsceneNum; ++k) vm.cutScenePtr[k] = 0;
++		stopTalk(); _sound->stopAllSounds(); scummverseDropAnimCommands(); dropTexts();
++		_cursor.state = cursorState; _userPut = userPut;
++	};
++	auto frame = [&](bool skip) {
++		if (skip) scummverseSkipCutscene();
++		checkAndRunSentenceScript();
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++		if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++		runAllScripts(); walkActors(); _sound->stopAllSounds();
++		for (int n = 1; n < _numActors; ++n)
++			if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++		scummverseDropAnimCommands();
++		_talkDelay = 0; _drawObjectQueNr = 0;
++	};
++	auto arrive = [&](int room) {
++		quiet();
++		_EXCD_offs = 0;
++		const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++		_actors[ego]->putActor(room);
++		startScene(room, nullptr, 0);
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
++		for (int cycle = 0; cycle < 60 && _currentRoom == room && !shouldQuit(); ++cycle) { frame(true); dropTexts(); }
++		const bool there = _currentRoom == room;
++		quiet();
++		return there;
++	};
++	auto finish = [&]() { quiet(); scummverseRestore(kept); _rnd.setSeed(seedKept); };
++	// (A local script's bytes: version 7's LSCR, its number a word; the
++	// entry's ENCD; an object's OBCD.)
++	auto block = [&](int room, uint32 tag, int script, Common::Array<byte> &out) {
++		out.clear();
++		ensureResourceLoaded(rtRoom, room);
++		const byte *roomptr = getResourceAddress(rtRoom, room);
++		if (!roomptr) return;
++		ResourceIterator it(roomptr, false);
++		const byte *ptr;
++		while ((ptr = it.findNext(tag)) != nullptr) {
++			const int size = READ_BE_UINT32(ptr + 4), skip = tag == MKTAG('L','S','C','R') ? 10 : 8;
++			if (size <= skip || (tag == MKTAG('L','S','C','R') && READ_LE_UINT16(ptr + 8) != script)) continue;
++			out.resize(size - skip);
++			memcpy(out.data(), ptr + skip, size - skip);
++			return;
++		}
++	};
++	// (A run of tokens in the bytes: n >= 0 a push of n, as a byte (0x00)
++	// or a word (0x01); n < 0 the byte -n - 1, an opcode.)
++	auto has = [&](const Common::Array<byte> &b, std::initializer_list<int> tokens) {
++		for (uint at = 0; at < b.size(); ++at) {
++			uint p = at;
++			bool ok = true;
++			for (int t : tokens) {
++				if (t < 0) { if (p >= b.size() || b[p] != (byte)(-t - 1)) { ok = false; break; } ++p; continue; }
++				if (p + 1 < b.size() && b[p] == 0x00 && t < 256 && b[p + 1] == t) { p += 2; continue; }
++				if (p + 2 < b.size() && b[p] == 0x01 && READ_LE_UINT16(&b[p + 1]) == (uint16)t) { p += 3; continue; }
++				ok = false; break;
++			}
++			if (ok) return true;
++		}
++		return false;
++	};
++	enum { kAdd = -0x14 - 1, kSub = -0x15 - 1, kMul = -0x16 - 1, kDiv = -0x17 - 1, kEq = -0x0E - 1, kGt = -0x10 - 1, kLt = -0x11 - 1, kLe = -0x12 - 1, kGe = -0x13 - 1,
++		kRandom = -0x87 - 1, kRandomRange = -0x88 - 1, kDelay = -0xCA - 1, kAnimate = -0x82 - 1, kWalkTo = -0x7E - 1, kPutAt = -0x7F - 1, kBoxFlags = -0x99 - 1, kStamp = -0xCD - 1 };
++	auto check = [&](bool ok, const char *what) { if (!ok) mismatch(what, 0, 0); };
++	{
++		Common::Array<byte> s2004, s2005, s2007, s2008, s2010, s2013, s2015, o468;
++		block(m->room, MKTAG('L','S','C','R'), 2004, s2004); block(m->room, MKTAG('L','S','C','R'), 2005, s2005);
++		block(m->room, MKTAG('L','S','C','R'), 2007, s2007); block(m->room, MKTAG('L','S','C','R'), 2008, s2008);
++		block(m->room, MKTAG('L','S','C','R'), 2010, s2010); block(m->room, MKTAG('L','S','C','R'), 2013, s2013);
++		block(m->room, MKTAG('L','S','C','R'), 2015, s2015);
++		check(has(s2005, {1, MB::moduleNumber(MB::kPlayerReleaseX), MB::moduleNumber(MB::kPlayerReleaseY), kWalkTo}), "2005's walk to 200,192");
++		check(has(s2005, {5, kLt}), "2005's distance under 5");
++		check(has(s2005, {m->boxOff, 1, 128, kBoxFlags}), "2005's box 10 off");
++		check(has(s2004, {MB::moduleNumber(MB::kReleaseX), MB::moduleNumber(MB::kReleaseY), 1}) && has(s2004, {MB::moduleNumber(MB::kReleaseCount), kLe}) &&
++			has(s2004, {MB::moduleNumber(MB::kReleaseGap), kDelay}), "2004's release (152,184, eight, five frames apart)");
++		check(has(s2007, {MB::moduleNumber(MB::kLeft), kSub, MB::moduleNumber(MB::kCellW), kDiv}) && has(s2007, {MB::moduleNumber(MB::kTop), kSub, MB::moduleNumber(MB::kCellH), kDiv}) &&
++			has(s2007, {MB::moduleNumber(MB::kRight), kLe}) && has(s2007, {MB::moduleNumber(MB::kBottom), kLe}), "2007's cells");
++		check(has(s2008, {7, kRandom}) && has(s2008, {m->goalBox, kEq}) && has(s2008, {6, kGt}) && has(s2008, {MB::moduleNumber(MB::kCheckedCols), kLt}) &&
++			has(s2008, {MB::moduleNumber(MB::kCheckedRows), kLt}), "2008's walk check (its draw of 7, box 11, six frames, 25 by 12)");
++		check(has(s2010, {MB::moduleNumber(MB::kLifeMin), MB::moduleNumber(MB::kLifeMax), kRandomRange}) && has(s2010, {MB::moduleNumber(MB::kPlacedLife)}) &&
++			has(s2010, {3, kRandom}) && has(s2010, {5, kRandom}) && has(s2010, {MB::moduleNumber(MB::kMoveFrames), kDelay}) && has(s2010, {MB::moduleNumber(MB::kPauseFrames), kDelay}) &&
++			has(s2010, {m->costume}), "2010's bunny (its life, draws, delays, costume 323)");
++		check(has(s2013, {2, 9, kAnimate}) && has(s2013, {2, 12, kAnimate}) && has(s2013, {128, kStamp}) && has(s2013, {0, kStamp}) &&
++			has(s2013, {MB::moduleNumber(MB::kLeft), kAdd, 5, kAdd}) && has(s2013, {MB::moduleNumber(MB::kTop), kAdd, 2, kAdd}) && has(s2013, {m->costume}), "2013's stamps");
++		check(has(s2015, {8, kSub}) && has(s2015, {2, kSub}) && has(s2015, {MB::moduleNumber(MB::kLeft), kAdd, 5, kAdd}), "2015's placing");
++	}
++	if (!arrive(m->room)) { finish(); problem = "the minefield not arrived at"; return false; }
++	{
++		// (468's code, in the place arrived at.)
++		Common::Array<byte> o468;
++		if (const byte *obcd = getOBCDFromObject(m->field)) { const int size = READ_BE_UINT32(obcd + 4); if (size > 8 && size < 65536) { o468.resize(size); memcpy(o468.data(), obcd, size); } }
++		check(has(o468, {MB::moduleNumber(MB::kLeft), kGe}) && has(o468, {MB::moduleNumber(MB::kRight), kLe}) && has(o468, {MB::moduleNumber(MB::kTop), kGe}) &&
++			has(o468, {MB::moduleNumber(MB::kBottom), kLt}), "468's verb 33 refused inside");
++	}
++	const byte *header = getResourceAddress(rtString, readVar(447));
++	const int dim1 = header ? (int16)READ_LE_UINT16(header) : 0, dim2 = header ? (int16)READ_LE_UINT16(header + 4) : 0;
++	const int cells = MB::moduleNumber(MB::kCols) * MB::moduleNumber(MB::kRows);
++	if (dim1 < MB::moduleNumber(MB::kRows) || dim1 * dim2 < cells) { finish(); problem = "no grid (array447)"; return false; }
++	auto cellAt = [&](int c, int r) { return scummverseArrayAt(447, r + c * dim1); };
++	auto putCell = [&](int c, int r, int v) { scummverseArrayItem(447, r + c * dim1, v, true); };
++	auto grid = [&](int *out) { for (int c = 0; c < MB::moduleNumber(MB::kCols); ++c) for (int r = 0; r < MB::moduleNumber(MB::kRows); ++r) out[c * MB::moduleNumber(MB::kRows) + r] = cellAt(c, r); };
++	auto setGrid = [&](const int *in) { for (int c = 0; c < MB::moduleNumber(MB::kCols); ++c) for (int r = 0; r < MB::moduleNumber(MB::kRows); ++r) putCell(c, r, in[c * MB::moduleNumber(MB::kRows) + r]); };
++	int args[NUM_SCRIPT_LOCAL];
++	auto run = [&](int script, std::initializer_list<int> a) {
++		memset(args, 0, sizeof(args));
++		int k = 0;
++		for (int v : a) args[k++] = v;
++		runScript(script, false, false, args);
++	};
++	// (The one played out of the field, where 2008 finds nothing.)
++	auto egoAt = [&](int x, int y) { _actors[ego]->putActor(x, y, m->room); _actors[ego]->stopActorMoving(); };
++	// 2011 under eight seeds, the module laying from the same draws.
++	static const uint32 kSeeds[8] = {1, 2, 3, 95, 631, 2011, 0x5C0BE, 0xBEEF};
++	int laid = 0;
++	Common::Array<int> lastGrid;
++	for (uint32 seed : kSeeds) {
++		quiet(); egoAt(MB::moduleNumber(MB::kPlayerReleaseX), MB::moduleNumber(MB::kPlayerReleaseY) + 6);
++		_rnd.setSeed(seed);
++		run(2011, {});
++		quiet();
++		if (_currentRoom != m->room) { finish(); problem = "2011 left the minefield"; return false; }
++		lastGrid.resize(cells); grid(lastGrid.data());
++		_rnd.setSeed(seed);
++		const int differs = MB::layDiffers(lastGrid.data(), cells, scummverseMinesDraw, &_rnd);
++		if (differs) mismatch("2011's field laid under seed", (int)seed, differs);
++		else ++laid;
++	}
++	// 2007 on points about the edges.
++	static const int kPoints[][2] = {{34, 95}, {35, 94}, {35, 95}, {44, 99}, {45, 100}, {285, 155}, {286, 155}, {285, 156}, {284, 154}, {160, 125}, {0, 0}, {300, 200}};
++	for (const auto &p : kPoints) {
++		quiet();
++		writeVar(451, 77); writeVar(452, 77);
++		run(2007, {p[0], p[1]});
++		int col, row;
++		MB::cellOf(p[0], p[1], col, row);
++		if (readVar(451) != col || readVar(452) != row) mismatch("2007's cell at x", p[0], p[1]);
++	}
++	// 2012 on grids made here.
++	for (int t = 0; t < 3; ++t) {
++		quiet();
++		Common::Array<int> beforeCells(cells), afterCells(cells);
++		int *before = beforeCells.data(), *after = afterCells.data();
++		uint32 lcg = 12345 + 777 * t;
++		for (int i = 0; i < cells; ++i) { lcg = lcg * 1103515245u + 12345u; const int v = (lcg >> 16) % 10; before[i] = v < 4 ? 0 : v < 5 ? 1 : v < 7 ? 2 : v < 9 ? 3 : 4; }
++		setGrid(before);
++		run(2012, {});
++		quiet();
++		grid(after);
++		const int differs = MB::fillDiffers(before, after, cells);
++		if (differs) mismatch("2012's fill on grid", t, differs);
++	}
++	// One bunny of 2010, released at 152,184 on the field last laid.
++	int ranBunny = 0;
++	{
++		quiet(); setGrid(lastGrid.data()); egoAt(MB::moduleNumber(MB::kPlayerReleaseX), MB::moduleNumber(MB::kPlayerReleaseY) + 6);
++		const uint32 seed = 2010;
++		const int actor = MB::moduleNumber(MB::kFirstActor);
++		Common::Array<int> places;
++		_rnd.setSeed(seed);
++		run(2010, {actor, MB::moduleNumber(MB::kReleaseX), MB::moduleNumber(MB::kReleaseY), 1});
++		int x = _actors[actor]->getPos().x, y = _actors[actor]->getPos().y;
++		if (x != MB::moduleNumber(MB::kReleaseX) || y != MB::moduleNumber(MB::kReleaseY)) mismatch("2010's bunny put at x", x, y);
++		int frames = 0;
++		for (; frames < 4000 && (isScriptRunning(2010) || isScriptRunning(2009)) && _currentRoom == m->room; ++frames) {
++			frame(false); dropTexts();
++			const int nx = _actors[actor]->getPos().x, ny = _actors[actor]->getPos().y;
++			if (isScriptRunning(2010) && (nx != x || ny != y)) { places.push_back(nx); places.push_back(ny); x = nx; y = ny; }
++		}
++		Common::Array<int> afterCells(cells), modelCells(cells);
++		int *after = afterCells.data(), *modelAfter = modelCells.data();
++		grid(after);
++		quiet();
++		Common::Array<int> model(2 * 4000);
++		bool blown = false;
++		_rnd.setSeed(seed);
++		const int n = MB::bunnyRun(MB::moduleNumber(MB::kReleaseX), MB::moduleNumber(MB::kReleaseY), true, lastGrid.data(), cells, scummverseMinesDraw, &_rnd, 4000, model.data(), model.size(), modelAfter, blown);
++		int differs = 0;
++		for (int i = 0; i < cells; ++i) differs += after[i] != modelAfter[i];
++		if (2 * n != (int)places.size()) mismatch("2010's bunny's steps", (int)places.size() / 2, n);
++		else for (int i = 0; i < 2 * n; ++i) if (places[i] != model[i]) { mismatch("2010's bunny's step", i / 2, places[i]); break; }
++		if (differs) mismatch("2010's field after its bunny", differs, frames);
++		ranBunny = n;
++		debug(1, "SCUMMVERSE world mines: %s 2010's bunny: %d steps, %d frames, %s", gameid, n, frames, blown ? "blown" : "not blown");
++	}
++	MB::writeBegin();
++	MB::writeModuleNumbers();
++	// (Its lines: printable, a code's bytes passed over.)
++	auto lineNow = [&]() {
++		Common::String line;
++		for (int c = 0; c < (int)sizeof(_charsetBuffer) && _charsetBuffer[c] && line.size() < 255; ++c) {
++			const byte b = _charsetBuffer[c];
++			if (b == 0xFF && c + 1 < (int)sizeof(_charsetBuffer)) {
++				const byte code = _charsetBuffer[++c];
++				if (code >= 9 && code <= 14) c += 2;
++				continue;
++			}
++			if (b >= 32 && b < 127) line += (char)b;
++			else if (!line.empty() && line.lastChar() != ' ') line += ' ';
++		}
++		while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
++		return line;
++	};
++	// (2008 on a cell: the one played there, the cell so, var445 as asked,
++	// the draw its line needs first.)
++	int lines = 0;
++	auto say2008 = [&](int value, bool reacting, int draw) {
++		quiet(); setGrid(lastGrid.data());
++		egoAt(160, 125);
++		int col, row;
++		const Common::Point at = _actors[ego]->getPos();
++		if (!MB::cellOf(at.x, at.y, col, row) || col >= MB::moduleNumber(MB::kCheckedCols) || row >= MB::moduleNumber(MB::kCheckedRows)) return Common::String();
++		putCell(col, row, value);
++		writeVar(445, reacting ? 1 : 0); writeVar(446, 0); writeVar(449, MB::moduleNumber(MB::kPlayerReleaseX)); writeVar(450, MB::moduleNumber(MB::kPlayerReleaseY));
++		uint32 seed = 1;
++		for (; draw >= 0 && seed < 100000; ++seed) { _rnd.setSeed(seed); if ((int)(_rnd.getRandomNumber(0x7FFF) % 8) == draw) break; }
++		_rnd.setSeed(seed);
++		_charsetBuffer[0] = 0;
++		run(2008, {});
++		const Common::String line = lineNow();
++		quiet();
++		return line;
++	};
++	static const int kDraws[5] = {0, 1, 3, 5, 4}; // (Field::walk's reactions 0..4)
++	for (int k = 0; k < 5; ++k) {
++		const Common::String line = say2008(MB::kCellMine, true, kDraws[k]);
++		if (line.empty()) mismatch("2008's reaction by draw", kDraws[k], k);
++		else { MB::writeLine(k, line.c_str()); ++lines; }
++	}
++	{
++		const Common::String line = say2008(MB::kCellBunny, false, -1);
++		if (line.empty()) mismatch("2008's line on a cell of", 4, 0);
++		else { MB::writeLine(MB::kLineCell, line.c_str()); ++lines; }
++		if (!say2008(MB::kCellTrail, true, 1).empty() || !say2008(MB::kCellCrater, true, 1).empty()) mismatch("2008's walk on a cleared cell stopped", 2, 3);
++	}
++	// 468's verb 33 with the one played inside: refused, its line.
++	{
++		quiet(); egoAt(160, 125);
++		const Common::Point at = _actors[ego]->getPos();
++		_charsetBuffer[0] = 0;
++		if (getObjectIndex(m->field) >= 0) runObjectScript(m->field, 33, false, false, nullptr);
++		const Common::String line = lineNow();
++		const bool released = isScriptRunning(2005);
++		quiet();
++		if (line.empty() || released != !MB::releaseRefused(at.x, at.y)) mismatch("468's verb 33 inside at x", at.x, at.y);
++		else { MB::writeLine(MB::kLineRefused, line.c_str()); ++lines; }
++	}
++	// The stamps: costume 323's animations 9 (scale 128) and 12, as 2013
++	// stamps them, relative to the stamp's point.
++	int stamps = 0;
++	{
++		VirtScreen &vs = _virtscr[kMainVirtScreen];
++		const int W = _screenWidth, H = vs.h;
++		static const int kAnims[2][2] = {{9, 128}, {12, 255}};
++		for (int k = 0; k < MB::kStamps; ++k) {
++			Actor *a = _actors[2];
++			a->initActor(0); a->setActorCostume(m->costume);
++			a->_ignoreBoxes = true; a->_scalex = a->_scaley = kAnims[k][1]; a->_forceClip = 0; a->setAnimSpeed(0);
++			putClass(a->_number, kObjectClassNeverClip, true); a->_visible = true;
++			a->putActor(camera._cur.x, H - 24, _currentRoom);
++			const int ax = a->getPos().x - vs.xstart, ay = a->getPos().y - a->getElevation();
++			a->_cost.reset(); a->startAnimActor(a->_initFrame); a->startAnimActor(kAnims[k][0]);
++			ScummverseGuestFrame f;
++			bool got = scummverseCaptureActor(vs, W, H, a, ax, ay, f);
++			if (!got) { a->animateCostume(); scummverseDropAnimCommands(); got = scummverseCaptureActor(vs, W, H, a, ax, ay, f); }
++			a->hideActor(); putClass(a->_number, kObjectClassNeverClip, false); a->_ignoreBoxes = false; a->_scalex = a->_scaley = 255;
++			if (!got) { mismatch("2013's stamp draws nothing, animation", kAnims[k][0], k); continue; }
++			Common::Array<byte> px(f.width * f.height);
++			for (int i = 0; i < f.width * f.height; ++i) px[i] = f.mask[i] ? f.pixels[i] : 255;
++			MB::writeStamp(k, f.width, f.height, f.dx, f.dy, px.data());
++			++stamps;
++		}
++		MB::writePalette(_currentPalette);
++	}
++	// The release: 2005 from 200,192, played out unskipped.
++	auto bit = [&](int var) { return readVar(var) ? 1 : 0; };
++	auto touchable = [&](int obj) { return getClass(obj, kObjectClassUntouchable) ? 0 : 1; };
++	{
++		quiet(); setGrid(lastGrid.data()); egoAt(MB::moduleNumber(MB::kPlayerReleaseX), MB::moduleNumber(MB::kPlayerReleaseY));
++		// (288 carried, as it is when used on the field: its owner the one
++		// played, so that 2005's setOwner shows.)
++		putOwner(m->releaser, VAR(VAR_EGO));
++		const int b302 = bit(m->bits[3]), b110 = bit(m->bits[4]), s288 = getState(m->releaser), s469 = getState(m->shown), t288 = touchable(m->releaser), t469 = touchable(m->shown), o288 = getOwner(m->releaser);
++		const bool boxOn = !(getBoxFlags(m->boxOff) & 128);
++		run(2005, {});
++		for (int n = 0; n < 1200 && (isScriptRunning(2005) || isScriptRunning(2004)) && _currentRoom == m->room; ++n) { frame(false); dropTexts(); }
++		if (bit(m->bits[3]) != b302) MB::writeItem(MB::kRecordRelease, MB::kItemValue, m->bits[3], bit(m->bits[3]));
++		if (bit(m->bits[4]) != b110) MB::writeItem(MB::kRecordRelease, MB::kItemValue, m->bits[4], bit(m->bits[4]));
++		if (getState(m->releaser) != s288) MB::writeItem(MB::kRecordRelease, MB::kItemPicture, m->releaser, getState(m->releaser));
++		if (getState(m->shown) != s469) MB::writeItem(MB::kRecordRelease, MB::kItemPicture, m->shown, getState(m->shown));
++		if (touchable(m->releaser) != t288) MB::writeItem(MB::kRecordRelease, MB::kItemTouch, m->releaser, touchable(m->releaser));
++		if (touchable(m->shown) != t469) MB::writeItem(MB::kRecordRelease, MB::kItemTouch, m->shown, touchable(m->shown));
++		if (getOwner(m->releaser) != o288) MB::writeItem(MB::kRecordRelease, MB::kItemOwner, m->releaser, getOwner(m->releaser));
++		if (boxOn && (getBoxFlags(m->boxOff) & 128)) MB::writeItem(MB::kRecordRelease, MB::kItemBoxOff, m->boxOff, 0);
++		if (!bit(m->bits[3]) || touchable(m->shown) != 1 || getState(m->shown) != 1) mismatch("2005's release from 200,192", bit(m->bits[3]), getState(m->shown));
++	}
++	// The goal: 2008's box 11 (468 untouchable), then global script 149, its
++	// cut-scene skipped.
++	int settled = 0;
++	{
++		quiet(); scummverseRestore(kept);
++		if (!arrive(m->room)) { finish(); problem = "the minefield not arrived at again"; return false; }
++		MB::writeItem(MB::kRecordGoal, MB::kItemValue, m->fieldUntouched, 1);
++		const int b65 = bit(0x8000 + 65);
++		run(149, {});
++		// (Its settle: the place it leaves the one played in, and where, as it
++		// hands over to global script 275, which goes on elsewhere (a place
++		// not exported: its next chapter's). 149 loads no place of its own
++		// after its cut-scene's end.)
++		settled = _currentRoom;
++		Common::Point at = _actors[ego]->getPos();
++		for (int n = 0; n < 600 && isScriptRunning(149) && !shouldQuit(); ++n) {
++			settled = _currentRoom; at = _actors[ego]->getPos();
++			frame(true); dropTexts();
++		}
++		debug(1, "SCUMMVERSE world mines: %s 149 settles in %d, 275 goes on to %d", gameid, settled, _currentRoom);
++		if (bit(0x8000 + 65) != b65) MB::writeItem(MB::kRecordGoal, MB::kItemValue, 0x8000 + 65, bit(0x8000 + 65));
++		MB::writeItem(MB::kRecordGoal, MB::kItemRoom, settled, 0);
++		MB::writeItem(MB::kRecordGoal, MB::kItemAt, at.x, at.y);
++		if (!bit(0x8000 + 65) || settled == m->room || !Common::FSNode(dir.appendComponent(Common::String::format("%s-%d.svw", gameid, settled))).exists())
++			mismatch("global script 149's settle in room", settled, bit(0x8000 + 65));
++	}
++	finish();
++	// The bunnies' costume, as a guest's.
++	const Common::Path costumeFile = dir.appendComponent(Common::String::format("%s-c%d.svc", gameid, (int)m->costume));
++	Common::String why;
++	if (!arrive(m->room) || !scummverseExportGuest(m->costume, costumeFile, why)) mismatch("costume 323 not drawn", m->costume, 0);
++	finish();
++	MB::writeNumber(MB::kFrameTicks, 6);
++	MB::writeNumber(MB::kCostume, m->costume); MB::writeNumber(MB::kField, m->field); MB::writeNumber(MB::kBattery, m->battery);
++	MB::writeNumber(MB::kShown, m->shown); MB::writeNumber(MB::kReleaser, m->releaser); MB::writeNumber(MB::kWayBack, m->wayBack);
++	MB::writeNumber(MB::kSeedsChecked, laid); MB::writeNumber(MB::kMismatches, mismatches);
++	const int size = MB::written(nullptr, 0);
++	Common::Array<byte> bytes;
++	bytes.resize(size);
++	MB::written(bytes.data(), size);
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(bytes.data(), bytes.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	if (mismatches) warning("SCUMMVERSE world mines: %s %d not as its scripts have it", gameid, mismatches);
++	debug(1, "SCUMMVERSE world mines: %s %d of 8 seeds laid alike, %d bunny steps, %d lines, %d stamps, settled in %d, %d bytes", gameid, laid, ranBunny, lines, stamps, settled, size);
++	return true;
++}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 31411a96..6fec96b5 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -35,6 +35,7 @@
+ #include "common/scummverse_duel_engine.h"
+ #include "common/scummverse_duel_fists_engine.h"
+ #include "common/scummverse_duel_echo_engine.h"
++#include "common/scummverse_mines_engine.h"
+ #include "common/scummverse_talks_engine.h"
+ #include "common/scummverse_endscene_engine.h" // (from 0628a)
+ #include "common/scummverse_stage_engine.h"
+@@ -170,7 +171,7 @@ static bool keptBool(const char *key, bool otherwise) {
+ 	return ConfMan.hasKey(key) && Common::parseBool(ConfMan.get(key), value) ? value : otherwise;
+ }
+ 
+-SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance"), _marksDraws("scummverse-marks"), _runDraws("scummverse-runs"), _blinkDraws("scummverse-blinks") {
++SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance"), _marksDraws("scummverse-marks"), _runDraws("scummverse-runs"), _blinkDraws("scummverse-blinks"), _minesSeeds("scummverse-mines") {
+ 	_phone = {scummverseTalkAppearance, scummverseTalkVisitor, scummverseTalkScene, scummverseTalkPicking, scummverseTalkPick, scummverseTravelScene,
+ 		scummverseCastGame, scummverseCastMember, scummverseCastShow, scummversePlacesBegin, scummversePlacesItem, scummversePlacesCancel, scummversePlacesShow, scummversePlacesHide,
+ 		scummverseAIRemark, scummverseAIPoll};
+@@ -371,6 +372,9 @@ void SandboxEngine::buildWanderers() {
+ 
+ int SandboxEngine::addPerson(int key) {
+ 	const int game = worldAppearanceGame(key);
++	// (From 0631 no one more on stage while the minefield's bunnies are, after
++	// everyone: a stage index of someone here is their place in _onStage.)
++	if (_mines.firstStage >= 0) return -1;
+ 	const WorldCustomArt *custom = customArt(key);
+ 	if ((!custom && (game < 0 || game >= worldGameCount())) || _game < 0 || _broken.contains(key)) return -1;
+ 	Common::Array<byte> data;
+@@ -509,6 +513,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	}
+ 	// (A pee the place changes under: its puddle as big as it got, so its
+ 	// stain, before the stage it is on is let go.)
++	minesLeave(); // (from 0631 the minefield's exit, before the stage it is on is let go: kWorldMines)
+ 	if (_peeing.actor >= 0) peeEnded();
+ 	if (!StageBridge::load(data.data(), data.size(), pixelAspect(game), screenWidthOf(game), _width, stageHeight, error, sizeof(error))) { problem = error; return false; }
+ 	if (PanelBridge::loaded()) {
+@@ -772,6 +777,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	dressPoses(); // (from 0313)
+ 	tiedPlace(); // (from 0377)
+ 	patrolShown(); // (from 0540)
++	minesEnter(); // (from 0631: kWorldMines)
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -2247,6 +2253,7 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	// first, where it was tapped read as the camera was.)
+ 	cabinStand();
+ 	// (From 0630 the RC car driven, kWorldRcDrives: every tap its walk.)
++	if (!_holding.kind && minesTap(screenX, screenY)) return; // (from 0631: a bunny caught, kWorldMines)
+ 	if (!_holding.kind && rcTap(x, y)) return;
+ 	// (From 0471 a walk in a trial's place, kWorldTrials: its own verb
+ 	// script's.)
+@@ -2772,6 +2779,13 @@ void SandboxEngine::pairWith(int item, int thing) {
+ 	// (Walked to the one here, if either is; two carried, at once.)
+ 	const int here = p.thing >= 0 ? p.thing : thing;
+ 	if (here < 0) { pairUp(both); return; }
++	// (From 0631 the minefield's field (468) used on from where the one
++	// played stands: its verbs 32 and 33 walk nowhere first, kWorldMines.)
++	if (_mines.game >= 0 && _mines.game == _game) {
++		const WorldMines *m = worldMines(_game, _room);
++		int hid, hx, hy, hw, hh, hwx, hwy, hst;
++		if (m && StageBridge::object(here, hid, hx, hy, hw, hh, hwx, hwy, hst) && hid == m->field) { pairUp(both); return; }
++	}
+ 	double tx, ty;
+ 	if (!doorPoint(here, tx, ty)) { sentence(waitingLine()); return; }
+ 	_pairing = both;
+@@ -2808,6 +2822,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 			markingsVerb(sid, p.kind, _carried[carried].id)) return;
+ 	}
+ 	if (climbUsed(p)) { if (!_testing) saveState(); return; } // (from 0479: a tree's oar given way, its climb, kWorldClimbs)
++	if (minesUsed(p)) return; // (from 0631: the bunnies released, or one placed, kWorldMines)
+ 	if (rcUsed(p)) { if (!_testing) saveState(); return; } // (from 0630: the RC car driven, kWorldRcDrives)
+ 	if (endingGive(p)) return; // (from 0482: an ending's give, kWorldEndings)
+ 	if (endingUse(p)) return; // (from 0494: the whip on the Grail down the crack, kWorldEndings' `down`)
+@@ -12193,6 +12208,7 @@ void SandboxEngine::step(int ticks) {
+ 	cabinStep(ticks); // (from 0396)
+ 	doorBoxStep(); // (from 0396)
+ 	rcStep(); // (from 0630: kWorldRcDrives)
++	minesStep(ticks); // (from 0631: kWorldMines)
+ 	if (_wanderers) wanderStanding();
+ 	if (_wanderers && WanderBridge::advance(ticks, placeHere())) arrivals();
+ 	stroll(ticks);
+@@ -21557,6 +21573,318 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 	return c;
+ }
+ 
++// From 0631 the "verbs" check's (see verbsTest): Full Throttle's minefield
++// (room 95, kWorldMines) played by its file, each case from a seed of its
++// own and run by ticks; _random and the minefield's seeds given back after,
++// so that the checks after play from the draws they had. Its cases: a mine
++// stops the walk and puts the one played back (a line said); 288 used on the
++// field from inside refused, from outside the release (302 and 110 kept,
++// 469 shown, 288 back in room 54, box 10 off, bunnies out); the battery
++// shown by the first bunny blown (195 kept as cleared, 482 touchable) and
++// taken by the hand; a bunny caught (471) and placed again on the field; a
++// path cleared (a test's: every cell a trail) and the far side reached (box
++// 11: 468 untouchable, global script 149's settle, bit 65 kept); the place
++// left early with a bunny out (196: 482 shown by the exit); a save and a load
++// mid-field (the values kept only: the field laid again, no bunny out). A
++// case that cannot be played here is counted as skipped.
++SandboxEngine::FtMines SandboxEngine::ftMinesPlayed() {
++	FtMines c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	const uint32 randomKept = _random.getSeed(), seedsKept = _minesSeeds.getSeed();
++	const int strollKept = _strollClock;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "ft")) g = k;
++	const WorldMines *m = g >= 0 ? worldMinesOf(g) : nullptr;
++	static const int kCases = 7;
++	if (!m || !installed(g, m->room) || !installed(g, 54)) { c.cases = c.skipped = kCases; return c; }
++	// (Its file there but refused (another build's module, or not as its
++	// catalog row has it): every case failed; none there: every case skipped.)
++	if (!minesLoad(g)) {
++		Common::Array<byte> data;
++		c.cases = kCases;
++		if (read(Common::String::format("%s-mines.svm", kWorldGames[g].gameid), data)) { c.failed = kCases; warning("SCUMMVERSE sandbox Full Throttle's minefield: its file refused, no case played"); }
++		else c.skipped = kCases;
++		return c;
++	}
++	loadThings(g);
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Full Throttle's minefield: %s: %s", what, how); }
++		return ok;
++	};
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		PanelBridge::open(false); PanelBridge::shutCoin();
++		// (The case before's session let go without its exit: a test's.)
++		MinesBridge::end();
++		_mines.game = -1; _mines.firstStage = -1; _mines.ticks = 0; _mines.catching = -1; _mines.releasing = false;
++	};
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	auto run = [&](int ticks) { for (int t = 0; t < ticks; ++t) step(1); };
++	auto settle = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || _going.room || _mines.releasing || _mines.catching >= 0); ++t) step(1); };
++	auto play = [&](uint32 seed) { _mines.seed = seed; return enter(g, m->room, 0, problem) && at(m->room) && MinesBridge::on() && _mines.game == g; };
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto thingPoint = [&](int id, int &sx, int &sy) {
++		int oid, ox, oy, ow, oh, wx, wy, st;
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o) || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, st)) return false;
++		StageBridge::lookAt(ox + ow / 2.0);
++		Common::Array<int> things;
++		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
++		for (int a = 0; a < 81; ++a) {
++			const double x = a ? ox + ow * (a % 9 + 0.5) / 9.0 : ox + ow / 2.0, y = a ? oy + oh * (a / 9 + 0.5) / 9.0 : oy + oh / 2.0;
++			StageBridge::toScreen(x, y, sx, sy);
++			if (sx < 0 || sx >= _width || sy < 0 || sy >= _height || personAt(sx, sy) >= 0 || StageBridge::actorAt(sx, sy, _player) >= 0) continue;
++			double tx, ty;
++			StageBridge::toScene(sx, sy, tx, ty);
++			if (StageBridge::objectAt(tx, ty, things.data(), things.size(), 2) == o) return true;
++		}
++		return false;
++	};
++	// (Its coin's verb let go on a thing, as ftThingsPlayed's.)
++	auto coinOn = [&](int kind, int id) {
++		int v = -1;
++		for (int k = 0; k < PanelBridge::verbCount(); ++k) if (PanelBridge::verbKind(k) == kind) v = k;
++		int sx, sy, x, y, w, h, cx, cy, cw, ch;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear();
++		if (v < 0 || !thingPoint(id, sx, sy)) return false;
++		press(sx, sy);
++		hold();
++		if (!PanelBridge::coinOpen() || !PanelBridge::partRect(v, x, y, w, h)) { release(sx, sy); _action = 0; _target = -1; _door = -1; return false; }
++		int px = -1, py = -1;
++		for (int r = 0; r < MAX(w, h) && px < 0; ++r)
++			for (int dy = -r; dy <= r && px < 0; ++dy)
++				for (int dx = -r; dx <= r && px < 0; ++dx) {
++					const int tx = x + w / 2 + dx, ty = y + h / 2 + dy;
++					if (tx >= x && ty >= y && tx < x + w && ty < y + h && PanelBridge::coinVerb(tx, ty) == v) { px = tx; py = ty; }
++				}
++		if (px < 0) { release(sx, sy); _action = 0; _target = -1; _door = -1; return false; }
++		PanelBridge::coinRect(cx, cy, cw, ch);
++		drag(cx, cy);
++		drag(px, py);
++		if (PanelBridge::coinLit() != v) return false;
++		release(px, py);
++		settle();
++		return true;
++	};
++	// (Held from the skull and tapped on a thing, as ftThingsPlayed's.)
++	auto holdOn = [&](int item, int id) {
++		int x, y, w, h, sx, sy;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		if (item < 0) return false;
++		rightClick(_width / 2, _height / 2);
++		if (!PanelBridge::isOpen()) return false;
++		for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++		press(x + w / 2, y + h / 2); release(x + w / 2, y + h / 2);
++		if (_holding.item != item || PanelBridge::heldItem() != item || PanelBridge::isOpen() || !thingPoint(id, sx, sy)) return false;
++		_speech.clear(); _notice.clear(); _saying.clear();
++		press(sx, sy); release(sx, sy);
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy) && enter(sg, sr, 0, problem);
++	};
++	auto doorOf = [&](int from, int door) {
++		const WorldMap *map = worldMap(g);
++		for (int i = 0; map && i < map->linkCount; ++i) if (map->links[i].room == from && map->links[i].object == door) return i;
++		return -1;
++	};
++	// (The one played put at a point, standing.)
++	auto putAt = [&](double x, double y) { StageBridge::stop(_player); StageBridge::walkable(x, y); StageBridge::place(_player, x, y); _action = 0; _target = -1; _door = -1; };
++	auto where = [&](double &x, double &y) { StageBridge::position(_player, x, y); };
++	const int left = MinesBridge::moduleNumber(MinesBridge::kLeft), top = MinesBridge::moduleNumber(MinesBridge::kTop);
++	const int cellW = MinesBridge::moduleNumber(MinesBridge::kCellW), cellH = MinesBridge::moduleNumber(MinesBridge::kCellH);
++	const int cols = MinesBridge::moduleNumber(MinesBridge::kCheckedCols), rows = MinesBridge::moduleNumber(MinesBridge::kCheckedRows);
++	const int relX = MinesBridge::moduleNumber(MinesBridge::kPlayerReleaseX), relY = MinesBridge::moduleNumber(MinesBridge::kPlayerReleaseY);
++	auto clearAll = [&]() { for (int col = 0; col < cols; ++col) for (int row = 0; row < rows; ++row) MinesBridge::setCell(col, row, MinesBridge::kCellTrail); };
++	auto bunnies = [&]() { return MinesBridge::used(); };
++	// (288 carried, used on the field from where the one played stands,
++	// the release walked to and played.)
++	auto releaseNow = [&]() {
++		if (carriedAt(m->releaser) < 0) carry(g, 54, m->releaser, Common::String(), 0, false);
++		putAt(relX, relY + 4);
++		return holdOn(carriedAt(m->releaser), m->field) && (settle(), true) && keptValue(g, m->bits[3]) == 1;
++	};
++	auto skip = [&](const char *why) { ++c.skipped; warning("SCUMMVERSE sandbox Full Throttle's minefield: %s skipped (%s)", what, why); };
++
++	// 1. A mine stops the walk, the one played put back, a line said.
++	what = "a mine stopping the walk";
++	++c.cases;
++	fresh();
++	if (play(6311)) {
++		const int col = 16, row = 8;
++		clearAll();
++		MinesBridge::setCell(col, row, MinesBridge::kCellMine);
++		double tx = left + col * cellW + 5, ty = top + row * cellH + 2, fx = tx, fy = top + (rows - 1) * cellH + 2;
++		StageBridge::walkable(tx, ty);
++		int tc, tr;
++		if (!MinesBridge::cellOf((int)lround(tx), (int)lround(ty), tc, tr) || tc != col || tr != row) skip("the mine's cell not walkable");
++		else {
++			putAt(fx, fy);
++			_speech.clear(); _saying.clear();
++			StageBridge::walkTo(_player, tx, ty);
++			for (int t = 0; t < 1200 && StageBridge::moving(_player); ++t) step(1);
++			double x, y;
++			where(x, y);
++			int pc, pr;
++			const bool inCell = MinesBridge::cellOf((int)lround(x), (int)lround(y), pc, pr) && pc == col && pr == row;
++			bool ok = check(!StageBridge::moving(_player) && !inCell && fabs(y - ty) > 1, "the walk onto the mine not stopped, or the one played not put back off it (local script 2008)");
++			ok = ok && check(!_speech.empty() || !_saying.empty(), "no line said as the walk was stopped (2008's reactions, by its draw)");
++			if (ok) ++c.played;
++		}
++	} else check(false, "the minefield not played on entering room 95 (its file, kWorldMines)");
++
++	// 2. The release: refused from inside, played from outside.
++	what = "the bunnies released (288 on 468)";
++	++c.cases;
++	fresh();
++	if (play(6312)) {
++		bool ok = true;
++		carry(g, 54, m->releaser, Common::String(), 0, false);
++		double ix = left + 13 * cellW + 5, iy = top + 10 * cellH + 2;
++		StageBridge::walkable(ix, iy);
++		if (MinesBridge::releaseRefused((int)lround(ix), (int)lround(iy))) {
++			clearAll();
++			putAt(ix, iy);
++			const int item = carriedAt(m->releaser);
++			_mines.releasing = false;
++			ok = check(item >= 0 && thingIn(m->field) >= 0, "288 not carried, or the field (468) not there");
++			// (Its pair with the field done where the one played stands: the
++			// walk to 468 is the panel's.)
++			Pair p; p.kind = kWorldVerbUse; p.item = item; p.withThing = thingIn(m->field);
++			_speech.clear(); _saying.clear();
++			ok = ok && check(minesUsed(p) && !_mines.releasing && keptValue(g, m->bits[3]) != 1 && (!_speech.empty() || !_saying.empty()), "288 on the field from inside: not refused with its line (468's verb 33)");
++		} else skip("no walkable point inside the field to refuse from");
++		ok = ok && check(play(6312) && releaseNow(), "288 held on the field (468) from outside: not released (local script 2005: bit 302)");
++		ok = ok && check(keptValue(g, m->bits[4]) == 1 && carriedAt(m->releaser) < 0 && pictureIn(g, 54, m->releaser) == 0 && keptValue(g, m->shownTouch) == 1 && pictureIn(g, m->room, m->shown) == 1 && there(m->shown),
++			"the release's record not applied (110 kept, 288 back in room 54 in its picture 0, 469 shown and touchable)");
++		ok = ok && check(!StageBridge::boxOnNow(m->boxOff), "box 10 not off once released (2005's setBoxFlags)");
++		run(6 * 40);
++		ok = ok && check(bunnies() >= 2 && _mines.firstStage >= 0 && !StageBridge::hidden(_mines.firstStage), "no bunnies out, or not drawn, after the release (local script 2004)");
++		if (ok) ++c.played;
++	} else check(false, "the minefield not played on entering room 95");
++
++	// 3. The battery shown by the first bunny blown, then taken.
++	what = "the battery shown and taken (482)";
++	++c.cases;
++	fresh();
++	if (play(6313) && releaseNow()) {
++		for (int t = 0; t < 6 * 3000 && keptValue(g, m->batteryTouch) != 1; ++t) step(1);
++		bool ok = check(keptValue(g, m->batteryTouch) == 1 && keptValue(g, m->bits[0]) == 1 && keptValue(g, m->bits[2]) == 1 && pictureIn(g, m->room, m->battery) == 1,
++			"no bunny blown showed the battery (local script 2009: 200 set, 195 cleared, 482 in its picture 1 and touchable)");
++		ok = ok && check(there(m->battery) && coinOn(kWorldVerbHand, m->battery) && carriedAt(m->battery) >= 0, "the battery shown not taken by the hand (482's verb 9)");
++		if (ok) ++c.played;
++	} else check(false, "the bunnies not released for the battery");
++
++	// 4. A bunny caught (471), then placed again on the field.
++	what = "a bunny caught and placed (471)";
++	++c.cases;
++	fresh();
++	if (play(6314) && releaseNow()) {
++		run(6 * 8);
++		int sx = -1, sy = -1;
++		const int firstActor = MinesBridge::moduleNumber(MinesBridge::kFirstActor), slots = MinesBridge::number(MinesBridge::kSlots);
++		for (int k = 0; k < slots && sx < 0 && _mines.firstStage >= 0; ++k) {
++			int bx, by, phase, x0, y0, x1, y1;
++			bool untouchable;
++			if (!MinesBridge::bunny(firstActor + k, bx, by, phase, untouchable) || untouchable || !StageBridge::drawnRect(_mines.firstStage + k, x0, y0, x1, y1)) continue;
++			for (int a = 0; a < 25 && sx < 0; ++a) {
++				const int tx = x0 + (x1 - x0) * (a % 5 + 1) / 6, ty = y0 + (y1 - y0) * (a / 5 + 1) / 6;
++				if (StageBridge::actorAt(tx, ty, _player) == _mines.firstStage + k) { sx = tx; sy = ty; }
++			}
++		}
++		bool ok = check(sx >= 0, "no bunny drawn to tap");
++		if (ok) { tap(sx, sy); settle(); }
++		ok = ok && check(carriedAt(m->firstCarried) >= 0, "a bunny tapped: not caught as 471 (local script 2006, verb 9)");
++		const int out = bunnies();
++		putAt(relX, relY + 4);
++		Pair p; p.kind = kWorldVerbUse; p.item = carriedAt(m->firstCarried); p.withThing = thingIn(m->field);
++		ok = ok && check(p.item >= 0 && p.withThing >= 0 && minesUsed(p) && carriedAt(m->firstCarried) < 0 && bunnies() == out + 1, "471 used on the field: not placed where the one played stands (local script 2015), or still carried");
++		if (ok) ++c.played;
++	} else check(false, "the bunnies not released to catch one");
++
++	// 5. A path cleared, the far side reached: box 11, the goal.
++	what = "the far side reached (box 11)";
++	++c.cases;
++	fresh();
++	if (play(6315)) {
++		double bx, by;
++		if (!check(StageBridge::sourceBoxMiddle(m->goalBox, bx, by), "no goal box (11) in its scene")) {}
++		else {
++			clearAll();
++			putAt(relX, relY + 4);
++			StageBridge::walkTo(_player, bx, by);
++			for (int t = 0; t < 4000 && at(m->room) && StageBridge::moving(_player); ++t) step(1);
++			run(12);
++			bool ok = check(at(53) && keptValue(g, 0x8000 + 65) == 1 && keptValue(g, m->fieldUntouched) == 1, "box 11 reached over the cleared field: not settled in room 53 with bit 65 (global script 149), or 468 not untouchable");
++			ok = ok && check(enter(g, m->room, 0, problem) && touchOf(g, m->room, m->field) == kTouchedUntouchable, "468 touchable again on entering once the far side is reached");
++			if (ok) ++c.played;
++		}
++	} else check(false, "the minefield not played on entering room 95");
++
++	// 6. Left early with a bunny out: the exit shows the battery.
++	what = "the place left with a bunny out (196)";
++	++c.cases;
++	fresh();
++	if (play(6316) && releaseNow()) {
++		bool ok = check(keptValue(g, m->bits[1]) == 1 && keptValue(g, m->batteryTouch) != 1, "a bunny out with 195 set: 196 not set (local script 2010), or the battery shown already");
++		ok = ok && check(doorOf(m->room, m->wayBack) >= 0 && travel(doorOf(m->room, m->wayBack)) && !at(m->room), "467 not taken out of the minefield");
++		ok = ok && check(keptValue(g, m->batteryTouch) == 1 && pictureIn(g, m->room, m->battery) == 1 && keptValue(g, m->bits[0]) == 1 && keptValue(g, m->bits[1]) != 1,
++			"left with 196 set: the battery not shown, or 195 and 196 not cleared (room 95's exit)");
++		ok = ok && check(enter(g, m->room, 0, problem) && there(m->battery), "the battery not there on coming back");
++		if (ok) ++c.played;
++	} else check(false, "the bunnies not released before leaving");
++
++	// 7. A save and a load mid-field: the values only.
++	what = "a save and a load mid-field";
++	++c.cases;
++	fresh();
++	if (play(6317) && releaseNow()) {
++		run(6 * 30);
++		bool ok = check(bunnies() > 0, "no bunny out to be saved");
++		ok = ok && check(saved() && at(m->room) && MinesBridge::on() && bunnies() == 0 && keptValue(g, m->bits[3]) == 1 && keptValue(g, m->bits[4]) == 1 && keptValue(g, m->shownTouch) != 1,
++			"loaded: not the field laid again with no bunny out, 302 and 110 kept, 469 hidden again (local script 2011)");
++		int odd = 0;
++		for (int col = 0; col < cols; ++col) for (int row = 0; row < rows; ++row) odd += MinesBridge::cell(col, row) != MinesBridge::kCellUnknown && MinesBridge::cell(col, row) != MinesBridge::kCellMine;
++		ok = ok && check(!odd, "loaded: a trail or a crater on the field laid again");
++		if (ok) ++c.played;
++	} else check(false, "the bunnies not released before saving");
++
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	_mines.seed = 0;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	_random.setSeed(randomKept); _minesSeeds.setSeed(seedsKept); _strollClock = strollKept;
++	// (The draws given back as they were: the minefield's seeds were drawn
++	// from by the places entered again (a load's, a way back's).)
++	what = "the draws given back";
++	check(_random.getSeed() == randomKept && _minesSeeds.getSeed() == seedsKept && _strollClock == strollKept, "the draws or the minefield's seeds not as before its cases: the checks after would play from others");
++	return c;
++}
++
+ // From 0306 the "verbs" check's (see verbsTest): Sam & Max's Max as a
+ // player plays him, as its things file has him. Max (35), whom its start
+ // gives Sam in room 1, which no place exports (kWorldStartThings): a damaged
+@@ -41789,7 +42117,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// it, someone not on the stage there. Once, the thing held let go by a
+ 	// right click, by a tap on the floor (walking there), by the box opened
+ 	// and by another place.
+-	struct HeldRecords { int pairs = 0, seen = 0, away = 0, usual = 0, people = 0, usedUp = 0, noPicture = 0, thingAway = 0, untapped = 0, nobody = 0, several = 0, bySomeone = 0, given = 0, unpictured = 0, drawn = 0, letGo = 0, heldUsual = 0, touching = 0;
++	struct HeldRecords { int pairs = 0, seen = 0, away = 0, usual = 0, people = 0, usedUp = 0, noPicture = 0, thingAway = 0, untapped = 0, nobody = 0, several = 0, bySomeone = 0, given = 0, unpictured = 0, drawn = 0, letGo = 0, heldUsual = 0, touching = 0, minesPlayed = 0;
+ 		int offStage = 0, overThem = 0; // (from 0270)
+ 		int started = 0, startedSeen = 0, startedTried = 0; }; // (from 0306; from 0335 those tried, not away there)
+ 	auto heldReplay = [&](int g, HeldRecords &c) {
+@@ -42026,6 +42354,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (first >= 0 && !carryable.contains(first) && lateCarried(first)) { ++c.away; ++c.noPicture; continue; }
+ 			if (first < 0 || !carryable.contains(first) || isCarried(g, carryable[first], first) || !PanelBridge::thingAnswer(g, aRoom, aId, kind, aFrom, aWith, after, flags, others, count, 64, lines)) { ++c.away; continue; }
+ 			if (!aRoom) { flags &= ~8; after = from; c.heldUsual += 1; }
++			// (From 0631 one used on Full Throttle's minefield (468), whose
++			// session plays it, kWorldMines: from outside its field, as its
++			// record was made (468's verb 33 refuses from inside), the place
++			// entered afresh each time, not yet released.)
++			const WorldMines *field = !person ? worldMines(g, room) : nullptr;
++			const bool onField = field && id == field->field && first == field->releaser;
++			if (onField) { _kept.erase(g * 65536 + field->bits[3]); _mines.seed = 1; if (!enter(g, room, 0, problem)) { fail("a place not shown", g); continue; } }
+ 			if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
+ 			int o = -1, n = -1, brought = 0;
+ 			if (person) {
+@@ -42065,10 +42400,22 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// Their clock let run again after, as it was.)
+ 				const int strollWas = _strollClock;
+ 				if (person) _strollClock = 1 << 30;
++				if (onField) { double fx = MinesBridge::moduleNumber(MinesBridge::kPlayerReleaseX), fy = MinesBridge::moduleNumber(MinesBridge::kPlayerReleaseY); StageBridge::stop(_player); StageBridge::walkable(fx, fy); StageBridge::place(_player, fx, fy); }
+ 				tapAt(sx, sy);
+ 				same = _pairing.kind && (person ? _pairing.person == n : _pairing.withThing == o) && !_holding.kind && PanelBridge::heldItem() < 0;
+ 				settle();
+ 				if (person) _strollClock = strollWas;
++				// (From 0631 on the minefield its session's own answer, not the
++				// record's: released, 302 kept, 288 back in its own place, no
++				// line (the record, made by the things export, has what came
++				// later there too).)
++				if (onField) {
++					if (keptValue(g, field->bits[3]) == 1 && !isCarried(g, carryable[first], first) && _speech.empty() && _notice.empty()) { ++c.seen; ++c.minesPlayed; c.usedUp += own && (flags & 4); }
++					else {
++						warning("SCUMMVERSE sandbox: %s %d in room %d, verb %d from %d with %d held: not released by the minefield's session (302 %d, said %d letters)", kWorldGames[g].gameid, id, room, kind, from, first, keptValue(g, field->bits[3]), (int)(_speech.size() + _notice.size()));
++						fail("one used on the minefield not played by its session (kWorldMines)", g);
++					}
++				} else {
+ 				if (!person) same = same && pictureNow(o, id) == after && isCarried(g, room, id) == ((flags & 1) != 0);
+ 				same = same && isCarried(g, carryable[first], first) == !(flags & 4);
+ 				for (int i = 0; i < count; ++i) {
+@@ -42111,6 +42458,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					warning("SCUMMVERSE sandbox: %s %d in room %d, verb %d from %d with %d held: said %d letters by %d (its record: %d lines, %d, flags %d)", kWorldGames[g].gameid, id, room, kind, from, first, (int)(_speech.size() + _notice.size()), _speaker, lines, after, flags);
+ 					fail("two things not as its game's own sentence answers, through its own controls", g);
+ 				}
++				} // (from 0631: not on the minefield)
+ 			}
+ 			// (Once: held, let go by a right click, a tap on the floor (walking
+ 			// there), the box opened, another place; a coin game's press held on
+@@ -42170,6 +42518,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 		if (c.pairs && (c.seen + c.away != c.pairs || !c.seen)) fail("its two things through its own controls not tried", g);
+ 		warning("SCUMMVERSE sandbox selftest %s two things: %d of %d records of two things through its own controls as its own sentences answer (%d not tried: %d with one carried that has no picture to carry, %d away there, %d where no tap finds it, %d nobody there; %d a usual answer, %d given to someone, %d using up, %d of several lines, %d lines by someone else, %d giving one, %d of them with no picture to carry); %d held drawn as the pointer, %d let go by a right click, the floor, the box and another place; %d a thing held's usual answer, on one with none of its own; %d making something touchable or untouchable",
+ 			kWorldGames[g].title, c.seen, c.pairs, c.away, c.noPicture, c.thingAway, c.untapped, c.nobody, c.usual, c.people, c.usedUp, c.several, c.bySomeone, c.given, c.unpictured, c.drawn, c.letGo, c.heldUsual, c.touching);
++		// (From 0631 those on Full Throttle's minefield, kWorldMines.)
++		if (c.minesPlayed)
++			warning("SCUMMVERSE sandbox selftest %s two things on its minefield: %d of them played by the minefield's session (released from outside its field, as 468's verb 33 has it), not by their records", kWorldGames[g].title, c.minesPlayed);
+ 		// (From 0270 who says them: as for one thing.)
+ 		warning("SCUMMVERSE sandbox selftest %s two things held speakers: %d lines by someone else said over them here, %d by someone not here told over the place in their colour, not by the one played",
+ 			kWorldGames[g].title, c.overThem, c.offStage);
+@@ -45276,6 +45627,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped; from 0525 the cave's lever pulled, the cave refused, put back by 254; from 0526 room 51's bike got on, the road out to the minefield or the hideout, the ways back to the bike parked; from 0527 room 54's bunny taken while the guard looks away, 288 once he is sent off; from 0630 the RC car driven to room 55's goal, bit 118, and its short drive), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
++	// (From 0631) Full Throttle's minefield played by its file: see
++	// ftMinesPlayed.
++	const FtMines ftMines = ftMinesPlayed();
++	warning("SCUMMVERSE sandbox selftest Full Throttle's minefield: %d of %d played by its file, seeded and run by ticks (a mine stops the walk and puts the one played back, a line said; 288 on the field refused from inside, the release from outside: 302 and 110 kept, 469 shown, 288 back in room 54, box 10 off, bunnies out; the battery shown by the first bunny blown and taken by the hand; a bunny caught as 471 and placed again; a path cleared and the far side reached, box 11: room 53, bit 65 kept, 468 untouchable; left early with a bunny out, 482 shown by the exit; a save and a load mid-field, the values only), %d skipped; %d failed",
++		ftMines.played, ftMines.cases, ftMines.skipped, ftMines.failed);
++	failed += ftMines.failed;
+ 	// (From 0388) Full Throttle's road fights by its road file: see
+ 	// ftRoadPlayed.
+ 	const FtRoad ftRoad = ftRoadPlayed();
+@@ -49250,4 +49607,329 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 	return Common::kNoError;
+ }
+ 
++// ---- From 0631 Full Throttle's minefield (kWorldMines) ----
++
++// (Its file, once a game: "<game>-mines.svm"; false without it, or one of
++// another build's module, said once.)
++bool SandboxEngine::minesLoad(int game) {
++	if (_mines.loaded == game) return MinesBridge::loaded();
++	_mines.loaded = game;
++	MinesBridge::clear();
++	Common::Array<byte> data;
++	char error[128] = "";
++	if (!read(Common::String::format("%s-mines.svm", kWorldGames[game].gameid), data)) return false;
++	if (!MinesBridge::load(data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s minefield not played (%s)", kWorldGames[game].gameid, error);
++		return false;
++	}
++	// (Its catalog row and its file of one mind: the things, the costume
++	// and the goal's box as the export found them.)
++	const WorldMines *m = worldMinesOf(game);
++	namespace MB = MinesBridge;
++	if (!m || m->field != MB::number(MB::kField) || m->battery != MB::number(MB::kBattery) || m->shown != MB::number(MB::kShown) || m->releaser != MB::number(MB::kReleaser) ||
++		m->wayBack != MB::number(MB::kWayBack) || m->costume != MB::number(MB::kCostume) || m->goalBox != MB::number(MB::kGoalBox) ||
++		m->firstCarried != MB::number(MB::kFirstCarried) || m->carriedCount != MB::number(MB::kCarriedCount)) {
++		warning("SCUMMVERSE sandbox: %s minefield not played (its catalog row, kWorldMines, not as its file has it)", kWorldGames[game].gameid);
++		MB::clear();
++		return false;
++	}
++	return true;
++}
++
++// (A bit of the field's, as its game holds it, kept so: kWorldKeptStarts'
++// start taken into account; 316 and those not kept its session's own.)
++void SandboxEngine::minesBit(int bit, int value) {
++	const int g = _mines.game, var = 0x8000 + bit;
++	if (g < 0 || !worldKeptValue(g, var)) return;
++	const int kept = (value ? 1 : 0) ^ worldKeptStart(g, var);
++	if (kept) _kept[g * 65536 + var] = kept; else _kept.erase(g * 65536 + var);
++}
++
++// From 0631 the field begun as its place is entered (its entry: 316
++// cleared, 2011 laying it, 2008 on), from a seed, the field's bits as kept;
++// as 2011 has them each time, 469 in its picture 0 and untouchable; 468
++// untouchable once its far side was reached; the bunnies' actors after
++// everyone here, hidden until they start. Not on the tour, nor without its
++// file.
++void SandboxEngine::minesEnter() {
++	_mines.game = -1; _mines.firstStage = -1; _mines.ticks = 0; _mines.catching = -1; _mines.releasing = false;
++	const uint32 asked = _mines.seed;
++	_mines.seed = 0;
++	const WorldMines *m = _game >= 0 && !_touring.on && !_enteringCloseUp && _player >= 0 ? worldMines(_game, _room) : nullptr;
++	if (!m || !minesLoad(_game)) return;
++	const int g = _game;
++	MinesBridge::begin(asked ? asked : 1 + _minesSeeds.getRandomNumber(0x7FFFFFFD));
++	for (int k = 0; k < 5; ++k) MinesBridge::setBit(m->bits[k] - 0x8000, (keptValue(g, m->bits[k]) ^ worldKeptStart(g, m->bits[k])) != 0);
++	MinesBridge::enter();
++	_mines.game = g;
++	_kept.erase(g * 65536 + m->shownTouch);
++	keptThingAfter(g, m->shownTouch, 0);
++	setPicture(_room, m->shown, 0);
++	if (keptValue(g, m->fieldUntouched) == 1) _touched[thingKey(g, _room, m->field)] = kTouchedUntouchable;
++	Common::Array<byte> data;
++	char error[128];
++	const int slots = MinesBridge::number(MinesBridge::kSlots);
++	if (slots > 0 && read(Common::String::format("%s-c%d.svc", kWorldGames[g].gameid, (int)m->costume), data)) {
++		int first = -1, made = 0;
++		for (int k = 0; k < slots; ++k) {
++			const int n = StageBridge::addActor(data.data(), data.size(), 1.0, pixelAspect(g), error, sizeof(error));
++			if (n < 0 || (k && n != first + k)) break;
++			if (!k) first = n;
++			StageBridge::hide(n, true);
++			++made;
++		}
++		if (made == slots) _mines.firstStage = first;
++		else warning("SCUMMVERSE sandbox: %s minefield's bunnies not shown (%s)", kWorldGames[g].gameid, error);
++	}
++	minesEvents();
++	_dirty = true;
++}
++
++// From 0631 the place left (its exit: with 196 set the battery shown, 195
++// and 196 cleared; its local scripts end).
++void SandboxEngine::minesLeave() {
++	if (_mines.game >= 0 && MinesBridge::on()) {
++		MinesBridge::leave();
++		minesEvents();
++	}
++	MinesBridge::end();
++	_mines.game = -1; _mines.firstStage = -1; _mines.ticks = 0; _mines.catching = -1; _mines.releasing = false;
++}
++
++// (A stamp of 2013's where a cell has become a trail or a crater: its
++// crater at the cell's point (5, 2) in, its trail at its corner.)
++void SandboxEngine::minesStamp(int col, int row, int value) {
++	const int which = value == MinesBridge::kCellCrater ? MinesBridge::kStampCrater : MinesBridge::kStampTrail;
++	int w, h, dx, dy;
++	const unsigned char *pixels;
++	const unsigned char *palette = MinesBridge::palette();
++	if (!palette || !MinesBridge::stamp(which, w, h, dx, dy, pixels)) return;
++	const int px = MinesBridge::moduleNumber(MinesBridge::kLeft) + col * MinesBridge::moduleNumber(MinesBridge::kCellW) + (which == MinesBridge::kStampCrater ? 5 : 0);
++	const int py = MinesBridge::moduleNumber(MinesBridge::kTop) + row * MinesBridge::moduleNumber(MinesBridge::kCellH) + (which == MinesBridge::kStampCrater ? 2 : 0);
++	const double bx = px + dx + w / 2.0, by = py + dy + h, there = MAX(0.01, StageBridge::depthAt(bx, by));
++	StageBridge::addProp(pixels, w, h, 255, palette, bx, by, h / there, pixelAspect(_mines.game));
++	_dirty = true;
++}
++
++// (What the field did since: its bunnies drawn where they are, its stamps,
++// the battery shown, its bits kept, a bunny caught carried.)
++void SandboxEngine::minesEvents() {
++	const int g = _mines.game;
++	const WorldMines *m = g >= 0 ? worldMinesOf(g) : nullptr;
++	if (!m) return;
++	const int firstActor = MinesBridge::moduleNumber(MinesBridge::kFirstActor), slots = MinesBridge::number(MinesBridge::kSlots);
++	int e[MinesBridge::kEventInts * 64];
++	for (int n; (n = MinesBridge::events(e, ARRAYSIZE(e))) > 0;) {
++		for (int k = 0; k < n; ++k) {
++			const int *v = e + k * MinesBridge::kEventInts;
++			const int stage = _mines.firstStage >= 0 && v[1] >= firstActor && v[1] < firstActor + slots ? _mines.firstStage + v[1] - firstActor : -1;
++			switch (v[0]) {
++			case MinesBridge::kEventBunnyStarted:
++				if (stage >= 0) { StageBridge::hide(stage, false); StageBridge::seat(stage, v[2], v[3]); StageBridge::face(stage, v[2], v[3] + 10); }
++				break;
++			case MinesBridge::kEventBunnyMoved:
++				if (stage >= 0) { StageBridge::seat(stage, v[2], v[3]); StageBridge::face(stage, v[2] + (v[4] - 1) * 10, v[4] == 1 ? v[3] - 10 : v[3]); }
++				break;
++			case MinesBridge::kEventBunnyFreed:
++				if (stage >= 0) StageBridge::hide(stage, true);
++				if (_mines.catching == v[1]) _mines.catching = -1;
++				break;
++			case MinesBridge::kEventBunnyGiven:
++				if (g == _game) carry(g, _room, v[1], "", 0);
++				break;
++			case MinesBridge::kEventCellChanged:
++				if (g == _game && (v[4] == MinesBridge::kCellTrail || v[4] == MinesBridge::kCellCrater)) minesStamp(v[1], v[2], v[4]);
++				break;
++			case MinesBridge::kEventBatteryShown:
++				_kept[g * 65536 + m->batteryTouch] = 1;
++				keptThingAfter(g, m->batteryTouch, 1);
++				if (g == _game) setPicture(m->room, m->battery, 1); else _pictures[thingKey(g, m->room, m->battery)] = 1;
++				break;
++			case MinesBridge::kEventBitChanged:
++				minesBit(v[1], v[2]);
++				break;
++			default: break;
++			}
++		}
++		_dirty = true;
++	}
++}
++
++// (A record of the file's, as its scripts left the game: a value kept, a
++// thing's picture, touch or owner (255: back in its own place, no longer
++// carried), a walk box off; the place it settles in, and where.)
++void SandboxEngine::minesApply(int record) {
++	const int g = _mines.game >= 0 ? _mines.game : _game;
++	int items[3 * 64];
++	const int count = MIN(MinesBridge::record(record, items, ARRAYSIZE(items)), 64);
++	int room = -1, ax = -1, ay = -1;
++	auto roomOf = [&](int id) {
++		int picture, answers;
++		for (int r = 1; r < 1024; ++r) if (PanelBridge::gameThing(g, r, id, picture, answers)) return r;
++		return -1;
++	};
++	auto keepAs = [&](int var, int value) {
++		if (value) _kept[g * 65536 + var] = value; else _kept.erase(g * 65536 + var);
++		keptThingAfter(g, var, value);
++		const WorldKeptClass *c = worldKeptClass(g, var);
++		if (c && c->cls == 32) { const int r = roomOf(c->object); if (r > 0) { if (value) _touched[thingKey(g, r, c->object)] = kTouchedUntouchable; else _touched.erase(thingKey(g, r, c->object)); } }
++	};
++	for (int k = 0; k < count; ++k) {
++		const int kind = items[3 * k], a = items[3 * k + 1], b = items[3 * k + 2];
++		if (kind == MinesBridge::kItemValue) keepAs(a, worldKeptClass(g, a) ? b : b ^ worldKeptStart(g, a));
++		else if (kind == MinesBridge::kItemPicture) {
++			const int r = roomOf(a);
++			if (r > 0 && g == _game && r == _room) setPicture(r, a, b);
++			else if (r > 0) _pictures[thingKey(g, r, a)] = b;
++		} else if (kind == MinesBridge::kItemTouch) {
++			int kept = -1;
++			for (int c = 0; c < (int)ARRAYSIZE(kWorldKeptClasses); ++c)
++				if (kWorldKeptClasses[c].game == g && kWorldKeptClasses[c].object == a && (kWorldKeptClasses[c].cls == 32 || kWorldKeptClasses[c].cls == -32)) kept = c;
++			if (kept >= 0) keepAs(kWorldClassValue + kept, kWorldKeptClasses[kept].cls < 0 ? b : !b);
++			else { const int r = roomOf(a); if (r > 0) _touched[thingKey(g, r, a)] = b ? kTouchedTouchable : kTouchedUntouchable; }
++		} else if (kind == MinesBridge::kItemOwner) {
++			for (uint n = 0; n < _carried.size(); ++n)
++				if (_carried[n].game == g && _carried[n].id == a) { PanelBridge::removeItem(n); _carried.remove_at(n); break; }
++		} else if (kind == MinesBridge::kItemBoxOff) {
++			if (g == _game) StageBridge::boxOn(a, false);
++		} else if (kind == MinesBridge::kItemRoom) room = a;
++		else if (kind == MinesBridge::kItemAt) { ax = a; ay = b; }
++	}
++	_dirty = true;
++	if (room <= 0 || !installed(g, room)) return;
++	Common::String problem;
++	if (!enter(g, room, 0, problem)) return;
++	if (ax >= 0 && _player >= 0) { double x = ax, y = ay; StageBridge::walkable(x, y); placePlayer(x, y); }
++}
++
++// (2006's verb 9 on a bunny beside the one played: the first of the ten
++// not carried given, the bunny gone; all ten carried, it stays.)
++void SandboxEngine::minesCatch(int actor) {
++	const int g = _mines.game;
++	const WorldMines *m = g >= 0 ? worldMinesOf(g) : nullptr;
++	int bx, by, phase;
++	bool untouchable;
++	if (!m || _player < 0 || !MinesBridge::bunny(actor, bx, by, phase, untouchable) || untouchable) return;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	if (MAX(fabs(px - bx), fabs(py - by)) > 29) return;
++	unsigned carried = 0;
++	for (const Carried &c : _carried)
++		if (c.game == g && c.id >= m->firstCarried && c.id < m->firstCarried + m->carriedCount) carried |= 1u << (c.id - m->firstCarried);
++	StageBridge::face(_player, bx, by);
++	MinesBridge::catchBunny(actor, carried);
++	minesEvents();
++}
++
++// From 0631 a tap on a bunny (with the hand, or no verb): caught (2006),
++// walked to first where it is more than 25 away (walkActorToObj's 25).
++bool SandboxEngine::minesTap(int screenX, int screenY) {
++	if (_mines.game < 0 || _mines.game != _game || _mines.firstStage < 0 || _player < 0) return false;
++	const int n = StageBridge::actorAt(screenX, screenY, _player), slots = MinesBridge::number(MinesBridge::kSlots);
++	if (n < _mines.firstStage || n >= _mines.firstStage + slots) return false;
++	const int tapVerb = PanelBridge::loaded() ? (PanelBridge::over() ? PanelBridge::pointerVerb() : PanelBridge::selected()) : -1;
++	const int kind = tapVerb >= 0 ? PanelBridge::verbKind(tapVerb) : 0;
++	if (kind && kind != kWorldVerbHand && kind != kWorldVerbWalk) return false;
++	const int actor = MinesBridge::moduleNumber(MinesBridge::kFirstActor) + n - _mines.firstStage;
++	int bx, by, phase;
++	bool untouchable;
++	if (!MinesBridge::bunny(actor, bx, by, phase, untouchable) || untouchable) return false;
++	if (!PanelBridge::over()) PanelBridge::select(-1);
++	_action = 0; _target = -1; _door = -1;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	if (MAX(fabs(px - bx), fabs(py - by)) > 25) {
++		double x = bx, y = by;
++		StageBridge::walkable(x, y);
++		StageBridge::walkTo(_player, x, y);
++		_mines.catching = actor;
++	} else minesCatch(actor);
++	_dirty = true;
++	return true;
++}
++
++// From 0631 a thing carried used on the field (468): 288 releases the
++// bunnies (its verb 33: refused, its line, with the one played inside;
++// else 2005, walked to 200,192 first); one of the ten bunnies placed where
++// the one played stands (2015), given up. False: neither.
++bool SandboxEngine::minesUsed(const Pair &p) {
++	const WorldMines *m = _mines.game >= 0 && _mines.game == _game ? worldMines(_game, _room) : nullptr;
++	int id = -1, sx, sy, sw, sh, swx, swy, sst;
++	const int on = p.thing >= 0 ? p.thing : p.withThing, carried = p.thing >= 0 ? p.withItem : p.item; // (either way round)
++	if (!m || _player < 0 || p.person >= 0 || carried < 0 || carried >= (int)_carried.size() || _carried[carried].game != _game ||
++		on < 0 || !StageBridge::object(on, id, sx, sy, sw, sh, swx, swy, sst) || id != m->field) return false;
++	const int item = _carried[carried].id;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	if (item == m->releaser) {
++		if (MinesBridge::releaseRefused((int)lround(px), (int)lround(py))) {
++			if (*MinesBridge::line(MinesBridge::kLineRefused)) say(MinesBridge::line(MinesBridge::kLineRefused));
++			return true;
++		}
++		double x = MinesBridge::moduleNumber(MinesBridge::kPlayerReleaseX), y = MinesBridge::moduleNumber(MinesBridge::kPlayerReleaseY);
++		StageBridge::walkable(x, y);
++		// (There already: 2005's walk of none, its release at once.)
++		if (MinesBridge::releaseActs((int)lround(px), (int)lround(py))) { minesRelease(); return true; }
++		StageBridge::walkTo(_player, x, y);
++		_mines.releasing = true;
++		return true;
++	}
++	if (item < m->firstCarried || item >= m->firstCarried + m->carriedCount) return false;
++	PanelBridge::removeItem(carried); _carried.remove_at(carried);
++	MinesBridge::place(item, (int)lround(px), (int)lround(py));
++	minesEvents();
++	return true;
++}
++
++// (2005 where it acts: its record (302 and 110 kept, 469 shown, 288 back
++// in its own place, box 10 off), then 2004's bunnies.)
++void SandboxEngine::minesRelease() {
++	minesApply(MinesBridge::kRecordRelease);
++	MinesBridge::release();
++	minesEvents();
++	if (!_testing) saveState();
++}
++
++// From 0631 the field's time: one of its original's frames every so many
++// ticks (its file's: 6).
++void SandboxEngine::minesStep(int ticks) {
++	if (_mines.game < 0 || _mines.game != _game || !MinesBridge::on()) return;
++	const int each = MAX(1, MinesBridge::number(MinesBridge::kFrameTicks));
++	_mines.ticks += ticks;
++	while (_mines.ticks >= each && _mines.game >= 0 && _mines.game == _game) { _mines.ticks -= each; minesFrame(); }
++}
++
++// (One frame: 2008's check of the one played (stopped, put back, a line;
++// box 11 the goal, its record), every bunny's, the release's and a catch's
++// walks ended.)
++void SandboxEngine::minesFrame() {
++	const WorldMines *m = worldMines(_game, _room);
++	if (!m || _player < 0) return;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	int out[6];
++	MinesBridge::walk((int)lround(px), (int)lround(py), StageBridge::moving(_player), StageBridge::sourceBoxAt(px, py), out);
++	if (out[0]) {
++		StageBridge::stop(_player);
++		StageBridge::place(_player, out[1], out[2]);
++		_action = 0; _target = -1; _door = -1; _pairing = Pair(); _mines.releasing = false; _mines.catching = -1;
++		if (out[4] && *MinesBridge::line(MinesBridge::kLineCell)) say(MinesBridge::line(MinesBridge::kLineCell));
++		if (out[3] >= 0 && *MinesBridge::line(out[3])) say(MinesBridge::line(out[3]));
++		_dirty = true;
++	}
++	if (out[5]) { minesEvents(); minesApply(MinesBridge::kRecordGoal); return; }
++	MinesBridge::frame();
++	minesEvents();
++	if (_mines.releasing && !StageBridge::moving(_player)) {
++		_mines.releasing = false;
++		StageBridge::position(_player, px, py);
++		if (MinesBridge::releaseActs((int)lround(px), (int)lround(py))) minesRelease();
++	}
++	if (_mines.catching >= 0 && !StageBridge::moving(_player)) {
++		const int actor = _mines.catching;
++		_mines.catching = -1;
++		minesCatch(actor);
++	}
++}
++
+ } // End of namespace Scummverse
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index b4fce55a..746bb80a 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -156,6 +156,31 @@ private:
+ 	void rcStep();
+ 	void rcEnd(const WorldCatalog::WorldRcDrive &d, int how);
+ 	void rcLoaded();
++	// From 0631 Full Throttle's minefield played (kWorldMines; its rules
++	// common/scummverse_mines, its file "<game>-mines.svm"): a session while
++	// the one played is in its place (not on the tour), from a seed (its own
++	// draws, _minesSeeds, or a test's `seed`), the field laid as its entry
++	// lays it; its bunnies drawn as stage actors from `firstStage` (after
++	// everyone here: no one arrives meanwhile), its stamps as props; one of
++	// its original's frames every 6 ticks (`ticks` waiting); a walk to
++	// 200,192 for the release (`releasing`), a bunny to catch once beside it
++	// (`catching`, its actor; -1 none). Only its values kept are saved: the
++	// field is laid again on entry.
++	struct MinesState { int game = -1, firstStage = -1, ticks = 0, catching = -1, loaded = -1; bool releasing = false; uint32 seed = 0; };
++	MinesState _mines;
++	bool minesLoad(int game);
++	void minesEnter();
++	void minesLeave();
++	void minesStep(int ticks);
++	void minesFrame();
++	void minesRelease();
++	void minesEvents();
++	void minesApply(int record);
++	void minesBit(int bit, int value);
++	void minesStamp(int col, int row, int value);
++	void minesCatch(int actor);
++	bool minesTap(int screenX, int screenY);
++	bool minesUsed(const Pair &p);
+ 	int personAt(int screenX, int screenY) const; // someone here under a tap (a stage actor; -1: none)
+ 	void giveTo(int person);           // "Give the key to" someone: walked to, they answer
+ 	void useOnPerson(int kind, int verb, int person); // a verb on someone here
+@@ -1428,6 +1453,10 @@ private:
+ 	// 43, a fight lost and ridden on, a weapon won, a turn-off chosen, kept.)
+ 	struct FtRide { int cases = 0, played = 0, met = 0, won = 0, lost = 0, kept = 0, failed = 0; };
+ 	FtRide ftRidePlayed();
++	// (From 0631 the "verbs" check's: Full Throttle's minefield played by its
++	// file, seeded and run by ticks.)
++	struct FtMines { int cases = 0, played = 0, skipped = 0, failed = 0; };
++	FtMines ftMinesPlayed();
+ 	// (From 0344 the "verbs" check's: The Curse of Monkey Island's things as
+ 	// a player plays them: the Voodoo Lady's pin taken with its coin's hand
+ 	// through the cut-scene its answer shows; from 0369 the small pirate's
+@@ -1784,6 +1813,7 @@ private:
+ 	Common::RandomSource _chance; // (from 0400 a talk's pick by chance, kWorldTalkChances: apart from _random, whose draws others' checks follow)
+ 	Common::RandomSource _runDraws; // (from 0483 the turns of a thing's runs, kWorldTouchRuns: apart from _random, whose draws others' checks follow)
+ 	Common::RandomSource _blinkDraws; // (from 0600 the passes of a thing touchable now and then, kWorldBlinks: likewise apart)
++	Common::RandomSource _minesSeeds; // (from 0631 the minefield's seeds, kWorldMines: apart from _random)
+ };
+ 
+ } // End of namespace Scummverse

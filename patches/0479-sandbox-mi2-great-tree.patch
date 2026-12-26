@@ -1,0 +1,433 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0dd8a7f8..3b89ce93 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -693,7 +693,10 @@ static const int kWorldExportVersion = 25;
+ // once Rapp Scallion's talk is over: kWorldTalks, kWorldValueReaders):
+ // "monkey2-v57"; from 0456 again (the near-grog got as a player gets it:
+ // the leaflet on the poster, the postman, the envelope in the jail:
+-// kWorldValueReaders, kWorldValueArrivals): "monkey2-v58".
++// kWorldValueReaders, kWorldValueArrivals): "monkey2-v58"; from 0468 again
++// (the woman in the big hat's talk, her leaflet, kWorldTalks): "monkey2-v59";
++// from 0479 again (the great tree climbed, the oar given way, the woodsmith's
++// reinforced oar: kWorldClimbs, kWorldLateCarried): "monkey2-v60".
+ // From 0408 Day of the Tentacle's again (the Chron-o-John's plug read by
+ // bits 22, 9 and 40 at once, kWorldValueBits' second row: with the battery
+ // and the diamond done too, global script 9 starts its ending, global script
+@@ -791,7 +794,7 @@ static const int kWorldExportVersion = 25;
+ // given up and the bike and the ramp touchable at the gorge kept too): "ft-v44".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 35 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 35 : same(gameid, "tentacle") ? 35 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477) */
+ 		same(gameid, "ft") ? 19 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 17 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+@@ -2718,7 +2721,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	// class 2 used with it (275's code): each used with the fire there, by
+ 	// kWorldValueReaders' rows reading 153.)
+ 	{11, 49}, {11, 53},
+-	{4, 68}}; // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
++	{4, 68}, // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
++	{1, 690}, {1, 692}}; // (from 0479 Monkey Island 2's broken oar, given only as the oar gives way in the great tree (kWorldClimbs), and the reinforced oar the woodsmith (room 15, local script 201) makes of it)
+ // From 0457 a thing its place lists that only an answer of two of its own
+ // carries (another thing used with it where it lies), played carried in
+ // its rows of kWorldCarriedNeed only, as the export carries one its place
+@@ -3435,6 +3439,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// kWorldTalkOnces). See kWorldTalks.)
+ 	{1, 0x8000 + 374, {1, 0, 0, 0}}, {1, 0x8000 + 375, {1, 0, 0, 0}}, {1, 0x8000 + 379, {1, 0, 0, 0}}, {1, 0x8000 + 79, {1, 0, 0, 0}},
+ 	{1, kWorldClassValue + 55, {1, 0, 0, 0}}, {1, 0x8000 + 376, {1, 0, 0, 0}}, {1, 0x8000 + 380, {1, 0, 0, 0}}, {1, 0x8000 + 611, {1, 0, 0, 0}},
++	{1, 0x8000 + 97, {1, 0, 0, 0}}, // (from 0479 Monkey Island 2's great tree climbed, room 60's local script 208: see kWorldClimbs)
+ 	{1, 0x8000 + 550, {1, 0, 0, 0}}, {1, 0x8000 + 549, {1, 0, 0, 0}}, {1, 0x8000 + 554, {1, 0, 0, 0}}, {1, 0x8000 + 551, {1, 0, 0, 0}}, // (from 0384 the voodoo lady's jar picked up, her talk of it heard, his ashes shown her, the Ashes-2-Go given: kWorldTalks)
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+@@ -10421,6 +10426,43 @@ inline const WorldWindow *worldWindow(int game) {
+ // and which shows it (kWorldTopics).
+ struct WorldTakingLeave { short game; int var; short value; };
+ static const WorldTakingLeave kWorldTakingLeaves[] = {{8, 0x8000 + 72, 1}};
++// From 0479 a tree its game climbs by things put in its holes, step by
++// step from one to the next, which this engine plays at once (read with
++// descumm, nothing copied). Monkey Island 2's great tree (room 60: its
++// sentence script, local 202, and verb script, 204; holes `first` to
++// `last`, 668 to 673, state 1 filled, 668 so as the game starts; `ground`
++// 667): a thing put in a hole (local 203: a plank, 685 to 689, `planks`;
++// the oar, 691; the reinforced oar, 692) fills it, and the one played
++// steps from hole to hole (205, 206) only onto a filled one, the next
++// one's thing used from the one stood on. Stood on, the oar (`oar`, class
++// 150) gives way (210): the hole empty, the broken oar (`broken`, 690)
++// drawn and touchable where they fall, the long cut-scene of their fall
++// after (212); the woodsmith (room 15, local 201) makes the reinforced oar
++// of it, kWorldLateCarried. With the reinforced oar (`holds`) and the plank
++// already in the lowest hole, the one played climbs: on 668, the oar in
++// 669, on it, the plank taken up and put in 670, on it, the oar taken up
++// and put in 671: with 670 and 671 filled, 208 sets bit 97 (`bit`), puts
++// the planks and the oar back in the tree (their owner its room) and takes
++// the one played up to room 61 (`to`, by 693, `at`), the telescope's. Once
++// 97 is set, a step onto a hole with 669 filled climbs at once (211), as
++// room 60's entry (209) fills 668 and 669 again each time the one played
++// comes down from room 61. Here: the oar used on an empty hole, put in it
++// and stood on: given way, the broken oar carried (the fall and its film
++// not shown); the reinforced oar used on an empty hole while a plank is
++// carried or in a hole: the climb, the planks and the oar no longer
++// carried, `bit` kept, the one played in `to` at `at`; with `bit` kept,
++// Use on a hole alone: the climb again. The export plays each so through
++// the game's own scripts, a sentence at a time as a player does (the
++// first climb's eight steps, the oar's two and a pick up of the broken
++// oar, the climb again after coming down by `at`), and tells one not so
++// (tools/export_worlds.py fails). Before, room 61 was reached by no way
++// (no door leads up): the telescope there (696) was got by no player.
++struct WorldClimb { short game, room; int ground, first, last, planks[2], oar, broken, holds, bit; short to; int at; };
++static const WorldClimb kWorldClimbs[] = {{1, 60, 667, 668, 673, {685, 689}, 691, 690, 692, 0x8000 + 97, 61, 693}};
++inline const WorldClimb *worldClimb(int game, int room) {
++	for (const WorldClimb &c : kWorldClimbs) if (c.game == game && c.room == room) return &c;
++	return nullptr;
++}
+ // From 0321 a door whose own tap's answer its game plays as it is gone
+ // through (its tap's script takes the one played to where the door leads):
+ // the export plays that tap from `from`, the picture an answer shows it in
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 32defdaf..8f9f3e65 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -13793,6 +13793,115 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (old) putState(obj, getState(obj) | kObjectStateIntrinsic | kObjectStateUntouchable);
+ 		else { putClass(obj, kObjectClassUntouchable, 1); putState(obj, 1); }
+ 	};
++	// (From 0479 each row of kWorldClimbs played as a player climbs its tree,
++	// through the game's own scripts, a sentence at a time, each played on
++	// (its cut-scenes skipped as a player skips them) until the one played
++	// stands in control again: the oar used on the second hole and the hole
++	// stepped onto: the oar no longer theirs, the hole empty, the broken oar
++	// touchable there and picked up; the first climb, the reinforced oar
++	// carried (its first hole stepped onto, the oar used on the second,
++	// that stepped onto, the first's plank picked up and used on the third,
++	// that stepped onto, the oar picked up and used on the fourth): `to`,
++	// `bit` set, the oar and the planks no longer theirs; down again by `at`
++	// and the first hole stepped onto: `to` again; with `bit` clear, the
++	// first hole stepped onto: still the tree's place. Else told (kWorldClimbs:
++	// tools/export_worlds.py fails). Put back after, with the seed and steps
++	// as they were: nothing exported changes.)
++	int climbsSo = 0;
++	for (const WorldClimb &c : kWorldClimbs) {
++		int pickVerb = 0;
++		for (uint q = 0; q < kinds.size(); ++q) if (kinds[q] == kWorldVerbPickUp) pickVerb = verbs[q];
++		if (old || c.game != gameIndex || !useVerb || !pickVerb || !ownWalk) continue;
++		const uint32 seed = _rnd.getSeed();
++		const int32 budget = _scummverseStepBudget;
++		const int h0 = c.first, h1 = c.first + 1, h2 = c.first + 2, h3 = c.first + 3;
++		Common::Array<int> idle; // (the scripts running as the place stands: its watchers)
++		auto slotKey = [&](uint sl) { return (int)vm.slot[sl].where << 16 | vm.slot[sl].number; };
++		auto standing = [&]() {
++			idle.clear();
++			for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status != ssDead) idle.push_back(slotKey(sl));
++		};
++		auto played = [&](int verb, int a, int b) {
++			// (Another place entered on the way, its watchers as it stands
++			// after a while: as the place's own. One its scripts start again
++			// that keeps on (room 60's 200, which reads their walk box every
++			// frame, started again after the oar's dream): a watcher too, once
++			// nothing else has played for 60 frames, longer than any pause
++			// between the steps of a climb.)
++			doSentence(verb, a, b);
++			int room = _currentRoom, still = 0, calm = 0;
++			for (int f = 0; f < 6000 && still < 8 && calm < 60 && !shouldQuit(); ++f) {
++				playOn(1, 0, 0);
++				if (_currentRoom != room) { room = _currentRoom; playOn(120, 0, 0); standing(); still = calm = 0; continue; }
++				const Actor *e = _actors[VAR(VAR_EGO)];
++				bool busy = _sentenceNum || vm.cutSceneStackPointer || e->_moving, more = false;
++				calm = busy ? 0 : calm + 1;
++				for (uint sl = 0; !busy && !more && sl < NUM_SCRIPT_SLOT; ++sl)
++					more = vm.slot[sl].status != ssDead && Common::find(idle.begin(), idle.end(), slotKey(sl)) == idle.end();
++				still = busy || more ? 0 : still + 1;
++			}
++			if (calm >= 60) standing();
++			return still >= 8 || calm >= 60;
++		};
++		auto arrived = [&]() {
++			putBack(); _rnd.setSeed(0x5C0BE + c.room); _scummverseStepBudget = -1;
++			keptWrite(c.bit, 0);
++			if (!arrive(c.room, 0)) return false;
++			// (The one played on the tree's ground, in the place: arriving
++			// leaves their actor where it was, and a cut-scene's end follows
++			// them with the camera.)
++			int x = 0, y = 0, dir = 0;
++			getObjectXYPos(c.ground, x, y, dir);
++			Actor *e = _actors[VAR(VAR_EGO)];
++			const AdjustBoxResult r = e->adjustXYToBeInBox(x, y);
++			e->putActor(r.x, r.y, _currentRoom);
++			playOn(30, 0, 0);
++			standing();
++			return true;
++		};
++		auto theirs = [&](int o) { return getOwner(o) == VAR(VAR_EGO); };
++		const char *wrong = nullptr;
++		// (The oar given way.)
++		if (!carryable.contains(c.oar) || !arrived()) wrong = "the oar not carried, or the place not arrived at";
++		else {
++			carry(c.oar, VAR(VAR_EGO));
++			if (!played(useVerb, c.oar, h1) || getState(h1) != 1) wrong = "the oar not put in the second hole";
++			else if (!played(useVerb, h1, 0) || theirs(c.oar) || getState(h1) != 0 || getObjectIndex(c.broken) <= 0 || untouchable(c.broken)) wrong = "the oar stood on: not given way, the broken oar not touchable";
++			else if (!played(pickVerb, c.broken, 0) || !theirs(c.broken)) wrong = "the broken oar not picked up";
++		}
++		// (The first climb.)
++		if (!wrong && (!carryable.contains(c.holds) || !arrived())) wrong = "the reinforced oar not carried, or the place not arrived at";
++		else if (!wrong) {
++			carry(c.holds, VAR(VAR_EGO));
++			const int steps[8][3] = {{useVerb, h0, 0}, {useVerb, c.holds, h1}, {useVerb, h1, 0}, {pickVerb, h0, 0}, {useVerb, c.planks[0], h2}, {useVerb, h2, 0}, {pickVerb, h1, 0}, {useVerb, c.holds, h3}};
++			for (int k = 0; k < 8 && !wrong; ++k) {
++				if (!played(steps[k][0], steps[k][1], steps[k][2])) wrong = "a step of the first climb not ended";
++				else if (k == 3 && !theirs(c.planks[0])) wrong = "the first hole's plank not picked up";
++				else if (k == 6 && !theirs(c.holds)) wrong = "the reinforced oar not picked up from the second hole";
++				else if (k < 7 && _currentRoom != c.room) wrong = "the tree's place left before the climb";
++			}
++			bool planks = false;
++			for (int o = c.planks[0]; o <= c.planks[1]; ++o) planks = planks || theirs(o);
++			if (!wrong && (_currentRoom != c.to || keptRead(c.bit) != 1 || theirs(c.holds) || planks)) wrong = "the first climb not to its place, its bit set, the oar and the planks put back";
++			// (Down by `at`, and up again.)
++			else if (!wrong) {
++				int x = 0, y = 0, dir = 0;
++				getObjectXYPos(c.at, x, y, dir);
++				_actors[VAR(VAR_EGO)]->putActor(x, y, _currentRoom);
++				standing();
++				if (!played(ownWalk, c.at, 0) || _currentRoom != c.room) wrong = "the way down not to the tree's place";
++				else {
++					if (!played(useVerb, h0, 0) || _currentRoom != c.to) wrong = "the first hole stepped onto with its bit set: not the climb again";
++				}
++			}
++		}
++		// (Not without `bit`.)
++		if (!wrong && (!arrived() || !played(useVerb, h0, 0) || _currentRoom != c.room)) wrong = "the first hole stepped onto with its bit clear: the place left";
++		quiet(); putBack(); _rnd.setSeed(seed); _scummverseStepBudget = budget;
++		if (wrong) warning("SCUMMVERSE world things: %s room %d: a climb not as its scripts play it (kWorldClimbs: %s)", kWorldGames[gameIndex].gameid, c.room, wrong);
++		else ++climbsSo;
++	}
++	if (climbsSo) debug(1, "SCUMMVERSE world things: %s %d climbs as their scripts play them (kWorldClimbs)", kWorldGames[gameIndex].gameid, climbsSo);
+ 	// (From 0420 a row of kWorldAnswerShows checked as its game shows its
+ 	// person by each thing of its `by`, which the record below cannot: there
+ 	// the place is arrived at directly, so its game's choice of the thing is
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7460b1dd..4c46dfd4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2593,6 +2593,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		if (p.person < 0 && on >= 0 && carried >= 0 && carried < (int)_carried.size() && _carried[carried].game == _game && StageBridge::object(on, sid, sx, sy, sw, sh, swx, swy, sst) &&
+ 			markingsVerb(sid, p.kind, _carried[carried].id)) return;
+ 	}
++	if (climbUsed(p)) { if (!_testing) saveState(); return; } // (from 0479: a tree's oar given way, its climb, kWorldClimbs)
+ 	if (p.person >= 0 && p.person < (int)_onStage.size()) {
+ 		if (_player >= 0) { double x, y; StageBridge::position(p.person, x, y); StageBridge::face(_player, x, y); }
+ 		// (From 0288 a film one of the cast here given it shows: kept as any
+@@ -3528,6 +3529,61 @@ void SandboxEngine::windowStep(int ticks) {
+ 	if (_window.left > 0 && (_window.left -= ticks) <= 0) _window = Window();
+ }
+ 
++// From 0479 a thing used on an empty hole (its picture 0) of a tree of
++// kWorldClimbs, in its place: the oar, put in and stood on, gives way
++// (Monkey Island 2's room 60, local script 210): the oar used up, the
++// broken oar carried (there the one played picks it up where they fell;
++// the fall and its film, 212, are not shown); the reinforced oar, while a
++// plank is carried or in a hole: the climb (climbUp). False: not it (the
++// thing's own answer then: a hole filled, or refused).
++bool SandboxEngine::climbUsed(const Pair &p) {
++	const WorldClimb *c = _game >= 0 && !_touring.on ? worldClimb(_game, _room) : nullptr;
++	int id = -1, sx, sy, sw, sh, swx, swy, sst;
++	if (!c || p.kind != kWorldVerbUse || p.item < 0 || p.item >= (int)_carried.size() || _carried[p.item].game != _game ||
++		p.withThing < 0 || !StageBridge::object(p.withThing, id, sx, sy, sw, sh, swx, swy, sst) || id < c->first || id > c->last || pictureIn(_game, _room, id) != 0) return false;
++	const int used = _carried[p.item].id;
++	if (used == c->oar) {
++		PanelBridge::removeItem(p.item); _carried.remove_at(p.item);
++		if (!carry(_game, _room, c->broken, Common::String(), 0, false)) warning("SCUMMVERSE sandbox: %s's %d not carried as its oar gives way", kWorldGames[_game].gameid, c->broken);
++		if (_holding.kind || _pairing.kind) letGo();
++		_dirty = true;
++		return true;
++	}
++	if (used != c->holds) return false;
++	bool plank = false;
++	for (const Carried &it : _carried) plank = plank || (it.game == _game && it.id >= c->planks[0] && it.id <= c->planks[1]);
++	for (int h = c->first; h <= c->last && !plank; ++h) plank = pictureIn(_game, _room, h) == 1;
++	if (!plank) return false;
++	climbUp((int)(c - kWorldClimbs), id);
++	return true;
++}
++
++// From 0479 Use on a hole of a tree of kWorldClimbs alone, in its place,
++// once it has been climbed (`bit` kept): climbed again (room 60's local
++// script 211, as its entry fills the holes it needs each time the one
++// played comes down). False: not it.
++bool SandboxEngine::climbTapped(int id, int kind) {
++	const WorldClimb *c = _game >= 0 && !_touring.on ? worldClimb(_game, _room) : nullptr;
++	if (!c || kind != kWorldVerbUse || id < c->first || id > c->last || keptValue(_game, c->bit) != 1) return false;
++	climbUp((int)(c - kWorldClimbs), id);
++	return true;
++}
++
++// (From 0479 the climb, as room 60's local scripts 208 and 211 end it: the
++// planks and the reinforced oar put back in the tree (no longer carried),
++// `bit` kept, the one played taken up to `to`, arriving by `at` as by its
++// door, whose way back is that door.)
++void SandboxEngine::climbUp(int row, int id) {
++	const WorldClimb &c = kWorldClimbs[row];
++	for (int k = (int)_carried.size() - 1; k >= 0; --k)
++		if (_carried[k].game == _game && (_carried[k].id == c.holds || (_carried[k].id >= c.planks[0] && _carried[k].id <= c.planks[1]))) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++	_kept[_game * 65536 + c.bit] = 1;
++	if (_holding.kind || _pairing.kind) letGo();
++	_going = Going();
++	_going.game = _game; _going.from = _room; _going.id = id; _going.room = c.to; _going.at = c.at;
++	_dirty = true;
++}
++
+ // From 0418 things gathered (kWorldGatherings: The Dig's map plates): as
+ // a tap takes the last of them, the others carried or shown where they are
+ // set (global script 223), 260's bits set: the holders refuse them, and the
+@@ -5410,6 +5466,7 @@ void SandboxEngine::act() {
+ 	// power room's triangular button.)
+ 	if (acting && near && !door && probeRun(id)) return;
+ 	if (acting && near && !door && stashTapped(id)) { if (!_testing) saveState(); return; } // (from 0453 kWorldWindows)
++	if (near && !door && climbTapped(id, kind)) return; // (from 0479 kWorldClimbs: saved as it arrives, goThere)
+ 	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true)) {
+ 		bridgeDevice(id); // (from 0361: a light bridge's device)
+ 		// (From 0405 a puzzle's screen, kWorldLaidPuzzles: its pieces there.)
+@@ -9539,18 +9596,20 @@ bool SandboxEngine::goThere() {
+ 		return false;
+ 	}
+ 	Common::String problem;
+-	if (!enter(g.game, g.room, 0, problem)) {
++	if (!enter(g.game, g.room, g.at, problem)) { // (from 0479 `at`: by it, as by its door)
+ 		warning("SCUMMVERSE sandbox: %s-%d not shown (%s)", kWorldGames[g.game].gameid, g.room, problem.c_str());
+ 		enter(g.game, g.from, 0, problem);
+ 		return false;
+ 	}
+ 	if (!_touring.on || _touring.paused) entryValues(g.game, g.room, g.from); // (from the review of 0302: arriving by a way of its game)
+ 	double x = g.x, y = g.y;
+-	StageBridge::walkable(x, y);
+-	placePlayer(x, y);
+-	static const int kWays[4][2] = {{-1, 0}, {1, 0}, {0, 1}, {0, -1}};
+-	const int way = g.facing >= 0 && g.facing < 4 ? g.facing : 2;
+-	StageBridge::face(_player, x + 8 * kWays[way][0], y + 8 * kWays[way][1]);
++	if (!g.at) {
++		StageBridge::walkable(x, y);
++		placePlayer(x, y);
++		static const int kWays[4][2] = {{-1, 0}, {1, 0}, {0, 1}, {0, -1}};
++		const int way = g.facing >= 0 && g.facing < 4 ? g.facing : 2;
++		StageBridge::face(_player, x + 8 * kWays[way][0], y + 8 * kWays[way][1]);
++	}
+ 	if (!_touring.on || _touring.paused) arrivalTalk(); // (from 0316)
+ 	// (From 0300 none into a place its game has no way back into
+ 	// (worldNoWayBackInto: Monkey Island's idol picked up under the harbour, up
+@@ -24989,6 +25048,55 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 					ok = ok && check(saved() && keptValue(g, 0x8000 + 33) == 1 && carriedAny(514), "bit 33 and the mirror not kept through a save and a load");
+ 					if (ok) ++c.bar;
+ 				}
++				// (From 0479 the great tree climbed as a player climbs it (rooms 60,
++				// 15 and 61; kWorldClimbs, read with descumm, nothing copied): the
++				// oar (691, carried by the test) used on an empty hole (669): given
++				// way, the broken oar (690) carried, the hole still empty; a hole
++				// used alone before the climb: still room 60; the broken oar given
++				// to the woodsmith (room 15, costume 25: his local script 201): the
++				// reinforced oar (692) carried; it used on an empty hole, the plank
++				// in the lowest (668): room 61, bit 97 kept, the oar no longer
++				// carried; the telescope (696) picked up there; down by its way (693)
++				// and a hole used alone: room 61 again; 97 and the telescope kept
++				// through a save and a load. Where the export has the woodsmith's
++				// answer to the broken oar.)
++				auto treeItem = [&](int id) { for (int i = 0; i < (int)_carried.size(); ++i) if (_carried[i].game == g && _carried[i].id == id) return i; return -1; };
++				const WorldClimb *tree = worldClimb(g, 60);
++				int smith = -1, treeDown = -1;
++				{
++					int after, others[3 * 8], count, flags;
++					char said[2];
++					if (tree && installed(g, 60) && installed(g, 61) && installed(g, 15) &&
++						PanelBridge::pairEffect(g, 15, kWorldPersonThing + 25, kWorldVerbGive, 0, tree->broken, after, others, count, 8, said, sizeof(said), flags)) smith = 0;
++					const WorldMap *treeMap = worldMap(g);
++					for (int i = 0; tree && treeMap && i < treeMap->linkCount; ++i) if (treeMap->links[i].room == 61 && treeMap->links[i].object == tree->at) treeDown = i;
++				}
++				if (ok && smith == 0 && treeDown >= 0) {
++					what = "Monkey Island 2's great tree (rooms 60, 15, 61)";
++					for (int id : {tree->oar, tree->broken, tree->holds, 696}) for (int k = treeItem(id); k >= 0; k = treeItem(id)) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++					_kept.erase(g * 65536 + tree->bit);
++					ok = check(carry(g, 60, tree->oar, "", 0, false) && enter(g, 60, 0, problem) && shown(669) && pictureIn(g, 60, 669) == 0 && pictureIn(g, 60, 668) == 1,
++						"the oar (691) not carried, or room 60's holes not as its game starts them (669 empty, 668 filled)");
++					ok = ok && check(useWith(treeItem(tree->oar), 669) && !carriedAny(tree->oar) && carriedAny(tree->broken) && pictureIn(g, 60, 669) == 0 && _room == 60,
++						"the oar used on the empty hole 669: not given way, the broken oar (690) not carried");
++					ok = ok && check(doAt(kWorldVerbUse, 668) && _room == 60 && !keptValue(g, tree->bit), "a hole used alone before the climb: the place left");
++					if (ok && enter(g, 15, 0, problem)) for (uint n = 0; n < _onStage.size(); ++n) if (_onStage[n] == worldAppearanceKey(g, 25) && !StageBridge::hidden((int)n)) smith = (int)n;
++					ok = ok && check(smith >= 0, "the woodsmith (costume 25) not in room 15");
++					if (ok) {
++						Pair p;
++						p.kind = kWorldVerbGive; p.item = treeItem(tree->broken);
++						_holding = p;
++						this->giveTo(smith);
++						settle();
++					}
++					ok = ok && check(carriedAny(tree->holds) && !carriedAny(tree->broken), "the broken oar given to the woodsmith: the reinforced oar (692) not carried, or the broken oar kept");
++					ok = ok && check(enter(g, 60, 0, problem) && useWith(treeItem(tree->holds), 669) && _room == 61 && keptValue(g, tree->bit) == 1 && !carriedAny(tree->holds),
++						"the reinforced oar used on the empty hole 669: not room 61, bit 97 kept, the oar left in the tree");
++					ok = ok && check(shown(696) && doAt(kWorldVerbPickUp, 696) && carriedAny(696), "the telescope (room 61, 696) not picked up");
++					ok = ok && check((travel(treeDown), settle(), _room == 60) && doAt(kWorldVerbUse, 670) && _room == 61, "down by 693 and a hole used alone: not room 61 again");
++					ok = ok && check(saved() && keptValue(g, tree->bit) == 1 && carriedAny(696), "bit 97 and the telescope not kept through a save and a load");
++					if (ok) ++c.tree;
++				}
+ 				what = "Monkey Island 2's skeleton's way (rooms 38, 39, 40)";
+ 				ok = ok && check(enter(g, 61, 0, problem) && (carriedAny(696) || carry(g, 61, 696, "", 0, false)) && enter(g, 48, 0, problem) && (carriedAny(514) || carry(g, 48, 514, "", 0, false)),
+ 					"696 (room 61) and the mirror (room 48, 514) not carried");
+@@ -33547,8 +33655,14 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// other in a picture past 1 too; its first line.)
+ 				*said = 0;
+ 				// (From 0297 not one answered now by a value kept, as its game
+-				// answers it then: its own check's, trialsPlayed's.)
+-				if (first < 0 || !carryable.contains(first) || isCarried(g, carryable[first], first) || (carried && isCarried(g, room, id)) || valuedNow(g, room, id, kind, from, first) ||
++				// answers it then: its own check's, trialsPlayed's. From 0479 not
++				// one of a tree's oars used on its holes, kWorldClimbs: answered
++				// by its climb, not as recorded (the oar put in the hole, which
++				// gives way when stepped onto); Monkey Island 2's tree block below
++				// plays those.)
++				const WorldClimb *tree = kind == kWorldVerbUse ? worldClimb(g, room) : nullptr;
++				const bool climbed = tree && (first == tree->oar || first == tree->holds) && id >= tree->first && id <= tree->last;
++				if (first < 0 || !carryable.contains(first) || isCarried(g, carryable[first], first) || (carried && isCarried(g, room, id)) || valuedNow(g, room, id, kind, from, first) || climbed ||
+ 					!PanelBridge::thingAnswer(g, room, id, kind, from, first, after, flags, others, count, 64, lines) ||
+ 					(lines && !PanelBridge::answerLine(g, room, id, kind, from, first, 0, speaker, costume, color, said, sizeof(said)))) { ++c->pairsAway; continue; }
+ 				if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
+@@ -34529,8 +34643,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times; from 0479 the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.tree, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index dddd2640..9048d3de 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -370,6 +370,10 @@ private:
+ 	void windowStep(int ticks);
+ 	struct Window { int game = -1, left = 0; };
+ 	Window _window;
++	// (From 0479 kWorldClimbs: a tree's oar given way, its climb.)
++	bool climbUsed(const Pair &p);
++	bool climbTapped(int id, int kind);
++	void climbUp(int row, int id);
+ 	struct Gather { int game = -1; bool all = false; };
+ 	Gather _gather;
+ 	void completionStep();
+@@ -1145,7 +1149,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0, tree = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for; from 0479 `tree`: the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then
+@@ -1345,7 +1349,7 @@ private:
+ 	// (From 0337 `final`, a way its story leaves for good (kWorldCompletions:
+ 	// The Dig's asteroid flown to Cocytus): no arrow back from there, any
+ 	// way back let go.)
+-	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; bool final = false; int backRoom = 0, backDoor = 0; }; // (from 0434 `backRoom`, `backDoor`)
++	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; bool final = false; int backRoom = 0, backDoor = 0, at = 0; }; // (from 0434 `backRoom`, `backDoor`; from 0479 `at`, the thing arrived by there, as a door's)
+ 	Going _going;
+ 	// From 0419 one of a game's people an answer shows a while in another
+ 	// place before its talk (kWorldAnswerShows): its row (-1: none), the

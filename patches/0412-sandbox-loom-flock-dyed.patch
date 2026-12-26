@@ -1,0 +1,106 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 2e7817b9..363edc19 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -472,7 +472,9 @@ static const int kWorldExportVersion = 25;
+ // Loom's again (Fleece's cottage, room 25: the lamb's tap by six bits at
+ // once, kWorldValueBits; the walk boxes' own answers by them,
+ // kWorldBoxAnswers' `own`; the way to room 24 setting 219.11 by three,
+-// kWorldValueWays): "loom-v37".
++// kWorldValueWays): "loom-v37"; from 0412 Loom's again (a click's camera
++// pan played to its end before the answer after it: the meadow's flock
++// dyed, the dragon carrying Bobbin to her lair, room 28): "loom-v38".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -570,7 +572,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 22 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+-		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
++		same(gameid, "loom") ? 13 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 34870d14..4525537a 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -9231,6 +9231,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+ 		scummverseDropAnimCommands(); dropTexts();
+ 	};
++	// (From 0412 its camera moved each frame too, as the game's loop moves
++	// it: a click whose answer pans it in a cut-scene (panCameraTo, then
++	// waiting for the camera) ends it then, as a player sees it end before
++	// the hold is back. Loom's meadow's flock (room 24, 433; read with
++	// descumm, nothing copied): before, its pan never ended, so the dye spun
++	// on it after (global script 70: the dragon, rooms 27 and 28) never
++	// settled and was not recorded, and its second tap and the sleeping
++	// dragon's (room 28, 468) answered nothing.)
+ 	auto settle = [&](int room) {
+ 		for (int n = 0; n < 600 && _currentRoom == room && !shouldQuit(); ++n) {
+ 			clickDone();
+@@ -9240,7 +9248,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				running = running || vm.slot[s].status == ssRunning;
+ 			}
+ 			if (!running) break;
+-			oneFrame();
++			oneFrame(); moveCamera();
+ 		}
+ 		stopTalk();
+ 	};
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b932220d..75ca0616 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -18203,6 +18203,9 @@ SandboxEngine::LoomIsland SandboxEngine::loomCrystalgardPlayed() {
+ // Room 24 come into afresh: the ledge untouchable; with its touch kept, as
+ // its arrival files it, touchable. Before, a walk into those boxes did nothing, the lamb's tap was its first
+ // line only, and the door never ended the visit.
++// From 0412 the meadow's flock (433) once touchable: chosen, Dyeing spun
++// on it, Bobbin in the dragon's lair (room 28), kept through a save and a
++// load; afresh it is not touchable. Before, the dye did nothing.
+ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 	LoomIsland c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -18419,6 +18422,30 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(enter(g, 24, 0, problem) && shown(433), "room 24 come into with the ledge's touch kept not showing it touchable");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0412 the meadow's flock, room 24's 433, once Fleece's story has
++	// made it touchable: Dyeing spun on it, the dragon (global script 70)
++	// takes Bobbin to her lair, room 28, as its things file records it now.)
++	int flockKey[2] = {0, 0}, flockTo = 0, fx, fy, ff;
++	int flockTouch = 0;
++	for (int k = 0; g >= 0 && k < (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])); ++k)
++		if (kWorldKeptClasses[k].game == g && kWorldKeptClasses[k].object == 433 && kWorldKeptClasses[k].cls == -24) flockTouch = kWorldClassValue + k;
++	if (flockTouch && installed(g, 24) && installed(g, 28)) {
++		fresh();
++		_kept[g * 65536 + flockTouch] = 1;
++		const bool flockIn = arrivedWith(g, 24, flockKey);
++		flockKey[0] = kWorldArrivalAnswer;
++		if (flockIn && PanelBridge::answerGoes(g, 24, 433, kWorldVerbDraft + 2, 0, 0, flockTo, fx, fy, ff, flockKey) && flockTo == 28) {
++			what = "the meadow's flock dyed: the dragon taking Bobbin to her lair (rooms 24 and 28)";
++			++c.cases;
++			const int dyeing = 2;
++			bool ok = check(enter(g, 24, 0, problem) && shown(433) && chosen(433) && _room == 24, "room 24 with the flock touchable not letting it be chosen");
++			ok = ok && check(spun(dyeing) && _game == g && _room == 28, "Dyeing spun on the flock not taking Bobbin to the dragon's lair (room 28)");
++			ok = ok && check(saved() && _game == g && _room == 28, "the lair not kept through a save and a load");
++			fresh();
++			ok = ok && check(enter(g, 24, 0, problem) && !shown(433) && _room == 24, "the flock touchable before Fleece's story");
++			if (ok) { ++c.played; ++c.kept; }
++		}
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -28583,7 +28610,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to

@@ -1,0 +1,156 @@
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index 6f722c75..cd8a9977 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -474,7 +474,8 @@ bool gives(int game, int object) {
+ 	return false;
+ }
+ 
+-bool givenName(int game, int object, char *name, int capacity) {
++bool givenName(int game, int object, char *name, int capacity, int *room) {
++	if (room) *room = 0;
+ 	if (!name || capacity <= 0) return false;
+ 	*name = 0;
+ 	const Talks::Data *f = file(game);
+@@ -491,6 +492,7 @@ bool givenName(int game, int object, char *name, int capacity) {
+ 	const size_t n = found->name.size() < (size_t)capacity - 1 ? found->name.size() : (size_t)capacity - 1;
+ 	std::memcpy(name, found->name.data(), n);
+ 	name[n] = 0;
++	if (room) *room = found->room;
+ 	return true;
+ }
+ 
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index 806ee7cc..33ecf6ed 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -67,7 +67,8 @@ bool gives(int game, int object);
+ // (From 0373 the name the first such step gives it by, into `name` (cut to
+ // `capacity`, ended); false, and none, where no step gives it: the Last
+ // Crusade's pass 337, given also by a search its talks do not play.)
+-bool givenName(int game, int object, char *name, int capacity);
++// (From 0387 `room`, where given, the room that step gives it as of.)
++bool givenName(int game, int object, char *name, int capacity, int *room = nullptr);
+ 
+ // The talk under way (one at a time): begun with the value it reads and the
+ // money now (false: none, or no way of beginning so). The step just taken
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6da3f7c9..be262122 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -4245,9 +4245,19 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
+ 		// map in room 19, which no place exports.)
+ 		const bool byName = !name.empty() && ((money && money->room == room && money->object == id) || worldTalkGives(game, id) || (dialogLoad(game) && TalksBridge::gives(game, id)) ||
+ 			(room > 0 && worldCarriedRoom(game, id) == room));
++		// (From 0387 one asked for by no name that a step of its talks gives,
++		// as of this room, by the name that step gives it (TalksBridge::
++		// givenName), as the talk carries it: before, refused, and every
++		// record of two of its own, as its export files them, not tried by the
++		// verbs self-test (Monkey Island 2's voodoo doll, 117, as of room 13;
++		// its pins, 118, as of none, 0; the Ashes-2-Go, room 21's 229; Rapp
++		// Scallion's key, room 19's 198).)
++		char talkNamed[80] = "";
++		int talkRoom = 0;
++		const bool byTalk = name.empty() && room >= 0 && dialogLoad(game) && TalksBridge::givenName(game, id, talkNamed, sizeof(talkNamed), &talkRoom) && talkRoom == room && *talkNamed;
+ 		if (!PanelBridge::addIcon(game, id, name.empty() ? nullptr : name.c_str()) &&
+ 			(!scene || worldHome(game) || !PanelBridge::addNamed(data.data(), data.size(), id, name.empty() ? nullptr : name.c_str())) &&
+-			!(*named && PanelBridge::addByName(name.empty() ? named : name.c_str())) && !(byName && PanelBridge::addByName(name.c_str()))) return false;
++			!(*named && PanelBridge::addByName(name.empty() ? named : name.c_str())) && !(byName && PanelBridge::addByName(name.c_str())) && !(byTalk && PanelBridge::addByName(talkNamed))) return false;
+ 	}
+ 	Carried c;
+ 	c.game = game; c.room = room; c.id = id; c.name = name; c.picture = picture;
+@@ -24314,6 +24324,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		int game = -1, all = 0, seen = 0, away = 0, lines = 0, pictures = 0, taken = 0, given = 0, unpictured = 0, controls = 0, hidden = 0, shown = 0, refused = 0, keptAll = 0, kept = 0, several = 0, bySomeone = 0, past = 0, unshown = 0;
+ 		int count = 0, pairs = 0, pairsSeen = 0, pairsAway = 0, pairsUsual = 0, pairsPeople = 0, pairsUsedUp = 0, pairsBoth = 0, pairsUnpictured = 0, pairsNobody = 0, pairsThingAway = 0, pairsNoPicture = 0;
+ 		int pairsCast = 0, pairsPast = 0; // (from 0265)
++		int pairsTalks = 0, pairsTalksSeen = 0, pairsTalksUncarried = 0; // (from 0387)
+ 		int offStage = 0, overThem = 0, pairsBySomeone = 0, pairsOverThem = 0, pairsOffStage = 0; // (from 0270)
+ 		int madeAll = 0, made = 0, later = 0, unmadeAll = 0, unmade = 0, touchesKept = 0, touchesAll = 0;
+ 		int taps = 0, looks = 0, drafts = 0, backwards = 0, answeredThings = 0, draftedThings = 0, draftsApart = 0, backwardsApart = 0; // (from 0271, Loom's)
+@@ -24719,6 +24730,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		else {
+ 			Common::HashMap<int, int> carryable;
+ 			Common::Array<int> carriedOnes;
++			Common::HashMap<int, bool> talkThings; // (from 0387)
+ 			for (int k = 0; k < c->count; ++k) {
+ 				int room, id, kind, from, with = 0, after, others[3 * 64], count;
+ 				char said[2];
+@@ -24735,8 +24747,18 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// (From 0302 what a talk gives, as its export carries it into these:
+ 			// Monkey Island 2's saw and bucket, kWorldTalks' `gives`; where its
+ 			// talks file is, an export of 0302's.)
+-			for (const WorldTalk &t : kWorldTalks)
+-				if (t.game == g && t.gives && !carryable.contains(t.gives) && dialogLoad(g)) { carryable[t.gives] = t.room; carriedOnes.push_back(t.gives); }
++			// (From 0387 as of the room its step gives it as of, where its talks
++			// file has one, as the talk carries it (Monkey Island 2's voodoo
++			// doll, 117, room 21's talk's, as of room 13): before, the talk's
++			// room, and carrying it so refused.)
++			for (const WorldTalk &t : kWorldTalks) {
++				char talkNamed[80];
++				int talkRoom = 0;
++				if (t.game == g && t.gives && !carryable.contains(t.gives) && dialogLoad(g)) {
++					carryable[t.gives] = TalksBridge::givenName(g, t.gives, talkNamed, sizeof(talkNamed), &talkRoom) && talkRoom > 0 ? talkRoom : t.room;
++					carriedOnes.push_back(t.gives);
++				}
++			}
+ 			// (From 0303 what its start gives its players from a room no place
+ 			// exports, as its export carries it into these: Day of the
+ 			// Tentacle's kids' own, kWorldStartThings, where its records use it.)
+@@ -24757,6 +24779,14 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// the Tentacle's chattering teeth.)
+ 				for (const WorldValueReader &v : kWorldValueReaders)
+ 					if (v.game == g && v.object == l.thing && v.kind == kWorldVerbPickUp && !v.with && !carryable.contains(l.thing)) { carryable[l.thing] = v.room; carriedOnes.push_back(l.thing); }
++				// (From 0387 one given only by a step of its talks, none of
++				// these: from the room that step gives it as of, as its export
++				// carries it into these from where its place has it (Rapp
++				// Scallion's key, room 19's 198, his talk's: before, never, its
++				// 767 records not tried).)
++				char talkNamed[80];
++				int talkRoom = 0;
++				if (!carryable.contains(l.thing) && dialogLoad(g) && TalksBridge::givenName(g, l.thing, talkNamed, sizeof(talkNamed), &talkRoom)) { carryable[l.thing] = talkRoom; carriedOnes.push_back(l.thing); }
+ 			}
+ 			for (int k = 0; k < c->count; ++k) {
+ 				const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
+@@ -24769,6 +24799,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 				for (uint a = 0; first < 0 && a < carriedOnes.size(); ++a)
+ 					if (carriedOnes[a] != id && PanelBridge::pairEffect(g, room, id, kind, from, carriedOnes[a], after, others, count, 1, said, sizeof(said), flags) && !(flags & 8)) first = carriedOnes[a];
+ 				const bool carried = !person && carryable.contains(id);
++				// (From 0387 of them, those whose first a step of its talks gives:
++				// carried as that step names it, or counted not carried.)
++				const bool talkFirst = first >= 0 && dialogLoad(g) && TalksBridge::gives(g, first);
++				if (talkFirst) { ++c->pairsTalks; talkThings[first] = true; }
++				if (talkFirst && !carryable.contains(first)) ++c->pairsTalksUncarried;
+ 				// (From 0265 read whole, as pairOwn and pairPerson read it: an
+ 				// other in a picture past 1 too; its first line.)
+ 				*said = 0;
+@@ -24797,7 +24832,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					if (o >= 0 && PanelBridge::thingsTouch(g) && madeSo.contains(thingKey(g, room, id))) _touched[thingKey(g, room, id)] = kTouchedTouchable;
+ 					if (o < 0 || !isThing(o)) { ++c->pairsAway; ++c->pairsThingAway; continue; }
+ 				}
+-				if (!carry(g, carryable[first], first, "", 0)) { ++c->pairsAway; ++c->pairsNoPicture; continue; }
++				if (!carry(g, carryable[first], first, "", 0)) { ++c->pairsAway; ++c->pairsNoPicture; c->pairsTalksUncarried += talkFirst; continue; }
+ 				Pair p;
+ 				p.kind = kind; p.item = _carried.size() - 1;
+ 				if (person) p.person = n;
+@@ -24837,7 +24872,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					if (filedElsewhere(g, room, r, other)) { same = false; warning("SCUMMVERSE sandbox: %s %d in room %d, verb %d with %d: %d set in room %d, not where it is used", kWorldGames[g].gameid, id, room, kind, first, other, r); }
+ 				}
+ 				if (same) {
+-					++c->pairsSeen; c->pairsUsual += !own; c->pairsPeople += person; c->pairsUsedUp += own && (flags & 6); c->pairsBoth += carried; c->pairsPast += past;
++					++c->pairsSeen; c->pairsTalksSeen += talkFirst; c->pairsUsual += !own; c->pairsPeople += person; c->pairsUsedUp += own && (flags & 6); c->pairsBoth += carried; c->pairsPast += past;
+ 					if (someone) { ++c->pairsBySomeone; if (here >= 0) ++c->pairsOverThem; else ++c->pairsOffStage; } // (from 0270)
+ 				}
+ 				else {
+@@ -24853,6 +24888,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (c->pairs || pairsAnswered(g)) warning("SCUMMVERSE sandbox selftest %s two things: %d of %d records of two things as its own sentences answer (%d not tried: %d with one carried that has no picture to carry, %d away there, %d nobody there; %d a usual answer, %d given to someone, %d using up, %d with both carried, %d giving one with no picture to carry); "
+ 				"%d given to someone where the cast puts them, filed where their game has them; %d setting another to a picture past the second",
+ 				title, c->pairsSeen, c->pairs, c->pairsAway, c->pairsNoPicture, c->pairsThingAway, c->pairsNobody, c->pairsUsual, c->pairsPeople, c->pairsUsedUp, c->pairsBoth, c->pairsUnpictured, c->pairsCast, c->pairsPast);
++			// (From 0387 those whose first a step of its talks gives, carried as
++			// a player carries it once its talk gives it: Monkey Island 2's saw
++			// and bucket among them, and its voodoo doll, pins and Ashes-2-Go,
++			// Rapp Scallion's key and his piece of the map, before not carried.)
++			if (c->pairsTalks) warning("SCUMMVERSE sandbox selftest %s two things by what its talks give: %d records of two things whose first a step of its talks gives (of %d things), %d of them played, %d not carried by the name its step gives it",
++				title, c->pairsTalks, (int)talkThings.size(), c->pairsTalksSeen, c->pairsTalksUncarried);
+ 		}
+ 		for (int k = 0; k < c->count && sameId(kWorldGames[g].gameid, "dig"); ++k) {
+ 			int room, id, kind, from, after, others[3 * 64], count, found, answers;

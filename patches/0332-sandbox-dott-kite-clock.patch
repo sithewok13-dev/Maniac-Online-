@@ -1,0 +1,488 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4ab8c2da..08d3d9b7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -315,10 +315,13 @@ static const int kWorldExportVersion = 25;
+ // the Tentacle's again (the lab coat given to Ben Franklin indoors, his
+ // kite's session, kWorldSessions, the string pulled to its sky and back by
+ // the lightning, the battery charged: "tentacle-v43"; 0325's rain was v41,
+-// 0328's soap v42).
++// 0328's soap v42); from 0332 Day of the Tentacle's again (its session's
++// clock, kWorldSessionClocks, kWorldSessionLates, the kite let go and
++// Franklin's talk, his offer to try again, kWorldTalkBegins; the battery
++// plugged in): "tentacle-v44".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 18 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 13 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+@@ -2190,7 +2193,8 @@ static const int kWorldClassValue = 0x5000;
+ // (local 201), the key (34) picked up or pushed and the battery used with
+ // it; its clock (202) has Franklin call for the string after five seconds
+ // (157 at 1), and 201 sends the kite up only then. (Its talk after a while
+-// too long, the kite let go, is not played: no clock runs here.)
++// too long, the kite let go, is not played: no clock runs here; from 0332
++// it is, kWorldSessionClocks.)
+ struct WorldSession { short game, room, script, verbs, clock; int late, lateVar; short lateValue; };
+ static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1}};
+ static const int kWorldSessionValue = 0x5800;
+@@ -2203,6 +2207,46 @@ inline int worldSessionIn(int game, int room) {
+ 	for (int k = 0; k < (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])); ++k) if (kWorldSessions[k].game == game && kWorldSessions[k].room == room) return kWorldSessionValue + k;
+ 	return 0;
+ }
++// From 0332 a session's clock (kWorldSessions' row `session`), as its
++// scripts count a player's time in it: `late` ticks (60 a second) until its
++// `late` thing's verbs are taken (before, each is a verb not taken), `over`
++// ticks until it runs out. It ends, as a verb not taken there ends it too,
++// in its scripts' own talk (kWorldTalks' row of the session's value, Walk),
++// what the one played carries of its `late` thing taken as that talk's
++// opening takes it. The export begins that talk as its scripts begin it for
++// a verb not taken: in the session, its `late` thing carried, `lateVar`,
++// `waited` and `overVar` (the variable its script waits on) at 1. (Its clock
++// run out ends it in the same talk: the place entered again by its script,
++// its game's entry script clears `waited`.) The new engine counts the clock
++// while the one played is in the session there and nothing is under way.
++// Day of the Tentacle's kite (room 9, local scripts 201 to 205, read with
++// descumm, nothing copied): Franklin's call after five seconds (157), three
++// more five seconds apart, then the kite let go (159); a verb its verb or
++// sentence script does not take, or the string pushed before his call
++// (201), sets 158 and 159; local 203 has the string let go and enters room 9
++// again (bit 339; global script 93, its entry script, clears 157 to 176),
++// then, the first time (bit 216), Franklin asks what part of his word Hoagie
++// did not understand, three choices; then his talk: try again (the string
++// picked up, the session on again) or think about it (bit 76: Hoagie walks
++// off; see kWorldTalkBegins). (His calls while it runs are not said: no
++// answer or talk says them.)
++struct WorldSessionClock { short game, session; int late, over, waited, overVar; };
++static const WorldSessionClock kWorldSessionClocks[] = {{5, 0, 5 * 60, 20 * 60, 158, 159}};
++inline const WorldSessionClock *worldSessionClock(int game, int var) {
++	for (const WorldSessionClock &c : kWorldSessionClocks) if (c.game == game && kWorldSessionValue + c.session == var) return &c;
++	return nullptr;
++}
++// From 0332 the further verbs a session's scripts take only once its clock's
++// `late` is past, as its `late` thing's (kWorldSessions): played so by the
++// export, a verb not taken before then in the new engine. Day of the
++// Tentacle's kite's key (34) pushed: its own script pushes the string
++// (local 201). (Before, played with the clock not run out: the kite let go.)
++struct WorldSessionLate { short game, session; int object; short kind; };
++static const WorldSessionLate kWorldSessionLates[] = {{5, 0, 34, kWorldVerbPush}};
++inline bool worldSessionLate(int game, int var, int object, int kind) {
++	for (const WorldSessionLate &l : kWorldSessionLates) if (l.game == game && kWorldSessionValue + l.session == var && l.object == object && l.kind == kind) return true;
++	return false;
++}
+ inline const WorldKeptClass *worldKeptClass(int game, int var) {
+ 	const int k = var - kWorldClassValue;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]))) return nullptr;
+@@ -2268,6 +2312,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, kWorldClassValue + 16, {1, 0, 0, 0}}, {8, kWorldClassValue + 17, {1, 0, 0, 0}}, {8, 315, {1, 2, 0, 0}}, // (from 0327)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}},
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
++	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
++	{5, 0x8000 + 9, {1, 0, 0, 0}}, // (from 0332 the battery plugged in)
+ 	{1, 0x8000 + 72, {1, 0, 0, 0}}, {1, 0x8000 + 62, {1, 0, 0, 0}}, {1, 0x8000 + 107, {1, 0, 0, 0}}, {1, 0x8000 + 509, {1, 0, 0, 0}}, // (from 0330)
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}}}; // (from 0328)
+ inline bool worldKeptValue(int game, int var) {
+@@ -2566,6 +2612,11 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 19, 130, kWorldVerbGive, 112, 0, 0, 0, 0x8000 + 13, 0, 0, 0},
+ 	{5, 9, 34, kWorldVerbUse, 114, 0, 0, 0, 215, 0, 0, 0}, {5, 9, 34, kWorldVerbPickUp, 0, 0, 0, 0, 215, 0, 0, 0},
+ 	{5, 9, 34, kWorldVerbPush, 0, 0, 0, 0, 215, 0, 0, 0}, {5, 9, 33, kWorldVerbPush, 0, kWorldCarriedNeed, 0, 0, 215, 0, 0, 0},
++	// (From 0332 the battery charged plugged into Hoagie's Chron-o-John's
++	// socket (room 11, 64, which passes it on to 50; their own scripts and
++	// global script 9, read with descumm, nothing copied): at 6, bit 9, the
++	// battery used up, the generator (66) running.)
++	{5, 11, 64, kWorldVerbUse, 114, 0, 0, 0, 215, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -3455,7 +3506,11 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{6, 23, kWorldPersonThing + 102, kWorldVerbTalk, 102, 0, 0, {}}, {6, 24, kWorldPersonThing + 109, kWorldVerbTalk, 109, 0, 0, {}},
+ 	{5, 26, 188, kWorldVerbTalk, 110, 0x8000 + 61, 184, {0x8000 + 52, 0x8000 + 75, 0}}, // (from 0319)
+ 	{1, 14, 127, kWorldVerbTalk, 23, 0x8000 + 753, 0, {kWorldCarriedValue + 0, 0, 0}}, // (from 0320; from 0330 by the ticket carried)
+-	{1, 21, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 62, 117, {0x8000 + 107, kWorldCarriedValue + 1, 0x8000 + 509}}}; // (from 0330)
++	{1, 21, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 62, 117, {0x8000 + 107, kWorldCarriedValue + 1, 0x8000 + 509}}, // (from 0330)
++	// (From 0332 Day of the Tentacle's kite's: its session's end,
++	// kWorldSessionClocks, and Franklin's offer once Hoagie has walked off,
++	// kWorldTalkBegins.)
++	{5, 9, kWorldSessionValue + 0, kWorldVerbWalk, 0, 0x8000 + 216, 0, {}}, {5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 76, 0, {}}};
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -3508,11 +3563,26 @@ inline bool worldTalkAnimated(int game, int room, int object) {
+ 	return false;
+ }
+ struct WorldTalkElsewhere { short game, room; int object; short kind, least; short rooms[2]; };
+-static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}};
++static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}},
++	{5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}}; // (from 0332)
+ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int object, int kind) {
+ 	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+ }
++// From 0332 a talk its place's script begins only with a value of its game
++// so (`var` at `value`, written so by the export: no way there leaves it
++// otherwise) and once the one played has walked to a spot (`x`, `y`: put
++// there by the export once arrived, as its script waits for them there; 0,
++// 0 none). The new engine begins it on arriving only with that value so.
++// Day of the Tentacle's Franklin's offer to try the kite again (room 9's
++// entry with bit 76, local scripts 200 and 207, read with descumm, nothing
++// copied): with the rain's bit 8, once the camera is past 216.
++struct WorldTalkBegin { short game, room; int object, var, value; short x, y; };
++static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120}};
++inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
++	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
++	return nullptr;
++}
+ // (From 0316 a talk begun by arriving at its place by a way of its game, its
+ // row's `object` kWorldArrivalAnswer: see kWorldTalks.)
+ inline const WorldTalk *worldArrivalTalkRow(int game, int room) {
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index dfe4a58a..6f786ec0 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5988,8 +5988,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	};
+ 	// (A value kept that is a thing's class, as the things export reads it;
+ 	// from 0305 one given as its negative so too. From 0331 a session,
+-	// kWorldSessions, as the things export reads it; never written here: no
+-	// talk of these is begun in one.)
++	// kWorldSessions, as the things export reads it; never written here (from
++	// 0332 a session's own talk begun in it: see below).)
+ 	// (From 0330 things carried, kWorldCarriedValues: 1 while each is carried
+ 	// by the one played; set so, each carried, as its pick up leaves it.)
+ 	auto keptRead = [&](int var) {
+@@ -6326,10 +6326,20 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (t.reads) keptWrite(t.reads, value);
+ 		for (int k = 0; k < kWorldTalkAlso; ++k) if (t.also[k]) keptWrite(t.also[k], also[k]); // (from 0304)
+ 		setMoney(count);
++		// (From 0332 one begun only with a value so, kWorldTalkBegins: written
++		// so.)
++		const WorldTalkBegin *begins = worldTalkBegin(gameIndex, t.room, t.object);
++		if (begins) keptWrite(begins->var, begins->value);
++		// (From 0332 a session's own talk, kWorldSessionClocks: begun by its
++		// end, in it.)
++		const WorldSession *ends = worldSession(gameIndex, t.object);
++		const WorldSessionClock *endsClock = ends ? worldSessionClock(gameIndex, t.object) : nullptr;
++		if (endsClock && ends->late) setOwnerOf(ends->late, VAR(VAR_EGO)); // (its `late` thing carried, as the answer that begins it leaves it)
+ 		// (From 0316 one begun by arriving, kWorldTalks' arrivals: its values
+ 		// as they are before, its place entered as a way of its game enters
+-		// it, nothing stopped: its entry's own scripts are the talk.)
+-		const bool arrival = t.object == kWorldArrivalAnswer;
++		// it, nothing stopped: its entry's own scripts are the talk. From 0332
++		// a session's own talk so too, then the session begun there.)
++		const bool arrival = t.object == kWorldArrivalAnswer || endsClock;
+ 		// (From 0316 one its game plays in other rooms too, kWorldTalksElsewhere.)
+ 		const WorldTalkElsewhere *elsewhere = worldTalkElsewhere(gameIndex, t.room, t.object, t.kind);
+ 		auto talkPlace = [&](int r) { return r == t.room || (elsewhere && r && (r == elsewhere->rooms[0] || r == elsewhere->rooms[1])); };
+@@ -6378,6 +6388,18 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
+ 			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
+ 			if (_currentRoom != t.room) { r.failed = true; mismatch("a talk's place not arrived at", t.room, value); _scummverseStepBudget = -1; quiet(); return; }
++			// (From 0332 one begun once the one played is at a spot,
++			// kWorldTalkBegins: put there, the camera on them, as its game's
++			// loop reads the camera's place.)
++			if (begins && (begins->x || begins->y)) { _actors[ego]->putActor(begins->x, begins->y, t.room); setCameraFollows(_actors[ego], true); if (VAR_CAMERA_POS_X != 0xFF) VAR(VAR_CAMERA_POS_X) = camera._cur.x; }
++			// (From 0332 a session's own talk: the session begun (its script
++			// from its start, as the answer that begins it has it running),
++			// then its end as its scripts end it for a verb not taken:
++			// `lateVar`, `waited` and `overVar` at 1.)
++			if (endsClock) {
++				runScript(ends->script, false, false, nullptr);
++				writeVar(ends->lateVar, ends->lateValue); writeVar(endsClock->waited, 1); writeVar(endsClock->overVar, 1);
++			}
+ 			for (int o = 0; o < _numGlobalObjects; ++o) b.here[o] = false;
+ 			for (int i = 1; i < _numLocalObjects; ++i) if (_objs[i].obj_nr > 0 && _objs[i].obj_nr < _numGlobalObjects) b.here[_objs[i].obj_nr] = true;
+ 		} else if (person) {
+@@ -6393,6 +6415,11 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		int putRoom = 0, putX = 0, putY = 0, putFacing = 0, putFrames = 0; // (from 0316: see below)
+ 		int idle = 0, frames = 0, tapped = 0;
+ 		bool taken = true;
++		// (From 0332 the session of the talk's place (kWorldSessions): on again
++		// once it has been off, the talk given back to its session.)
++		const int placeSession = worldSessionIn(gameIndex, t.room);
++		const WorldSession *held = placeSession ? worldSession(gameIndex, placeSession) : nullptr;
++		bool heldOff = false;
+ 		for (;;) {
+ 			frame();
+ 			heard(s);
+@@ -6521,11 +6548,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				continue;
+ 			}
+ 			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
+-			const bool handedBack = tookHold && _userPut > 0 && VAR(VAR_VERB_SCRIPT) == verbScript && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp();
++			const bool heldNow = held && _currentRoom == held->room && isScriptRunning(held->script) && VAR(VAR_VERB_SCRIPT) == held->verbs;
++			heldOff = heldOff || !heldNow;
++			const bool handedBack = tookHold && _userPut > 0 && (VAR(VAR_VERB_SCRIPT) == verbScript || (heldOff && heldNow)) && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp(); // (from 0332 or to its session)
+ 			// (From 0316 an arrival's with the player's hold still taken under
+ 			// way, its own script freeze-resistant or not: Meathook's talk,
+ 			// global script 60, which his house's entry starts so.)
+ 			idle = (busy() || (arrival && _userPut <= 0)) && !handedBack ? 0 : idle + 1;
++			if (handedBack && heldOff && heldNow) idle = 2; // (from 0332 its session on again: over at once, its clock's waits its own)
+ 			if (idle >= 2) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
+ 				after(b, t.room, s);
+@@ -7718,8 +7748,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) values.push_back(keptRead(k.var));
+ 		return values;
+ 	};
++	// (From 0332 one begun only with a value so, kWorldTalkBegins: only with
++	// it so and the value it reads set.)
++	auto arrivalTalkHere = [&](int room) {
++		const WorldTalk *t = worldArrivalTalkRow(gameIndex, room);
++		const WorldTalkBegin *b = t ? worldTalkBegin(gameIndex, room, t->object) : nullptr;
++		return b && (keptRead(b->var) != b->value || !keptRead(t->reads)) ? nullptr : t;
++	};
+ 	auto talkEntered = [&](const Common::Array<int> &were) {
+-		const WorldTalk *t = worldArrivalTalkRow(gameIndex, _currentRoom);
++		const WorldTalk *t = arrivalTalkHere(_currentRoom);
+ 		uint kv = 0;
+ 		for (const WorldKeptValue &k : kWorldKeptValues)
+ 			if (t && k.game == gameIndex && kv < were.size()) { if (k.var != t->reads && keptRead(k.var) != were[kv]) keptWrite(k.var, were[kv]); ++kv; }
+@@ -7731,7 +7768,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		int stable = 0;
+ 		// (From 0316 there already, an arrival's talk begun: as the frame
+ 		// that entered it left it; entered here: so.)
+-		bool talked = leftFor != here(room) && worldArrivalTalk(gameIndex, leftFor) && a->_room == leftFor;
++		bool talked = leftFor != here(room) && arrivalTalkHere(leftFor) && a->_room == leftFor;
+ 		if (talked) stable = 10;
+ 		for (int frame = 0; frame < 600 && stable < 10 && _scummverseStepBudget && !shouldQuit() && !talked; ++frame) {
+ 			const Common::Array<int> keptWere = keptNow();
+@@ -9313,7 +9350,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// own waits; its `late` thing's verbs with its clock run out.)
+ 					const WorldSession *session = worldSession(gameIndex, v.reads) && x ? worldSession(gameIndex, v.reads) :
+ 						worldSession(gameIndex, worldValueAlso(v)) && y ? worldSession(gameIndex, worldValueAlso(v)) : nullptr;
+-					if (session && session->late && (v.object == session->late || v.with == session->late)) writeVar(session->lateVar, session->lateValue);
++					if (session && session->late && (v.object == session->late || v.with == session->late ||
++						worldSessionLate(gameIndex, kWorldSessionValue + (int)(session - kWorldSessions), v.object, v.kind))) writeVar(session->lateVar, session->lateValue); // (from 0332 kWorldSessionLates too)
+ 					auto held = [&](uint slot) { return session && session->clock && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == session->clock && _currentRoom == session->room; };
+ 					Common::Array<int> varsWere;
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7e3f9311..4eb3fa8a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2310,7 +2310,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		int target = -1, sid, sx, sy, sw, sh, swx, swy, sst;
+ 		if (p.withThing >= 0 && StageBridge::object(p.withThing, sid, sx, sy, sw, sh, swx, swy, sst)) target = sid;
+ 		else if (p.withItem >= 0 && p.withItem < (int)_carried.size()) target = _carried[p.withItem].id;
+-		sessionVerb(target, p.kind, p.item >= 0 && p.item < (int)_carried.size() ? _carried[p.item].id : 0);
++		if (sessionVerb(target, p.kind, p.item >= 0 && p.item < (int)_carried.size() ? _carried[p.item].id : 0)) return; // (from 0332 its talk begun)
+ 	}
+ 	if (p.person >= 0 && p.person < (int)_onStage.size()) {
+ 		if (_player >= 0) { double x, y; StageBridge::position(p.person, x, y); StageBridge::face(_player, x, y); }
+@@ -3177,7 +3177,7 @@ void SandboxEngine::useItem(int item, int kind) {
+ 	if (_holding.kind && _holding.item >= 0 && boxUses() && PanelBridge::isOpen()) { pairWith(item, -1); return; }
+ 	if (_holding.kind) letGo();
+ 	if (twoThings(kind, true)) { hold(kind, verb, item, -1); return; }
+-	if (item >= 0 && item < (int)_carried.size() && _carried[item].game == _game) sessionVerb(_carried[item].id, kind, 0); // (from 0331)
++	if (item >= 0 && item < (int)_carried.size() && _carried[item].game == _game && sessionVerb(_carried[item].id, kind, 0)) return; // (from 0331; from 0332 its talk begun)
+ 	char name[80];
+ 	PanelBridge::itemName(item, name, sizeof(name));
+ 	// (In Sam & Max's box the pointer stays the verb it is; walking there looks.)
+@@ -3820,13 +3820,46 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
+ // The one played reached what a verb was used on: the plain rules.
+ // From 0331 a session here (kWorldSessions) ended by a verb its script does
+ // not take: one on a thing (or with a second) no row of kWorldValueReaders
+-// reading it answers, as its verb script ends it then.
+-void SandboxEngine::sessionVerb(int id, int kind, int with) {
++// reading it answers, as its verb script ends it then. From 0332 where it has
++// a clock (kWorldSessionClocks) so too one on its `late` thing before the
++// clock's `late` (or one of kWorldSessionLates), as its script ends it then; ended in its own talk
++// (sessionEnd), the verb not played: true.
++bool SandboxEngine::sessionVerb(int id, int kind, int with) {
+ 	const int var = _game >= 0 ? worldSessionIn(_game, _room) : 0;
+-	if (!var || !keptValue(_game, var)) return;
++	if (!var || !keptValue(_game, var)) return false;
++	const WorldSession *k = worldSession(_game, var);
++	const WorldSessionClock *c = worldSessionClock(_game, var);
++	const bool early = c && k && ((k->late && (id == k->late || with == k->late)) || worldSessionLate(_game, var, id, kind)) && _sessionTicks < c->late;
+ 	for (const WorldValueReader &v : kWorldValueReaders)
+-		if (v.game == _game && v.room == _room && v.object == id && v.kind == kind && v.with == with && (v.reads == var || worldValueAlso(v) == var)) return;
++		if (!early && v.game == _game && v.room == _room && v.object == id && v.kind == kind && v.with == with && (v.reads == var || worldValueAlso(v) == var)) return false;
++	if (c) { sessionEnd(var); return true; }
+ 	_kept.erase(_game * 65536 + var);
++	return false;
++}
++
++// From 0332 a session here with a clock (kWorldSessionClocks): counted while
++// the one played is in it and nothing is under way (a talk, a line, a way
++// there, a close-up); run out, ended in its talk.
++void SandboxEngine::sessionStep(int ticks) {
++	const int var = _game >= 0 && _player >= 0 ? worldSessionIn(_game, _room) : 0;
++	const WorldSessionClock *c = var ? worldSessionClock(_game, var) : nullptr;
++	if (!c || !keptValue(_game, var)) { _sessionTicks = -1; return; }
++	if (_sessionTicks < 0) _sessionTicks = 0;
++	if (_dialog.phase || !_saying.empty() || _speechClock > 0 || _noticeClock > 0 || _going.room || _closeUp.index >= 0 || _action) return;
++	if ((_sessionTicks += ticks) >= c->over) sessionEnd(var);
++}
++
++// From 0332 a session ended as its scripts end it (kWorldSessionClocks): let
++// go, its own talk begun (what it takes of the one played's things taken as
++// its opening takes them); none, just ended.
++void SandboxEngine::sessionEnd(int var) {
++	_kept.erase(_game * 65536 + var);
++	_sessionTicks = -1;
++	if (_holding.kind || _pairing.kind) letGo();
++	_going = Going();
++	dialogBegin(var, kWorldVerbWalk, -1, -1);
++	_dirty = true;
++	if (!_testing) saveState();
+ }
+ 
+ void SandboxEngine::act() {
+@@ -3838,7 +3871,7 @@ void SandboxEngine::act() {
+ 		_pairing = Pair();
+ 		if (p.kind == kind && (p.person >= 0 ? target < 0 : p.thing == target || p.withThing == target)) { pairUp(p); return; }
+ 	}
+-	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) sessionVerb(sid, kind, 0); } // (from 0331)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -5603,6 +5636,10 @@ const WorldValueWay *SandboxEngine::valueWay(int game, int room, int door) const
+ // there or someone else is played there (as entryValues).
+ bool SandboxEngine::arrivalTalk() {
+ 	if (_game < 0 || _player < 0 || !worldArrivalTalk(_game, _room)) return false;
++	// (From 0332 one begun only with a value so, kWorldTalkBegins: Day of the
++	// Tentacle's Franklin's offer, with the rain's bit 8.)
++	const WorldTalkBegin *b = worldTalkBegin(_game, _room, kWorldArrivalAnswer);
++	if (b && keptValue(_game, b->var) != b->value) return false;
+ 	return dialogBegin(kWorldArrivalAnswer, kWorldVerbWalk, -1, -1);
+ }
+ 
+@@ -6334,6 +6371,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
+ 	duelStep(ticks); // (from 0298)
+ 	dialogStep(ticks); // (from 0302)
++	sessionStep(ticks); // (from 0332)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
+ 	chaseStep(); // (from 0319)
+@@ -10716,7 +10754,19 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 	// on), through a save and a load; the string pushed: the lightning (215
+ 	// at 6, the session over), the charged battery shown on the ground (35,
+ 	// touchable) and picked up (the battery carried); the session not on
+-	// again on leaving and coming back.)
++	// again on leaving and coming back. From 0332, where its export has its
++	// talks, "tentacle-v44" (kWorldSessionClocks, kWorldTalkBegins): 31 looked
++	// at ends it in Franklin's talk (the string let go), the first time two
++	// menus (bit 216), trying again the session on again, the string carried;
++	// its clock run out ends it so too, one menu, thinking about it (bit 76,
++	// the session off, the string not carried); room 9
++	// entered again his offer (with the rain's bit 8), taken (the session on,
++	// the string carried);
++	// the string pushed before his call ends it so, and so does its key
++	// pushed; once he has called, the key pushed flies the kite (no battery
++	// on it: nothing charged, the session over); the
++	// battery and the string as before; then the battery charged plugged
++	// into the Chron-o-John's socket, room 11.)
+ 	const int kite = kWorldSessionValue + 0, charge = 215;
+ 	const bool kiteFlown = exported && installed(g, 9) && installed(g, 19) && worldSession(g, kite) &&
+ 		PanelBridge::valueAnswered(g, 19, 130, kWorldVerbGive, 0, 112, 0, 1) && PanelBridge::valueAnswered(g, 9, 33, kWorldVerbPush, 1, 0, kWorldCarriedNeed, worldValueKey(5, 1));
+@@ -10732,17 +10782,69 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		bool ok = check(setUp() && !carriedCount(16, 112) && keptValue(g, kite) == 1 && !keptValue(g, indoors) && carriedCount(9, 33) == 1,
+ 			"the lab coat not given as its game has it (used up, room 9, the kite's session on, bit 13 clear, the string carried)");
+ 		ok = ok && check(shown(31) && tap(kWorldVerbLook, 31) && !keptValue(g, kite), "a verb the session's scripts do not take (room 9's 31 looked at) not ending it");
++		// (From 0332 its talks.)
++		const WorldSessionClock *clock = worldSessionClock(g, kite);
++		const bool talks = ok && clock && dialogLoad(g) && TalksBridge::find(g, 9, kite, kWorldVerbWalk, 0) >= 0 && TalksBridge::find(g, 9, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0;
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto choose = [&](int number) {
++			if (_dialog.phase != kDialogChoosing) return false;
++			int index = -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k;
++			}
++			if (index < 0) return false;
++			dialogChoose(index);
++			talkSettle();
++			return true;
++		};
++		const int first = 0x8000 + 216, thinking = 0x8000 + 76;
++		if (talks) {
++			talkSettle();
++			ok = check(_dialog.phase == kDialogChoosing && !carriedCount(9, 33) && choose(120) && _dialog.phase == kDialogChoosing && keptValue(g, first) == 1 &&
++				choose(120) && !_dialog.phase && keptValue(g, kite) == 1 && carriedCount(9, 33) == 1,
++				"31 looked at: not Franklin's talk as its game has it (the string let go, two menus the first time, trying again: the session on, the string carried)");
++			if (ok) for (int t = 0; t < clock->over + 30 && keptValue(g, kite); ++t) step(1);
++			if (ok) talkSettle();
++			ok = ok && check(!keptValue(g, kite) && _dialog.phase == kDialogChoosing && !carriedCount(9, 33) && choose(121) && !_dialog.phase &&
++				keptValue(g, thinking) == 1 && !keptValue(g, kite) && !carriedCount(9, 33), "the session's clock run out: not its talk (one menu), or thinking about it not as its game has it (bit 76)");
++			ok = ok && check(enter(g, 19, 0, problem) && enter(g, 9, 0, problem) && !arrivalTalk(), "room 9 entered again: Franklin's offer without the rain's bit 8");
++			_kept[g * 65536 + 0x8000 + 8] = 1; // (as the rain leaves it: the tenth case's)
++			ok = ok && check(enter(g, 19, 0, problem) && enter(g, 9, 0, problem) && arrivalTalk() && (talkSettle(), choose(120)) && !_dialog.phase && keptValue(g, kite) == 1 && carriedCount(9, 33) == 1 &&
++				keptValue(g, thinking) == 1, "room 9 entered again: Franklin's offer not as its game has it (the session on, the string carried)");
++			const int early = ok ? carriedAt(9, 33) : -1;
++			if (early >= 0) { _speech.clear(); _notice.clear(); _saying.clear(); useItem(early, kWorldVerbPush); talkSettle(); }
++			ok = ok && check(early >= 0 && !keptValue(g, kite) && keptValue(g, charge) == 4 && choose(120) && keptValue(g, kite) == 1 && carriedCount(9, 33) == 1,
++				"the string pushed before Franklin's call: not his talk, or trying again not on again");
++			ok = ok && check(shown(34) && tap(kWorldVerbPush, 34) && (talkSettle(), !keptValue(g, kite)) && keptValue(g, charge) == 4 && choose(120) && keptValue(g, kite) == 1,
++				"the kite's key pushed before Franklin's call (kWorldSessionLates): not his talk, or trying again not on again");
++			if (ok) c.sessionTalks += 5;
++			// (Once he has called, the key pushed flies the kite, as the string
++			// does: with no battery on the key, nothing charged, the session
++			// over, no talk.)
++			if (ok && setUp()) for (int t = 0; t < clock->late + 10; ++t) step(1);
++			ok = ok && check(keptValue(g, kite) == 1 && tap(kWorldVerbPush, 34) && (talkSettle(), !_dialog.phase) && !keptValue(g, kite) && !keptValue(g, first) && keptValue(g, charge) == 4 && _room == 9,
++				"the kite's key pushed once Franklin has called: not the kite flown (kWorldSessionLates)");
++		}
+ 		ok = ok && check(setUp() && keptValue(g, kite) == 1 && enter(g, 19, 0, problem) && enter(g, 9, 0, problem) && !keptValue(g, kite), "the session not ended by leaving room 9");
+ 		ok = ok && check(setUp() && useWith(kWorldVerbUse, carriedAt(16, 114), 34) && !carriedCount(16, 114) && keptValue(g, charge) == 5 && keptValue(g, kite) == 1,
+ 			"the battery not put on the kite's key in its session (used up, 215 at 5, still on)");
+ 		ok = ok && check(saved() && keptValue(g, kite) == 1 && keptValue(g, charge) == 5 && enter(g, 9, 0, problem) && keptValue(g, kite) == 1, "the session not kept through a save and a load");
+ 		if (ok) {
+ 			const int string = carriedAt(9, 33);
++			for (int t = 0; clock && t < clock->late + 10; ++t) step(1); // (from 0332 once Franklin has called)
+ 			if (string >= 0) { _speech.clear(); _notice.clear(); _saying.clear(); useItem(string, kWorldVerbPush); settle(); }
+ 			ok = check(string >= 0 && keptValue(g, charge) == 6 && !keptValue(g, kite) && shown(35) && pictureHere(35) == 1, "the string pushed: not the lightning as its game has it (215 at 6, the battery charged on the ground, the session over)");
+ 		}
+ 		ok = ok && check(tap(kWorldVerbPickUp, 35) && carriedCount(16, 114) == 1 && !shown(35), "the charged battery not picked up");
+ 		ok = ok && check(saved() && carriedCount(16, 114) == 1 && keptValue(g, charge) == 6 && enter(g, 19, 0, problem) && enter(g, 9, 0, problem) && !keptValue(g, kite), "the charge not kept, or the session on again");
++		// (From 0332, where its export has it: the battery charged plugged into
++		// the Chron-o-John's socket, room 11's 64: used up, bit 9, the
++		// generator (66) shown running, kept through a save and a load.)
++		if (ok && installed(g, 11) && PanelBridge::valueAnswered(g, 11, 64, kWorldVerbUse, 1, 114, 0, 6))
++			ok = check(enter(g, 11, 0, problem) && useWith(kWorldVerbUse, carriedAt(16, 114), 64) && !carriedCount(16, 114) && keptValue(g, 0x8000 + 9) == 1 && pictureHere(66) == 3 &&
++				saved() && keptValue(g, 0x8000 + 9) == 1 && enter(g, 11, 0, problem) && pictureHere(66) == 3, "the battery charged not plugged into the Chron-o-John as its game has it (used up, bit 9, the generator running)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
+ 	fresh();
+@@ -20977,8 +21079,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 		++dott.failed;
+ 		warning("SCUMMVERSE sandbox Day of the Tentacle's things: the random draws, the strolls' clock or the later steps not left as found, for the checks after");
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen, Red Edison's battery, the rain, the kite's session), %d kept through saves and loads; %d failed",
+-		dott.played, dott.cases, dott.kept, dott.failed);
++	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen, Red Edison's battery, the rain, the kite's session), %d talks of a session played, %d kept through saves and loads; %d failed",
++		dott.played, dott.cases, dott.sessionTalks, dott.kept, dott.failed);
+ 	failed += dott.failed;
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a7ad2608..a0af29f5 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -858,7 +858,7 @@ private:
+ 	// in the past's, either order; from 0308 the horse asleep
+ 	// and Oozo popped, his box drawn. Counted; `failed` where one is not as
+ 	// its things file has it.)
+-	struct TentacleThings { int cases = 0, played = 0, kept = 0, failed = 0; };
++	struct TentacleThings { int cases = 0, played = 0, kept = 0, failed = 0, sessionTalks = 0; }; // (from 0332 `sessionTalks`: the kite's session's talks played)
+ 	TentacleThings tentacleThingsPlayed();
+ 	// (From 0305 the "verbs" check's: the Last Crusade's things shown by what
+ 	// its game keeps, as a player plays them (Henry's house: the table cloth
+@@ -1016,7 +1016,10 @@ private:
+ 	Common::HashMap<int, int> _stepsAway;
+ 	void stepAwayStep();
+ 	void chaseStep(); // (from 0319: kWorldChases)
+-	void sessionVerb(int id, int kind, int with); // (from 0331: kWorldSessions)
++	bool sessionVerb(int id, int kind, int with); // (from 0331: kWorldSessions; from 0332 true: ended, its talk begun)
++	void sessionStep(int ticks); // (from 0332: kWorldSessionClocks)
++	void sessionEnd(int var); // (from 0332: its talk begun)
++	int _sessionTicks = -1; // (from 0332 the ticks the one played has been in a session here, its clock's; -1 none)
+ 	int stepAwayWith(int id, int kind) const;
+ 	void stepAwayKeeper(bool hidden);
+ 	bool goThere();

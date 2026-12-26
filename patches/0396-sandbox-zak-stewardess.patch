@@ -1,0 +1,841 @@
+diff --git a/common/scummverse_stage.cpp b/common/scummverse_stage.cpp
+index 6b59b523..9159b930 100644
+--- a/common/scummverse_stage.cpp
++++ b/common/scummverse_stage.cpp
+@@ -382,10 +382,13 @@ int scaleAt(const std::vector<Box> &boxes, Point p) {
+ 	return std::max(1, std::min(255, (int)std::lround(box.scaleTop + (box.scaleBottom - box.scaleTop) * t)));
+ }
+ 
+-std::vector<Box> boxesOf(const World::SourceScene &scene) {
++std::vector<Box> boxesOf(const World::SourceScene &scene) { return boxesOf(scene, std::vector<int>()); }
++
++std::vector<Box> boxesOf(const World::SourceScene &scene, const std::vector<int> &off) {
+ 	std::vector<Box> boxes;
+ 	for (const World::SourceBox &s : scene.boxes) {
+ 		if (s.flags & 0x80) continue; // (switched off)
++		if (std::find(off.begin(), off.end(), (int)(&s - &scene.boxes[0])) != off.end()) continue; // (from 0396)
+ 		// The games' placeholder box, far off at -32000 (nowhere to walk).
+ 		bool nowhere = false;
+ 		for (int i = 0; i < 4; ++i) nowhere = nowhere || std::abs(s.x[i]) > 8192 || std::abs(s.y[i]) > 8192;
+@@ -403,10 +406,27 @@ std::vector<Box> boxesOf(const World::SourceScene &scene) {
+ 	return boxes;
+ }
+ 
++// (From 0396, as boxesOf drops those of `off`: the walks found again on
++// the boxes now, the routes under way kept to their end.)
++void Scene::boxOn(int source, bool on) {
++	if (source < 0 || source >= (int)_source.boxes.size()) return;
++	const std::vector<int>::iterator at = std::find(_boxesOff.begin(), _boxesOff.end(), source);
++	if (on == (at == _boxesOff.end())) return;
++	if (on) _boxesOff.erase(at); else _boxesOff.push_back(source);
++	_boxes = boxesOf(_source, _boxesOff);
++	_links = linksOf(_boxes, _source.boxNext, (int)_source.boxes.size());
++}
++
++bool Scene::boxOnNow(int source) const {
++	if (source < 0 || source >= (int)_source.boxes.size() || std::find(_boxesOff.begin(), _boxesOff.end(), source) != _boxesOff.end()) return false;
++	for (const Box &b : _boxes) if (b.source == source) return true;
++	return false;
++}
++
+ bool Scene::load(const uint8_t *data, size_t size, double pixelAspect, int gameScreenWidth, int screenWidth, int screenHeight, std::string &error) {
+ 	World::SourceScene source;
+ 	if (!World::parseScene(data, size, source, error)) return false;
+-	_source = std::move(source); _boxes = boxesOf(_source); _actors.clear(); _props.clear(); _marks.clear(); _follow = -1; _cameraGoal = _cameraGoalY = 0; _dark = false; _beam = Beam();
++	_source = std::move(source); _boxesOff.clear(); _boxes = boxesOf(_source); _actors.clear(); _props.clear(); _marks.clear(); _follow = -1; _cameraGoal = _cameraGoalY = 0; _dark = false; _beam = Beam();
+ 	_links = linksOf(_boxes, _source.boxNext, (int)_source.boxes.size());
+ 	_view = View::fit(_source.width, _source.height, pixelAspect, gameScreenWidth, screenWidth, screenHeight);
+ 	for (int c = 0; c < 256; ++c)
+@@ -1685,6 +1705,8 @@ int boxCount() { return (int)stage().boxes().size(); }
+ int camera() { return stage().view().camera; }
+ void lookAt(double x, double y) { stage().lookAt(x, y); }
+ void setWalk(double speedX, double speedY, int stepTicks) { stage().setWalk(speedX, speedY, stepTicks); }
++void boxOn(int source, bool on) { stage().boxOn(source, on); }
++bool boxOnNow(int source) { return stage().boxOnNow(source); }
+ void walkable(double &x, double &y) {
+ 	const std::vector<Stage::Box> &boxes = stage().boxes();
+ 	if (boxes.empty()) return;
+diff --git a/common/scummverse_stage.h b/common/scummverse_stage.h
+index 8513e957..71be43f8 100644
+--- a/common/scummverse_stage.h
++++ b/common/scummverse_stage.h
+@@ -100,6 +100,9 @@ int scaleAt(const std::vector<Box> &boxes, Point p);
+ // The scene's walkable boxes (not those switched off, nor the placeholder
+ // some games keep far off at -32000).
+ std::vector<Box> boxesOf(const World::SourceScene &scene);
++// (From 0396 nor those of `off`, the scene's own numbers of its boxes: the
++// boxes a place's doors switch off while shut.)
++std::vector<Box> boxesOf(const World::SourceScene &scene, const std::vector<int> &off);
+ 
+ // A character on stage. They walk as in the original games: a step at a
+ // time, each at most speedX across and speedY up or down the scene (the
+@@ -255,6 +258,11 @@ public:
+ 	void forget() { _seen.valid = false; }
+ 	const View &view() const { return _view; }
+ 	const std::vector<Box> &boxes() const { return _boxes; }
++	// From 0396 a box of the scene (its own number) walkable or not from now
++	// (as loaded: walkable unless switched off there), its walks found again;
++	// whether it is (false: none so).
++	void boxOn(int source, bool on);
++	bool boxOnNow(int source) const;
+ 	// The group of boxes a point is in (as boxAt; -1: no boxes).
+ 	int groupAt(Point p) const;
+ 	const World::SourceScene &source() const { return _source; }
+@@ -357,6 +365,7 @@ private:
+ 	World::SourceScene _source;
+ 	std::vector<Box> _boxes;
+ 	Links _links;
++	std::vector<int> _boxesOff; // (from 0396: boxOn)
+ 	// The scene at the view's size (palette indices) and its colours now
+ 	// (0xAARRGGBB; colour cycles move them), as loaded.
+ 	std::vector<uint8_t> _scaled;
+diff --git a/common/scummverse_stage_engine.h b/common/scummverse_stage_engine.h
+index 15e2a20e..20ec8899 100644
+--- a/common/scummverse_stage_engine.h
++++ b/common/scummverse_stage_engine.h
+@@ -137,6 +137,10 @@ bool paletteOf(const unsigned char *data, size_t size, unsigned char *palette);
+ void setWalk(double speedX, double speedY, int stepTicks);
+ // The nearest point in the walk boxes (unchanged without boxes).
+ void walkable(double &x, double &y);
++// (From 0396) a walk box of the scene (the game's own number) walkable or
++// not from now; whether it is (Scene::boxOn).
++void boxOn(int source, bool on);
++bool boxOnNow(int source);
+ // Which group of boxes (reachable from one another) a point is in (-1: none).
+ int group(double x, double y);
+ // (From 0348) the game's own number of the walk box a point is in (-1:
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index f4b5ed43..ce486943 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -505,7 +505,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+-		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 11 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395)
++		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+@@ -1001,6 +1001,19 @@ inline bool worldRidePlayed(int game, int room) {
+ 	const WorldRideScene *s = worldRideScene(game, room);
+ 	return s && s->kind == kWorldRidePlane;
+ }
++// From 0396 a walk box its place's door switches: walkable only while that
++// door is open (its picture 1), as its game's own door code sets the box's
++// flags (0 open, 0x40 shut, which the stage does not walk) on opening and
++// shutting it. Zak's cabin's bathroom (room 11, box 1 at its door 246: 246's
++// code opens it, 248's shuts it, and the cabin's entry, global script 121,
++// sets it by 246; read with descumm, nothing copied). Before, the exported
++// box was walkable from the start, the door shut.
++struct WorldDoorBox { short game, room, box, door; };
++static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}};
++inline bool worldDoorBoxes(int game, int room) {
++	for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game == game && d.room == room) return true;
++	return false;
++}
+ inline const WorldRideScene *worldRideInside(int game, int kind) {
+ 	for (const WorldRideScene &s : kWorldRideScenes) if (s.game == game && s.kind == kind) return &s;
+ 	return nullptr;
+@@ -1919,13 +1932,27 @@ inline int worldPlayedIn(int game, int room) {
+ // thing with class 18 (the castle's brick, room 13, 164; the catacombs'
+ // wooden plug, room 61, 749; the Grail, room 93), else the one played's
+ // line. Before, it was never carried, and none of its uses could be played.
++// From 0396 an oldest game's row with its `entry` (its V2 bit variable,
++// 0x8000 and the bit's number): Zak's peanuts (51), which the cabin's
++// entry (room 11, global script 121, read with descumm, nothing copied)
++// gives the first time someone boards (bit 1475 plus Zak's 1 clear: its
++// boarding's cut-scene, script 104, its stewardess's round, script 116,
++// picks them up for him, as its override does when it is skipped). 51 has
++// no box and no verbs; it lies in no place. The export arrives at the cabin
++// as a player boards from its game put back, checks they are his then and
++// not given again with the bit set (scummverseExportOwnAnswers), and names
++// them so (its things file's icon); the new engine carries them the first
++// time it shows the cabin, as for any row with an `entry`. Before, 0395 had
++// this row tried and dropped: the export gave rows of an `entry` only for
++// the later games.
+ struct WorldStartThing { short game, room; int object; bool before0308; int entry; };
+ static const int kWorldEntryOwned = -1;
+ static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true, 0}, {5, 61, 710, true, 0}, {5, 61, 711, true, 0},
+ 	{6, 1, 35, true, 0}, // (from 0306: Sam & Max's Max)
+ 	{8, 1, 40, false, 0}, {8, 2, 43, false, 0}, {8, 17, 139, false, 0}, // (from 0310: The Dig's three)
+ 	{6, 16, 151, false, 0x8000 + 32}, // (from 0314: Sam & Max's free ride pass)
+-	{3, 15, 202, false, kWorldEntryOwned}}; // (from 0333: the Last Crusade's whip)
++	{3, 15, 202, false, kWorldEntryOwned}, // (from 0333: the Last Crusade's whip)
++	{11, 11, 51, false, 0x8000 + 1476}}; // (from 0396: Zak's peanuts, see below)
+ static const int kWorldStartGiven = 0x4002, kWorldStartGivenRows = 0x4003;
+ inline const WorldStartThing *worldStartThing(int game, int object) {
+ 	for (const WorldStartThing &s : kWorldStartThings) if (s.game == game && s.object == object) return &s;
+@@ -2824,7 +2851,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// 289), 2 (dried, global script 54, with bit 190) and 4 (picked up in
+ 	// the future's, room 58): see kWorldValueReaders.)
+ 	{5, 220, {1, 2, 4, 0}}, {5, 0x8000 + 190, {1, 0, 0, 0}},
+-	{5, 0x8000 + 14, {1, 0, 0, 0}}}; // (from 0391 the vacuum's invention, global script 22)
++	{5, 0x8000 + 14, {1, 0, 0, 0}}, // (from 0391 the vacuum's invention, global script 22)
++	{11, 248, {1, 0, 0, 0}}, {11, 0x8000 + 1575, {1, 0, 0, 0}}, {11, 101, {1, 2, 3, 4, 5}}}; // (from 0396 Zak's stewardess busy, at the galley, and the bins opened: see kWorldValueReaders)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -3569,7 +3597,32 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (The tool kit opened carried, global script 138: the monkey wrench,
+ 	// the duct tape, the rope and the wire cutters (35 to 38) in it, held
+ 	// by owner 12 (kWorldHeldIns), handed to the one played.)
+-	{11, 7, 34, kWorldVerbOpen, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0}};
++	{11, 7, 34, kWorldVerbOpen, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0},
++	// (From 0396 Zak's plane's cabin, room 11 (its scripts 36, 105, 106 and
++	// 121 and its things' code, read with descumm, nothing copied), by the
++	// stewardess busy, 248 (script 106 counts it up while she cleans the
++	// bathroom's overflow and while she stands at the galley; 0 else, and
++	// each of these things' code then starts script 105, which sends her to
++	// seat the one played): the cushion (48) picked up or pulled (259's
++	// code: Zak takes it, the lighter, 49, shown and touchable); the galley
++	// (260) opened, closed, turned on (script 36 cooks what is in it: the
++	// food, 262, and the mess, 241, shown, 22 used up), turned off, and 22
++	// used with it opened (in it, 262 not shown); each bin (249 to 254)
++	// opened, by how many were (101: the sixth shows the oxygen tank, 50,
++	// while it lies in its bin); the tank picked up (262's code: taken only
++	// with her within 4 of the galley, which only her stand at it in 106
++	// gives, bit 1575 set meanwhile; else she sees him, 103 at 26, which
++	// ends her wait in the bathroom). See kWorldValueStands and the new
++	// engine's cabin (cabinStep).)
++	{11, 11, 48, kWorldVerbPickUp, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 48, kWorldVerbPull, 0, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 260, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 260, kWorldVerbClose, 0, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 260, kWorldVerbTurnOn, 0, 0, 262, 0, 248, 0, 0, 0}, {11, 11, 260, kWorldVerbTurnOn, 0, 262, 0, 0, 248, 0, 0, 0}, // (its food in, 262 in its picture 0: cooked; none, its line)
++	{11, 11, 260, kWorldVerbTurnOff, 0, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 260, kWorldVerbUse, 22, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 249, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 250, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 251, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 252, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 253, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0}, {11, 11, 254, kWorldVerbOpen, 0, 0, 0, 0, 248, 0, 0, 0},
++	{11, 11, 50, kWorldVerbPickUp, 0, 0, 0, 0, 248, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+@@ -3607,8 +3660,28 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+ 	// 18's upper hall, 369), and its chalice so (room 22's top, 353).)
+ 	{2, 18, 370, kWorldVerbLook, 0, 198, 113}, {2, 22, 405, kWorldVerbLook, 0, 0x8000 + 3514, 113},
++	// (From 0396 Zak's cabin's bins by how many were opened, and its oxygen
++	// tank by the stewardess at the galley: see kWorldValueReaders.)
++	{11, 11, 249, kWorldVerbOpen, 0, 248, 101}, {11, 11, 250, kWorldVerbOpen, 0, 248, 101}, {11, 11, 251, kWorldVerbOpen, 0, 248, 101},
++	{11, 11, 252, kWorldVerbOpen, 0, 248, 101}, {11, 11, 253, kWorldVerbOpen, 0, 248, 101}, {11, 11, 254, kWorldVerbOpen, 0, 248, 101},
++	{11, 11, 50, kWorldVerbPickUp, 0, 248, 0x8000 + 1575},
+ 	{2, 22, 405, 38, 0, 0x8000 + 3509, 113}, {2, 22, 405, 54, 0, 0x8000 + 3509, 113},
+ 	{3, 31, 466, kWorldVerbUse, 337, kWorldClassValue + 34, kWorldClassValue + 26}, {3, 31, 466, kWorldVerbUse, 520, kWorldClassValue + 34, kWorldClassValue + 27}}; // (from 0375 a pass used with the alarm's 466: let go only while it is stamped or signed)
++// From 0396 a value kept while which its game's script stands one of its
++// cast at a thing (`at`, at its walk-to point), so that what its things'
++// code reads of where they stand is so too: the export stands them there
++// wherever it plays an answer with that value so (its arrivals, the rows of
++// kWorldValueReaders reading it). Zak's stewardess (actor 9) at the galley's
++// 262 while bit 1575 is set (script 106, its stand at the galley; read with
++// descumm, nothing copied), where the oxygen tank's (50) code finds her
++// within 4 of the galley (260). Elsewhere she stands where the cabin's entry
++// puts her (91, 54: 4 from it, too far).
++struct WorldValueStand { short game, room; int var; short value, actor, at; };
++static const WorldValueStand kWorldValueStands[] = {{11, 11, 0x8000 + 1575, 1, 9, 262}};
++inline const WorldValueStand *worldValueStand(int game, int room, int var, int value) {
++	for (const WorldValueStand &w : kWorldValueStands) if (w.game == game && w.room == room && w.var == var && w.value == value && var) return &w;
++	return nullptr;
++}
+ // From 0338 the Last Crusade's bottle's water and the catacombs' torch (read
+ // with descumm, nothing copied). The bottle (203) used with a fountain
+ // (room 15's 204, room 1's 24, the catacombs' room 55's 707; global script
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6b37492c..5199d9a0 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8188,6 +8188,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// carried. Monkey Island 2's pieces of the map to Big Whoop.)
+ 	// (From 0379 one of several bits at once, kWorldValueBits: read from those
+ 	// variables and written to them, bit by bit.)
++	// (From 0396 an oldest game's bit variable, 0x8000 and its number, as its
++	// scripts' setBitVar sets it: bit n of its variable n / 16. Zak's 1575:
++	// kWorldValueStands.)
++	auto oldBit = [&](int var, int &slot, int &bit) {
++		if (_game.version > 2 || var < 0x8000 || (var - 0x8000) >> 4 >= _numVariables) return false;
++		slot = (var - 0x8000) >> 4; bit = (var - 0x8000) & 15;
++		return true;
++	};
+ 	auto keptRead = [&](int var) {
+ 		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
+ 			int bits = 0;
+@@ -8195,6 +8203,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			return bits;
+ 		}
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
++		int bitSlot = 0, bitAt = 0;
++		if (oldBit(var, bitSlot, bitAt)) return (_scummVars[bitSlot] >> bitAt) & 1; // (from 0396)
+ 		if (const WorldSession *k = worldSession(gameIndex, var)) return sessionOn(k) ? 1 : 0;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+ 			bool all = true;
+@@ -8208,7 +8218,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
+-		int slot = 0;
++		int slot = 0, bitAt = 0;
++		if (oldBit(var, slot, bitAt)) { if (value) _scummVars[slot] |= 1 << bitAt; else _scummVars[slot] &= ~(1 << bitAt); return; } // (from 0396)
+ 		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
+ 			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) writeVar(b->vars[k], value >> k & 1);
+ 		} else if (const WorldSession *k = worldSession(gameIndex, var)) {
+@@ -10121,6 +10132,44 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		return false;
+ 	};
+ 	int startGiven = 0;
++	// (From 0396 an oldest game's row with its `entry`, a bit variable of its
++	// (0x8000 and the bit's number, as its scripts' setBitVar numbers it):
++	// its place arrived at from the game put back, as a player arrives
++	// (Zak's cabin, as one boards: playerPlaces), its entry and what that
++	// starts played on, cut-scenes skipped as a player skips them. Checked:
++	// the thing nobody's at the start, in no place, the bit clear; the one
++	// played's once there, in their hands, the bit set by its entry; and not
++	// given arriving again with the bit set, as its entry gives it the first
++	// time only; else told (tools/export_worlds.py fails). Named so (its
++	// things file's icon) and carried in its answers of two from that room,
++	// as one its start gives. Zak's peanuts, room 11, 51.)
++	for (const WorldStartThing &s : kWorldStartThings) {
++		if (!old || !pairs || s.game != gameIndex || s.entry < 0x8000) continue;
++		const int o = s.object, bit = s.entry - 0x8000;
++		auto bitSet = [&]() { return (bit >> 4) < _numVariables && ((_scummVars[bit >> 4] >> (bit & 15)) & 1); };
++		putBack(); quiet();
++		ego = startEgo;
++		const bool clear = o > 0 && o < (int)owners.size() && !player(owners[o]) && whereIsObject(o) != WIO_INVENTORY && !placeOf.contains(o) && !carryable.contains(o) && !bitSet();
++		_rnd.setSeed(0x5C0BE + s.room);
++		const bool gave = clear && arrive(s.room, 0) && getOwner(o) == ego && whereIsObject(o) == WIO_INVENTORY && bitSet();
++		const Common::String name = gave ? scummverseObjectName(o) : Common::String();
++		quiet(); putBack(); quiet();
++		_rnd.setSeed(0x5C0BE + s.room);
++		// (The bit set as each try of the arrival begins: arrive puts the game
++		// back between them.)
++		valueSet.var = s.entry; valueSet.value = 1;
++		const bool again = gave && arrive(s.room, 0) && getOwner(o) == ego;
++		valueSet = ValueSet();
++		quiet(); putBack();
++		if (!gave || again || name.empty()) {
++			warning("SCUMMVERSE world things: %s %d not as the entry of room %d gives it (kWorldStartThings: %s, %s, %s, named %d)", kWorldGames[gameIndex].gameid, o, s.room,
++				clear ? "nobody's and its bit clear at the start" : "someone's, lying in a place or its bit set at the start", gave ? "given so" : "not given", again ? "given again with its bit set" : "not with its bit set", (int)name.size());
++			continue;
++		}
++		carryable[o] = s.room; carriedOnes.push_back(o); ++startGiven;
++		scummverseUnlistedNames()[o] = name;
++		debug(2, "SCUMMVERSE world things: %s %d the entry of room %d gives carried (its bit %d set so)", kWorldGames[gameIndex].gameid, o, s.room, bit);
++	}
+ 	for (const WorldStartThing &s : kWorldStartThings) {
+ 		if (old || !pairs || s.game != gameIndex) continue;
+ 		putBack(); // (the game as it starts)
+@@ -10387,7 +10436,19 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		ego = played > 0 && played < _numActors ? played : startEgo;
+ 		putBack();
+ 		_rnd.setSeed(0x5C0BE + room);
+-		if (worldRideScene(gameIndex, room) || !arrive(room, 0)) continue;
++		bool there = !worldRideScene(gameIndex, room) && arrive(room, 0);
++		// (From 0396 an oldest game's place no arrival without a thing
++		// reaches, arrived at at its first thing, as its runs arrive: Zak's
++		// Seattle, room 12, whose squirrel is given to through 268. Before, it
++		// was given to by nobody there.)
++		for (uint i = 0; old && through && !there && !worldRideScene(gameIndex, room) && k < things.size() && i + 4 < things[k].size(); i += 5) {
++			if (worldLinkFrom(gameIndex, room, things[k][i]) || (things[k][i + 2] & Scummverse::PanelBridge::kThingAway) || things[k][i + 1] > 1) continue;
++			putBack();
++			_rnd.setSeed(0x5C0BE + room);
++			there = arrive(room, things[k][i]);
++			break;
++		}
++		if (!there) continue;
+ 		// (From the review of 0307 not a place whose entry hands the one
+ 		// played to someone else: who is there then is no one a player gives
+ 		// to, and what is said is the one played then's (Fate of Atlantis's
+@@ -11083,8 +11144,25 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					}
+ 					if (!there) { _scummverseStepBudget = -1; ++valuedMissed; continue; }
+ 					++valuedRuns;
++					// (From 0396 an oldest game's values read written again once
++					// there, as its scripts set them only later: Zak's cabin's entry
++					// (room 11, global script 121) clears 248 and bit 1575 as a player
++					// boards, which script 106 sets while the stewardess is busy. And
++					// one of its cast stood where that value has them, kWorldValueStands.)
++					if (old) {
++						if (v.reads) keptWrite(v.reads, x);
++						if (worldValueAlso(v)) keptWrite(worldValueAlso(v), y);
++						for (const WorldValueStand &w : kWorldValueStands) {
++							const bool so = w.game == gameIndex && w.room == v.room && ((w.var == v.reads && w.value == x) || (w.var == worldValueAlso(v) && w.value == y));
++							int sx = 0, sy = 0, sdir = 0;
++							if (!so || w.actor <= 0 || w.actor >= _numActors || getObjectIndex(w.at) <= 0) continue;
++							getObjectXYPos(w.at, sx, sy, sdir);
++							_actors[w.actor]->putActor(sx, sy, _currentRoom);
++						}
++					}
+ 					const int shownRoom = here(v.room);
+ 					if (!as && !usedIn) showAs(v.object, from);
++					if (old && v.bare) showAs(v.bare, 0); // (from 0396 an oldest game's `bare` in its picture 0, as the mansion's: Zak's galley's food in)
+ 					// (From 0368 one a puzzle laid shows, kWorldLaidPuzzles, as its
+ 					// answers of two are played: its value set, its thing gone.)
+ 					if (const WorldLaidPuzzle *laid = as ? nullptr : worldLaidPuzzleShown(gameIndex, v.room, v.object)) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 09cf43ea..69a51b49 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -118,6 +118,11 @@ static int screenWidthOf(int game) { return squarePixels(game) ? 640 : 320; }
+ // Last Crusade's (their panels') from 0261, The Curse of Monkey Island's
+ // (its coin's: hand, skull, parrot) from 0262, Loom's (its distaff's: a tap
+ // on a thing, a second, each draft; kWorldVerbDraft) from 0271.
++// From 0396 the values Zak's plane's cabin keeps (kWorldKeptValues): the
++// stewardess busy (248) and at the galley (bit 1575, 0x8000 and its number);
++// and the sink's clog (its state 4, which no variable of its game holds:
++// kept by the new engine alone, as kept values are). See cabinStep.
++static const int kCabinBusy = 248, kCabinAtGalley = 0x8000 + 1575, kCabinClogged = 0x5A00;
+ static bool ownSentences(int game) {
+ 	return game >= 0 && game < worldGameCount() && (sameId(kWorldGames[game].gameid, "samnmax") || sameId(kWorldGames[game].gameid, "dig") || sameId(kWorldGames[game].gameid, "ft") ||
+ 		sameId(kWorldGames[game].gameid, "tentacle") || sameId(kWorldGames[game].gameid, "monkey") || sameId(kWorldGames[game].gameid, "monkey2") || sameId(kWorldGames[game].gameid, "zak") ||
+@@ -556,6 +561,15 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		for (int k = 0; k < (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])); ++k)
+ 			if (kWorldSessions[k].game == game && kWorldSessions[k].room != room) _kept.erase(game * 65536 + kWorldSessionValue + k);
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
++	// (From 0396 the cabin's stewardess let go, as its exit script stops her
++	// round (script 106) and clears 248 once the one played is out of the
++	// cabin: aboard again, at rest, out of the bathroom (its sign, 248, which
++	// only her round sets here, off).)
++	_crew = CabinCrew();
++	if (game >= 0 && game < worldGameCount() && sameId(kWorldGames[game].gameid, "zak")) {
++		_kept.erase(game * 65536 + kCabinBusy); _kept.erase(game * 65536 + kCabinAtGalley);
++		_pictures.erase(thingKey(game, 11, 248));
++	}
+ 	// (From 0362 a place of levels, worldEntryLevels, at none of them: at its
+ 	// first row's, as a way of its game sets it after (entryValues); come
+ 	// into otherwise (the menu, a test) it has a way out so: Loom's room 22
+@@ -2518,8 +2532,9 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		// (From 0287 a door used through its slot: on the slot, its key
+ 		// opening the door, as its scripts have it.)
+ 		const Pair q = slotPair(p);
++		const int intoSink = cabinUsedOn(q); // (from 0396)
+ 		if (!pairOwn(q) && !heldUsual(q)) say(q.kind == kWorldVerbGive ? "I don't think they want it." : "That doesn't seem to work.");
+-		else if (!pairTalk(q)) slotOpens(q);
++		else if (!pairTalk(q)) { slotOpens(q); cabinUsed(intoSink); }
+ 	}
+ 	if (!_testing) saveState();
+ }
+@@ -4352,6 +4367,8 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinSit(sid, kind)) return; } // (from 0395)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinCall(sid, kind)) return; } // (from 0396)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -7733,6 +7750,8 @@ void SandboxEngine::step(int ticks) {
+ 	if (_noteClock > 0 && (_noteClock -= ticks) <= 0) { PanelBridge::select(-1); _dirty = true; }
+ 	if (_noteGap > 0) _noteGap -= ticks;
+ 	cabinPan(ticks);
++	cabinStep(ticks); // (from 0396)
++	doorBoxStep(); // (from 0396)
+ 	if (_wanderers) wanderStanding();
+ 	if (_wanderers && WanderBridge::advance(ticks, placeHere())) arrivals();
+ 	stroll(ticks);
+@@ -8745,6 +8764,7 @@ bool SandboxEngine::rideInside(int index) {
+ 		return false;
+ 	}
+ 	_aboard = true;
++	doorBoxStep(); // (from 0396: the bathroom shut as boarded)
+ 	if (ride.kind == kWorldRidePlane) seatAboard();
+ 	else for (uint n = 0; n < _onStage.size(); ++n) if ((int)n == _player || following(_onStage[n])) StageBridge::hide(n, true);
+ 	_dirty = true;
+@@ -8881,6 +8901,176 @@ bool SandboxEngine::cabinSit(int id, int kind) {
+ 	return true;
+ }
+ 
++// From 0396 the cabin's stewardess and what her round and the cabin's other
++// scripts change in their time (Zak's room 11: its scripts 36, 105, 106 and
++// 121 and its things' code, read with descumm, nothing copied), aboard the
++// plane with its cabin played. Its things' answers are its things file's
++// (kWorldValueReaders: by 248, bit 1575 and 101, as she leaves them); what
++// no answer plays is played here:
++// - The sink (242): a class 1 thing used with it (its record uses it up)
++//   clogs it (its state 4, kept: cabinUsed); clogged and running, its code
++//   waits 600 ticks, then it overflows (265 shown, touchable). Turned off
++//   meanwhile, its code stops.
++// - The call button (245) pushed or used, with her at rest: her round,
++//   script 106 (its record, which plays it to its end at once, not used):
++//   to the bathroom's door (246; the bathroom's sign, 248, on: she waits);
++//   the one played in the bathroom sent to their seat; the door opened; the
++//   sink running: to it, turned off; overflowing: busy (248 at 1), in,
++//   locked (248 on, 246 shut), the overflow cleaned, the clog gone, the
++//   toilet paper (47) put back where it was used up; 26 seconds there (its
++//   delays at the speed of its game's machine past 40), cut short by the
++//   oxygen tank (50) tried meanwhile (262's code: 103 at 26); out, the door
++//   shut, 248 at 0. Then to the galley (260): the mess there (241 shown, the
++//   food cooked) has her busy again, standing at 262 (bit 1575 set, as 265's
++//   code sets it then) for 10800 ticks, then at rest, 241 cleared; else the
++//   cooking stopped (the bins shut, 253's code), food left in taken back
++//   (262 shown). Her round's end shuts the bins (261's code: each opened
++//   shut, what each showed hidden and untouchable).
++// - The galley turned on with its food in (its record cooks it at once):
++//   script 36's 600 ticks, the light (261) on, then the food and the mess
++//   shown (262, 241), the light off 300 ticks later.
++// Her walk takes a column every kCrewColumnTicks (a stand-in: her game's own
++// walk is not measured); she is not drawn (the cabin shows the one played
++// and those seated). Not played: her first round's cut-scene with Zak (bit
++// 1555: her lines), the food she takes back given back to him (22 stays
++// used up), and her unlocking for one who comes into the bathroom.
++static const int kCrewColumnTicks = 4;
++static const int kCrewDoor = 16, kCrewSink = 7, kCrewInside = 10, kCrewGalley = 94; // (246's, 242's, 247's and 262's walk-to points, in columns)
++static const int kCrewCleaning = 26 * 60, kCrewStanding = 10800, kCrewCooking = 600, kCrewCooled = 900, kCrewOverflow = 600;
++static const int kCabinBathroom = 20 * 8; // (the bathroom: x 20 and less, its game's units)
++enum { kCrewIdle, kCrewToDoor, kCrewToSink, kCrewToInside, kCrewInBathroom, kCrewOut, kCrewToGalley, kCrewAtGalley };
++
++bool SandboxEngine::cabinBusy() const {
++	return cabinPlayed() && (_crew.phase != kCrewIdle || _crew.cook >= 0 || keptValue(_game, kCabinBusy));
++}
++
++bool SandboxEngine::cabinCall(int id, int kind) {
++	if (!cabinPlayed() || id != 245 || (kind != kWorldVerbPush && kind != kWorldVerbUse)) return false;
++	sentence("");
++	if (_crew.phase == kCrewIdle && !keptValue(_game, kCabinBusy)) { _crew.phase = kCrewToDoor; _crew.wait = 0; }
++	_dirty = true;
++	return true;
++}
++
++void SandboxEngine::cabinNoticed(int id, int kind) {
++	if (!cabinPlayed()) return;
++	// (The tank tried while she is in the bathroom: she sees it, her wait over.)
++	if (id == 50 && kind == kWorldVerbPickUp && _crew.phase == kCrewInBathroom) _crew.wait = kCrewCleaning;
++	// (The galley turned on with its food in while she is busy: cooking.)
++	if (id == 260 && kind == kWorldVerbTurnOn && keptValue(_game, kCabinBusy) && _crew.cook < 0 && pictureOf(_room, 262) == 0 && pictureOf(_room, 241) == 0) _crew.cook = 0;
++}
++
++int SandboxEngine::cabinUsedOn(const Pair &p) const {
++	if (!cabinPlayed() || p.kind != kWorldVerbUse) return 0;
++	const int thing = p.thing >= 0 ? p.thing : p.withThing, item = p.thing >= 0 ? p.withItem : p.item;
++	int id, ox, oy, w, h, wx, wy, state;
++	if (thing < 0 || item < 0 || item >= (int)_carried.size() || !StageBridge::object(thing, id, ox, oy, w, h, wx, wy, state) || id != 242) return 0;
++	return _carried[item].id;
++}
++
++void SandboxEngine::cabinUsed(int id) {
++	if (!id || !cabinPlayed()) return;
++	for (const Carried &c : _carried) if (c.game == _game && c.id == id) return; // (kept: not in the sink)
++	_kept[_game * 65536 + kCabinClogged] = 1;
++}
++
++void SandboxEngine::cabinStep(int ticks) {
++	if (!cabinPlayed()) return;
++	bool changed = false;
++	auto pic = [&](int id) { return pictureOf(_room, id); };
++	auto put = [&](int id, int picture) { if (pic(id) != picture) { setPicture(_room, id, picture); changed = true; } };
++	auto touch = [&](int id, bool on) { _touched[thingKey(_game, _room, id)] = on ? kTouchedTouchable : kTouchedUntouchable; changed = true; };
++	auto keep = [&](int var, int value) { if (value) _kept[_game * 65536 + var] = value; else _kept.erase(_game * 65536 + var); changed = true; };
++	auto walk = [&](int to) {
++		if (_crew.x == to) return true;
++		if ((_crew.wait += ticks) < kCrewColumnTicks) return false;
++		const int columns = _crew.wait / kCrewColumnTicks;
++		_crew.wait %= kCrewColumnTicks;
++		_crew.x = _crew.x < to ? MIN(to, _crew.x + columns) : MAX(to, _crew.x - columns);
++		if (_crew.x == to) _crew.wait = 0;
++		return _crew.x == to;
++	};
++	auto carried = [&](int id) {
++		for (const Carried &c : _carried) if (c.game == _game && c.id == id) return true;
++		return false;
++	};
++	// (Her round's end: the bins shut, what they showed hidden.)
++	auto ends = [&]() {
++		for (int bin = 249; bin <= 254; ++bin) put(bin, 0);
++		for (int in : {257, 258, 259, 50}) if (!carried(in) && pic(in) == 1) { put(in, 0); touch(in, false); }
++		_crew.phase = kCrewIdle; _crew.wait = 0;
++	};
++	if (keptValue(_game, kCabinClogged) && pic(242) == 1 && pic(265) != 1) {
++		if ((_crew.sink += ticks) >= kCrewOverflow) { put(265, 1); touch(265, true); _crew.sink = 0; }
++	} else _crew.sink = 0;
++	if (_crew.cook >= 0) {
++		_crew.cook += ticks;
++		if (_crew.cook < kCrewCooking) { put(262, 0); put(241, 0); put(261, 1); }
++		else { put(262, 1); put(241, 1); }
++		if (_crew.cook >= kCrewCooled) { put(261, 0); _crew.cook = -1; }
++	}
++	switch (_crew.phase) {
++	case kCrewToDoor:
++		if (!walk(kCrewDoor) || pic(248) == 1) break;
++		put(246, 1);
++		doorBoxStep();
++		if (_cabinUp && _player >= 0) {
++			double px, py, tx, ty;
++			StageBridge::position(_player, px, py);
++			for (int o = 0; px <= kCabinBathroom && o < StageBridge::objectCount(); ++o) {
++				int oid, ox, oy, w, h, wx, wy, state;
++				if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == kCabinSeatThing) { doorPoint(o, tx, ty); StageBridge::walkTo(_player, tx, ty); break; }
++			}
++		}
++		_crew.phase = pic(242) == 1 ? kCrewToSink : pic(265) == 1 ? kCrewToInside : kCrewToGalley;
++		if (_crew.phase == kCrewToInside) keep(kCabinBusy, 1);
++		break;
++	case kCrewToSink:
++		if (!walk(kCrewSink)) break;
++		put(242, 0); _crew.sink = 0;
++		_crew.phase = pic(265) == 1 ? kCrewToInside : kCrewToGalley;
++		if (_crew.phase == kCrewToInside) keep(kCabinBusy, 1);
++		break;
++	case kCrewToInside:
++		if (!walk(kCrewInside)) break;
++		put(248, 1); put(246, 0); put(265, 0); touch(265, false);
++		keep(kCabinClogged, 0);
++		if (!carried(47) && touchOf(_game, _room, 47) == kTouchedUntouchable) { put(47, 0); touch(47, true); }
++		_crew.phase = kCrewInBathroom; _crew.wait = 0;
++		break;
++	case kCrewInBathroom:
++		if ((_crew.wait += ticks) < kCrewCleaning) break;
++		put(248, 0); put(246, 1);
++		_crew.phase = kCrewOut; _crew.wait = 0;
++		break;
++	case kCrewOut:
++		if (!walk(kCrewDoor)) break;
++		put(246, 0); keep(kCabinBusy, 0);
++		_crew.phase = kCrewToGalley;
++		break;
++	case kCrewToGalley:
++		if (!walk(kCrewGalley)) break;
++		if (pic(241) == 1) { keep(kCabinBusy, 1); keep(kCabinAtGalley, 1); _crew.phase = kCrewAtGalley; _crew.wait = 0; break; }
++		if (_crew.cook >= 0) { _crew.cook = -1; put(261, 0); put(262, 0); put(241, 0); }
++		if (pic(262) == 0) put(262, 1);
++		ends();
++		break;
++	case kCrewAtGalley:
++		if ((_crew.wait += ticks) < kCrewStanding) break;
++		keep(kCabinBusy, 0); keep(kCabinAtGalley, 0); put(241, 0); touch(241, false);
++		ends();
++		break;
++	default:
++		break;
++	}
++	if (changed) { layInside(); _dirty = true; }
++}
++
++void SandboxEngine::doorBoxStep() {
++	if (_game < 0 || !worldDoorBoxes(_game, _room)) return;
++	for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game == _game && d.room == _room) StageBridge::boxOn(d.box, pictureOf(_room, d.door) == 1);
++}
++
+ void SandboxEngine::rideStep(int ticks) {
+ 	if (_riding.ride < 0 || _player < 0) return;
+ 	const WorldRide &ride = kWorldRides[_riding.ride];
+@@ -8920,7 +9110,10 @@ void SandboxEngine::rideStep(int ticks) {
+ 	const int phase = _riding.phase += MIN(ticks, 60);
+ 	// (From 0395 the plane's cabin played: not landing with the one played
+ 	// up from their seat, cabinSit.)
+-	if (previous > kRideBoarded && _cabinUp && cabinPlayed() && phase >= kRideBoarded + kRideTrip[ride.kind]) { _riding.phase = kRideBoarded + kRideTrip[ride.kind] - 1; return; }
++	// (From 0396 nor while the stewardess is busy, her round under way or the
++	// food cooking, as its landing, 263's code, waits for 248 clear and script
++	// 36 over: its flight, eight minutes, outlasts her round.)
++	if (previous > kRideBoarded && (_cabinUp || cabinBusy()) && cabinPlayed() && phase >= kRideBoarded + kRideTrip[ride.kind]) { _riding.phase = kRideBoarded + kRideTrip[ride.kind] - 1; return; }
+ 	if (previous <= kRideBoarded) {
+ 		// Walked off before it leaves: it goes without them.
+ 		if (!there) {
+@@ -9958,7 +10151,8 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool rode = g >= 0 && g < worldGameCount() && worldRoadValue(g, var);
+ 			if (rode && value < 0) continue;
+ 			if (rode) value = MIN<int>(value, var >= 0x8000 ? 1 : 30000);
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode)) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's)
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -24758,7 +24952,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -25064,6 +25258,32 @@ Common::Error SandboxEngine::verbsTest() {
+ 			else fail("the CashCard given to Annie (room 6) not answered as its game gives it", zak);
+ 			_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		}
++		// (From 0396 the peanuts (51, given boarding: kWorldStartThings) given
++		// to Seattle's squirrel (room 12, 268, class 4: its entry 19, by the
++		// panel's pair): used up, the squirrel gone (268 in its picture 0,
++		// untouchable), its line said. Wherever Zak's export is of this
++		// version and has that answer.)
++		{
++			int after, flags, three[3 * 64], count = 0;
++			char said[256] = "";
++			if (installed(zak, 12) && _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists() &&
++				PanelBridge::pairEffect(zak, 12, 268, kWorldVerbGive, 0, 51, after, three, count, 64, said, sizeof(said), flags)) {
++				++zakFedAll;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				bool ok = carry(zak, 0, 51, "", 0, false) && enter(zak, 12, 0, problem) && thingIn(268) >= 0 && pictureNow(thingIn(268), 268) == 1;
++				if (ok) {
++					Pair p;
++					p.kind = kWorldVerbGive; p.item = 0; p.withThing = thingIn(268);
++					_speech.clear();
++					pairUp(p);
++					settle();
++					ok = _speech == said && !isCarried(zak, 0, 51) && _carried.empty() && pictureNow(thingIn(268), 268) == 0 && touchOf(zak, 12, 268) == kTouchedUntouchable;
++				}
++				if (ok) ++zakFed;
++				else fail("the peanuts given to Seattle's squirrel (room 12, 268) not answered as its game gives them", zak);
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++			}
++		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+ 		// picked up as a player takes it, the panel's Pick up and a tap on it
+@@ -25096,6 +25316,19 @@ Common::Error SandboxEngine::verbsTest() {
+ 				}
+ 				const int paper = ok ? thingIn(47) : -1, verb = ok ? verbOf(kWorldVerbPickUp) : -1;
+ 				int id, ox, oy, w, h, wx, wy, state, sx, sy;
++				// (From 0396 the bathroom's door (246) opened first, the panel's
++				// Open and a tap on it, as its box is walkable only so,
++				// kWorldDoorBoxes.)
++				const int door = ok ? thingIn(246) : -1, open = ok ? verbOf(kWorldVerbOpen) : -1;
++				ok = ok && door >= 0 && open >= 0 && StageBridge::object(door, id, ox, oy, w, h, wx, wy, state);
++				if (ok) {
++					PanelBridge::select(open);
++					StageBridge::lookAt(ox + w / 2.0);
++					StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++					tap(sx, sy);
++					settle();
++					ok = _cabinUp && pictureOf(_room, 246) == 1 && StageBridge::boxOnNow(1);
++				}
+ 				ok = ok && paper >= 0 && verb >= 0 && isThing(paper) && StageBridge::object(paper, id, ox, oy, w, h, wx, wy, state);
+ 				if (ok) {
+ 					PanelBridge::select(verb);
+@@ -25122,6 +25355,98 @@ Common::Error SandboxEngine::verbsTest() {
+ 				_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 			}
+ 		}
++		// (From 0396 the cabin's stewardess played aboard as its scripts play
++		// her, cabinStep: boarded at its gate as a player boards, the peanuts
++		// (51) carried, the bathroom's box shut with its door (246) and walkable
++		// once it is opened; the toilet paper (47) used with the sink (242), the
++		// sink turned on and overflowing in its time; the call button (245)
++		// pushed: she comes, turns the sink off, and is busy in the bathroom
++		// (248 at 1), locked in, the overflow cleaned, the paper put back; the
++		// galley (260) opened, 22 put in it and turned on: cooking, the food
++		// and the mess shown in their time; the cushion (48) and the lighter
++		// (49) under it taken; she at the galley (bit 1575), the six bins
++		// opened, the sixth showing the oxygen tank (50), taken; her stand
++		// over, the bins shut; the seat used: landed where it was bound, all
++		// still carried. Wherever Zak's export is of this version and answers
++		// the cushion and the tank by them.)
++		{
++			int plane = -1;
++			for (int i = 0; i < ARRAYSIZE(kWorldRides); ++i) {
++				const WorldRide &r = kWorldRides[i];
++				const WorldRideScene *cabinOf = worldRideInside(r.game, r.kind);
++				if (plane < 0 && r.game == zak && r.kind == kWorldRidePlane && installed(r.game, r.room) && cabinOf && _insides.contains(cabinOf->game * 1024 + cabinOf->room)) plane = i;
++			}
++			if (plane >= 0 && installed(zak, 2) && _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists() &&
++				PanelBridge::valueAnswered(zak, 11, 48, kWorldVerbPickUp, 0, 0, 0, 1) && PanelBridge::valueAnswered(zak, 11, 50, kWorldVerbPickUp, 0, 0, 0, worldValueKey(1, 1))) {
++				++zakCrewAll;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				_kept.erase(zak * 65536 + 101); _kept.erase(zak * 65536 + kCabinClogged);
++				const WorldRide &r = kWorldRides[plane];
++				Common::String missed = "boarded";
++				_enteringInside = false;
++				bool ok = enter(zak, r.room, 0, problem);
++				if (ok) {
++					_riding = Riding();
++					_riding.ride = plane; _riding.phase = kRideBoarded + 1;
++					_riding.fromGame = r.game; _riding.fromRoom = r.room; _riding.toGame = r.game; _riding.toRoom = r.room;
++					StageBridge::position(_player, _riding.x, _riding.y);
++					_startGiving = true;
++					ok = rideInside(plane) && cabinPlayed() && _room == 11;
++					_startGiving = false;
++				}
++				auto pic = [&](int id) { return pictureOf(_room, id); };
++				auto itemAt = [&](int room, int id) {
++					for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].room == room && _carried[c].id == id) return (int)c;
++					return -1;
++				};
++				auto useWith = [&](int room, int id, int on) {
++					Pair p;
++					p.kind = kWorldVerbUse; p.item = itemAt(room, id); p.withThing = thingIn(on);
++					if (p.item < 0 || p.withThing < 0) return false;
++					_speech.clear();
++					pairUp(p);
++					settle();
++					return true;
++				};
++				auto so = [&](bool well, const char *what) { if (ok && !well) missed = what; ok = ok && well; };
++				so(isCarried(zak, 0, 51), "the peanuts not given boarding");
++				so(!StageBridge::boxOnNow(1) && pic(246) == 0, "the bathroom's box walkable with its door shut");
++				if (ok) cabinStand();
++				so(_cabinUp && doAt(kWorldVerbOpen, thingIn(246)) && pic(246) == 1 && (step(1), StageBridge::boxOnNow(1)), "the bathroom's box not walkable with its door opened");
++				so(doAt(kWorldVerbPickUp, thingIn(47)) && isCarried(zak, 11, 47), "the toilet paper not taken");
++				so(useWith(11, 47, 242) && !isCarried(zak, 11, 47) && keptValue(zak, kCabinClogged), "the sink not clogged by the toilet paper");
++				so(doAt(kWorldVerbTurnOn, thingIn(242)) && pic(242) == 1 && pic(265) == 0, "the sink not turned on");
++				for (int t = 0; ok && t < kCrewOverflow + 10 && !(pic(265) == 1); ++t) step(1);
++				so((pic(265) == 1), "the sink not overflowing in its time");
++				so(doAt(kWorldVerbPush, thingIn(245)) && _crew.phase != kCrewIdle && !keptValue(zak, kCabinBusy), "the call button not calling her");
++				for (int t = 0; ok && t < 3000 && !(_crew.phase == kCrewInBathroom); ++t) step(1);
++				so((_crew.phase == kCrewInBathroom) && keptValue(zak, kCabinBusy) == 1 && pic(242) == 0 && pic(265) == 0 && pic(246) == 0 && pic(248) == 1 &&
++					!StageBridge::boxOnNow(1) && !keptValue(zak, kCabinClogged) && pic(47) == 0 && touchOf(zak, 11, 47) == kTouchedTouchable, "she not busy in the bathroom as 106 has her (the sink off, the overflow cleaned, locked in, the paper back)");
++				so(carry(zak, 2, 22, "", 0) && doAt(kWorldVerbOpen, thingIn(260)) && pic(260) == 1 && useWith(2, 22, 260) && !isCarried(zak, 2, 22) && pic(262) == 0, "22 not put in the galley opened");
++				so(doAt(kWorldVerbTurnOn, thingIn(260)) && _crew.cook >= 0 && (step(1), pic(262) == 0 && pic(241) == 0), "the galley not cooking in its time");
++				so(doAt(kWorldVerbPickUp, thingIn(48)) && isCarried(zak, 11, 48) && pic(49) == 0 && touchOf(zak, 11, 49) == kTouchedTouchable, "the cushion not taken, the lighter not shown");
++				so(doAt(kWorldVerbPickUp, thingIn(49)) && isCarried(zak, 11, 49), "the lighter not taken");
++				for (int t = 0; ok && t < kCrewCooled && !(pic(241) == 1 && pic(262) == 1); ++t) step(1);
++				so((pic(241) == 1 && pic(262) == 1), "the food not cooked in its time");
++				for (int t = 0; ok && t < kCrewCleaning + 2000 && !(keptValue(zak, kCabinAtGalley) == 1); ++t) step(1);
++				so((keptValue(zak, kCabinAtGalley) == 1) && keptValue(zak, kCabinBusy) == 1 && _crew.phase == kCrewAtGalley && pic(246) == 0, "she not at the galley with the mess there");
++				for (int bin = 249; ok && bin <= 254; ++bin) so(doAt(kWorldVerbOpen, thingIn(bin)) && pic(bin) == 1 && (bin < 254) == (pic(50) != 1), "the bins not opened in turn, the sixth showing the tank");
++				so(doAt(kWorldVerbPickUp, thingIn(50)) && isCarried(zak, 11, 50), "the tank not taken with her at the galley");
++				for (int t = 0; ok && t < kCrewStanding + 10 && !(_crew.phase == kCrewIdle); ++t) step(1);
++				so((_crew.phase == kCrewIdle) && !keptValue(zak, kCabinBusy) && !keptValue(zak, kCabinAtGalley) && pic(249) == 0 && pic(254) == 0, "her stand at the galley not over, the bins not shut");
++				const int seat = ok ? thingIn(kCabinSeatThing) : -1;
++				if (ok && seat >= 0) { useOn(kWorldVerbUse, -1, seat); settle(); }
++				for (int t = 0; ok && seat >= 0 && t < 600 && _riding.ride >= 0; ++t) step(1);
++				so(seat >= 0 && !_cabinUp && _riding.ride < 0 && !_aboard && _game == zak && _room == r.room, "the plane not landing once seated");
++				for (int id : {48, 49, 50}) so(isCarried(zak, 11, id), "a thing taken aboard not carried after landing");
++				so(isCarried(zak, 0, 51), "the peanuts not carried after landing");
++				if (ok) ++zakCrew;
++				else fail(Common::String::format("the plane's cabin's stewardess (room 11) not played as its scripts play her: %s", missed.c_str()).c_str(), zak);
++				_riding = Riding(); _crew = CabinCrew();
++				_enteringInside = true;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++			}
++		}
+ 		_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		for (const Carried &kept : placedCarried) carry(kept.game, kept.room, kept.id, kept.name, kept.picture, false);
+ 		_pictures = placedPictures;
+@@ -25157,7 +25482,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken: %d of %d records of one thing of %d things as its own sentences answer (%d away; %d lines, %d pictures changed, %d taken (%d places entered again as left), %d given, %d of them with no picture to carry), %d taken with its panel, in its slots; %d of %d of two things (Use) as its own sentence answers (%d not tried; %d a usual answer, %d using up, %d with both carried)",
+ 		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakUsual, zakUsedUp, zakBothCarried);
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+-		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll);
++		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
++		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a9dc3af3..c3768b0e 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -823,6 +823,26 @@ private:
+ 	bool cabinPlayed() const; // (aboard the plane, its cabin shown)
+ 	void cabinStand();
+ 	bool cabinSit(int id, int kind);
++	// From 0396 the cabin's stewardess as its game's script 106 plays her
++	// once the call button is pushed (cabinCall), and the cabin's things her
++	// round and its other scripts change in their time (cabinStep): the sink
++	// clogged (kept, cabinUsed) and overflowing, its food cooking (script
++	// 36), she busy (248 kept) in the bathroom, then at the galley (bit 1575
++	// kept), her round's end shutting the bins. `phase` her step of 106, `x`
++	// the column she stands at (its game's units), `wait` her waits' ticks;
++	// `sink` the clogged sink's running, `cook` the food's cooking (-1: not
++	// cooking).
++	struct CabinCrew { int phase = 0, x = 91, wait = 0, sink = 0, cook = -1; };
++	CabinCrew _crew;
++	bool cabinBusy() const;
++	bool cabinCall(int id, int kind);
++	void cabinNoticed(int id, int kind);
++	int cabinUsedOn(const Pair &p) const;
++	void cabinUsed(int id);
++	void cabinStep(int ticks);
++	// From 0396 the walk boxes of a place its doors switch (kWorldDoorBoxes):
++	// walkable only while their door is open, as each tick finds them.
++	void doorBoxStep();
+ 	// Where the one played is, as kept: aboard a ride, the stop it was
+ 	// boarded at (false: nowhere).
+ 	bool keptPlace(int &game, int &room, double &x, double &y) const;

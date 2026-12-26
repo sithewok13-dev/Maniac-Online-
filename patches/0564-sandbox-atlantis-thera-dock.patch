@@ -1,0 +1,399 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 9ec5b6f3..2a6ff45c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -789,6 +789,11 @@ static const int kWorldExportVersion = 25;
+ // is solved and taken, the pedestal 992 with the Sunstone, a second row of
+ // kWorldStoneLocks; kWorldKeptClasses' + 249 to + 254): "atlantis-v58" as
+ // stacked ("atlantis-v66" as written).
++// From 0564 Fate of Atlantis's again (Thera's dock, room 49: the port
++// official's talk, 944 and 990 handed over by its choices 120 and 125, 594
++// and 591 then free, the official gone once both are; kWorldKeptClasses'
++// + 255 and + 256, kWorldCarriedValues' + 28 and + 29): "atlantis-v59" as
++// stacked ("atlantis-v67" as written).
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -1117,7 +1122,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+-		same(gameid, "atlantis") ? 33 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563)
++		same(gameid, "atlantis") ? 34 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -3819,7 +3824,18 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{4, 988, -18},
+ 	{4, 990, -6},
+ 	{4, 992, -6},
+-	{4, 992, 18}};
++	{4, 992, 18},
++	// (From 0564 Fate of Atlantis's Thera dock (room 49; its local scripts
++	// 200, 201, 202, 205 and 217, 591's and 594's verbs; read with descumm,
++	// nothing copied), each 1 once its class 6 is cleared, 0 as its game
++	// starts it: + 255 591 free (cleared by the port official's choice 125
++	// with 990 handed over: its Pick up then gives it, else his refusal);
++	// + 256 594 free (cleared by his choice 120 with 944 handed over: its
++	// Open and Close then move it, else refused). With both his local 201
++	// takes him out of the room, at once and on every arrival after:
++	// kWorldCastGones, kWorldCastBacks.)
++	{4, 591, -6},
++	{4, 594, -6}};
+ static const int kWorldClassValue = 0x5000;
+ static const int kWorldAtlantisClass863 = kWorldClassValue + 237; // (from 0556, provisional: the stacker renumbers it through this name)
+ // From 0331 a script session: a place one of its game's local scripts
+@@ -4149,6 +4165,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{4, 0x8000 + 650, {1, 0, 0, 0}}, {4, 244, {1, 2, 3, 4, 5, 6, 7, 8}}, // (from 0531 the Sunstone in a pedestal, and the sun's dial: kWorldStoneLocks)
+ 	{4, kWorldClassValue + 249, {1, 0, 0, 0}}, {4, kWorldClassValue + 250, {1, 0, 0, 0}}, {4, kWorldClassValue + 251, {1, 0, 0, 0}}, // (from 0563 room 72 as 178: kWorldKeptClasses)
+ 	{4, kWorldClassValue + 252, {1, 0, 0, 0}}, {4, kWorldClassValue + 253, {1, 0, 0, 0}}, {4, kWorldClassValue + 254, {1, 0, 0, 0}},
++	{4, kWorldClassValue + 255, {1, 0, 0, 0}}, {4, kWorldClassValue + 256, {1, 0, 0, 0}}, // (from 0564 Thera's dock, room 49: kWorldKeptClasses, kWorldTalks)
++	{4, 0x8000 + 400, {1, 0, 0, 0}}, {4, 0x8000 + 402, {1, 0, 0, 0}}, {4, 0x8000 + 409, {1, 0, 0, 0}},
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -4962,6 +4980,9 @@ static const int kWorldAtlantisCarried863 = kWorldCarriedValue + 20, kWorldAtlan
+ 	kWorldAtlantisCarried310 = kWorldCarriedValue + 22, kWorldAtlantisCarried311 = kWorldCarriedValue + 23, kWorldAtlantisCarried865 = kWorldCarriedValue + 24;
+ // (From 0557 likewise provisional: 286 and 868.)
+ static const int kWorldAtlantisCarried286 = kWorldCarriedValue + 25, kWorldAtlantisCarried868 = kWorldCarriedValue + 26;
++// (From 0564 its 944 and 990 by name likewise: kWorldCarriedValues' + 28
++// and + 29, as written: after the stack's + 26 and its + 27, held.)
++static const int kWorldAtlantisCarried944 = kWorldCarriedValue + 28, kWorldAtlantisCarried990 = kWorldCarriedValue + 29;
+ struct WorldValueReader { short game, room; int object; short kind, with; int need; short bare, powered; int reads; short later, kids, marks; }; // (from 0296 `reads` an int, as kWorldKeptValues' `var`)
+ inline int worldValueKey(int read, int also) { return (read & 0xFF) | (also & 0xFF) << 8; }
+ // From 0397 a row's thing its place starts untouchable that another's
+@@ -5289,6 +5310,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{4, 178, 992, kWorldVerbUse, 934, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0}, {4, 178, 992, kWorldVerbUse, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
+ 	{4, 178, 992, kWorldVerbPush, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0}, {4, 178, 992, kWorldVerbPull, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
+ 	{4, 178, 992, kWorldVerbLook, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0}, {4, 178, 992, kWorldVerbPickUp, 0, 0, 0, 0, kWorldBitsValue + 55, 0, 0, 0},
++	// (From 0564 Thera's dock (room 49): 591 picked up while free (+ 255 at
++	// 1: given, points), else the port official's refusal (his local 202);
++	// 594 opened and closed while free (+ 256 at 1: its picture), else
++	// refused. See kWorldKeptClasses.)
++	{4, 49, 591, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 255, 0, 0, 0},
++	{4, 49, 594, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 256, 0, 0, 0}, {4, 49, 594, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 256, 0, 0, 0},
++	// (From 0564 944 looked at, lying in room 69 or carried, and 594 looked
++	// at (their Look sets bit 400, which his talk reads), by 400.)
++	{4, 69, 944, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 400, 0, 0, 0}, {4, 69, 944, kWorldVerbLook, 0, kWorldCarriedNeed, 0, 0, 0x8000 + 400, 0, 0, 0},
++	{4, 49, 594, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 400, 0, 0, 0},
+ 	// (From 0400 the Lost Dialogue given in Barnett College where Costa's
+ 	// talk has it lie (bits 217 to 219, kWorldTalkChances): the urn (68,
+ 	// room 4) taken once its case (65) is open, its class 6 cleared
+@@ -8464,7 +8495,8 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+ 	// (68) there on the team's path only (238 kept 0); actor 11 (97) never
+ 	// but while kWorldCastGoneBacks has him back.)
+ 	{4, 67, 238, 29}, {4, 68, 238, 29}, {4, 97, 0, 29},
+-	{4, 63, 238, 64}, {4, 64, 0, 64}}; // (from 0557 Fate of Atlantis's shop keeper, costume 63, in room 64 on the team's path only, its servant, 64, only on the others' (kWorldCastGoneBacks): its entry's)
++	{4, 63, 238, 64}, {4, 64, 0, 64}, // (from 0557 Fate of Atlantis's shop keeper, costume 63, in room 64 on the team's path only, its servant, 64, only on the others' (kWorldCastGoneBacks): its entry's)
++	{4, 45, kWorldClassValue + 256, 49}}; // (from 0564 Fate of Atlantis's port official, gone from Thera's dock once 594 and 591 are free: see kWorldCastGoneBacks)
+ // From 0550 a row of kWorldCastGones (by its game, costume and room) not
+ // so while `when` is (a value kept or things carried, kWorldCarriedValues)
+ // and `butNot` (0: none) is not: they back there then.
+@@ -8480,7 +8512,12 @@ struct WorldCastGoneBack { short game, costume, room; int when, butNot; };
+ // off, once it has given 865).
+ static const WorldCastGoneBack kWorldCastGoneBacks[] = {{4, 46, 27, kWorldAtlantisCarried926, kWorldAtlantisCarried934},
+ 	{4, 97, 29, 0x8000 + 320, 0x8000 + 318}, // (from 0556)
+-	{4, 64, 64, 238, 0}}; // (from 0557 the Algiers shop's servant, costume 64, in room 64 on the wits' and the fists' paths only (238 kept 1 and 2), as its entry puts actor 6 in)
++	{4, 64, 64, 238, 0}, // (from 0557 the Algiers shop's servant, costume 64, in room 64 on the wits' and the fists' paths only (238 kept 1 and 2), as its entry puts actor 6 in)
++	// From 0564 its port official (costume 45) on Thera's dock (room 49):
++	// gone once 594 is free (+ 256) but back while 591 is not (+ 255), so gone
++	// once both are, as his local 201 takes him out then on every arrival
++	// (and his talk's choice that frees the second walks him off).
++	{4, 45, 49, kWorldClassValue + 256, kWorldClassValue + 255}}; // (from 0564)
+ // From 0313 one of a game's cast drawn in another animation of its own
+ // costume while a value kept is set, as its place's entry draws them then:
+ // the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
+@@ -9411,7 +9448,13 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ 	// takes (room 64's local script 206), and 868 (room 65's), which its
+ 	// keeper's talk gives (local 201). Provisional rows, by
+ 	// kWorldAtlantisCarried286 and 868.)
+-	{4, {27, 0, 0, 0}, {286, 0, 0, 0}}, {4, {65, 0, 0, 0}, {868, 0, 0, 0}}};
++	{4, {27, 0, 0, 0}, {286, 0, 0, 0}}, {4, {65, 0, 0, 0}, {868, 0, 0, 0}},
++	// (+ 27: a row other patches fill; none yet, a row of no game.)
++	{-1, {0, 0, 0, 0}, {0, 0, 0, 0}},
++	// (From 0564 Fate of Atlantis's 944 (room 69's) and 990 (room 72's, its
++	// place 178): the port official's talk on Thera's dock (room 49, local
++	// 205) hands each over by its choice only while Indy owns it.)
++	{4, {69, 0, 0, 0}, {944, 0, 0, 0}}, {4, {178, 0, 0, 0}, {990, 0, 0, 0}}};
+ // (From 0539 its row above, Sam & Max's hand carried: one name for its
+ // index, renumbered + 17 as stacked, after 0508's pot, + 16.)
+ static const int kWorldSamnmaxHandCarried = kWorldCarriedValue + 17;
+@@ -10198,7 +10241,20 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{4, 64, kWorldPersonThing + 64, kWorldVerbTalk, 64, 238, 0, {375, 0x8000 + 270, 0x8000 + 272, 0x8000 + 273, 0x8000 + 338}},
+ 	{4, 64, 286, kWorldVerbGive, 0, 238, 0, {0x8000 + 272, 0x8000 + 270}},
+ 	{4, 64, 865, kWorldVerbGive, 0, 238, 0, {375}},
+-	{4, 64, 856, kWorldVerbWalk, 0, kWorldAtlantisCarried863, 0, {0x8000 + 278}}};
++	{4, 64, 856, kWorldVerbWalk, 0, kWorldAtlantisCarried863, 0, {0x8000 + 278}},
++	// (From 0564 Fate of Atlantis's port official on Thera's dock (room 49,
++	// costume 45: his talk, local 205, as local 204 begins it; read with
++	// descumm, nothing copied), not on the fists' path (its arrival puts
++	// another there). By 594 free (+ 256), 591 free (+ 255), bit 400 (944
++	// or 594 looked at), 409 (591 asked for), 944 and 990 carried and 402
++	// (his first menu over: his second then, its choices by 400 and 594 not
++	// free, 409 and 591 not free). Choice 120 with 944 carried hands it over
++	// (taken) and frees 594; 125 with 990 carried hands it over and frees
++	// 591; with both free he walks off (kWorldCastGones). His questions'
++	// own bits (401, 404, 405, 407, 408, 410 to 414) not kept, nor 406 (set
++	// only by room 49's local 213 after the quake and by the fists' path's
++	// talk, neither played): read as clear.)
++	{4, 49, kWorldPersonThing + 45, kWorldVerbTalk, 45, kWorldClassValue + 256, 0, {kWorldClassValue + 255, 0x8000 + 400, 0x8000 + 409, kWorldAtlantisCarried944, kWorldAtlantisCarried990, 0x8000 + 402}}};
+ // From 0400 values of a game its script sets one of by chance, each as
+ // likely, the others cleared: a talk's step that leaves any of them set has
+ // the new engine set one of them so (its own pick, each as likely), the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 57b394aa..2a1e872f 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -11927,6 +11927,31 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// ---- Each talk. ----
+ 	TalksBridge::fileBegin(money ? money->var : 0, money ? money->room : 0, money ? money->object : 0, one.c_str(), manyBefore.c_str(), manyAfter.c_str());
+ 	int filed = 0, menus = 0, choices = 0, banded = 0, iconed = 0;
++	// (From 0564 a person's way of beginning at values its catalog has them
++	// gone by from its place (kWorldCastGones, but not while a row of
++	// kWorldCastGoneBacks has them back; each of those values as the way reads
++	// it, any it does not read 0): not played, no one there to talk to, as
++	// its place's entry takes them out then; counted, told. Fate of
++	// Atlantis's port official on Thera's dock (room 49), gone once 594 and
++	// 591 are both free (his local 201). Before, such a way failed the
++	// export, "a talk's place or thing not there".)
++	int goneWays = 0;
++	auto goneAt = [&](const WorldTalk &t, int value, const int *also) {
++		auto at = [&](int var) {
++			if (!var) return 0;
++			if (var == t.reads) return value;
++			for (int k = 0; k < kWorldTalkAlso; ++k) if (t.also[k] && t.also[k] == var) return also[k];
++			return 0;
++		};
++		for (const WorldCastGone &c : kWorldCastGones) {
++			if (c.game != gameIndex || !t.costume || c.costume != t.costume || !c.var || (c.room && c.room != t.room) || !at(c.var)) continue;
++			bool back = false;
++			for (const WorldCastGoneBack &b : kWorldCastGoneBacks)
++				back = back || (b.game == c.game && b.costume == c.costume && b.room == c.room && at(b.when) && !(b.butNot && at(b.butNot)));
++			if (!back) return true;
++		}
++		return false;
++	};
+ 	auto fileStep = [&](const Step &s) {
+ 		TalksBridge::stepNew();
+ 		for (const Said &l : s.lines) TalksBridge::stepAddLine(l.speaker, l.costume, l.color, l.text.c_str());
+@@ -12212,6 +12237,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			int at[1 + kWorldTalkAlso] = {};
+ 			for (uint k = 0; k < reads.size(); ++k) { at[k] = reads[k][c % reads[k].size()]; c /= reads[k].size(); }
+ 			const int value = at[0], *also = at + 1;
++			if (goneAt(t, value, also)) { ++goneWays; continue; } // (from 0564: see goneAt)
+ 			static const int kPlenty = 30000;
+ 			Graph none, plenty;
+ 			// (From 0431, a game's of kWorldTalkResumes and no money, each way
+@@ -12785,6 +12811,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		"%d menus come back to with own values set, choices set aside as their scripts do, %d choices taken on from them as their scripts play them; %d menus come to again past a phase's forgotten values; %d runs gone on from a saved state", gameid, filed, menus, choices, banded, runs, size, doors, entries, valuedWays, cameBack, wentOn, forgotten, resumed);
+ 	if (icons) debug(1, "SCUMMVERSE world talks: %s %d icons", gameid, iconed); // (from 0318)
+ 	if (talkNumbersDrawn) debug(1, "SCUMMVERSE world talks: %s %d draws of its talks' numbers written back (kWorldTalkNumbers)", gameid, talkNumbersDrawn); // (from 0556)
++	if (goneWays) debug(1, "SCUMMVERSE world talks: %s %d ways of beginning not played, the person gone from their place then (kWorldCastGones)", gameid, goneWays); // (from 0564)
+ 	return true;
+ }
+ 
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index be5a0352..f91b19cc 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -27509,6 +27509,175 @@ SandboxEngine::AtlantisRoom72 SandboxEngine::atlantisRoom72Played() {
+ }
+ 
+ 
++// From 0564 the "verbs" check's (see verbsTest): Fate of Atlantis's Thera
++// dock (room 49) as a player plays it, on the team's path (238 kept 0), as
++// its things and talks files have it (kWorldTalks' row of the port
++// official, costume 45: room 49's local 205, as local 204 begins it; read
++// with descumm, nothing copied). 944 carried and looked at (bit 400), he
++// talked to: his first menu, its 122 (bit 402: the talk over, as without
++// 406); again: his second, 120 hands 944 over (no longer carried), 594
++// free (+ 256: opened then), he still there. 990 carried, 591 picked up:
++// refused, bits 409 and 402 kept; talked to: 125 hands 990 over, 591 free
++// (+ 255), he gone at once (both free: kWorldCastGones, kWorldCastBacks),
++// 591 picked up (carried); through a save and a load, room 49 entered
++// again: he is not there. 944 given him (anew): his lines, 944 still
++// carried (its game's give only sets bits 400 and 402 and opens his second
++// menu, local 217: neither kept by the export's things pass for a give to
++// one of the cast, so the handing over is his talk's 120 alone).
++// His 120 without 944 (400 and 402 kept): a line, the talk over, 594 not
++// free, nothing taken. Before, he had no talk, 594 and 591 were refused
++// for good and 944 and 990 never handed over.
++SandboxEngine::AtlantisDock SandboxEngine::atlantisDockPlayed() {
++	AtlantisDock c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's dock talk: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto who = [&](int costume) {
++		const int key = g >= 0 ? worldAppearanceKey(g, costume) : 0;
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++		return -1;
++	};
++	auto talk = [&](int costume) {
++		const int n = who(costume);
++		if (n < 0 || !dialogBegin(-1, kWorldVerbTalk, n, -1)) return false;
++		settle();
++		return _dialog.phase == kDialogChoosing;
++	};
++	auto offered = [&](int id) {
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) return k;
++		}
++		return -1;
++	};
++	auto choose = [&](std::initializer_list<int> ids) {
++		for (int id : ids) {
++			const int index = offered(id);
++			if (index < 0) return false;
++			dialogChoose(index);
++			settle();
++		}
++		return true;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto use = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		useOn(kind, -1, o);
++		settle();
++		step(1);
++		return true;
++	};
++	auto useCarried = [&](int kind, int id) {
++		const int n = carriedAt(id);
++		if (n < 0) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear();
++		useItem(n, kind);
++		settle();
++		step(1);
++		return true;
++	};
++	auto give = [&](int id, int costume) {
++		Pair q;
++		q.kind = kWorldVerbGive; q.item = carriedAt(id); q.person = who(costume);
++		if (q.item < 0 || q.person < 0) return false;
++		_holding = Pair(); _pairing = Pair();
++		pairUp(q);
++		settle();
++		return true;
++	};
++	const int dock = 49, official = 45, balloon = 944, sign = 990, basket = 591, bag = 594;
++	const int looked = 0x8000 + 400, past = 0x8000 + 402, asked = 0x8000 + 409;
++	const int basketFree = kWorldClassValue + 255, bagFree = kWorldClassValue + 256;
++	const bool exported = g >= 0 && installed(g, dock) && installed(g, 69) && installed(g, 178) && dialogLoad(g) && hasCharacter(worldAppearanceKey(g, official)) &&
++		TalksBridge::find(g, dock, kWorldPersonThing + official, kWorldVerbTalk, official) >= 0;
++	if (exported) {
++		what = "944 carried and looked at, his first menu's 122, then his second's 120: 944 handed over, 594 free and opened (room 49)";
++		++c.cases;
++		fresh();
++		bool ok = check(carry(g, 69, balloon, "", 0, false) && useCarried(kWorldVerbLook, balloon) && keptValue(g, looked) == 1, "944 looked at carried: bit 400 not kept");
++		ok = ok && check(enter(g, dock, 0, problem) && who(official) >= 0 && use(kWorldVerbOpen, bag) && !keptValue(g, bagFree), "room 49 entered: the port official not there, or 594 not refused");
++		ok = ok && check(talk(official) && offered(125) < 0 && choose({122}) && !_dialog.phase && keptValue(g, past) == 1, "his first menu: 125 offered, or 122 not taken to the talk's end with bit 402 kept");
++		ok = ok && check(talk(official) && choose({120}) && !_dialog.phase && carriedAt(balloon) < 0 && keptValue(g, bagFree) == 1, "his second menu's 120: 944 not handed over, or 594 not free");
++		if (ok) { ++c.handed; ++c.freed; }
++		ok = ok && check(who(official) >= 0 && use(kWorldVerbOpen, bag) && pictureOf(dock, bag) == 1, "594 opened free: not in its picture 1, or the port official gone");
++		if (ok) ++c.played;
++	}
++	if (exported && keptValue(g, bagFree) == 1) {
++		what = "990 carried, 591 refused, his 125: 990 handed over, 591 free, he gone; 591 picked up; through a save and a load (room 49)";
++		++c.cases;
++		bool ok = check(carry(g, 178, sign, "", 0, false) && use(kWorldVerbPickUp, basket) && carriedAt(basket) < 0 && keptValue(g, asked) == 1 && keptValue(g, past) == 1 && !keptValue(g, basketFree),
++			"591 picked up not free: given, or bits 409 and 402 not kept");
++		ok = ok && check(talk(official) && choose({125}) && !_dialog.phase && carriedAt(sign) < 0 && keptValue(g, basketFree) == 1, "his 125: 990 not handed over, or 591 not free");
++		if (ok) { ++c.handed; ++c.freed; }
++		ok = ok && check(who(official) < 0, "both free: the port official still there");
++		if (ok) ++c.gone;
++		ok = ok && check(use(kWorldVerbPickUp, basket) && carriedAt(basket) >= 0, "591 picked up free: not carried");
++		ok = ok && check(saved() && enter(g, dock, 0, problem) && who(official) < 0 && carriedAt(basket) >= 0 && keptValue(g, basketFree) == 1 && keptValue(g, bagFree) == 1,
++			"through a save and a load, room 49 entered again: the port official there, or 591 or what is free not kept");
++		if (ok) { ++c.kept; ++c.played; }
++	}
++	if (exported) {
++		what = "944 given him: his lines, 944 still carried, nothing kept (room 49)";
++		++c.cases;
++		fresh();
++		bool ok = check(carry(g, 69, balloon, "", 0, false) && enter(g, dock, 0, problem) && who(official) >= 0 && give(balloon, official), "944 not given him");
++		ok = ok && check(!_dialog.phase && carriedAt(balloon) >= 0 && !keptValue(g, bagFree) && who(official) >= 0, "given: a talk begun, 944 taken, 594 free, or he gone");
++		if (ok) ++c.played;
++	}
++	if (exported) {
++		what = "his 120 without 944 (bits 400 and 402 kept): a line, nothing kept (room 49)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + looked] = 1; _kept[g * 65536 + past] = 1;
++		bool ok = check(enter(g, dock, 0, problem) && who(official) >= 0 && talk(official) && choose({120}) && !_dialog.phase && !keptValue(g, bagFree) && who(official) >= 0,
++			"his 120 without 944: offered not, the talk not over, 594 free, or he gone");
++		ok = ok && check(saved() && enter(g, dock, 0, problem) && who(official) >= 0 && keptValue(g, past) == 1 && !keptValue(g, bagFree), "through a save and a load: bit 402 not kept, 594 free, or he gone");
++		if (ok) { ++c.kept; ++c.played; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
++
+ SandboxEngine::AtlantisDigWits SandboxEngine::atlantisDigWitsPlayed() {
+ 	AtlantisDigWits c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -42198,6 +42367,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's room 72: %d of %d played as a player plays them (178 on the wits path: 985 unfolded there, taken with it, folded and unfolded carried; 988 shut, the Sunstone in 992, 988 opened without 990 shown; the stone lock solved from 992, back in 178; 988 opened, 990 shown and taken; shut and opened again, 990 not shown; the Sunstone taken back), %d shown, %d solved, %d taken, %d kept through saves and loads; %d failed",
+ 		room72.played, room72.cases, room72.shown, room72.solved, room72.taken, room72.kept, room72.failed);
+ 	failed += room72.failed;
++	// (From 0564) Its Thera dock: see atlantisDockPlayed.
++	const AtlantisDock dock = atlantisDockPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's dock talk: %d of %d played as a player plays them (room 49 on the team's path: 944 looked at and carried, the port official's first menu, then his second: 944 handed over by 120, 594 free and opened; 591 refused, 990 handed over by 125, 591 free and picked up, he gone, again on arriving; 944 given: his lines, 944 kept; 120 without 944: a line, nothing kept), %d handed over, %d freed, %d gone, %d kept through saves and loads; %d failed",
++		dock.played, dock.cases, dock.handed, dock.freed, dock.gone, dock.kept, dock.failed);
++	failed += dock.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 66132cf5..2bea6025 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1396,6 +1396,8 @@ private:
+ 	AtlantisStoneLock atlantisStoneLockPlayed();
+ 	struct AtlantisRoom72 { int cases = 0, played = 0, shown = 0, solved = 0, taken = 0, kept = 0, failed = 0; }; // (from 0563)
+ 	AtlantisRoom72 atlantisRoom72Played();
++	struct AtlantisDock { int cases = 0, played = 0, handed = 0, freed = 0, gone = 0, kept = 0, failed = 0; }; // (from 0564)
++	AtlantisDock atlantisDockPlayed();
+ 	struct AtlantisMonteCarlo { int cases = 0, played = 0, gave = 0, asked = 0, setUp = 0, kept = 0, failed = 0; }; // (from 0550)
+ 	AtlantisMonteCarlo atlantisMonteCarloPlayed();
+ 	struct AtlantisSeance { int cases = 0, played = 0, quiz = 0, seance = 0, ghost = 0, lost = 0, near = 0, kept = 0, failed = 0; }; // (from 0551)

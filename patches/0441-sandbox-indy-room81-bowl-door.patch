@@ -1,0 +1,195 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 046d9061..3651e397 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -490,7 +490,9 @@ static const int kWorldExportVersion = 25;
+ // car and global 110's map on to the road's checkpoints 186 to 192, each a
+ // place with its guard's talk, global 95, and his fight, global 94's
+ // inline numbers, Indy's health carried between them, then on to room 81:
+-// kWorldRoadCars, kWorldTalkPlaceSets): "indy3-v51".
++// kWorldRoadCars, kWorldTalkPlaceSets): "indy3-v51"; from 0441 the Last
++// Crusade's again (room 81's first entry taking every thing carried but the
++// whip and the diary, kWorldEntryTakes; room 38's bowl no door): "indy3-v52".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -665,7 +667,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+-		same(gameid, "indy3") ? 26 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440)
++		same(gameid, "indy3") ? 27 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 17 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429)
+@@ -7658,6 +7660,33 @@ inline bool worldEntryClearGate(int game, int var) {
+ 	for (const WorldEntryClear &e : kWorldEntryClears) if (e.game == game && e.gate == var) return true;
+ 	return false;
+ }
++// From 0441 a place whose entry, while its `gate` (a bit its entry sets) is
++// 0, takes every thing the one played carries but its `keeps` (owned by none
++// after it) and sets the gate: kept 1 from then on (by the new engine alone,
++// as kWorldEntryClears' gate), so none is taken on coming back. The export
++// arrives there carrying the keeps and its game's things of
++// kWorldScriptTalks, with the gate 0 and 1, and fails on a mismatch. The
++// Last Crusade's room 81 (read with descumm, nothing copied): its entry,
++// with bit 1502 clear, starts its local 202, a cut-scene that sets each
++// thing of actors 1 and 2 (Indy and Henry) but the whip (202) and the diary
++// (68) to owner 0, then sets 1502 (its override puts Indy at 140,108, where
++// the road's last way on puts him: kWorldCatchOnwards). Before, all was
++// still carried there.
++static const int kWorldEntryTakeKeeps = 2;
++struct WorldEntryTake { short game, room; int gate; int keeps[kWorldEntryTakeKeeps]; };
++static const WorldEntryTake kWorldEntryTakes[] = {{3, 81, 0x8000 + 1502, {202, 68}}};
++inline const WorldEntryTake *worldEntryTake(int game, int room) {
++	for (const WorldEntryTake &e : kWorldEntryTakes) if (e.game == game && e.room == room) return &e;
++	return nullptr;
++}
++inline bool worldEntryTakeGate(int game, int var) {
++	for (const WorldEntryTake &e : kWorldEntryTakes) if (e.game == game && e.gate == var) return true;
++	return false;
++}
++inline bool worldEntryTakeKeeps(const WorldEntryTake &e, int thing) {
++	for (int k = 0; k < kWorldEntryTakeKeeps; ++k) if (thing > 0 && e.keeps[k] == thing) return true;
++	return false;
++}
+ // From 0356 Loom's bit 215.11 (0x8000 + 3451), set by the entries of rooms
+ // 26, 45, 46 and 47 (and 49, no place here) each time: the castle's way in
+ // (room 43, 639) then leads to room 45, else to 44 (kWorldValueWays).
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index e7310493..0f5fa3ae 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -191,7 +191,7 @@ static const WorldLink kWorldMap_indy3Links[] = {
+ 	{29, 449, 30, 463, 1}, {29, 451, 28, 433, 1}, {30, 463, 29, 449, 0}, {31, 465, 28, 446, 1}, {32, 488, 28, 429, 0}, {32, 489, 34, 516, 0},
+ 	{32, 490, 157, 346, 0}, {32, 491, 158, 354, 0}, {32, 492, 159, 328, 0}, {32, 493, 160, 346, 0}, {32, 494, 161, 346, 0}, {32, 495, 162, 354, 0},
+ 	{32, 496, 163, 326, 0}, {32, 497, 129, 314, 0}, {32, 498, 130, 314, 0}, {32, 499, 131, 314, 0}, {34, 516, 32, 489, 0}, {35, 522, 36, 536, 0},
+-	{36, 536, 35, 522, 0}, {36, 538, 39, 583, 0}, {38, 575, 39, 583, 0}, {38, 582, 36, 0, 0}, {39, 591, 41, 597, 1}, {39, 583, 38, 575, 0},
++	{36, 536, 35, 522, 0}, {36, 538, 39, 583, 0}, {38, 575, 39, 583, 0}, {39, 591, 41, 597, 1}, {39, 583, 38, 575, 0},
+ 	{39, 584, 40, 592, 1}, {39, 586, 41, 597, 1}, {40, 592, 39, 584, 1}, {41, 597, 39, 586, 1}, {41, 598, 43, 602, 0}, {41, 599, 43, 605, 0},
+ 	{41, 600, 43, 609, 0}, {43, 602, 41, 598, 0}, {43, 603, 44, 610, 0}, {43, 604, 44, 611, 0}, {43, 605, 41, 599, 0}, {43, 606, 44, 612, 0},
+ 	{43, 607, 44, 613, 0}, {43, 608, 44, 614, 0}, {43, 609, 41, 600, 0}, {44, 610, 43, 603, 0}, {44, 611, 43, 604, 0}, {44, 612, 43, 606, 0},
+@@ -549,7 +549,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 41, kWorldMap_loomLinks, 89, kWorldMap_loomAreas, 2},
+-	{kWorldMap_indy3Rooms, 119, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
++	{kWorldMap_indy3Rooms, 119, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 4851c227..dd2f59e2 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8749,6 +8749,35 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			else ++entries;
+ 		}
+ 	}
++	// (From 0441 a place whose first entry takes what is carried,
++	// kWorldEntryTakes: arrived at carrying its keeps and its game's things
++	// of kWorldScriptTalks, with its gate 0 all but the keeps owned by none
++	// after and the gate set; with the gate set, none taken.)
++	for (const WorldEntryTake &e : kWorldEntryTakes) {
++		if (e.game != gameIndex) continue;
++		for (int gate = 0; gate < 2 && !shouldQuit(); ++gate) {
++			fresh(seed + e.room);
++			Common::Array<int> things;
++			auto give = [&](int o, int from) {
++				if (o <= 0 || o >= _numGlobalObjects || from <= 0 || Common::find(things.begin(), things.end(), o) != things.end()) return;
++				if (whereIsObject(o) != WIO_INVENTORY) addObjectToInventory(o, from);
++				putOwner(o, ego);
++				things.push_back(o);
++			};
++			for (int k = 0; k < kWorldEntryTakeKeeps; ++k) {
++				const WorldStartThing *st = worldStartThing(gameIndex, e.keeps[k]);
++				give(e.keeps[k], st && st->room > 0 ? st->room : worldScriptTalkFrom(gameIndex, e.keeps[k]));
++			}
++			for (const WorldScriptTalk &st : kWorldScriptTalks)
++				for (int k = 0; st.game == gameIndex && k < kWorldScriptTalkCarries; ++k) give(st.carries[k], st.from[k]);
++			writeVar(e.gate, gate);
++			bool ok = (int)things.size() > kWorldEntryTakeKeeps && arrive(e.room) && readVar(e.gate) == 1;
++			for (int o : things) ok = ok && (getOwner(o) == ego) == (gate || worldEntryTakeKeeps(e, o));
++			quiet();
++			if (!ok) mismatch("a place's first entry not taking what is carried as its script does (kWorldEntryTakes)", e.room, gate);
++			else ++entries;
++		}
++	}
+ 	// (From 0411 where a catch in its place takes the one played on,
+ 	// kWorldCatchOnwards: its place's script chaining its `chain`, which
+ 	// gives its thing to its owner and loads its room with the one played
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 46ade2c4..ea8ce4c9 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -7784,6 +7784,18 @@ void SandboxEngine::entryValues(int game, int room, int from) {
+ 			_kept[game * 65536 + w->heard] = 1;
+ 			_kept[game * 65536 + w->trapped] = 1;
+ 		}
++	// (From 0441 a place whose first entry takes what is carried,
++	// kWorldEntryTakes: while its gate is kept 0, each thing of its game
++	// carried but its keeps taken away, and the gate kept 1. The Last
++	// Crusade's room 81: all but the whip and the diary.)
++	if (const WorldEntryTake *t = worldEntryTake(game, room))
++		if (!keptValue(game, t->gate)) {
++			for (uint i = _carried.size(); i-- > 0;)
++				if (i < _carried.size() && _carried[i].game == game && !worldEntryTakeKeeps(*t, _carried[i].id)) takeAway(game, _carried[i].id);
++			for (uint i = _carriedAway.size(); i-- > 0;)
++				if (_carriedAway[i].game == game && !worldEntryTakeKeeps(*t, _carriedAway[i].id)) _carriedAway.remove_at(i); // (and those of a place not installed)
++			_kept[game * 65536 + t->gate] = 1;
++		}
+ 	for (const WorldEntryValue &e : kWorldEntryValues)
+ 		if (e.game == game && e.room == room && !(e.unless && keptValue(game, e.unless))) { // (from 0427 `unless`)
+ 			if (e.value) _kept[game * 65536 + e.var] = e.value;
+@@ -11061,7 +11073,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// (From 0405 a puzzle's pieces, kWorldLaidPuzzles: one past what
+ 			// they pack let go.)
+ 			const bool pieced = g >= 0 && g < worldGameCount() && worldPiecesValue(g, var) && value >= 0 && value <= 0x400000;
+-			if (g >= 0 && g < worldGameCount() && worldEntryClearGate(g, var)) value = value ? 1 : 0; // (from 0411 kWorldEntryClears' gate)
++			if (g >= 0 && g < worldGameCount() && (worldEntryClearGate(g, var) || worldEntryTakeGate(g, var))) value = value ? 1 : 0; // (from 0411 kWorldEntryClears' gate; from 0441 kWorldEntryTakes')
+ 			// (From 0416 a lock's dials and code, kWorldDialLocks: one past 15
+ 			// let go.)
+ 			const bool dialled = g >= 0 && g < worldGameCount() && worldDialValue(g, var) && value >= 0 && value <= 15;
+@@ -11077,7 +11089,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool roadHealth = g >= 0 && g < worldGameCount() && worldRoadCarValue(g, var);
+ 			if (roadHealth) value = CLIP<int>(value, 0, worldRoadCar(g)->healthMost);
+ 			flown = flown || roadHealth;
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || dialled || programmed ||
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's)
+ 		}
+ 		Common::Array<Later> later;
+@@ -15181,8 +15193,11 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		// 120): on to 191 at 550. Then, the health kept at 1000, a fight there
+ 		// (121, 120, 122; kind 15) won: on to 192; talked past (120, 121, 121,
+ 		// 121, 121, 121, 120): on to room 81 at 140,108; kept through a save
+-		// and a load. The car in another picture: not ridden.)
+-		what = "the road's car and checkpoints (room 71's 793, global 110's map, rooms 186 to 192, on to room 81)";
++		// and a load. The car in another picture: not ridden. From 0441
++		// carrying the whip, the diary and pass 337 on to room 81: the pass
++		// taken (kWorldEntryTakes), 1502 kept through the save; carried there
++		// again, not taken again.)
++		what = "the road's car and checkpoints (room 71's 793, global 110's map, rooms 186 to 192, on to room 81, its first entry's takes)";
+ 		const WorldRoadCar *car = worldRoadCar(g);
+ 		bool road = car && installed(g, car->room) && installed(g, car->end) && boxingLoad(g) && dialogLoad(g);
+ 		for (int r = car ? car->first : 1; road && r <= car->last; ++r) road = installed(g, r) && TalksBridge::find(g, r, kWorldScriptTalk + 12 + r - car->first, kWorldVerbWalk, 0) >= 0;
+@@ -15252,9 +15267,18 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			ok = ok && check(cChoose({120, 121, 121, 122, 120}) && cStopped(191) && keptValue(g, health) == 550, "190 talked past (120, 121, 121, 122, 120): not on to 191, or the health not 550");
+ 			_kept[g * 65536 + health] = 1000;
+ 			ok = ok && check(cChoose({121, 120, 122}) && cBout(15, true) && cStopped(192), "191's fight (121, 120, 122) won: not on to 192");
++			// (From 0441 carrying the whip, the diary and pass 337 as it goes on:
++			// room 81's first entry, kWorldEntryTakes, takes the pass alone.)
++			const WorldEntryTake *takes = worldEntryTake(g, car->end);
++			_kept.erase(g * 65536 + 0x8000 + 1502);
++			ok = ok && check(takes && takes->gate == 0x8000 + 1502 && carry(g, 15, 202, "", 0, false) && carry(g, 2, 68, "", 0, false) && carry(g, 23, 337, "", 0, false), "the whip, the diary and pass 337 not carried");
+ 			ok = ok && check(cChoose({120, 121, 121, 121, 121, 121, 120}) && (cSettle(), !_dialog.phase) && _game == g && _room == car->end && cAt(140, 108), "192 talked past: not on to room 81 at 140,108");
++			ok = ok && check(carriedAt(15, 202) >= 0 && carriedAt(2, 68) >= 0 && carriedAt(23, 337) < 0 && keptValue(g, takes->gate) == 1,
++				"room 81 arrived at: the pass still carried, the whip or the diary taken, or 1502 not kept");
+ 			const int now = keptValue(g, health);
+-			ok = ok && check(now > 250 && saved() && _room == car->end && keptValue(g, health) == now, "the health not kept through a save and a load");
++			ok = ok && check(now > 250 && saved() && _room == car->end && keptValue(g, health) == now && keptValue(g, takes->gate) == 1, "the health or 1502 not kept through a save and a load");
++			ok = ok && check(carry(g, 23, 337, "", 0, false) && (entryValues(g, car->end, car->last), carriedAt(23, 337) >= 0), "room 81 arrived at again: the pass taken again");
++			if (takes) _kept.erase(g * 65536 + takes->gate);
+ 			// (The car in its other picture: not ridden.)
+ 			if (ok && enter(g, car->room, 0, problem)) {
+ 				const int at = thingIn(car->object);

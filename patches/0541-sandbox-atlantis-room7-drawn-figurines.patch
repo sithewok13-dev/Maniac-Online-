@@ -1,0 +1,417 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0068da1f..e07de7cf 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -751,6 +751,10 @@ static const int kWorldExportVersion = 25;
+ // From 0531 Fate of Atlantis's again (the stone lock of room 81 from the
+ // Thera dig, kWorldStoneLocks: the Sunstone in its pedestal, the screen and
+ // its sun dial, the door opened by the dial set right): "atlantis-v50".
++// From 0541 Fate of Atlantis's again (room 7's trap and cat figurines
++// drawn by the new engine as its game draws them, kWorldKeptDraws' `apart`
++// and `cls`; the four figurines drawn, the trap's never, the cat's Look and
++// Pick up by the one drawn): "atlantis-v51".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -1079,7 +1083,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+-		same(gameid, "atlantis") ? 25 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531)
++		same(gameid, "atlantis") ? 26 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -1936,7 +1940,11 @@ static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139,
+ 	// at once, and the cat's (class 18, 119 here) once the wax cat (112) is
+ 	// carried; picking the cat's up (local 206) takes it out and makes 119
+ 	// untouchable. Here each spot less its lift: drawn while touchable.)
+-	{4, 7, 116, 128, 70, 138, 180, 0, 0, 0}, {4, 7, 117, 128, 88, 133, 180, 0, 0, 0}, {4, 7, 119, 128, 127, 126, 180, 0, 0, 0}};
++	{4, 7, 116, 128, 70, 138, 180, 0, 0, 0}, {4, 7, 117, 128, 88, 133, 180, 0, 0, 0}, {4, 7, 119, 128, 127, 126, 180, 0, 0, 0},
++	// (From 0541 118 too: the trap's and the cat's drawn by the new engine
++	// (kWorldKeptDraws), any of the four can be the cat's; the trap's,
++	// untouchable, is never drawn.)
++	{4, 7, 118, 128, 111, 129, 180, 0, 0, 0}};
+ // From 0365 a thing its game has no object for at all, but an actor of its
+ // place its scripts take as one (Full Throttle's: a number below 30 an actor
+ // to its sentence script, global 28, which runs the actor's own script,
+@@ -4167,7 +4175,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{6, 0x8000 + 135, {1, 0, 0, 0}}, {6, 0x8000 + 136, {1, 0, 0, 0}}, {6, 0x8000 + 137, {1, 0, 0, 0}}, // (from 0521 Sam & Max's gourd: John Muir's portrait given, the gourd given, room 57 left since: see kWorldTalks)
+ 	{6, kWorldClassValue + 208, {1, 0, 0, 0}}, {6, 0x7000 + 569, {1, 2, 3, 0}}, // (from 0537 Sam & Max's string tied, Rex's mouth's picture (kWorldPictureValues); the tooth given to the hot tub is 0520's bit 170: see kWorldMachines, kWorldValueReaders)
+ 	{6, kWorldClassValue + 214, {1, 0, 0, 0}}, {6, 0x8000 + 38, {1, 0, 0, 0}}, // (from 0539 Sam & Max's hand out of its jar, Snuckey's clerk's training told: see kWorldTalks)
+-	{6, kWorldClassValue + 215, {1, 0, 0, 0}}, {6, 0x8000 + 155, {1, 0, 0, 0}}, {6, 0x8000 + 213, {1, 0, 0, 0}}, {6, 0x8000 + 77, {1, 0, 0, 0}}, {6, 0x8000 + 206, {1, 0, 0, 0}}}; // (from 0540 Sam & Max's patrol halted, the droid given the ball before, the alarm: see kWorldPatrolPanels)
++	{6, kWorldClassValue + 215, {1, 0, 0, 0}}, {6, 0x8000 + 155, {1, 0, 0, 0}}, {6, 0x8000 + 213, {1, 0, 0, 0}}, {6, 0x8000 + 77, {1, 0, 0, 0}}, {6, 0x8000 + 206, {1, 0, 0, 0}}, // (from 0540 Sam & Max's patrol halted, the droid given the ball before, the alarm: see kWorldPatrolPanels)
++	{4, 209, {116, 117, 118, 119}}, {4, 210, {116, 117, 118, 119}}}; // (from 0541 Fate of Atlantis's room 7's trap's and cat's figurines, drawn: see kWorldKeptDraws)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -4272,12 +4281,41 @@ inline int worldKeptStart(int game, int var) {
+ // coffin it is: none of its rows reads 522). And
+ // the brick the statue lights (251, 392 to 396; global script 159, by room
+ // 38's statue, which draws it while it is 0), drawn in rooms 38 and 39.
+-struct WorldKeptDraw { short game; int var; short first, count, room, actor; int slots, done; };
+-static const WorldKeptDraw kWorldKeptDraws[] = {{3, 181, 164, 3, 22, 2, 0, 0}, {1, 522, 182, 5, 18, 0, 499, 0x8000 + 524}, {1, 251, 392, 5, 38, 0, 0, 0}};
++// From 0541 `apart` (0: none): a value kept another row above draws, its
++// own drawn again while it is that one's (drawn after it, so: the new
++// engine draws it only once that one is drawn), and `cls` (0: none): the
++// class its game's draw gives the thing numbered by the value drawn (one of
++// `first` to `first` + `count` - 1), none of the others having it; the
++// export, playing a row with a value so, gives that thing the class and
++// clears it from the others first, as the draw leaves them (the place's
++// entry and its things' scripts read the class, not the value). Fate of
++// Atlantis's room 7's figurines (116 to 119; its local scripts 216, 207,
++// 201 and 206 and its entry, read with descumm, nothing copied): the intro
++// skipped (local 216, as Explore starts past it) draws the trap's,
++// getRandomNr(3) + 116, class 17, and the cat's, drawn again while it is
++// the trap's, class 18 (the intro played, local 207, draws the cat's among
++// the three others alike); the entry finds them by their classes (209 and
++// 210, kept here) and takes the trap's actor out. Before, the trap's was
++// 118 and the cat's 119, as the export's start has them.
++struct WorldKeptDraw { short game; int var; short first, count, room, actor; int slots, done; int apart; short cls; };
++static const WorldKeptDraw kWorldKeptDraws[] = {{3, 181, 164, 3, 22, 2, 0, 0, 0, 0}, {1, 522, 182, 5, 18, 0, 499, 0x8000 + 524, 0, 0}, {1, 251, 392, 5, 38, 0, 0, 0, 0, 0},
++	{4, 209, 116, 4, 7, 0, 0, 0, 0, 17}, {4, 210, 116, 4, 7, 0, 0, 0, 209, 18}}; // (from 0541 room 7's trap's and cat's figurines)
+ inline const WorldKeptDraw *worldKeptDraw(int game, int var) {
+ 	for (const WorldKeptDraw &k : kWorldKeptDraws) if (k.game == game && k.var == var) return &k;
+ 	return nullptr;
+ }
++// (From 0541 a row's value drawn by `draw` (draw(n): 0 to n, as its game's
++// getRandomNr(n)), its `apart` kept at `apartValue` (0: not drawn yet):
++// drawn again while it is that, at most 64 times (0: none drawn, not drawn
++// yet).)
++template<typename Draw> inline int worldKeptDrawn(const WorldKeptDraw &d, Draw draw, int apartValue) {
++	if (d.count <= 0 || (d.apart && !apartValue)) return 0;
++	for (int tries = 0; tries < 64; ++tries) {
++		const int v = d.first + draw(d.count - 1);
++		if (!d.apart || v != apartValue) return v;
++	}
++	return 0;
++}
+ // From 0379 a value that is several values kept of its game at once (`vars`,
+ // each a variable or bit of its game at 0 or 1, kWorldKeptValues'; 0 ends
+ // them), as its game's script reads them in turn: kWorldBitsValue and the
+@@ -4961,6 +4999,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// treading on the figurines drops Indy into room 3 (local 201: no ways
+ 	// down here, NOT_DOORS of tools/world_maps.py).)
+ 	{4, 3, 52, kWorldVerbUse, 112, 0, 0, 0, 0x8000 + 219, 0, 0, 0},
++	// (From 0541 room 7's figurines by the cat's, 210 (drawn by the new
++	// engine, kWorldKeptDraws; local script 206, read with descumm, nothing
++	// copied): Look on the cat's its own line too; Pick up on it the wax
++	// cat (112), its actor out, it untouchable; on another, a line. Played
++	// with class 18 on the one 210 names (kWorldKeptDraws' `cls`). Before,
++	// 119's.)
++	{4, 7, 116, kWorldVerbLook, 0, 0, 0, 0, 210, 0, 0, 0}, {4, 7, 117, kWorldVerbLook, 0, 0, 0, 0, 210, 0, 0, 0},
++	{4, 7, 118, kWorldVerbLook, 0, 0, 0, 0, 210, 0, 0, 0}, {4, 7, 119, kWorldVerbLook, 0, 0, 0, 0, 210, 0, 0, 0},
++	{4, 7, 116, kWorldVerbPickUp, 0, 0, 0, 0, 210, 0, 0, 0}, {4, 7, 117, kWorldVerbPickUp, 0, 0, 0, 0, 210, 0, 0, 0},
++	{4, 7, 118, kWorldVerbPickUp, 0, 0, 0, 0, 210, 0, 0, 0}, {4, 7, 119, kWorldVerbPickUp, 0, 0, 0, 0, 210, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -7260,7 +7308,12 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 1, 0}, {2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 0, 0},
+ 	{5, 55, 222, 54, 54, 0, 0, 0, 0, 0, 0}, // (from 0536 the judging's room, the mummy backstage: its entry's local script 201 puts the judges in, 579 and 580 touchable, but with bit 154, which global script 82 sets with 222 at 0)
+ 	{5, 49, 218, 2, 2, 0, 0, 0, 0x8000 + 16, 1, 0}, // (from 0535 the yard with the cat by the fence, Laverne disguised, bit 16: its entry's local script 206 puts the cat there, 507 touchable (local 202); with 218 at 3 the cat is out, all as its plain arrival)
+-	{5, 49, 0x8000 + 16, 1, 1, 0, 0, 0, 218, 0, 0}}; // (from 0535 the yard with Laverne disguised and the cat not yet chased, 218 at 0 (its `also` at 0: only while it is clear): local 206 puts the cat in, 505 touchable (local 201))
++	{5, 49, 0x8000 + 16, 1, 1, 0, 0, 0, 218, 0, 0}, // (from 0535 the yard with Laverne disguised and the cat not yet chased, 218 at 0 (its `also` at 0: only while it is clear): local 206 puts the cat in, 505 touchable (local 201))
++	// (From 0541 Fate of Atlantis's room 7 by its trap's figurine, 209 (drawn
++	// by the new engine, kWorldKeptDraws; its entry and local scripts 216 and
++	// 201, read with descumm, nothing copied): that one untouchable, never
++	// drawn (kWorldArrivalClasses), the three others as the place starts.)
++	{4, 7, 209, 116, 116, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 117, 117, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 118, 118, 0, 0, 0, 0, 0, 0}, {4, 7, 209, 119, 119, 0, 0, 0, 0, 0, 0}};
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+ // played on while it lasts (at most 600 frames), as a player watches it to
+@@ -7412,13 +7465,18 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
+ 	// untouchable as Indy falls through it; read with descumm, nothing
+ 	// copied), and never drawn (no row of kWorldActorThings). Before, it was
+ 	// touchable where nothing is drawn.)
+-	{4, 7, 0, 0, 118, 32},
+ 	// (From 0522 room 49 with bit 220.2 set: global script 99, 707's scene,
+ 	// gives 707 class 24 as it sets it, and room 49's entry does not set it
+ 	// again. 0493's row of 682's class 3 on every arrival at room 46 is gone:
+ 	// its class is kept now, kWorldKeptClasses' + 126, as room 49 is gone
+ 	// to.)
+-	{2, 49, 0x8000 + 3522, 1, 707, 24}};
++	{2, 49, 0x8000 + 3522, 1, 707, 24},
++	// (From 0541 the trap's figurine drawn by the new engine (209,
++	// kWorldKeptDraws): the one 209 names, on each arrival with it so
++	// (kWorldValueArrivals). The intro skipped (local 216) leaves it
++	// touchable, its actor out; played (local 201), untouchable: so here, as
++	// 0510 had 118.)
++	{4, 7, 209, 116, 116, 32}, {4, 7, 209, 117, 117, 32}, {4, 7, 209, 118, 118, 32}, {4, 7, 209, 119, 119, 32}};
+ // From 0319 the variables of its game that the script setting a value kept
+ // from `from` to `value` sets with it (`also` to `alsoValue`), which no
+ // answer reads alone (kWorldValueClasses' kind, for variables): the export's
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 99e8f0ef..22275655 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -12878,6 +12878,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int k = 0, other = 2; k < d->count; ++k) writeVar(d->slots + k, k == drawn ? 1 : other++);
+ 			if (d->done) writeVar(d->done, 1);
+ 		}
++		// (From 0541 one its game draws whose thing has a class by it,
++		// kWorldKeptDraws' `cls`: the thing the value names given the class,
++		// the others of its row cleared of it, as its draw leaves them. Fate of
++		// Atlantis's room 7's trap's (class 17) and cat's (18) figurines, which
++		// its entry and the figurines' scripts find by their classes.)
++		for (int sv : {valueSet.var, valueSet.also}) {
++			const WorldKeptDraw *d = sv ? worldKeptDraw(gameIndex, sv) : nullptr;
++			const int drawn = d ? (sv == valueSet.var ? valueSet.value : valueSet.alsoValue) : 0;
++			if (!d || !d->cls || drawn < d->first || drawn >= d->first + d->count) continue;
++			for (int o = d->first; o < d->first + d->count; ++o) if (o > 0 && o < _numGlobalObjects) putClass(o, d->cls, o == drawn);
++		}
+ 		// (From 0351 a place's value of kWorldValueArrivals at its `first`:
+ 		// the talks of its things begun with their values too, as their rows
+ 		// of kWorldTalkBegins have them (who is there). Dr. Fred asleep in his
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 134e0605..52b5812a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -9930,7 +9930,14 @@ void SandboxEngine::keptDraw(int game, int room) {
+ 		if (d.game != game || d.count <= 0 || keptValue(game, d.var)) continue;
+ 		bool here = d.room == room;
+ 		for (const WorldValueReader &v : kWorldValueReaders) here = here || (v.game == game && v.room == room && (v.reads == d.var || worldValueAlso(v) == d.var));
+-		if (here) _kept[game * 65536 + d.var] = d.first + (int)_draws.getRandomNumber(d.count - 1);
++		// (From 0541 one drawn apart from another, its `apart`: drawn again
++		// while it is that one's, once that one is drawn (worldKeptDrawn), as
++		// Fate of Atlantis's room 7's local script 216 draws the cat's
++		// figurine apart from the trap's.)
++		if (here) {
++			const int drawn = worldKeptDrawn(d, [&](int n) { return (int)_draws.getRandomNumber(n); }, d.apart ? keptValue(game, d.apart) : 0);
++			if (drawn) _kept[game * 65536 + d.var] = drawn;
++		}
+ 	}
+ }
+ 
+@@ -25037,11 +25044,15 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 	// (From 0486 Barnett College by 219: the wax cat, the furnace.)
+ 	const int cat = 112, withCat = 119, without = 116, furnace = 52;
+ 	const bool furnaced = exported && installed(g, 1) && installed(g, 3) && installed(g, 7) && PanelBridge::valueAnswered(g, 3, furnace, kWorldVerbUse, 1, cat, 0, 1);
++	// (From 0541 the trap's and the cat's figurines drawn by the new engine
++	// (kWorldKeptDraws): kept at 118 and 119 here, as 0486 had them.)
++	auto as0486 = [&]() { if (worldKeptDraw(g, 209) && worldKeptDraw(g, 210)) { _kept[g * 65536 + 209] = 118; _kept[g * 65536 + 210] = withCat; } };
+ 	if (furnaced) {
+ 		what = "the wax cat taken from room 7's cat figurine and used on room 3's furnace open with 219 kept (rooms 7, 3 and 1)";
+ 		++c.cases;
+ 		fresh();
+ 		_kept[g * 65536 + lies[2]] = 1;
++		as0486();
+ 		bool ok = check(enter(g, 7, 0, problem) && use(kWorldVerbPickUp, without, 0) && carriedAt(cat) < 0 && _room == 7, "a cat figurine without the cat gave it, or took the one played elsewhere");
+ 		ok = ok && check(use(kWorldVerbPickUp, withCat, 0) && carriedAt(cat) >= 0 && _room == 7, "the cat figurine 119 picked up: no wax cat");
+ 		ok = ok && check(enter(g, 3, 0, problem) && use(kWorldVerbOpen, furnace, 0) && pictureOf(3, furnace) == 1, "room 3's furnace not opened");
+@@ -25056,6 +25067,7 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 		++c.cases;
+ 		fresh();
+ 		_kept[g * 65536 + lies[0]] = 1;
++		as0486();
+ 		bool ok = check(enter(g, 7, 0, problem) && use(kWorldVerbPickUp, withCat, 0) && carriedAt(cat) >= 0, "the cat figurine 119 picked up: no wax cat");
+ 		ok = ok && check(enter(g, 3, 0, problem) && use(kWorldVerbOpen, furnace, 0) && use(kWorldVerbUse, furnace, cat) && carriedAt(cat) < 0 && !isCarried(g, 68, dialogue),
+ 			"the wax cat used on the furnace where Costa did not tell: the cat kept, or the Lost Dialogue given");
+@@ -25194,7 +25206,9 @@ SandboxEngine::AtlantisStones SandboxEngine::atlantisStonesPlayed() {
+ // 128): 116, 117 and 119 drawn (their picture 1) and touchable as the place
+ // is come into, the trap's, 118, never drawn nor touchable; 119 picked up, the wax cat
+ // (112) carried, 119 neither drawn nor touchable, 116 and 117 drawn still;
+-// so through a save and a load.
++// so through a save and a load. (From 0541 with the trap's and the cat's
++// kept at 118 and 119 (kWorldKeptDraws), as 0486 had them; drawn: see
++// atlantisCatPicksPlayed.)
+ SandboxEngine::AtlantisStatues SandboxEngine::atlantisStatuesPlayed() {
+ 	AtlantisStatues c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -25245,11 +25259,13 @@ SandboxEngine::AtlantisStatues SandboxEngine::atlantisStatuesPlayed() {
+ 		return true;
+ 	};
+ 	const int cat = 112, catStatue = 119, trap = 118;
+-	const bool statues = g >= 0 && installed(g, 7) && worldActorThing(g, 7, 116) && worldActorThing(g, 7, 117) && worldActorThing(g, 7, catStatue) && !worldActorThing(g, 7, trap);
++	const bool picked = g >= 0 && worldKeptDraw(g, 209) && worldKeptDraw(g, 210);
++	const bool statues = g >= 0 && installed(g, 7) && worldActorThing(g, 7, 116) && worldActorThing(g, 7, 117) && worldActorThing(g, 7, catStatue) && (picked || !worldActorThing(g, 7, trap));
++	auto as0486 = [&]() { if (picked) { _kept[g * 65536 + 209] = trap; _kept[g * 65536 + 210] = catStatue; } }; // (from 0541)
+ 	if (statues) {
+ 		what = "room 7 come into: 116, 117 and 119 drawn, 118 not";
+ 		++c.cases;
+-		fresh();
++		fresh(); as0486();
+ 		bool ok = check(enter(g, 7, 0, problem) && drawn(116) && drawn(117) && drawn(catStatue) && there(catStatue), "116, 117 or 119 not drawn, or 119 not touchable");
+ 		ok = ok && check(!drawn(trap) && !there(trap), "118, the trap's, drawn or touchable");
+ 		if (ok) { ++c.played; c.drawn += 3; }
+@@ -25257,7 +25273,7 @@ SandboxEngine::AtlantisStatues SandboxEngine::atlantisStatuesPlayed() {
+ 	if (statues) {
+ 		what = "119 picked up: the wax cat, 119 gone (room 7)";
+ 		++c.cases;
+-		fresh();
++		fresh(); as0486();
+ 		bool ok = check(enter(g, 7, 0, problem) && use(kWorldVerbPickUp, catStatue) && carried(cat), "119 picked up: no wax cat");
+ 		ok = ok && check(!drawn(catStatue) && !there(catStatue) && drawn(116) && drawn(117), "119 still drawn or touchable, or 116 or 117 not drawn");
+ 		if (ok) ++c.played;
+@@ -25265,7 +25281,7 @@ SandboxEngine::AtlantisStatues SandboxEngine::atlantisStatuesPlayed() {
+ 	if (statues) {
+ 		what = "119 picked up, through a save and a load (room 7)";
+ 		++c.cases;
+-		fresh();
++		fresh(); as0486();
+ 		bool ok = check(enter(g, 7, 0, problem) && use(kWorldVerbPickUp, catStatue) && carried(cat), "119 picked up: no wax cat");
+ 		ok = ok && check(saved() && carried(cat) && enter(g, 7, 0, problem) && !drawn(catStatue) && !there(catStatue) && drawn(116) && drawn(117),
+ 			"the wax cat, or 119 gone, not kept through a save and a load");
+@@ -25278,6 +25294,136 @@ SandboxEngine::AtlantisStatues SandboxEngine::atlantisStatuesPlayed() {
+ 	return c;
+ }
+ 
++// From 0541 the "verbs" check's (see verbsTest): Fate of Atlantis's room 7's
++// trap's and cat's figurines drawn by the new engine (209 and 210,
++// kWorldKeptDraws, as its local script 216 draws them). Room 7 come into
++// afresh 24 times (the new engine's draws from a seed of the test's own):
++// each time both drawn, apart, the trap's neither drawn nor touchable, the
++// three others drawn and touchable; each figurine the cat's and the trap's
++// at least once. Each of the 12 picks set: the trap's not drawn, another's
++// Pick up gives nothing, the cat's gives the wax cat (112) and takes it
++// away, the two others drawn still. Drawn, the cat taken, through a save
++// and a load: the same picks, the trap's and the cat's not drawn, the cat
++// carried; come into again, not drawn again.
++SandboxEngine::AtlantisCatPicks SandboxEngine::atlantisCatPicksPlayed() {
++	AtlantisCatPicks c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	const uint32 drawsWere = _draws.getSeed(); // (the other checks' draws as they were)
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's cat and trap: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto drawn = [&](int id) { const int o = thingIn(id); return o >= 0 && StageBridge::objectPictures(o) > 1 && StageBridge::objectShown(o) == 1; };
++	auto carried = [&](int id) {
++		for (const Carried &k : _carried) if (k.game == g && k.id == id) return true;
++		return false;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto use = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	// (The trap's not drawn nor touchable, the others but `gone` drawn and
++	// touchable.)
++	auto shownSo = [&](int trap, int gone) {
++		bool ok = !drawn(trap) && !there(trap);
++		for (int s = 116; s <= 119; ++s) if (s != trap && s != gone) ok = ok && drawn(s) && there(s);
++		return ok;
++	};
++	const int cat = 112, trapVar = 209, catVar = 210;
++	const bool picks = g >= 0 && installed(g, 7) && worldKeptDraw(g, trapVar) && worldKeptDraw(g, catVar) && worldKeptDraw(g, catVar)->apart == trapVar;
++	if (picks) {
++		what = "room 7 come into afresh 24 times: the trap's and the cat's drawn apart";
++		++c.cases;
++		_draws.setSeed(0x541);
++		int cats[4] = {}, traps[4] = {}, pairs = 0;
++		bool ok = true, seen[4][4] = {};
++		for (int t = 0; t < 24 && ok; ++t) {
++			fresh();
++			ok = check(enter(g, 7, 0, problem), "room 7 not come into");
++			const int trap = keptValue(g, trapVar), catAt = keptValue(g, catVar);
++			ok = ok && check(trap >= 116 && trap <= 119 && catAt >= 116 && catAt <= 119 && trap != catAt, "209 or 210 not drawn, or drawn alike");
++			ok = ok && check(shownSo(trap, 0), "the trap's drawn or touchable, or another not drawn");
++			if (!ok) break;
++			++cats[catAt - 116]; ++traps[trap - 116];
++			if (!seen[trap - 116][catAt - 116]) { seen[trap - 116][catAt - 116] = true; ++pairs; }
++		}
++		for (int k = 0; k < 4 && ok; ++k) ok = check(cats[k] && traps[k], "a figurine never the cat's or never the trap's");
++		if (ok) { ++c.played; c.picks = pairs; }
++	}
++	if (picks) {
++		what = "each of the 12 picks set: the trap's not drawn, the cat's Pick up the wax cat, another's nothing";
++		++c.cases;
++		bool ok = true;
++		for (int trap = 116; trap <= 119 && ok; ++trap)
++			for (int catAt = 116; catAt <= 119 && ok; ++catAt) {
++				if (catAt == trap) continue;
++				fresh();
++				_kept[g * 65536 + trapVar] = trap; _kept[g * 65536 + catVar] = catAt;
++				ok = check(enter(g, 7, 0, problem) && keptValue(g, trapVar) == trap && keptValue(g, catVar) == catAt, "room 7 not come into, or the picks drawn again");
++				ok = ok && check(shownSo(trap, 0), "the trap's drawn or touchable, or another not drawn");
++				int other = 116;
++				while (other == trap || other == catAt) ++other;
++				ok = ok && check(use(kWorldVerbPickUp, other) && !carried(cat) && drawn(other) && there(other), "another figurine's Pick up gave the wax cat or took it away");
++				ok = ok && check(use(kWorldVerbPickUp, catAt) && carried(cat), "the cat's figurine's Pick up: no wax cat");
++				ok = ok && check(shownSo(trap, catAt) && !drawn(catAt) && !there(catAt), "the cat's figurine drawn or touchable once picked up, or another not drawn");
++				if (ok) c.drawn += 2;
++			}
++		if (ok) ++c.played;
++	}
++	if (picks) {
++		what = "drawn, the cat taken, through a save and a load; come into again";
++		++c.cases;
++		_draws.setSeed(0x5410);
++		fresh();
++		bool ok = check(enter(g, 7, 0, problem), "room 7 not come into");
++		const int trap = keptValue(g, trapVar), catAt = keptValue(g, catVar);
++		ok = ok && check(trap >= 116 && trap <= 119 && catAt >= 116 && catAt <= 119 && trap != catAt, "209 or 210 not drawn, or drawn alike");
++		ok = ok && check(use(kWorldVerbPickUp, catAt) && carried(cat), "the cat's figurine's Pick up: no wax cat");
++		ok = ok && check(saved() && keptValue(g, trapVar) == trap && keptValue(g, catVar) == catAt && carried(cat), "the picks or the wax cat not kept through a save and a load");
++		ok = ok && check(enter(g, 7, 0, problem) && keptValue(g, trapVar) == trap && keptValue(g, catVar) == catAt && shownSo(trap, catAt) && !drawn(catAt) && !there(catAt),
++			"come into again: the picks drawn again, or the trap's or the cat's drawn");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	_draws.setSeed(drawsWere);
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0511 the "verbs" check's (see verbsTest): Fate of Atlantis's Thera
+ // dig's lights (kWorldLitPlaces). Room 73 on the fists path (238 at 2) come
+ // into with the generator stopped (kWorldClassValue + 72 at 0): its colours
+@@ -40511,6 +40657,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's statues: %d of %d played as a player plays them (room 7's cat figurines 116, 117 and 119 drawn as their game draws them, the trap's, 118, never; 119 picked up, the wax cat carried, 119 gone), %d drawn, %d kept through saves and loads; %d failed",
+ 		statues.played, statues.cases, statues.drawn, statues.kept, statues.failed);
+ 	failed += statues.failed;
++	// (From 0541) Its room 7's trap's and cat's figurines drawn by the new
++	// engine: see atlantisCatPicksPlayed.
++	const AtlantisCatPicks catPicks = atlantisCatPicksPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's cat and trap: %d of %d played as a player plays them (room 7's trap's and cat's figurines drawn apart as its game draws them, the trap's never drawn, the cat's Pick up the wax cat, another's nothing), %d picks drawn, %d figurines played, %d kept through saves and loads; %d failed",
++		catPicks.played, catPicks.cases, catPicks.picks, catPicks.drawn, catPicks.kept, catPicks.failed);
++	failed += catPicks.failed;
+ 	// (From 0511) Its Thera dig's lights by its generator: see
+ 	// atlantisLightsPlayed.
+ 	const AtlantisLights lights = atlantisLightsPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index bd306f9e..a8a75644 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1376,6 +1376,8 @@ private:
+ 	AtlantisStones atlantisStonesPlayed();
+ 	struct AtlantisStatues { int cases = 0, played = 0, drawn = 0, kept = 0, failed = 0; }; // (from 0510)
+ 	AtlantisStatues atlantisStatuesPlayed();
++	struct AtlantisCatPicks { int cases = 0, played = 0, picks = 0, drawn = 0, kept = 0, failed = 0; }; // (from 0541)
++	AtlantisCatPicks atlantisCatPicksPlayed();
+ 	struct AtlantisLights { int cases = 0, played = 0, dimmed = 0, lit = 0, kept = 0, failed = 0; }; // (from 0511)
+ 	AtlantisLights atlantisLightsPlayed();
+ 	struct AtlantisDigWits { int cases = 0, played = 0, fuelled = 0, powered = 0, parts = 0, kept = 0, failed = 0; }; // (from 0512)

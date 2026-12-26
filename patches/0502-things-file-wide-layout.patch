@@ -1,0 +1,589 @@
+diff --git a/common/scummverse_panel.cpp b/common/scummverse_panel.cpp
+index 45d872e8..0f784888 100644
+--- a/common/scummverse_panel.cpp
++++ b/common/scummverse_panel.cpp
+@@ -23,6 +23,7 @@ struct Reader {
+ 	int u8() { if (!need(1)) return 0; return *p++; }
+ 	int s8() { if (!need(1)) return 0; return (int8_t)*p++; }
+ 	int u16() { if (!need(2)) return 0; const int v = p[0] | p[1] << 8; p += 2; return v; }
++	uint32_t u32() { if (!need(4)) return 0; const uint32_t v = (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; p += 4; return v; }
+ 	int s16() { return (int16_t)(uint16_t)u16(); }
+ 	bool bytes(size_t n, std::vector<uint8_t> &out) { if (!need(n)) return false; out.assign(p, p + n); p += n; return true; }
+ 	Rect rect() { const int x = s16(), y = s16(), w = u16(), h = u16(); return Rect(x, y, w, h); }
+@@ -182,10 +183,10 @@ const ThingEffect *GameThings::effect(int room, int id, int kind, int from, int
+ 	return e != effects.end() && key(*e) == wanted ? &*e : nullptr;
+ }
+ 
+-const ValueAnswer *GameThings::value(int room, int id, int kind, int from, int with, int need, int value) const {
++const ValueAnswer *GameThings::value(int room, int id, int kind, int from, int with, int need, uint32_t value) const {
+ 	auto key = [](const ValueAnswer &v) { return std::make_tuple(v.room, v.id, v.kind, v.from, v.with, v.need, v.value); };
+ 	const auto wanted = std::make_tuple(room, id, kind, from, with, need, value);
+-	const auto v = std::lower_bound(valued.begin(), valued.end(), wanted, [&](const ValueAnswer &a, const std::tuple<int, int, int, int, int, int, int> &b) { return key(a) < b; });
++	const auto v = std::lower_bound(valued.begin(), valued.end(), wanted, [&](const ValueAnswer &a, const std::tuple<int, int, int, int, int, int, uint32_t> &b) { return key(a) < b; });
+ 	return v != valued.end() && key(*v) == wanted ? &*v : nullptr;
+ }
+ 
+@@ -199,8 +200,10 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 	// ("SVO9", from 0258: SVO8 with its answers whole and its icons. "SVOA",
+ 	// from 0267: SVO9 whose answers say what they make touchable. "SVOB",
+ 	// from 0282: SVOA with the answers played with a value kept. "SVOC",
+-	// from 0286: SVOB whose later steps may be lines.)
+-	const bool twelfth = data && size >= 4 && !std::memcmp(data, "SVOC", 4);
++	// from 0286: SVOB whose later steps may be lines. "SVOD", from 0502: SVOC
++	// wide, its marks up to 16 and its value keys u32.)
++	const bool wide = data && size >= 4 && !std::memcmp(data, "SVOD", 4);
++	const bool twelfth = wide || (data && size >= 4 && !std::memcmp(data, "SVOC", 4));
+ 	const bool eleventh = twelfth || (data && size >= 4 && !std::memcmp(data, "SVOB", 4));
+ 	const bool tenth = eleventh || (data && size >= 4 && !std::memcmp(data, "SVOA", 4));
+ 	const bool ninth = tenth || (data && size >= 4 && !std::memcmp(data, "SVO9", 4));
+@@ -396,7 +399,7 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 				const int mark = r.u8(), powered = r.u8();
+ 				f.mark = mark == 255 ? -1 : mark; f.powered = powered == 1;
+ 				line(f.offLine);
+-				film = film && f.after < 2 && powered < 2 && (mark == 255 || mark < kMostMarks);
++				film = film && f.after < 2 && powered < 2 && (mark == 255 || mark < (wide ? kMostMarks : kMostMarksNarrow));
+ 			}
+ 			// (Shown by some verb; keys to press, a key for each value the code
+ 			// wants; each answer a picture its thing has. Or, from 0242, a view:
+@@ -429,8 +432,10 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 	// (From 0248, "SVO8": the marks, and the answers that read them; a film
+ 	// leaves one of these.)
+ 	if (films && r.ok) {
++		// (From 0502 up to 16 in an SVOD, each answer's marks and sets a u16;
++		// up to 8 in any file before, a byte each.)
+ 		const int marks = r.u8();
+-		if (marks > kMostMarks) { out = GameThings(); error = "bad marks"; return false; }
++		if (marks > (wide ? kMostMarks : kMostMarksNarrow)) { out = GameThings(); error = "bad marks"; return false; }
+ 		for (int i = 0; i < marks && r.ok; ++i) out.marks.push_back(r.u8());
+ 		const int answers = r.u16();
+ 		if (answers > kMostMarked) { out = GameThings(); error = "bad marks"; return false; }
+@@ -439,7 +444,7 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 		for (const CloseUp &c : out.closeUps) good = good && c.film.mark < marks;
+ 		for (int i = 0; i < answers && r.ok; ++i) {
+ 			MarkedAnswer a;
+-			a.room = r.u16(); a.id = r.u16(); a.kind = r.u8(); a.from = r.u8(); a.with = r.u16(); a.need = r.u16(); a.marks = r.u8();
++			a.room = r.u16(); a.id = r.u16(); a.kind = r.u8(); a.from = r.u8(); a.with = r.u16(); a.need = r.u16(); a.marks = wide ? r.u16() : r.u8();
+ 			const int after = r.u8(), others = r.u8();
+ 			a.after = after & 1; a.taken = (after & 2) != 0; a.firstGone = (after & 4) != 0; a.secondGone = (after & 8) != 0;
+ 			if (others > kMostEffectParts) { out = GameThings(); error = "bad marks"; return false; }
+@@ -449,7 +454,7 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 				good = good && part.picture <= 2;
+ 				a.others.push_back(part);
+ 			}
+-			a.sets = r.u8();
++			a.sets = wide ? r.u16() : r.u8();
+ 			std::vector<uint8_t> said;
+ 			if (r.bytes(r.u8(), said)) a.line.assign(said.begin(), said.end());
+ 			good = good && a.id && a.kind > 0 && a.kind < 32 && a.from < 2 && after < 16 && a.marks < 1 << marks && a.sets < 1 << marks;
+@@ -483,13 +488,14 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 		if (count > kMostValued) { out = GameThings(); error = "bad values"; return false; }
+ 		for (int i = 0; i < count && r.ok; ++i) {
+ 			ValueAnswer v;
+-			v.room = r.u16(); v.id = r.u16(); v.kind = r.u8(); v.from = r.u8(); v.with = r.u16(); v.need = r.u16(); v.value = r.u16();
++			v.room = r.u16(); v.id = r.u16(); v.kind = r.u8(); v.from = r.u8(); v.with = r.u16(); v.need = r.u16(); v.value = wide ? r.u32() : (uint32_t)r.u16();
+ 			ThingEffect &e = v.answer;
+ 			e.room = v.room; e.id = v.id; e.kind = v.kind; e.from = v.from; e.with = v.with;
+ 			if (const char *bad = effectBody(e)) { out = GameThings(); error = bad; return false; }
+ 			const int leaves = r.u8();
+ 			// (From 0312 a kind below 64: Loom's drafts, kWorldVerbDraft and on.)
+-			bool good = leaves <= kMostLeaves && v.id && v.kind > 0 && v.kind < 64;
++			// (From 0502 an SVOD key's marks only of the marks it has.)
++			bool good = leaves <= kMostLeaves && v.id && v.kind > 0 && v.kind < 64 && (!wide || v.value >> 16 >> out.marks.size() == 0);
+ 			for (int k = 0; k < leaves && good && r.ok; ++k) { const int var = r.u16(); v.leaves.push_back(std::make_pair(var, r.u16())); good = !r.ok || var > 0; }
+ 			const int steps = good ? r.u8() : 0;
+ 			good = good && steps <= kMostLaterSteps;
+@@ -515,6 +521,7 @@ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string
+ 	}
+ 	if (!r.ok || r.p != r.end) { out = GameThings(); error = "truncated things file"; return false; }
+ 	out.touches = tenth;
++	out.wide = wide;
+ 	std::stable_sort(out.icons.begin(), out.icons.end(), [](const ThingIcon &a, const ThingIcon &b) { return a.id < b.id; });
+ 	for (size_t i = 1; i < out.icons.size(); ++i)
+ 		if (out.icons[i].id == out.icons[i - 1].id) { out = GameThings(); error = "an icon twice"; return false; }
+@@ -1784,7 +1791,7 @@ bool pairEffect(int game, int room, int id, int kind, int from, int with, int &a
+ }
+ 
+ // (From 0282, "SVOB": a value reader's answer so played.)
+-static const Panel::ValueAnswer *valueOf(int game, int room, int id, int kind, int from, int with, int need, int value) {
++static const Panel::ValueAnswer *valueOf(int game, int room, int id, int kind, int from, int with, int need, unsigned int value) {
+ 	for (const auto &g : gameThings()) if (g.first == game) return g.second.value(room, id, kind, from, with, need, value);
+ 	return nullptr;
+ }
+@@ -1792,7 +1799,7 @@ static const Panel::ValueAnswer *valueOf(int game, int room, int id, int kind, i
+ // From 0282 `valued` (need, value): a value reader's so played, else none.)
+ static const Panel::ThingEffect *answerOf(int game, int room, int id, int kind, int from, int with, const int *valued = nullptr) {
+ 	if (valued) {
+-		const Panel::ValueAnswer *v = valueOf(game, room, id, kind, from, with, valued[0], valued[1]);
++		const Panel::ValueAnswer *v = valueOf(game, room, id, kind, from, with, valued[0], (unsigned int)valued[1]); // (from 0502 the key as unsigned)
+ 		return v ? &v->answer : nullptr;
+ 	}
+ 	for (const auto &g : gameThings()) {
+@@ -1844,17 +1851,17 @@ int answerHands(int game, int room, int id, int kind, int from, int with, int *h
+ 	return count;
+ }
+ // (From 0282.)
+-bool valueAnswered(int game, int room, int id, int kind, int from, int with, int need, int value) {
++bool valueAnswered(int game, int room, int id, int kind, int from, int with, int need, unsigned int value) {
+ 	return valueOf(game, room, id, kind, from, with, need, value) != nullptr;
+ }
+-int valueLeaves(int game, int room, int id, int kind, int from, int with, int need, int value, int *leaves, int capacity) {
++int valueLeaves(int game, int room, int id, int kind, int from, int with, int need, unsigned int value, int *leaves, int capacity) {
+ 	const Panel::ValueAnswer *v = valueOf(game, room, id, kind, from, with, need, value);
+ 	int count = 0;
+ 	for (size_t k = 0; v && k < v->leaves.size() && count < capacity; ++k, ++count) { leaves[count * 2] = v->leaves[k].first; leaves[count * 2 + 1] = v->leaves[k].second; }
+ 	return count;
+ }
+ // (From 0286, "SVOC".)
+-bool valueLaterLine(int game, int room, int id, int kind, int from, int with, int need, int value, int step, int &x0, int &x1, char *text, int capacity) {
++bool valueLaterLine(int game, int room, int id, int kind, int from, int with, int need, unsigned int value, int step, int &x0, int &x1, char *text, int capacity) {
+ 	const Panel::ValueAnswer *v = valueOf(game, room, id, kind, from, with, need, value);
+ 	if (!v || step < 0 || step >= (int)v->later.size() || v->later[step].id || capacity <= 0) return false;
+ 	const Panel::LaterStep &s = v->later[step];
+@@ -1864,7 +1871,7 @@ bool valueLaterLine(int game, int room, int id, int kind, int from, int with, in
+ 	text[n] = 0;
+ 	return true;
+ }
+-int valueLater(int game, int room, int id, int kind, int from, int with, int need, int value, int *steps, int capacity) {
++int valueLater(int game, int room, int id, int kind, int from, int with, int need, unsigned int value, int *steps, int capacity) {
+ 	const Panel::ValueAnswer *v = valueOf(game, room, id, kind, from, with, need, value);
+ 	int count = 0;
+ 	for (size_t k = 0; v && k < v->later.size() && count < capacity; ++k, ++count) {
+@@ -1877,6 +1884,11 @@ bool thingsTouch(int game) {
+ 	for (const auto &g : gameThings()) if (g.first == game) return g.second.touches;
+ 	return false;
+ }
++// (From 0502.)
++bool wideValues(int game) {
++	for (const auto &g : gameThings()) if (g.first == game) return g.second.wide;
++	return false;
++}
+ // (From 0283.)
+ bool answerGoes(int game, int room, int id, int kind, int from, int with, int &place, int &x, int &y, int &facing, const int *valued) {
+ 	const Panel::ThingEffect *e = answerOf(game, room, id, kind, from, with, valued);
+diff --git a/common/scummverse_panel.h b/common/scummverse_panel.h
+index 4e199816..510b4eba 100644
+--- a/common/scummverse_panel.h
++++ b/common/scummverse_panel.h
+@@ -330,9 +330,18 @@ struct ThingParent { int room = 0, id = 0, parent = 0, picture = 0; };
+ // read (u16) holds the value kept (low byte) and the marks its reader reads
+ // that were set (high byte, bit k: mark k; WorldCatalog::kWorldValueReaders'
+ // `marks`).
++// "SVOD" (from 0502): all SVOC has, wide (PanelBridge::valueKey): its marks
++// up to kMostMarks (16; any file before, up to kMostMarksNarrow, 8), each
++// answer that reads them with its marks and the marks it sets in a u16
++// each, and each value read as a u32 key: the value kept (bits 0 to 7), the
++// second value (bits 8 to 15; kWorldValueAlsos) and the marks its reader
++// reads that were set (bits 16 to 31). Written only where a key needs it
++// (a ninth mark, or a reader of marks and a second value); every other
++// file is as before, byte for byte.
+ struct LaterStep { int tick = 0, room = 0, id = 0, picture = 0, touch = 0, x0 = 0, x1 = 0; std::string line; };
+ struct ValueAnswer {
+-	int room = 0, id = 0, kind = 0, from = 0, with = 0, need = 0, value = 0;
++	int room = 0, id = 0, kind = 0, from = 0, with = 0, need = 0;
++	uint32_t value = 0; // (from 0502 unsigned: an SVOD key may use bit 31)
+ 	ThingEffect answer;
+ 	std::vector<std::pair<int, int> > leaves; // (variable, value)
+ 	std::vector<LaterStep> later;
+@@ -380,18 +389,19 @@ struct GameThings {
+ 	std::vector<ThingIcon> icons;                                // by id (SVO9)
+ 	bool touches = false;                                        // its answers say what they make touchable (SVOA)
+ 	std::vector<ValueAnswer> valued;                             // by room, id, kind, from, with, need, value (SVOB)
++	bool wide = false;                                           // its marks and value keys wide (SVOD, from 0502)
+ 	const GameThing *find(int room, int id) const;
+ 	const ThingIcon *icon(int id) const;
+ 	const ThingEffect *effect(int room, int id, int kind, int from, int with = 0) const;
+ 	const ThingParent *parent(int room, int id) const;
+-	const ValueAnswer *value(int room, int id, int kind, int from, int with, int need, int value) const;
++	const ValueAnswer *value(int room, int id, int kind, int from, int with, int need, uint32_t value) const;
+ };
+ // (At most this many rooms, objects in one, effects and others in one.)
+ static const int kMostThingRooms = 1024, kMostThings = 4096, kMostEffects = 32768, kMostEffectParts = 64;
+ // (Its close-ups' limits are the engine bridge's, which the export keeps to.)
+ using PanelBridge::kMostCloseUps; using PanelBridge::kMostCloseUpKeys; using PanelBridge::kMostPresses;
+ using PanelBridge::kMostTurns; using PanelBridge::kMostButtons; using PanelBridge::kMostCoins;
+-using PanelBridge::kMostFilmEvents; using PanelBridge::kMostMarks; using PanelBridge::kMostMarked; using PanelBridge::kMostFilmLead;
++using PanelBridge::kMostFilmEvents; using PanelBridge::kMostMarks; using PanelBridge::kMostMarksNarrow; using PanelBridge::kMostMarked; using PanelBridge::kMostFilmLead;
+ using PanelBridge::kMostLines; using PanelBridge::kMostIcons; using PanelBridge::kMostIconSide; using PanelBridge::kSpeakerPlayed; using PanelBridge::kSpeakerNone;
+ using PanelBridge::kMostValued; using PanelBridge::kMostLeaves; using PanelBridge::kMostLaterSteps; using PanelBridge::kMostLaterTicks;
+ bool parseThings(const uint8_t *data, size_t size, GameThings &out, std::string &error);
+diff --git a/common/scummverse_panel_engine.h b/common/scummverse_panel_engine.h
+index 0df7a287..50d480a1 100644
+--- a/common/scummverse_panel_engine.h
++++ b/common/scummverse_panel_engine.h
+@@ -254,14 +254,33 @@ int answerHands(int game, int room, int id, int kind, int from, int with, int *h
+ // Rusty by whether he is met and by Bobbin's look, beside its dragon's lair's
+ // many.)
+ static const int kMostValued = 4096, kMostLeaves = 8, kMostLaterSteps = 32, kMostLaterTicks = 1 << 20;
+-bool valueAnswered(int game, int room, int id, int kind, int from, int with, int need, int value);
+-int valueLeaves(int game, int room, int id, int kind, int from, int with, int need, int value, int *leaves, int capacity);
+-int valueLater(int game, int room, int id, int kind, int from, int with, int need, int value, int *steps, int capacity);
++// (From 0502 `value` is the key whole, unsigned: an "SVOD" file's may use
++// bit 31 (valueKey). A key in a `valued` pair, an int, is read the same,
++// as unsigned.)
++bool valueAnswered(int game, int room, int id, int kind, int from, int with, int need, unsigned int value);
++int valueLeaves(int game, int room, int id, int kind, int from, int with, int need, unsigned int value, int *leaves, int capacity);
++int valueLater(int game, int room, int id, int kind, int from, int with, int need, unsigned int value, int *steps, int capacity);
++// From 0502 ("SVOD"; a file of before is not wide): the key a value
++// reader's answer is filed under, from the value its `reads` holds, its
++// second value's (`also`, WorldCatalog::kWorldValueAlsos; 0: none, or 0)
++// and the marks it reads that are set (bit k: mark k). Wide (a game's
++// "SVOD", wideValues): each in its own bits, the value 0 to 7, the second
++// value 8 to 15, the marks 16 to 31 (up to kMostMarks of them). Not wide
++// (every file before, and SVOD's own form wherever no key needs more): the
++// value in the low byte, the second value in the high byte, else the marks
++// (never both: a row reading both is filed wide or not at all). Each value
++// by its low byte, as its game's file has it. A key with no marks is the
++// same either way.
++inline unsigned int valueKey(bool wide, int read, int also, int marks) {
++	if (wide) return ((unsigned int)read & 0xFFu) | ((unsigned int)also & 0xFFu) << 8 | ((unsigned int)marks & 0xFFFFu) << 16;
++	return ((unsigned int)read & 0xFFu) | ((unsigned int)(also ? also : marks) & 0xFFu) << 8;
++}
++bool wideValues(int game);
+ // From 0286 ("SVOC"; a file of before has none): a later step (by its index
+ // among valueLater's) that is a line (its object 0): where the one played's
+ // feet must be in its room for it (source pixels, x0 to x1) and the line.
+ // False: none so.
+-bool valueLaterLine(int game, int room, int id, int kind, int from, int with, int need, int value, int step, int &x0, int &x1, char *text, int capacity);
++bool valueLaterLine(int game, int room, int id, int kind, int from, int with, int need, unsigned int value, int step, int &x0, int &x1, char *text, int capacity);
+ // From 0283 ("SVOA"; a file of before says nothing): where an answer (as
+ // thingAnswer finds it, a value reader's given {need, value} likewise)
+ // takes the one played once said and done, as its game's script does: the
+@@ -305,7 +324,9 @@ bool unpowered(int game, int room);
+ // From 0461 32 close-ups a file (a count byte as before): the mansion's
+ // seventeenth, the Edsel's sky launched empty, was left out at 16.
+ static const int kMostCloseUps = 32, kMostCloseUpKeys = 64, kMostPresses = 16, kMostTurns = 16, kMostButtons = 16, kMostCoins = 64;
+-static const int kMostFilmEvents = 64, kMostMarks = 8, kMostMarked = 1024, kMostFilmLead = 600;
++// (From 0502 a file's marks up to 16 in an "SVOD", kMostMarks; up to 8 in
++// any file before, kMostMarksNarrow, as before.)
++static const int kMostFilmEvents = 64, kMostMarks = 16, kMostMarksNarrow = 8, kMostMarked = 1024, kMostFilmLead = 600;
+ // From 0258 ("SVO9") an answer's lines, and the things given with an icon
+ // (each at most so many pixels wide and tall).
+ static const int kMostLines = 16, kMostIcons = 256, kMostIconSide = 128;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 179beed4..7a78d488 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -119,8 +119,10 @@ static Common::Array<ScummverseValuedAnswer> &scummverseValuedAnswers() {
+ 	return valued;
+ }
+ // (What a loop so played added to `list` from `first` on put in the order
+-// its runs have played forwards: `order`, each one's place in that.)
+-template<class T> static void scummverseRunOrder(Common::Array<T> &list, uint first, const Common::Array<uint32> &order) {
++// its runs have played forwards: `order`, each one's place in that. From
++// 0502 of 64-bit places too: the answers by marks and by values kept, whose
++// sets of marks may take 16 bits.)
++template<class T, class K> static void scummverseRunOrder(Common::Array<T> &list, uint first, const Common::Array<K> &order) {
+ 	Common::Array<uint> at;
+ 	for (uint i = 0; i < order.size() && first + i < list.size(); ++i) at.push_back(i);
+ 	Common::sort(at.begin(), at.end(), [&](uint a, uint b) { return order[a] != order[b] ? order[a] < order[b] : a < b; });
+@@ -2303,6 +2305,44 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ // reads a kid there (kWorldLaterLines: its object 0); the answers of the
+ // mansion's music besides (kWorldValueReaders' `kids`, `marks` and those
+ // given to one of its cast; kWorldTimed's `after`).
++// From 0502 the values a game's rows of kWorldValueReaders are filed under,
++// checked against its things file's keys, which hold each by its low byte
++// (an SVOD's too; see Scummverse::PanelBridge::valueKey): two values of a
++// variable read (`reads`, or the second, kWorldValueAlsos) with the same
++// low byte, or one whose low byte is 0 (the value 0's), told ("things file
++// limits": tools/export_worlds.py fails): the new engine would find one's
++// answer for the other. A value past a byte that stays apart is noted only:
++// Loom's 113 and 196, Monkey Island 2's 251, Day of the Tentacle's 223. The
++// values as the exports play them: kWorldKeptValues', kWorldValueBits', 1
++// for kWorldCarriedValues'. Also a row reading both marks and a second
++// value, whose key fits only a wide file: told where the file is not.
++static void scummverseValueBytes(int gameIndex, bool wide) {
++	Common::HashMap<int, bool> checked;
++	for (const WorldValueReader &v : kWorldValueReaders) {
++		if (v.game != gameIndex) continue;
++		if (v.marks && worldValueAlso(v) && !wide)
++			warning("SCUMMVERSE world things: %s room %d object %d's verb %d reads marks and a second value (%d): not filed so, its file not wide (kWorldValueAlsos; things file limits)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, worldValueAlso(v));
++		const int vars[2] = {v.reads, worldValueAlso(v)};
++		for (int var : vars) {
++			if (!var || checked.contains(var)) continue;
++			checked[var] = true;
++			Common::Array<int> values;
++			auto add = [&](int x) { if (x && Common::find(values.begin(), values.end(), x) == values.end()) values.push_back(x); };
++			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && k.var == var) for (short x : k.values) add(x);
++			if (const WorldValueBits *b = worldValueBits(gameIndex, var)) for (short x : b->values) add(x);
++			if (worldCarriedValue(gameIndex, var)) add(1);
++			for (uint i = 0; i < values.size(); ++i) {
++				if (!(values[i] & 0xFF))
++					warning("SCUMMVERSE world things: %s variable %d's value %d filed as 0, by its low byte (kWorldKeptValues; things file limits)", kWorldGames[gameIndex].gameid, var, values[i]);
++				for (uint j = 0; j < i; ++j)
++					if ((values[i] & 0xFF) == (values[j] & 0xFF))
++						warning("SCUMMVERSE world things: %s variable %d's values %d and %d filed alike, by their low byte (kWorldKeptValues; things file limits)", kWorldGames[gameIndex].gameid, var, values[j], values[i]);
++				if (values[i] < 0 || values[i] > 255) debug(1, "SCUMMVERSE world things: %s variable %d's value %d filed by its low byte, %d", kWorldGames[gameIndex].gameid, var, values[i], values[i] & 0xFF);
++			}
++		}
++	}
++}
++
+ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int> &rooms, const Common::Path &file, Common::String &problem) {
+ 	const Common::Array<byte> owners(_objectOwnerTable, _numGlobalObjects);
+ 	// (From 0469 each pond against kWorldGatorsRows: its lanes' spots, the
+@@ -2455,8 +2495,18 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 	Common::Array<CloseUp> closeUps;
+ 	// (From 0248, "SVO8": the marks (kWorldMarks) and the answers that read
+ 	// them, each with the marks set then (bit k: mark k).)
++	// (From 0502 up to kMostMarks, 16, the file then wide, "SVOD" (more than
++	// kMostMarksNarrow, 8: see Scummverse::PanelBridge::valueKey); one past
++	// them told ("things file limits": tools/export_worlds.py fails). Before,
++	// a ninth was left out without a word.)
+ 	Common::Array<const WorldMark *> marks;
+-	for (const WorldMark &m : kWorldMarks) if (m.game == gameIndex && (int)marks.size() < Scummverse::PanelBridge::kMostMarks) marks.push_back(&m);
++	for (const WorldMark &m : kWorldMarks) {
++		if (m.game != gameIndex) continue;
++		if ((int)marks.size() < Scummverse::PanelBridge::kMostMarks) marks.push_back(&m);
++		else warning("SCUMMVERSE world things: %s mark %d (variable %d, bit %d) left out: more than %d marks (kWorldMarks; things file limits)", kWorldGames[gameIndex].gameid, (int)marks.size(), m.var, m.bit, Scummverse::PanelBridge::kMostMarks);
++	}
++	const bool wide = (int)marks.size() > Scummverse::PanelBridge::kMostMarksNarrow;
++	scummverseValueBytes(gameIndex, wide);
+ 	struct Marked { int room, id, kind, from, with, need, marks, sets = 0; Effect answer; };
+ 	Common::Array<Marked> marked;
+ 	// (From 0282, "SVOB": the answers played with a value kept
+@@ -2465,7 +2515,10 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 	// room, object, picture, touch each).)
+ 	// (From 0286 its later steps' lines, in order (a later step of object
+ 	// 0), and where they are said: SVOC.)
+-	struct Valued { int room, id, kind, from, with, need, value; Effect answer; Common::Array<int> leaves, later; Common::Array<Common::String> laterLines; int lineX0 = 0, lineX1 = 0; };
++	// (From 0502 its key unsigned, an SVOD's 32 bits (valueKey), and what of
++	// it the file's limits cut (`cut`, the mansion's: bit 0 a value it leaves,
++	// 1 a later step, 2 its later script's ticks, 3 a line).)
++	struct Valued { int room, id, kind, from, with, need; uint32 value; Effect answer; Common::Array<int> leaves, later; Common::Array<Common::String> laterLines; int lineX0 = 0, lineX1 = 0, cut = 0; };
+ 	Common::Array<Valued> valued;
+ 	int powerRoom = 0, powerId = 0, powerOff = 0;
+ 	// (From 0258, "SVO9": written only where an answer needs it (`ninth`); its
+@@ -3655,7 +3708,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					if ((set & 1 << a) && (set & 1 << b) && !marks[a]->bit && !marks[b]->bit && marks[a]->var == marks[b]->var) return true;
+ 			return false;
+ 		};
+-		Common::Array<uint32> markOrder;
++		Common::Array<uint64> markOrder; // (from 0502 64 bits: 16 marks)
+ 		for (uint mn = 0; mn < ARRAYSIZE(kWorldMarkReaders); ++mn) {
+ 			const uint mi = scummverseRunAt(mn, ARRAYSIZE(kWorldMarkReaders), reversed);
+ 			const WorldMarkReader &m = kWorldMarkReaders[mi];
+@@ -3753,10 +3806,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					a.sets = marksNow() & ~set;
+ 					stopTalk(); _sound->stopAllSounds();
+ 					// (One that leaves the place or the kid's hands: none.)
+-					if (_currentRoom == m.room && vm.cutSceneStackPointer == 0) { marked.push_back(a); markOrder.push_back(mi << 9 | from << 8 | set); }
++					if (_currentRoom == m.room && vm.cutSceneStackPointer == 0) { marked.push_back(a); markOrder.push_back((uint64)mi << 17 | (uint64)from << 16 | (uint64)set); }
+ 				}
+ 			debug(1, "SCUMMVERSE world things: %s answers of room %d object %d by its marks: %d so far", kWorldGames[gameIndex].gameid, m.room, m.object, (int)marked.size());
+ 		}
++		// (From 0502 the most a file has reached told: those after left out.)
++		if ((int)marked.size() >= Scummverse::PanelBridge::kMostMarked)
++			warning("SCUMMVERSE world things: %s %d answers by the marks, the most a things file has: any more left out (kWorldMarkReaders; things file limits)", kWorldGames[gameIndex].gameid, (int)marked.size());
+ 		if (reversed) scummverseRunOrder(marked, 0, markOrder);
+ 		// (From 0282, "SVOB": each answer that reads a value kept or leaves one
+ 		// (kWorldValueReaders), from the game's own start as those by the
+@@ -3789,7 +3845,8 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// it is said and just outside them checked. A thing that can be
+ 		// carried, the kid's (from its picture 0 only).)
+ 		int valuedSteps = 0, valuedLines = 0;
+-		Common::Array<uint32> valuedOrder; // (from 0284, reversed)
++		Common::Array<uint64> valuedOrder; // (from 0284, reversed; from 0502 64 bits: 16 marks)
++		int valuedCut = 0, valuedCuts = 0, valuedDropped = 0; // (from 0502: see Valued's `cut`)
+ 		const int giveVerb = verbOf(kWorldVerbGive);
+ 		for (uint vn = 0; vn < ARRAYSIZE(kWorldValueReaders); ++vn) {
+ 			const uint vi = scummverseRunAt(vn, ARRAYSIZE(kWorldValueReaders), reversed);
+@@ -3894,7 +3951,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					runObjectScript(ran, verb, false, false, nullptr);
+ 					Valued b;
+ 					// (From 0288 filed under its kids where it has no `need`: worldValueNeed.)
+-					b.room = v.room; b.id = v.object; b.kind = v.kind; b.from = from; b.with = v.with; b.need = worldValueNeed(v); b.value = value | set << 8;
++					b.room = v.room; b.id = v.object; b.kind = v.kind; b.from = from; b.with = v.with; b.need = worldValueNeed(v); b.value = Scummverse::PanelBridge::valueKey(wide, value, 0, set); // (from 0502 valueKey: the marks in bits 16 on in an SVOD)
+ 					Effect &e = b.answer;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					// (Its lines whole: each once shown, who says it.)
+@@ -3909,6 +3966,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 						else { l.speaker = actor; l.costume = worldSpeakerCostume(gameIndex, actor, _actors[actor]->_costume); l.color = _actors[actor]->_talkColor; }
+ 						if (!e.lines.empty() && e.lines.back().speaker == l.speaker && e.lines.back().text == l.text) return;
+ 						if ((int)e.lines.size() < Scummverse::PanelBridge::kMostLines) e.lines.push_back(l);
++						else b.cut |= 8; // (from 0502)
+ 					};
+ 					hear();
+ 					for (int frame = 0; frame < 1200; ++frame) {
+@@ -3945,11 +4003,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					touches(e, v.room, self, Common::Array<int>(), touchWas, setStates, had, ego);
+ 					hands(e, v.room, here->things, self, v.kind);
+ 					for (const WorldKeptValue &k : kWorldKeptValues)
+-						if (k.game == gameIndex && k.var > 0 && k.var < _numVariables && scummverseVar(k.var) != varsWere[k.var] && b.leaves.size() < 2 * Scummverse::PanelBridge::kMostLeaves) {
++						if (k.game == gameIndex && k.var > 0 && k.var < _numVariables && scummverseVar(k.var) != varsWere[k.var]) {
++							if (b.leaves.size() >= 2 * Scummverse::PanelBridge::kMostLeaves) { b.cut |= 1; continue; } // (from 0502)
+ 							b.leaves.push_back(k.var); b.leaves.push_back(scummverseVar(k.var));
+ 						}
+ 					for (uint k = 0; k < marks.size(); ++k)
+-						if ((marksNow() & ~marksWere & 1 << k) && !marks[k]->bit && !worldKeptValue(gameIndex, marks[k]->var) && b.leaves.size() < 2 * Scummverse::PanelBridge::kMostLeaves) {
++						if ((marksNow() & ~marksWere & 1 << k) && !marks[k]->bit && !worldKeptValue(gameIndex, marks[k]->var)) {
++							if (b.leaves.size() >= 2 * Scummverse::PanelBridge::kMostLeaves) { b.cut |= 1; continue; } // (from 0502)
+ 							b.leaves.push_back(marks[k]->var); b.leaves.push_back(marks[k]->value);
+ 						}
+ 					// (From 0492 a mark it clears too, its variable at its value now, once:
+@@ -3970,7 +4030,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					for (int n = 0, s; n < 256 && (s = laterSlot()) >= 0 && !shouldQuit() && _currentRoom == v.room; ++n) {
+ 						if (vm.slot[s].status == ssPaused) {
+ 							ticks += MAX<int>(1, vm.slot[s].delay);
+-							if (ticks > Scummverse::PanelBridge::kMostLaterTicks) break;
++							if (ticks > Scummverse::PanelBridge::kMostLaterTicks) { b.cut |= 4; break; } // (from 0502)
+ 							vm.slot[s].delay = 0; vm.slot[s].status = ssRunning;
+ 						}
+ 						for (int frame = 0; frame < 120 && (s = laterSlot()) >= 0 && vm.slot[s].status == ssRunning; ++frame) {
+@@ -3983,21 +4043,22 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 								if (!probe && b.later.size() < 5 * (uint)Scummverse::PanelBridge::kMostLaterSteps) {
+ 									b.later.push_back(ticks); b.later.push_back(v.room); b.later.push_back(0); b.later.push_back(0); b.later.push_back(0);
+ 									b.laterLines.push_back(lineOf());
+-								}
++								} else if (!probe) b.cut |= 2; // (from 0502)
+ 							}
+ 							stopTalk();
+ 						}
+ 						for (int o : placeObjects) {
+ 							const int before = then[o], now = _objectStateTable[o];
+ 							const bool shown = ((before ^ now) & kObjectStateIntrinsic) != 0, touched = ((before ^ now) & kObjectStateUntouchable) != 0;
+-							if (worldVarThing(gameIndex, o) || (!shown && !touched) || b.later.size() >= 5 * (uint)Scummverse::PanelBridge::kMostLaterSteps) continue;
++							if (worldVarThing(gameIndex, o) || (!shown && !touched)) continue;
++							if (b.later.size() >= 5 * (uint)Scummverse::PanelBridge::kMostLaterSteps) { b.cut |= 2; continue; } // (from 0502)
+ 							b.later.push_back(ticks); b.later.push_back(placeOf[o]); b.later.push_back(o); b.later.push_back(now & kObjectStateIntrinsic ? 1 : 0);
+ 							b.later.push_back(touched ? (now & kObjectStateUntouchable ? Scummverse::PanelBridge::kMadeUntouchable : Scummverse::PanelBridge::kMadeTouchable) : 0);
+ 							if (touched) changedTouch[o] = true;
+ 						}
+ 						for (const WorldVarThing &t : kWorldVarThings)
+-							if (t.game == gameIndex && t.var > 0 && t.var < _numVariables && placeOf.contains(t.object) && (varsThen[t.var] != 0) != (scummverseVar(t.var) != 0) &&
+-								b.later.size() < 5 * (uint)Scummverse::PanelBridge::kMostLaterSteps) {
++							if (t.game == gameIndex && t.var > 0 && t.var < _numVariables && placeOf.contains(t.object) && (varsThen[t.var] != 0) != (scummverseVar(t.var) != 0)) {
++								if (b.later.size() >= 5 * (uint)Scummverse::PanelBridge::kMostLaterSteps) { b.cut |= 2; continue; } // (from 0502)
+ 								b.later.push_back(ticks); b.later.push_back(placeOf[t.object]); b.later.push_back(t.object); b.later.push_back(scummverseVar(t.var) ? 1 : 0); b.later.push_back(0);
+ 							}
+ 						then = Common::Array<byte>(_objectStateTable, _numGlobalObjects);
+@@ -4014,9 +4075,16 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 						warning("SCUMMVERSE world things: %s room %d object %d's script %d says its line not only from x %d to %d (kWorldLaterLines)", kWorldGames[gameIndex].gameid, v.room, v.object, v.later, spoken->x0, spoken->x1);
+ 					if (spoken && !a.laterLines.empty()) { a.lineX0 = spoken->x0; a.lineX1 = spoken->x1; valuedLines += a.laterLines.size(); }
+ 					// (One that leaves the place or the kid's hands: none.)
+-					if (played && (int)valued.size() < Scummverse::PanelBridge::kMostValued) {
++					// (From 0502 its order 64 bits: the row, the picture from, the
++					// value's index, the second value's (none here yet) and the marks
++					// set, 16 bits; one past the most a file has, or cut by its limits,
++					// counted and told below.)
++					if (played && (int)valued.size() >= Scummverse::PanelBridge::kMostValued) ++valuedDropped;
++					else if (played) {
+ 						valuedSteps += a.later.size() / 5;
+-						valued.push_back(a); valuedOrder.push_back(vi << 20 | from << 19 | xi << 8 | set);
++						if (a.cut) { valuedCut |= a.cut; ++valuedCuts; debug(1, "SCUMMVERSE world things: %s room %d object %d's verb %d from %d at %d cut by the things file's limits (%d)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, from, value, a.cut); }
++						const uint64 yi = 0;
++						valued.push_back(a); valuedOrder.push_back((uint64)vi << 33 | (uint64)from << 32 | (uint64)xi << 24 | yi << 16 | (uint64)set);
+ 					}
+ 				}
+ 		}
+@@ -4099,6 +4167,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		}
+ 		if (reversed) scummverseRunOrder(valued, 0, valuedOrder);
+ 		debug(1, "SCUMMVERSE world things: %s %d answers played with a value kept, %d later steps (%d lines), %d lines at a post", kWorldGames[gameIndex].gameid, (int)valued.size(), valuedSteps, valuedLines, postLines);
++		// (From 0502 what the file's limits cut told: before, left out without a
++		// word. Bits as Valued's `cut`.)
++		if (valuedDropped)
++			warning("SCUMMVERSE world things: %s %d answers played with a value kept left out: more than %d (kWorldValueReaders; things file limits)", kWorldGames[gameIndex].gameid, valuedDropped, Scummverse::PanelBridge::kMostValued);
++		if (valuedCuts)
++			warning("SCUMMVERSE world things: %s %d answers played with a value kept cut short:%s%s%s%s (kWorldValueReaders; things file limits)", kWorldGames[gameIndex].gameid, valuedCuts,
++				valuedCut & 1 ? " values left past the most" : "", valuedCut & 2 ? " later steps past the most" : "", valuedCut & 4 ? " a later script past the most ticks" : "", valuedCut & 8 ? " lines past the most" : "");
+ 		// (From 0250: each timed event's first wait (kWorldTimed) as the
+ 		// script that waits it counts, from the game's own start, the place it
+ 		// is left for (else one of the game's not to be in), as it leaves
+@@ -4230,7 +4305,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		}
+ 		// (From 0278 "SVOA" where one hands on too; from 0282 "SVOB", all SVOA
+ 		// has, where an answer is played with a value kept.)
+-		ninth = touching > 0 || handing > 0 || !valued.empty();
++		ninth = touching > 0 || handing > 0 || !valued.empty() || wide; // (from 0502 an SVOD: all SVOC has)
+ 		debug(1, "SCUMMVERSE world things: %s %d answers hand a verb on to a thing", kWorldGames[gameIndex].gameid, handing);
+ 		for (Effect &e : effects)
+ 			for (uint k = 0; ninth && k + 2 < e.others.size(); k += 3) if (e.others[k + 2] == 2) e.others[k + 2] = kGiven;
+@@ -5598,7 +5673,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// (From 0258: "SVO9" where an answer has a picture past 1 (its own or
+ 		// an other's), a line of someone else's or more than one, or
+ 		// a thing given has its picture.)
+-		ninth = ninth || !icons.empty();
++		ninth = ninth || !icons.empty() || wide;
+ 		for (const Effect &e : effects) {
+ 			ninth = ninth || e.from > 1 || e.after > 1 || e.lines.size() > 1 || (e.lines.size() == 1 && e.lines[0].speaker);
+ 			for (uint k = 0; k + 2 < e.others.size(); k += 3) ninth = ninth || (e.others[k + 2] > 1 && e.others[k + 2] != kGiven);
+@@ -5669,7 +5744,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			icons.push_back(c);
+ 		}
+ 		if (!unlistedGiven.empty()) debug(1, "SCUMMVERSE world things: %s %d things given that their places' scenes list not, carried by their names", kWorldGames[gameIndex].gameid, (int)unlistedGiven.size());
+-		ninth = ninth || !icons.empty() || !valued.empty();
++		ninth = ninth || !icons.empty() || !valued.empty() || wide;
+ 		// (From 0258: "SVO9" where an answer needs it, as Sam & Max's.)
+ 		for (const Effect &e : effects) {
+ 			ninth = ninth || e.from > 1 || e.after > 1 || e.lines.size() > 1 || (e.lines.size() == 1 && e.lines[0].speaker);
+@@ -5694,7 +5769,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 	// a line.)
+ 	bool laterLines = false;
+ 	for (const Valued &a : valued) laterLines = laterLines || !a.laterLines.empty();
+-	out.write(effects.empty() ? "SVO3" : laterLines ? "SVOC" : !valued.empty() ? "SVOB" : ninth ? "SVOA" : filmed ? "SVO8" : "SVO7", 4);
++	// (From 0502 "SVOD" where its marks are more than kMostMarksNarrow: all
++	// SVOC has, wide (see Scummverse::Panel::ValueAnswer); every other file as
++	// before, byte for byte. One with more answers with a value kept than a
++	// file has is refused whole by the new engine: told.)
++	if ((int)valued.size() > Scummverse::PanelBridge::kMostValued)
++		warning("SCUMMVERSE world things: %s %d answers with a value kept, more than %d: its things file refused (kWorldValueReaders; things file limits)", kWorldGames[gameIndex].gameid, (int)valued.size(), Scummverse::PanelBridge::kMostValued);
++	out.write(effects.empty() ? "SVO3" : wide ? "SVOD" : laterLines ? "SVOC" : !valued.empty() ? "SVOB" : ninth ? "SVOA" : filmed ? "SVO8" : "SVO7", 4);
+ 	scummverseWrite16(out, MIN<uint>(found.size(), 65535));
+ 	for (const Room &r : found) {
+ 		scummverseWrite16(out, r.room);
+@@ -5824,10 +5905,12 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			const Marked &a = marked[k];
+ 			const Effect &e = a.answer;
+ 			scummverseWrite16(out, a.room); scummverseWrite16(out, a.id); out.writeByte(a.kind); out.writeByte(a.from);
+-			scummverseWrite16(out, a.with); scummverseWrite16(out, a.need); out.writeByte(a.marks);
++			scummverseWrite16(out, a.with); scummverseWrite16(out, a.need);
++			if (wide) scummverseWrite16(out, a.marks); else out.writeByte(a.marks); // (from 0502 an SVOD's a u16)
+ 			out.writeByte(e.after | (e.taken ? 2 : 0) | (e.firstGone ? 4 : 0) | (e.secondGone ? 8 : 0)); out.writeByte(e.others.size() / 3);
+ 			for (uint i = 0; i + 2 < e.others.size(); i += 3) { scummverseWrite16(out, e.others[i]); scummverseWrite16(out, e.others[i + 1]); out.writeByte(e.others[i + 2]); }
+-			out.writeByte(a.sets); line(e.line);
++			if (wide) scummverseWrite16(out, a.sets); else out.writeByte(a.sets);
++			line(e.line);
+ 		}
+ 		// (From 0258, "SVO9": the things given with their game's own
+ 		// inventory pictures, see Scummverse::Panel::ThingIcon.)
+@@ -5841,11 +5924,12 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		}
+ 		// (From 0282, "SVOB": the answers played with a value kept, see
+ 		// Scummverse::Panel::ValueAnswer.)
+-		if (!valued.empty()) {
++		if (!valued.empty() || wide) {
+ 			scummverseWrite16(out, valued.size()); // (at most kMostValued, as recorded)
+ 			for (const Valued &a : valued) {
+ 				scummverseWrite16(out, a.room); scummverseWrite16(out, a.id); out.writeByte(a.kind); out.writeByte(a.from);
+-				scummverseWrite16(out, a.with); scummverseWrite16(out, a.need); scummverseWrite16(out, a.value);
++				scummverseWrite16(out, a.with); scummverseWrite16(out, a.need);
++				if (wide) out.writeUint32LE(a.value); else scummverseWrite16(out, a.value); // (from 0502 an SVOD's key a u32)
+ 				writeAnswer(a.answer);
+ 				out.writeByte(a.leaves.size() / 2); // (at most kMostLeaves, as recorded)
+ 				for (uint i = 0; i + 1 < a.leaves.size(); i += 2) { scummverseWrite16(out, a.leaves[i]); scummverseWrite16(out, a.leaves[i + 1]); }
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 5eb4aa35..7397fae2 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6611,10 +6611,19 @@ const WorldValueReader *SandboxEngine::valueReader(int game, int room, int id, i
+ 		// (From 0288 filed under its kids where it has no `need`: worldValueNeed.)
+ 		// (From 0347 a value of things carried too, kWorldCarriedValues:
+ 		// valueNow.)
+-		valued[0] = worldValueNeed(v); valued[1] = (v.reads ? valueNow(game, v.reads) & 0xFF : 0) | (marksNow(game) & v.marks & 0xFF) << 8;
+ 		// (From 0322 by its `also` too, a second value kept: Red Edison's count
+ 		// of what he has been given for his battery, with the paper given.)
+-		if (worldValueAlso(v)) valued[1] = worldValueKey(v.reads ? keptValue(game, v.reads) : 0, keptValue(game, worldValueAlso(v)));
++		// (From 0502 the key built once, PanelBridge::valueKey, as its things
++		// file files it: wide ("SVOD"), the value, the second value and the
++		// marks each in their own bits; else the second value in the high
++		// byte where the row has one (its marks then not read), the marks
++		// there where not. Both values read by valueNow (kWorldCarriedValues
++		// too); before, the second value's line read keptValue and overwrote
++		// the marks.)
++		const bool wide = PanelBridge::wideValues(game);
++		const int second = worldValueAlso(v), marks = second && !wide ? 0 : marksNow(game) & v.marks;
++		valued[0] = worldValueNeed(v);
++		valued[1] = (int)PanelBridge::valueKey(wide, v.reads ? valueNow(game, v.reads) : 0, second ? valueNow(game, second) : 0, marks);
+ 		if (!PanelBridge::valueAnswered(game, room, id, kind, from, with, valued[0], valued[1])) return nullptr;
+ 		int powerRoom, powerId, offPicture;
+ 		if (dead && v.powered && PanelBridge::mainPower(game, powerRoom, powerId, offPicture) && pictureIn(game, powerRoom, powerId) == offPicture) *dead = true;

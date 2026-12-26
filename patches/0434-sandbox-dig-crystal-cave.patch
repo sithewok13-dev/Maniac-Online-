@@ -1,0 +1,387 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index d508d838..851057fc 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -351,6 +351,10 @@ static const int kWorldExportVersion = 25;
+ // refusing them, the tremor, Brink trapped in the crevice and freed with
+ // the jaw bone, the plates set: kWorldGatherings, kWorldValueReaders,
+ // kWorldValueArrivals): "dig-v54".
++// From 0434 The Dig's again (the crystal cave, room 105, a place, and the
++// nexus's second door, 196; the alcove's ways back, the Pen Ultimate and the
++// device answered by bit 206: kWorldValueReaders, kWorldOwnTapPlaces'
++// `var`): "dig-v55".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -641,7 +645,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 30 : same(gameid, "tentacle") ? 31 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+-		same(gameid, "dig") ? 29 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418)
++		same(gameid, "dig") ? 30 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434)
+ 		same(gameid, "indy3") ? 25 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+@@ -3772,6 +3776,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// copied.)
+ 	{8, 90, 593, kWorldVerbUse, 212, 0, 0, 0, 0x8000 + 189, 0, 0, 0}, {8, 90, 594, kWorldVerbUse, 452, 0, 0, 0, 0x8000 + 189, 0, 0, 0},
+ 	{8, 90, 595, kWorldVerbUse, 52, 0, 0, 0, 0x8000 + 189, 0, 0, 0}, {8, 90, 597, kWorldVerbUse, 192, 0, 0, 0, 0x8000 + 189, 0, 0, 0},
++	// (From 0434 the alcove's ways back to the nexus (room 90, 596, 598, 599,
++	// 600; their verb 3, nothing held), by bit 206, which the rescue (global
++	// script 220, kWorldGatherings) sets and the plates' script (262) clears:
++	// set, its local script 2001, Low's lines, and he stays; clear, the camera
++	// back on him in the nexus. Read with descumm, nothing copied.)
++	{8, 90, 596, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 206, 0, 0, 0}, {8, 90, 598, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 206, 0, 0, 0},
++	{8, 90, 599, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 206, 0, 0, 0}, {8, 90, 600, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 206, 0, 0, 0},
+ 	// (From 0333 the Last Crusade's library slabs, each used with the metal
+ 	// post while the diary is carried, and its catacombs' wooden plug, by the
+ 	// hook screwed into it: see below.)
+@@ -8023,8 +8034,18 @@ inline bool worldProbeRun(const WorldProbe &p, const int *program, int count, bo
+ 	}
+ 	return found;
+ }
+-struct WorldOwnTapPlace { short game; int object; short room, from; };
+-static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19}};
++// From 0434 `var`, a value kept (0: none): the row's answer only while it
++// is set, played by the export with it set at 1, the new engine playing it
++// only so (else as without the row: a screen, or held). The Dig's Pen
++// Ultimate (40, from room 1) and the wreck's device (155) tapped in the
++// alcove (room 90) while bit 206 is set (from the rescue, global script
++// 220, until the plates are set, 262; the alcove's ways out refuse it then:
++// kWorldValueReaders): its grid's script (global 65; read with descumm,
++// nothing copied), as their own verb 3 (room 1's 40, room 19's 155), says
++// Low's line, no screen shown and the device pointing nowhere. Global 68's
++// the same for the Pen's key, which the new engine has not.
++struct WorldOwnTapPlace { short game; int object; short room, from; int var; };
++static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19, 0}, {8, 40, 90, 1, 0x8000 + 206}, {8, 155, 90, 19, 0x8000 + 206}};
+ inline const WorldOwnTapPlace *worldOwnTapPlace(int game, int object, int room) {
+ 	for (const WorldOwnTapPlace &t : kWorldOwnTapPlaces) if (t.game == game && t.object == object && t.room == room) return &t;
+ 	return nullptr;
+@@ -8147,6 +8168,11 @@ inline const WorldCompletion *worldCompletion(int game, int room, int script) {
+ // thing, 1 touchable: room 94's 697 touchable, room 60's 420 and the
+ // crevice's Brink untouchable) so; the one played taken to the alcove. Its
+ // films and lines (Brink freed, the nexus) are not shown here.
++// From 0434 its pictures and touches of a tram's station (kWorldTramLines:
++// room 94's car, 697, and its pictures; room 60's, 420, and its) are the
++// new engine's, as it rides the tram: it parks that line's car at room 94
++// instead (the station whose car's picture is shown), and its way back from
++// the alcove is the nexus's (its door in, 180: 220 leaves Low there).
+ struct WorldGathering { short game; int things[4]; short rooms[4]; int shown[4]; short shownRoom; int refused, tremor; short tremorRooms[6]; int heard, trapped; int done[2]; short doneValue[2];
+ 	short crevice; int trappedOne, lever; short leverRoom; int pictures[4][3], touches[3][3]; };
+ static const WorldGathering kWorldGatherings[] = {{8, {212, 452, 52, 192}, {24, 65, 3, 23}, {601, 602, 603, 604}, 90, 0x8000 + 189, 0x8000 + 20,
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index a2fc1d27..253b48ce 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -379,7 +379,7 @@ static const WorldRoom kWorldMap_digRooms[] = {
+ 	{37, 0, 37}, {38, 0, 38}, {39, 0, 39}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49},
+ 	{53, 0, 53}, {54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64},
+ 	{65, 0, 65}, {68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83},
+-	{88, 0, 88}, {89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101},
++	{88, 0, 88}, {89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101}, {105, 0, 105},
+ };
+ static const WorldLink kWorldMap_digLinks[] = {
+ 	{2, 44, 4, 54, 0}, {2, 46, 4, 54, 0}, {2, 47, 5, 59, 0}, {2, 48, 6, 64, 0}, {2, 49, 7, 70, 0}, {3, 53, 11, 98, 0},
+@@ -392,23 +392,23 @@ static const WorldLink kWorldMap_digLinks[] = {
+ 	{16, 135, 20, 157, 0}, {16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0}, {20, 157, 16, 135, 0},
+ 	{20, 158, 16, 135, 0}, {20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0}, {23, 173, 80, 552, 0},
+ 	{23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 185, 27, 229, 0},
+-	{23, 188, 25, 216, 0}, {24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {27, 229, 23, 185, 0},
+-	{29, 242, 95, 700, 0}, {29, 243, 30, 246, 0}, {29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0},
+-	{31, 249, 30, 247, 0}, {31, 251, 34, 262, 0}, {31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0},
+-	{34, 261, 92, 612, 0}, {34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0},
+-	{38, 320, 11, 95, 0}, {39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0},
+-	{41, 342, 22, 170, 0}, {42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0},
+-	{44, 352, 41, 341, 0}, {46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0},
+-	{53, 381, 54, 384, 0}, {53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0},
+-	{60, 420, 94, 697, 0}, {60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0},
+-	{62, 429, 101, 784, 0}, {62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {65, 446, 68, 467, 0},
+-	{65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0},
+-	{77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0},
+-	{78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0},
+-	{83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {88, 580, 58, 0, 0}, {89, 589, 88, 579, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0},
+-	{91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0},
+-	{92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0},
+-	{101, 785, 60, 421, 0},
++	{23, 188, 25, 216, 0}, {23, 196, 81, 555, 0}, {24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0},
++	{27, 229, 23, 185, 0}, {29, 242, 95, 700, 0}, {29, 243, 30, 246, 0}, {29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0},
++	{30, 248, 32, 254, 0}, {31, 249, 30, 247, 0}, {31, 251, 34, 262, 0}, {31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {33, 258, 32, 255, 0},
++	{33, 260, 24, 214, 0}, {34, 261, 92, 612, 0}, {34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0},
++	{38, 319, 39, 321, 0}, {38, 320, 11, 95, 0}, {39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0},
++	{41, 341, 44, 352, 0}, {41, 342, 22, 170, 0}, {42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0},
++	{44, 351, 39, 322, 0}, {44, 352, 41, 341, 0}, {46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0},
++	{49, 367, 77, 526, 0}, {53, 381, 54, 384, 0}, {53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0},
++	{57, 396, 56, 393, 0}, {57, 397, 105, 788, 0}, {60, 420, 94, 697, 0}, {60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0},
++	{61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0}, {62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0},
++	{64, 444, 61, 422, 0}, {65, 446, 68, 467, 0}, {65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0},
++	{70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0},
++	{77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0},
++	{81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {88, 580, 58, 0, 0}, {89, 589, 88, 579, 0},
++	{89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0},
++	{91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0},
++	{95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0}, {105, 788, 57, 397, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+@@ -553,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 68, kWorldMap_digLinks, 157, kWorldMap_digAreas, 3},
++	{kWorldMap_digRooms, 69, kWorldMap_digLinks, 160, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 142, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index b703ae62..17669df7 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -11349,6 +11349,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
+ 		if (whereIsObject(t.object) != WIO_INVENTORY) addObjectToInventory(t.object, t.from);
+ 		setOwnerOf(t.object, VAR(VAR_EGO));
++		if (t.var) writeVar(t.var, 1); // (from 0434 its value set: kWorldOwnTapPlaces' `var`)
+ 		const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 		const Common::Array<bool> was = untouchables();
+ 		Common::Array<int> set;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 36aa60f8..01850219 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -3106,7 +3106,10 @@ bool SandboxEngine::ownTap(int item) {
+ 	// (Its screen shown already, its box opened over it: nothing more.)
+ 	if (t && _closeUp.screen) { PanelBridge::open(false); _dirty = true; return true; }
+ 	if (_closeUp.index >= 0) return false;
+-	if (!t) return ownTapHere(item);
++	// (From 0434 one whose row here reads a value kept, set: that answer, not
++	// its screen: The Dig's Pen Ultimate in the alcove while bit 206 is set.)
++	const WorldOwnTapPlace *here = worldOwnTapPlace(_game, _carried[item].id, _room);
++	if (!t || (here && here->var && keptValue(_game, here->var))) return ownTapHere(item);
+ 	if (!_closeUps.contains(_game * 1024 + t->screen)) return false;
+ 	PanelBridge::open(false); PanelBridge::select(-1); PanelBridge::holdItem(-1);
+ 	return screenShow(t->screen, _carried[item].id);
+@@ -3119,7 +3122,8 @@ bool SandboxEngine::ownTap(int item) {
+ // nothing held. False: none here, or no record (held as any other).
+ bool SandboxEngine::ownTapHere(int item) {
+ 	const int id = _carried[item].id;
+-	if (!worldOwnTapPlace(_game, id, _room) || _touring.on) return false;
++	const WorldOwnTapPlace *row = worldOwnTapPlace(_game, id, _room);
++	if (!row || _touring.on || (row->var && !keptValue(_game, row->var))) return false; // (from 0434 by its value: kWorldOwnTapPlaces' `var`)
+ 	loadThings(_game);
+ 	int after, flags, others[4 * 64], count, lines;
+ 	if (!PanelBridge::thingAnswer(_game, _room, id, kWorldVerbAct, 0, 0, after, flags, others, count, 64, lines)) return false;
+@@ -3342,11 +3346,37 @@ bool SandboxEngine::rescueUsed(const Pair &p) {
+ 	_kept.erase(_game * 65536 + w->refused);
+ 	_kept.erase(_game * 65536 + w->trapped);
+ 	_kept[_game * 65536 + w->done[0]] = 1;
+-	for (const int *q : w->pictures) setPicture(q[0], q[1], q[2]);
+-	for (const int *q : w->touches) _touched[thingKey(_game, q[0], q[1])] = q[2] ? kTouchedTouchable : kTouchedUntouchable;
++	// (From 0434 a tram's car and its pictures are the new engine's, as it
++	// rides it (kWorldTramLines; the export leaves them out of answers too):
++	// a car's picture shown at a station parks that line's car there, and
++	// the car, its pictures and their touches are let be. Before, room 94's
++	// car was drawn as a picture of the place besides the tram's own, and
++	// room 60's car untouchable after a ride back there.)
++	auto ridden = [&](int room, int thing, int *line, int *end) {
++		for (int l = 0; l < kWorldTramLineCount; ++l)
++			for (int e = 0; kWorldTramLines[l].game == _game && e < 2; ++e) {
++				const WorldTramStop &stop = kWorldTramLines[l].ends[e];
++				if (stop.room == room && (stop.car == thing || stop.picture[0] == thing || stop.picture[1] == thing)) { *line = l; *end = e; return true; }
++			}
++		return false;
++	};
++	int line, end;
++	for (const int *q : w->pictures) {
++		if (!ridden(q[0], q[1], &line, &end)) setPicture(q[0], q[1], q[2]);
++		else if (q[2]) { _tram.parked = (_tram.parked & ~(3u << (line * 2))) | ((unsigned)(1 + end) << (line * 2)); tramKeep(); }
++	}
++	for (const int *q : w->touches) if (!ridden(q[0], q[1], &line, &end)) _touched[thingKey(_game, q[0], q[1])] = q[2] ? kTouchedTouchable : kTouchedUntouchable;
+ 	if (_holding.kind || _pairing.kind) letGo();
+ 	_going = Going();
+ 	_going.game = _game; _going.from = _room; _going.id = id; _going.room = w->shownRoom;
++	// (From 0434 come in as by its own door (the nexus's 180, room 23): 220
++	// puts Low in the nexus and shows the alcove from there, whose ways back
++	// (596, 598 to 600) put the camera back on him, so its way back is the
++	// nexus, not the crevice.)
++	const WorldMap *map = worldMap(_game);
++	for (int i = 0; map && i < map->linkCount; ++i)
++		if (map->links[i].target == w->shownRoom && map->links[i].room != w->shownRoom) { _going.backRoom = map->links[i].room; _going.backDoor = map->links[i].object; break; }
++	_wayBack = WayBack(); // (one kept from before, the crevice's, let go)
+ 	_dirty = true;
+ 	return true;
+ }
+@@ -8409,8 +8439,11 @@ bool SandboxEngine::goThere() {
+ 	// back kept from before let go; before, The Dig's arrow on Cocytus led
+ 	// back to the Flying Pig's cockpit, under the clearings' ways at the left.)
+ 	if (g.final) { _wayBack = WayBack(); wayBackKeep(); }
+-	if (!g.final && _wayBack.game < 0 && !reaches(g.game, g.room, g.from) && !worldNoWayBackInto(g.game, g.from)) {
+-		_wayBack.game = g.game; _wayBack.room = g.from; _wayBack.door = g.id; _wayBack.atGame = g.game; _wayBack.atRoom = g.room;
++	// (From 0434 `backRoom`, `backDoor`: the way back to another place than
++	// where it began, by its door: see rescueUsed.)
++	const int backRoom = g.backRoom ? g.backRoom : g.from, backDoor = g.backRoom ? g.backDoor : g.id;
++	if (!g.final && _wayBack.game < 0 && !reaches(g.game, g.room, backRoom) && !worldNoWayBackInto(g.game, backRoom)) {
++		_wayBack.game = g.game; _wayBack.room = backRoom; _wayBack.door = backDoor; _wayBack.atGame = g.game; _wayBack.atRoom = g.room;
+ 		_noWayOn = true;
+ 		if (!_touring.on) announce("No way back from here: tap the arrow at the left to go back.");
+ 		wayBackKeep();
+@@ -17045,6 +17078,7 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 	DigThings c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const unsigned tramKept = _tram.parked; // (from 0434: the rescue parks a car)
+ 	const Common::Array<Carried> carriedKept = _carried;
+ 	const int wasGame = _game, wasRoom = _room;
+ 	Common::String problem;
+@@ -18225,6 +18259,8 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 	// load.)
+ 	const WorldCompletion *plates = worldCompletion(g, 90, -1);
+ 	const WorldGathering *gather = worldGathering(g);
++	int tramLine = -1, tramEnd = -1; // (from 0434 room 94's station: the rescue parks its car there)
++	if (!worldTramStop(g, 94, tramLine, tramEnd)) tramLine = -1;
+ 	if (plates && gather && installed(g, 90) && installed(g, 24) && installed(g, 65) && installed(g, 3) && installed(g, 23) && installed(g, 64) && installed(g, 61)) {
+ 		what = "The Dig's alcove's plates (room 90)";
+ 		fresh();
+@@ -18276,14 +18312,67 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 						}
+ 				return false;
+ 			};
++			if (tramLine >= 0) _tram.parked &= ~(3u << (tramLine * 2)); // (from 0434: its car gone first)
+ 			good = check(holdIt(bone) && there(445) && tapFound(445), "the jaw bone (164) not used on Brink (445)");
+ 			for (int t = 0; t < 400 && good && _room != 90; ++t) step(1);
+ 			settle();
+ 			good = good && check(!keptValue(g, gather->refused) && keptValue(g, gather->done[0]) == 1 && !keptValue(g, gather->trapped) && _room == 90 && carriedCount(20, 164) == 1 &&
+-				pictureIn(g, 94, 698) == 1 && pictureIn(g, 60, 841) == 0 && touchOf(g, 94, 697) == kTouchedTouchable && touchOf(g, 60, 420) == kTouchedUntouchable,
+-				"the jaw bone used on Brink not playing his rescue (bit 189 cleared, 206 set, him freed, the jaw bone kept, the tram moved from room 60 to 94, the one played in the alcove)");
++				tramLine >= 0 && ((_tram.parked >> (tramLine * 2)) & 3) == (unsigned)(1 + tramEnd) && pictureIn(g, 94, 698) != 1 && touchOf(g, 60, 420) != kTouchedUntouchable,
++				"the jaw bone used on Brink not playing his rescue (bit 189 cleared, 206 set, him freed, the jaw bone kept, the tram's car parked in room 94 as the new engine rides it, the one played in the alcove)");
+ 		}
+ 		good = good && check(saved() && shownAsPlayed(90), "the rescue not kept, or the alcove (room 90) not shown");
++		// (From 0434 in the alcove with bit 206 set (by the rescue): a way back
++		// to the nexus (596) tapped, Low stays, as its record by 206 has it
++		// (kWorldValueReaders); the Pen Ultimate (40) and the device (155)
++		// tapped in the grid: their records there by 206 (kWorldOwnTapPlaces'
++		// `var`), Low's line, no screen shown, nothing held.)
++		const WorldOwnTapPlace *penHere = worldOwnTapPlace(g, 40, 90), *deviceHere = worldOwnTapPlace(g, 155, 90);
++		if (good && penHere && deviceHere) {
++			carry(g, penHere->from, 40, "Pen Ultimate", 1, false);
++			carry(g, deviceHere->from, 155, "device", 1, false);
++			auto tapCarried = [&](int item) {
++				int x, y, w, h, bx, by, bw, bh;
++				_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++				if (item < 0 || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++				tap(bx + bw / 2, by + bh / 2);
++				if (!PanelBridge::isOpen()) return false;
++				for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++				if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++				quiet();
++				tap(x + w / 2, y + h / 2);
++				return !_holding.kind && PanelBridge::heldItem() < 0 && !PanelBridge::isOpen();
++			};
++			// (Tapped where it is the one found and the way back's arrow is not:
++			// the rescue left a way back to the crevice, at the left.)
++			auto tapClear = [&](int id) {
++				const int o = thingIn(id);
++				int oid, ox, oy, w, h, wx, wy, state, sx, sy, ax0 = 0, ay0 = 0, ax1 = -1, ay1 = -1;
++				if (o < 0 || !isThing(o) || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++				Common::Array<int> things;
++				for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
++				StageBridge::lookAt(ox + w / 2.0);
++				backSign(ax0, ay0, ax1, ay1);
++				for (int qy = oy + 1; qy < oy + h; qy += 2)
++					for (int qx = ox + 1; qx < ox + w; qx += 2) {
++						StageBridge::toScreen(qx, qy, sx, sy);
++						if (sx >= ax0 - 4 && sx <= ax1 + 4 && sy >= ay0 - 4 && sy <= ay1 + 4) continue;
++						if (StageBridge::objectAt(qx, qy, things.data(), things.size(), 2) != o) continue;
++						quiet(); tap(sx, sy); settle();
++						return true;
++					}
++				return false;
++			};
++			good = check(keptValue(g, gather->done[0]) == 1 && there(596) && PanelBridge::valueAnswered(g, 90, 596, kWorldVerbAct, 0, 0, 0, 1) && tapClear(596) && _game == g && _room == 90,
++				"a way back to the nexus (596) tapped in the alcove while bit 206 is set not answered as its record by 206 has it (Low staying)");
++			good = good && check(tapCarried(carriedAt(penHere->from, 40)) && spoke(90, 40, kWorldVerbAct, 0, 0) && !_closeUp.screen && _room == 90,
++				"the Pen Ultimate tapped in the grid in the alcove while bit 206 is set not saying its record there (no screen)");
++			settle();
++			good = good && check(tapCarried(carriedAt(deviceHere->from, 155)) && (settle(), spoke(90, 155, kWorldVerbAct, 0, 0)) && _room == 90 && carriedCount(deviceHere->from, 155) == 1,
++				"the device tapped in the grid in the alcove while bit 206 is set not saying its record there");
++			settle();
++			for (int k = 0; k < (int)_carried.size(); ++k)
++				if (_carried[k].game == g && (_carried[k].id == 40 || _carried[k].id == 155)) { PanelBridge::removeItem(k); _carried.remove_at(k); --k; }
++		}
+ 		for (int k = 0; k < 4 && good; ++k) {
+ 			const int item = carriedAt(plateRooms[k], plateIds[k]);
+ 			good = check(holdIt(item) && there(holders[k]) && tapIt(holders[k]) && carriedCount(plateRooms[k], plateIds[k]) == 0 && pictureIn(g, 90, plates->things[k]) == 1,
+@@ -18296,10 +18385,40 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 		good = good && check(!keptValue(g, gather->done[0]) && keptValue(g, gather->done[1]) == 1, "the plates' script's record not clearing bit 206 and setting 118");
+ 		good = good && check(saved() && pictureIn(g, 23, 953) == 1 && pictureIn(g, 90, 604) == 1 && keptValue(g, gather->done[1]) == 1, "the plates set not kept through a save and a load");
+ 		if (good) { ++c.plated; ++c.freed; }
++		// (From 0434 on from there: the alcove's way back, the arrow, to the
++		// nexus (its ways back with bit 206 clear put the camera back on Low
++		// there, unrecorded: the export has him in the alcove); the nexus's second door (196), which the
++		// plates' script opens with 176, to room 81 as 176 leads; the tram's
++		// car called at room 94 (parked there by the rescue, open at once) and
++		// ridden to room 60; the bat creature's cave's platform (room 57, 397)
++		// into the crystal cave (room 105), where the plates' script puts
++		// Brink, and its way (788) back.)
++		if (good && installed(g, 81) && installed(g, 94) && installed(g, 60) && installed(g, 57) && installed(g, 105)) {
++			good = check(shownAsPlayed(90) && _wayBack.game == g && _wayBack.room == 23 && (goBack(), _game == g && _room == 23), "the alcove's way back after the rescue not the nexus's (room 23), as its ways back put the camera back on Low there");
++			good = good && check(shownAsPlayed(23) && throughDoor(196, 81), "the nexus's second door (196) not leading to room 81");
++			if (good && tramLine >= 0) {
++				const WorldTramStop &stop = kWorldTramLines[tramLine].ends[tramEnd];
++				good = check(shownAsPlayed(94) && ((_tram.parked >> (tramLine * 2)) & 3) == (unsigned)(1 + tramEnd), "room 94 not shown with the tram's car parked there");
++				const int car = thingIn(stop.car);
++				int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++				good = good && check(car >= 0 && isDoor(car) && StageBridge::object(car, oid, ox, oy, w, h, wx, wy, state), "room 94's tram car (697) not a door");
++				if (good) {
++					StageBridge::lookAt(ox + w / 2.0);
++					StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++					quiet(); tap(sx, sy);
++					for (int t = 0; t < 8000 && !(_game == g && _room == kWorldTramLines[tramLine].ends[1 - tramEnd].room && !_tram.phase); ++t) step(1);
++					good = check(_game == g && _room == kWorldTramLines[tramLine].ends[1 - tramEnd].room && ((_tram.parked >> (tramLine * 2)) & 3) == (unsigned)(2 - tramEnd),
++						"the tram's car parked in room 94 by the rescue not ridden from there to room 60");
++				}
++			}
++			good = good && check(shownAsPlayed(57) && throughDoor(397, 105) && throughDoor(788, 57), "the bat creature's cave's platform (room 57, 397) not leading into the crystal cave (room 105), or its way (788) not back");
++			if (good) ++c.caved;
++		}
+ 	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	_tram.parked = tramKept; tramKeep();
+ 	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
+ 	return c;
+ }
+@@ -30174,8 +30293,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed); // (from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved); // (from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 6fead651..f4c3fe68 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1097,7 +1097,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0; }; // (from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0; }; // (from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
+@@ -1244,7 +1244,7 @@ private:
+ 	// (From 0337 `final`, a way its story leaves for good (kWorldCompletions:
+ 	// The Dig's asteroid flown to Cocytus): no arrow back from there, any
+ 	// way back let go.)
+-	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; bool final = false; };
++	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; bool final = false; int backRoom = 0, backDoor = 0; }; // (from 0434 `backRoom`, `backDoor`)
+ 	Going _going;
+ 	// From 0419 one of a game's people an answer shows a while in another
+ 	// place before its talk (kWorldAnswerShows): its row (-1: none), the

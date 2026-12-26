@@ -1,0 +1,377 @@
+diff --git a/common/scummverse_panel_engine.h b/common/scummverse_panel_engine.h
+index a3154ab1..e656e45c 100644
+--- a/common/scummverse_panel_engine.h
++++ b/common/scummverse_panel_engine.h
+@@ -299,7 +299,9 @@ bool unpowered(int game, int room);
+ // From 0248 a film's events, a file's marks and the answers that read them;
+ // from 0250 a film's lead (ticks its thing shows first, taps waiting: the
+ // mansion's TV's 126), no longer than the film either.
+-static const int kMostCloseUps = 16, kMostCloseUpKeys = 64, kMostPresses = 16, kMostTurns = 16, kMostButtons = 16, kMostCoins = 64;
++// From 0461 32 close-ups a file (a count byte as before): the mansion's
++// seventeenth, the Edsel's sky launched empty, was left out at 16.
++static const int kMostCloseUps = 32, kMostCloseUpKeys = 64, kMostPresses = 16, kMostTurns = 16, kMostButtons = 16, kMostCoins = 64;
+ static const int kMostFilmEvents = 64, kMostMarks = 8, kMostMarked = 1024, kMostFilmLead = 600;
+ // From 0258 ("SVO9") an answer's lines, and the things given with an icon
+ // (each at most so many pixels wide and tall).
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8728ac19..e3c916c2 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -726,9 +726,13 @@ static const int kWorldExportVersion = 25;
+ // entry, global script 53, its 289's Look, Open and Use; the future's dryer
+ // stopped, bit 21: room 58's entry, its local script 202, 609 and 610):
+ // "tentacle-v59".
++// From 0461 the mansion's again (the Edsel launched with no meteor in its
++// trunk: the sky's film alone, 152 kept, room 52 after it and the ways into
++// the garage then; kWorldCloseUps' `goes`, `shuts` and a negative `value`,
++// kWorldKeptValues, kWorldValueWays): "maniac-v52".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 27 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 33 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453)
+@@ -1421,20 +1425,38 @@ inline const WorldRideScene *worldRideInside(int game, int kind) {
+ // its flames in the garage before it flies (134 and 186) and the Edsel's
+ // flight itself (one person stands for each film, as before), the credits,
+ // and the restart.
++// From 0461 (the mansion's script 130, its rooms 16, 18 and 52 and its
++// scripts 27 and 28, read with descumm, nothing copied): `value` negative,
++// a film shown only while its value kept is not at minus it (the export
++// plays it with 0); `goes`, the place its end leaves the one played in (0:
++// back where they stood; the export checks its script leaves the kid
++// there); `shuts`, a thing here its script shuts first while open (its
++// picture 1), as that thing's Close shuts it. The Edsel's key used with no
++// meteor in its trunk (162 not at 2): its launch's sky alone (script 130,
++// room 46), 152 at 1 (kWorldKeptValues), the one played put in room 52 (as
++// the script puts each kid in the garage), and from then the ways into
++// the garage from the pool deck (6, 138) and the lab (51, 177) there
++// (kWorldValueWays), as their scripts read 152; no ending. Each launch shuts
++// the trunk first while it is open (151; the line the kid says before is
++// not recorded). The quarter in Meteor Mess (with the arcade's wires fixed:
++// its film, and its line with the power off) used up, as the machine's
++// script hands it to nobody (owner 14) before its script 27 runs: one look
++// at the score screen, as in the original.
+ static const int kWorldPersonThing = 0x8000;
+ struct WorldCloseUp {
+ 	short game, room;
+ 	int object; // (from 0288 an int: one of its cast, kWorldPersonThing and a costume)
+ 	short closeUp, pressed, idle, code, presses, also, turned, paid, seenRoom, seen, from, script, timed, then, place, once, with, drawn, var, value, sets, setsValue, takes;
++	short goes, shuts; // (from 0461)
+ };
+-static const WorldCloseUp kWorldCloseUps[] = {{10, 9, 219, 43, 68, 255, 63, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+-	{10, 28, 413, 34, 0, 0, 0, 0, 35, 164, 170, 9, 218, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+-	{10, 17, 190, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+-	{10, 21, 399, 43, 68, 255, 63, 4, 0, 0, 0, 0, 0, 1, 42, -42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {10, 21, 399, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 42, -42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+-	{10, 51, 176, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 63, 1, 0, 0, 0, 0, 0, 0, 0, 0}, {10, 51, 176, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 63, 42, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+-	{10, 51, 176, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -42, 0, 1, 0, 0, 0, 0, 0, 108, 2, 0},
+-	{10, 4, 163, 43, 68, 255, 63, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0},
+-	{10, 18, 442, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 221, 0, 0, 0, 0, 0, 0}, // (from 0287)
++static const WorldCloseUp kWorldCloseUps[] = {{10, 9, 219, 43, 68, 255, 63, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
++	{10, 28, 413, 34, 0, 0, 0, 0, 35, 164, 170, 9, 218, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
++	{10, 17, 190, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
++	{10, 21, 399, 43, 68, 255, 63, 4, 0, 0, 0, 0, 0, 1, 42, -42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {10, 21, 399, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 42, -42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
++	{10, 51, 176, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 63, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {10, 51, 176, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 63, 42, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0},
++	{10, 51, 176, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -42, 0, 1, 0, 0, 0, 0, 0, 108, 2, 0, 0, 0},
++	{10, 4, 163, 43, 68, 255, 63, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0},
++	{10, 18, 442, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 221, 0, 0, 0, 0, 0, 1, 0, 0}, // (from 0287; from 0461 the quarter used up)
+ 	// (From 0289 Meteor Mess with the quarter before Dr Fred has played: the
+ 	// same script 27, the same score screen (room 39) for the same while,
+ 	// none of its high scores (248 to 251) shown, as only his play's draw
+@@ -1442,13 +1464,17 @@ static const WorldCloseUp kWorldCloseUps[] = {{10, 9, 219, 43, 68, 255, 63, 4, 0
+ 	// Mess's own script checks first (that timed event's `need`: the export
+ 	// plays it so, the new engine shows it so). After the row above, as the
+ 	// export records the second film of a thing and scene.)
+-	{10, 18, 442, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -101, 0, 0, 0, 221, 0, 0, 0, 0, 0, 0},
++	{10, 18, 442, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -101, 0, 0, 0, 221, 0, 0, 0, 0, 0, 1, 0, 0}, // (from 0461 the quarter used up)
+ 	// (From 0288 the book contract's and the Edsel's.)
+-	{10, 51, kWorldPersonThing + 16, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 1, 0, 60, 0, 101, 1, 0, 0, 0},
+-	{10, 51, kWorldPersonThing + 16, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 0, 0, 0, 1, 60, 0, 101, 1, 0, 0, 1},
+-	{10, 16, 340, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 130, 0, 0, 215, 0, 162, 2, 0, 0, 0},
+-	{10, 16, 340, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 130, 0, 63, 0, 0, 215, 0, 162, 2, 0, 0, 0},
+-	{10, 16, 340, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 0, 0, 1, 1, 215, 0, 162, 2, 0, 0, 0}};
++	{10, 51, kWorldPersonThing + 16, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 1, 0, 60, 0, 101, 1, 0, 0, 0, 0, 0},
++	{10, 51, kWorldPersonThing + 16, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 0, 0, 0, 1, 60, 0, 101, 1, 0, 0, 1, 0, 0},
++	{10, 16, 340, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 130, 0, 0, 215, 0, 162, 2, 0, 0, 0, 0, 151}, // (from 0461 the trunk shut first)
++	{10, 16, 340, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 130, 0, 63, 0, 0, 215, 0, 162, 2, 0, 0, 0, 0, 0},
++	{10, 16, 340, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 0, 0, 1, 1, 215, 0, 162, 2, 0, 0, 0, 0, 0},
++	// (From 0461 the Edsel launched with no meteor in its trunk: the sky
++	// alone, 152 at 1, the one played put in room 52; after the row above of
++	// its thing and scene, as the export records them.)
++	{10, 16, 340, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 215, 0, 162, -2, 152, 1, 0, 52, 151}};
+ // From 0288 one of a game's cast who is a thing of a place too (by the
+ // costume its cast knows them by): off the stage there, and brought nowhere
+ // by the wanderers, once that thing is gone from its place (carried, or put
+@@ -3123,6 +3149,7 @@ struct WorldKeptValue { short game; int var; short values[8]; }; // (from 0316 f
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
+ 	{10, 160, {1, 2, 0, 0}}, {10, 108, {2, 0, 0, 0}}, {10, 162, {1, 2, 0, 0}}, // (from 0288)
++	{10, 152, {1, 0, 0, 0}}, // (from 0461 the Edsel launched)
+ 	{0, 236, {1, 2, 0, 0}}, {0, 195, {1, 2, 3, 0}}, // (from 0296)
+ 	{0, 0x8000 + 85, {1, 0, 0, 0}}, {0, 0x8000 + 86, {1, 0, 0, 0}}, {0, 0x8000 + 421, {1, 0, 0, 0}}, {0, 0x8000 + 76, {1, 0, 0, 0}}, {0, 0x8000 + 134, {1, 0, 0, 0}}, // (from 0297)
+ 	{1, kWorldClassValue + 0, {1, 0, 0, 0}}, {1, 0x8000 + 361, {1, 0, 0, 0}}, // (from 0301)
+@@ -6270,6 +6297,13 @@ static const WorldValueWay kWorldValueWays[] = {
+ 	{0, 38, 494, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 38, 494, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}},
+ 	{0, 85, 872, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 85, 872, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}},
+ 	{3, 47, 638, 56, 709, 118, 2, {118}, {2}}, // (from 0338)
++	// (From 0461 the mansion's ways into its garage, read with descumm,
++	// nothing copied: from the pool deck (6, 138) and the lab (51, 177), once
++	// the Edsel has been launched (152 at 1), room 52 (at its door, 108), as
++	// their scripts take the one played; else the garage, room 16. The
++	// mansion has no talks export to go through them (its own engine plays
++	// it): the verbs self-test's Edsel line goes through both.)
++	{10, 6, 138, 52, 108, 152, 1, {152}, {1}}, {10, 51, 177, 52, 108, 152, 1, {152}, {1}},
+ 	// (From 0356 Loom's castle, room 43, read with descumm, nothing copied:
+ 	// its way in, 639, to room 45 at 655 once bit 215.11 is set (see
+ 	// kWorldEntryValues), else to 44 as its map has it; with bit 218.3 too a
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index a6c595cf..5343f573 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -3168,7 +3168,10 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// one given to one of its game's cast (its thing kWorldPersonThing and
+ 			// their costume, `with` the one given): the one given's script, the
+ 			// kid's in its inventory where it was found, with them its other.)
+-			if (c.var > 0 && c.var < _numVariables) scummverseVar(c.var) = c.value;
++			// (From 0461 one shown only while it is not at a value, `value`
++			// negative: played with it 0, the Edsel's key with no meteor in its
++			// trunk.)
++			if (c.var > 0 && c.var < _numVariables) scummverseVar(c.var) = c.value < 0 ? 0 : c.value;
+ 			const bool toPerson = c.object >= kWorldPersonThing;
+ 			const int ran = toPerson ? c.with : c.object;
+ 			if ((!verb && !c.script) || !arrive(c.room)) return false;
+@@ -3342,6 +3345,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				u.length = MIN(at - tick, 65535);
+ 			}
+ 			if (tick < 0 || _currentRoom == c.closeUp || !u.length) return false;
++			// (From 0461 one whose end leaves the kid elsewhere (`goes`): only as
++			// its script does, else what was played is not that film: the empty
++			// Edsel's launch puts the kids in the garage in room 52.)
++			if (c.goes && _actors[ego]->_room != c.goes) {
++				warning("SCUMMVERSE world things: %s film %d of room %d object %d leaves the kid in room %d, not %d (kWorldCloseUps' goes)", kWorldGames[gameIndex].gameid, c.closeUp, c.room, c.object, _actors[ego]->_room, c.goes);
++				return false;
++			}
+ 			// (From 0263 one whose end starts a script (`then`): only as it does,
+ 			// else what was played is not that film.)
+ 			if (c.then && !isScriptRunning(c.then)) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 27558e88..110d7624 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2706,6 +2706,11 @@ bool SandboxEngine::pairCloseUp(const Pair &p) {
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (_game < 0 || here < 0 || item < 0 || item >= (int)_carried.size() || _carried[item].game != _game || !StageBridge::object(here, id, ox, oy, w, h, wx, wy, state)) return false;
+ 	int closeUp = closeUpFor(id, p.kind, _carried[item].id);
++	// (From 0461 a thing here its script shuts first while open, `shuts`:
++	// shut as its Close shuts it, then the film: the Edsel's trunk.)
++	const WorldCloseUp *shutting = closeUp >= 0 ? closeUpRow(_game, closeUp) : nullptr;
++	const int shut = shutting && shutting->shuts ? stageThing(shutting->shuts) : -1;
++	if (shut >= 0 && pictureOf(_room, shutting->shuts) == 1) effectOf(shutting->shuts, kWorldVerbClose, 1, shut);
+ 	// (From 0289 Unlock, the oldest games' "with" whose script is the one
+ 	// here's: its own close-up for that verb (recorded with nothing used with
+ 	// it), whatever it is unlocked with, as act shows it: the dungeon's inner
+@@ -5404,8 +5409,10 @@ bool SandboxEngine::closeUpOpen(int game, int index) const {
+ 	const int until = c && c->timed < 0 ? worldTimedOf(game, -c->timed) : -1;
+ 	for (int n = 0; until >= 0 && kWorldTimed[until].draw && n < 3; ++n)
+ 		if (kWorldTimed[until].need[n][0] && pictureIn(game, kWorldTimed[until].from, kWorldTimed[until].need[n][0]) != kWorldTimed[until].need[n][1]) return false;
+-	// (From 0288 one shown with a value kept only (`var`): it so now.)
+-	if (c && c->var && keptValue(game, c->var) != c->value) return false;
++	// (From 0288 one shown with a value kept only (`var`): it so now. From
++	// 0461 one of a negative `value` only while it is not at minus it: the
++	// Edsel's key with no meteor in its trunk.)
++	if (c && c->var && (c->value < 0 ? keptValue(game, c->var) == -c->value : keptValue(game, c->var) != c->value)) return false;
+ 	if (c && filmSeen(*c)) return false;
+ 	return _closeUps.contains(game * 1024 + scene) || (c && c->place && installed(game, scene));
+ }
+@@ -5588,6 +5595,14 @@ bool SandboxEngine::closeUpShow(int index, int id) {
+ 	int powerRoom, powerId, offPicture;
+ 	if (film && powered && PanelBridge::mainPower(_game, powerRoom, powerId, offPicture) && pictureOf(powerRoom, powerId) == offPicture) {
+ 		if (*off) say(off);
++		// (From 0461 its `with` used up all the same (`takes`), as its thing's
++		// script takes it before its film's script checks the power: the
++		// quarter in Meteor Mess.)
++		const WorldCloseUp *row = closeUpRow(_game, index);
++		if (row && row->takes && row->with)
++			for (uint k = 0; k < _carried.size(); ++k)
++				if (_carried[k].game == _game && _carried[k].id == row->with) { useUp(k); break; }
++		if (!_testing) saveState();
+ 		return true;
+ 	}
+ 	if (film) {
+@@ -5870,6 +5885,12 @@ void SandboxEngine::filmEnd() {
+ 	if (row && row->takes && row->with)
+ 		for (uint k = 0; k < _carried.size(); ++k)
+ 			if (_carried[k].game == c.game && _carried[k].id == row->with) { useUp(k); break; }
++	// (From 0461 one whose end leaves the one played elsewhere (`goes`): put
++	// there, as its script puts the kids: the empty Edsel's launch, room 52.)
++	if (row && row->goes && back) {
++		Common::String moved;
++		if (!enter(c.game, row->goes, 0, moved)) warning("SCUMMVERSE sandbox: not put in %s-%d after the film %s-%d (%s)", kWorldGames[c.game].gameid, row->goes, kWorldGames[c.game].gameid, c.room, moved.c_str());
++	}
+ 	// (From 0266 one seen once for good (`once`: the ending's), seen or
+ 	// skipped: kept so, neither it nor the film whose end starts it shown
+ 	// again, whatever its thing's picture.)
+@@ -25097,6 +25118,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int musicPianoOthers = 0, musicPiano = 0, musicPianoVictrola = 0, musicHeard = 0, musicDemoRefused = 0, musicGiven = 0, musicAway = 0, musicHanded = 0; // (from 0286)
+ 	int musicMailed = 0, musicContract = 0, musicKidContract = 0, musicNoReply = 0, musicChandelier = 0; // (from 0286)
+ 	int routePolice = 0, routePoliceSteps = 0, routeBook = 0, routeBookSteps = 0, routeSpace = 0, routeSpaceSteps = 0; // (from 0286)
++	int edselEmpty = 0, edselEmptySteps = 0, edselShut = 0; // (from 0461)
+ 	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
+ 	Common::String walkedStuck[2][3];
+ 	int labInner = 0, labWires = 0, labFred = 0, labScore = 0, labCode = 0, labGuard = 0, labBadge = 0, labContract = 0, labFriend = 0, labCard = 0, labSlab = 0; // (from 0287)
+@@ -27325,7 +27347,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 			static const int routeThings[][2] = {{3, 72}, {3, 73}, {21, 212}, {21, 398}, {21, 399}, {29, 66}, {6, 139}, {2, 141}, {4, 160}, {4, 161}, {4, 162}, {4, 163}, {4, 214}, {51, 176}, {51, 45},
+ 				{22, 210}, {9, 222}, {9, 221}, {1, 165}, {1, 57}, {1, 58}, {1, 50}, {1, 51}, {1, 60}, {1, 276}, {27, 416},
+ 				{15, 225}, {16, 152}, {7, 84}, {8, 157}, {18, 442}, {26, 104}, {31, 166}, {31, 168}, {30, 255}, {30, 415}, {51, 267}, {51, 177}, {16, 59}, // (from 0287)
+-				{16, 151}, {16, 268}, {16, 340}, {16, 134}, {16, 186}, {20, 215}}; // (from 0288 the Edsel's)
++				{16, 151}, {16, 268}, {16, 340}, {16, 134}, {16, 186}, {20, 215}, // (from 0288 the Edsel's)
++				{6, 138}, {16, 143}, {52, 108}}; // (from 0461 the ways into the garage)
+ 			const bool flashlightRoutes = _flashlight; // (from 0287)
+ 			const Common::Array<Carried> carriedRoutes = _carried; // (from 0287: what was carried before, the flashlight among it, carried again after, and the places as they were)
+ 			const Common::HashMap<int, int> picturesRoutes = _pictures, touchedRoutes = _touched;
+@@ -27676,21 +27699,28 @@ Common::Error SandboxEngine::verbsTest() {
+ 					reload() && carriedAt(51, 45) >= 0 && go(2) && go(51) && person(meteorKey) < 0;
+ 				routeSpaceSteps += ok;
+ 				// (The yellow key taken; on the Edsel with no meteor in its trunk,
+-				// no film; the trunk unlocked with it (open), the meteor put in
++				// no film (from 0461 the empty launch's, (5) below, not played
++				// here: the sky's film not the one shown); the trunk unlocked with it (open), the meteor put in
+ 				// (268 shown and touchable, 162 at 2), the trunk shut (inside it,
+ 				// no thing then), kept.)
+-				ok = ok && go(20) && thingIn(215) >= 0 && doAt(kWorldVerbPickUp, thingIn(215)) && carriedAt(20, 215) >= 0 && go(16) && with(kWorldVerbUse, carriedAt(20, 215), 340) &&
+-					_closeUp.index < 0;
++				ok = ok && go(20) && thingIn(215) >= 0 && doAt(kWorldVerbPickUp, thingIn(215)) && carriedAt(20, 215) >= 0 && go(16) && closeUpFor(340, kWorldVerbUse, 215) >= 0 &&
++					closeUpFor(340, kWorldVerbUse, 215) != skyFilm && _closeUp.index < 0;
+ 				ok = ok && with(kWorldVerbUnlock, carriedAt(20, 215), 151) && pictureOf(16, 151) == 1 && with(kWorldVerbUse, carriedAt(51, 45), 151) && carriedAt(51, 45) < 0 &&
+ 					pictureOf(16, 268) == 1 && isThing(thingIn(268)) && keptValue(maniac, 162) == 2 && doAt(kWorldVerbClose, thingIn(151)) && pictureOf(16, 151) == 0 &&
+ 					!isThing(thingIn(268)) && reload() && keptValue(maniac, 162) == 2 && go(16) && pictureOf(16, 268) == 1 && !isThing(thingIn(268));
+ 				// (The Edsel used alone, without its key: no film, a verb of two's.)
+ 				ok = ok && doAt(kWorldVerbUse, thingIn(340)) && _closeUp.index < 0;
+ 				routeSpaceSteps += ok;
++				// (From 0461 the trunk opened again first: shut by the launch.)
++				const bool reopened = ok && with(kWorldVerbUnlock, carriedAt(20, 215), 151) && pictureOf(16, 151) == 1;
+ 				// (The key used on the Edsel: its launch (the sky, then space, the
+ 				// Purple Meteor there), then the ending at the front door, each
+ 				// skipped; seen, back in the garage where they stood.)
+-				ok = ok && with(kWorldVerbUse, carriedAt(20, 215), 340) && _closeUp.index == skyFilm && skipFilm(skyFilm) && _closeUp.index == spaceFilm && skipShown(spaceFilm) &&
++				const bool launched = reopened && with(kWorldVerbUse, carriedAt(20, 215), 340);
++				if (ok && !(launched && _closeUp.index == skyFilm && pictureOf(16, 151) == 0 && !isThing(thingIn(268))))
++					warning("SCUMMVERSE sandbox verbs: maniac: the Edsel launched with its trunk open: reopened %d, film %d (the sky's %d), trunk %d, meteor touchable %d", reopened, _closeUp.index, skyFilm,
++						pictureOf(16, 151), isThing(thingIn(268)));
++				ok = launched && _closeUp.index == skyFilm && pictureOf(16, 151) == 0 && !isThing(thingIn(268)) && (++edselShut, skipFilm(skyFilm)) && _closeUp.index == spaceFilm && skipShown(spaceFilm) &&
+ 					_closeUp.index == spaceEnd && skipShown(spaceEnd) && _closeUp.index < 0 && _room == 16 && _seen.size() == 1 && carriedAt(20, 215) >= 0;
+ 				routeSpaceSteps += ok;
+ 				// (Saved and loaded: seen for good, none of them again.)
+@@ -27700,6 +27730,37 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++routeSpace;
+ 				else fail("the Edsel's ending not reached as a player plays it from afresh (the way up, Dr Fred's other film, the meteor taken, the key, the trunk, the launch's films)", maniac);
+ 			}
++			// (5) From 0461 the Edsel launched with no meteor in its trunk, as
++			// the original flies it off with no ending: the key taken, the trunk
++			// opened, then the key used on the Edsel: the trunk shut first, the
++			// sky's film alone (the second of its thing and scene); skipped, the
++			// one played in room 52, 152 at 1, nothing seen for good, the key
++			// still carried; kept through a save; then the ways into the garage
++			// from the pool deck and the lab (each opened) into room 52.
++			if (endingsThere && installed(maniac, 52)) {
++				routeStart();
++				int emptyFilm = -1;
++				for (int i = 0, nth = 0; maniac >= 0 && i < PanelBridge::closeUpCount(maniac) && emptyFilm < 0; ++i) {
++					int r, t, kinds, sc, left, keyCount, pressCount;
++					if (PanelBridge::closeUpThing(maniac, i, r, t, kinds) && r == 16 && t == 340 && PanelBridge::closeUpScene(maniac, i, sc, left, keyCount, pressCount) && sc == 46 && nth++ == 1) emptyFilm = i;
++				}
++				const int deckLink = linkOf(6, 138), labOutLink = linkOf(51, 177);
++				bool ok = emptyFilm >= 0 && deckLink >= 0 && labOutLink >= 0 && go(20) && thingIn(215) >= 0 && doAt(kWorldVerbPickUp, thingIn(215)) && carriedAt(20, 215) >= 0 && go(16) &&
++					keptValue(maniac, 162) != 2 && !keptValue(maniac, 152);
++				edselEmptySteps += ok;
++				ok = ok && with(kWorldVerbUnlock, carriedAt(20, 215), 151) && pictureOf(16, 151) == 1 && with(kWorldVerbUse, carriedAt(20, 215), 340) && _closeUp.index == emptyFilm &&
++					pictureOf(16, 151) == 0;
++				edselEmptySteps += ok;
++				ok = ok && skipFilm(emptyFilm) && _closeUp.index < 0 && _game == maniac && _room == 52 && keptValue(maniac, 152) == 1 && _seen.empty() && carriedAt(20, 215) >= 0;
++				edselEmptySteps += ok;
++				ok = ok && reload() && _game == maniac && _room == 52 && keptValue(maniac, 152) == 1;
++				edselEmptySteps += ok;
++				ok = ok && go(6) && thingIn(138) >= 0 && (pictureOf(6, 138) == 1 || doAt(kWorldVerbOpen, thingIn(138))) && pictureOf(6, 138) == 1 && travel(deckLink) && _room == 52;
++				ok = ok && go(51) && thingIn(177) >= 0 && (pictureOf(51, 177) == 1 || doAt(kWorldVerbOpen, thingIn(177))) && pictureOf(51, 177) == 1 && travel(labOutLink) && _room == 52;
++				edselEmptySteps += ok;
++				if (ok) ++edselEmpty;
++				else fail("the Edsel launched with no meteor in its trunk not as the original flies it (the trunk shut first, the sky's film alone, room 52 and 152 kept, the ways into the garage there)", maniac);
++			}
+ 			// (4) From 0392 each ending walked as a player walks it, from the
+ 			// front yard: no place come to but through the doors of the
+ 			// mansion's map (the shortest way open, each gone through as a tap
+@@ -28047,7 +28108,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// nothing (from 0289 with the power off its line; on, below, its
+ 				// score screen). His time waits with the power off, and in the
+ 				// arcade.
+-				ok = ok && go(18) && thingIn(442) >= 0 && with(kWorldVerbUse, take(9, 221), 442) && _closeUp.index < 0;
++				// (From 0461 the quarter used up all the same, as the machine's
++				// script takes it first.)
++				ok = ok && go(18) && thingIn(442) >= 0 && with(kWorldVerbUse, take(9, 221), 442) && _closeUp.index < 0 && carriedAt(9, 221) < 0;
+ 				int blankFacts[11];
+ 				bool blankPowered = false;
+ 				char blankOff[256] = "";
+@@ -28057,7 +28120,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) stepFor(kWorldTimed[fredEvent].first + 60);
+ 				ok = ok && !timedHappened(maniac, 101) && waiting(fredEvent) > 0 && powerSet(true) && go(18);
+ 				// (From 0289 the power on, the wires fixed, before he has played:
+-				// its score screen, none of its high scores shown, the quarter kept.)
++				// its score screen, none of its high scores shown; from 0461 the
++				// quarter used up, another taken for the next.)
+ 				blank = blank && ok && blankFilm >= 0 && with(kWorldVerbUse, take(9, 221), 442) && _closeUp.index == blankFilm;
+ 				for (int k = 0; blank && k < 2000 && !_closeUp.inScene; ++k) step(1);
+ 				bool undrawn = false;
+@@ -28069,9 +28133,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 				}
+ 				blank = blank && undrawn && _closeUp.inScene && _room == 39;
+ 				if (blank) tap(_width / 2, _height / 3);
+-				blank = blank && _closeUp.index < 0 && _room == 18 && carriedAt(9, 221) >= 0 && !timedHappened(maniac, 101);
++				blank = blank && _closeUp.index < 0 && _room == 18 && carriedAt(9, 221) < 0 && !timedHappened(maniac, 101);
+ 				if (blank) ++labBlank;
+-				else fail("the quarter in Meteor Mess before Dr Fred has played not showing its score screen as its script (none of its high scores shown, the quarter kept; only with the arcade's wires fixed; "
++				else fail("the quarter in Meteor Mess before Dr Fred has played not showing its score screen as its script (none of its high scores shown, the quarter used up; only with the arcade's wires fixed; "
+ 					"its line with the power off)", maniac);
+ 				ok = ok && blank;
+ 				if (ok) stepFor(kWorldTimed[fredEvent].every + 60);
+@@ -28083,7 +28147,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++labFred; else fail("Dr Fred's time not as his script waits it (14400 ticks, again every 3600 while the power is off or the one played is in the arcade; kept through a save and reload)", maniac);
+ 				// (d) Now the quarter shows his high score: its scene as recorded.
+ 				ok = ok && go(18) && with(kWorldVerbUse, carriedAt(16, 152), 442) && _closeUp.index < 0; // (another thing: not)
+-				ok = ok && with(kWorldVerbUse, carriedAt(9, 221), 442) && _closeUp.index == scoreFilm;
++				ok = ok && with(kWorldVerbUse, take(9, 221), 442) && _closeUp.index == scoreFilm;
+ 				for (int k = 0; ok && k < 2000 && !_closeUp.inScene; ++k) step(1);
+ 				bool drawn = false;
+ 				for (int o = 0; ok && o < StageBridge::objectCount(); ++o) {
+@@ -28094,8 +28158,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 				}
+ 				ok = ok && drawn && _closeUp.inScene && _room == 39;
+ 				if (ok) tap(_width / 2, _height / 3);
+-				ok = ok && _closeUp.index < 0 && _room == 18 && carriedAt(9, 221) >= 0;
+-				if (ok) ++labScore; else fail("Dr Fred's high score not shown by the quarter in Meteor Mess as its script shows it (its scene as recorded, the quarter kept)", maniac);
++				ok = ok && _closeUp.index < 0 && _room == 18 && carriedAt(9, 221) < 0;
++				// (From 0461 used up: in Meteor Mess again, nothing to use.)
++				ok = ok && reload() && carriedAt(9, 221) < 0;
++				if (ok) ++labScore; else fail("Dr Fred's high score not shown by the quarter in Meteor Mess as its script shows it (its scene as recorded, the quarter used up)", maniac);
+ 				// (e) The keypad: wrong, then right; both sides; kept; through.
+ 				ok = ok && go(4) && doAt(kWorldVerbOpen, thingIn(163)) && _closeUp.index == innerPad && wrongCode() && _closeUp.index < 0 && pictureOf(4, 163) == 0 && _speech == innerWrong;
+ 				ok = ok && doAt(kWorldVerbOpen, thingIn(163)) && _closeUp.index == innerPad && rightCode() && _closeUp.index < 0 && pictureOf(4, 163) == 1 && pictureIn(maniac, 31, 166) == 1 &&
+@@ -28141,7 +28207,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// (j) The lab's door: its card key.
+ 				ok = ok && go(30) && thingIn(255) >= 0 && thingIn(415) >= 0 && pictureOf(30, 255) == 0 && !doorAllowed(30, 255) && !travel(labLink) && _room == 30 && !walkThrough(labLink) &&
+ 					doAt(kWorldVerbOpen, thingIn(255)) && _speech == "It won't open." && pictureOf(30, 255) == 0;
+-				ok = ok && with(kWorldVerbUse, carriedAt(9, 221), 255) && _speech == slotLine && pictureOf(30, 255) == 0;
++				ok = ok && with(kWorldVerbUse, take(9, 221), 255) && _speech == slotLine && pictureOf(30, 255) == 0;
+ 				ok = ok && with(kWorldVerbUse, take(26, 104), 415) && pictureOf(30, 255) == 1 && pictureIn(maniac, 51, 267) == 1 && travel(labLink) && _room == 51 && travel(labBackLink) && _room == 30;
+ 				ok = ok && doAt(kWorldVerbClose, thingIn(255)) && pictureOf(30, 255) == 0 && pictureIn(maniac, 51, 267) == 0 && doAt(kWorldVerbOpen, thingIn(255)) && pictureOf(30, 255) == 0 &&
+ 					with(kWorldVerbUnlock, carriedAt(26, 104), 255) && pictureOf(30, 255) == 1 && reload() && pictureOf(30, 255) == 1;
+@@ -31733,6 +31799,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 		"Meteor (cut short, kept; then his film and the ending's seen, the contract used up), not again); the Edsel's %d reached (%d of 11 steps: the Green Tentacle's friend, "
+ 		"the arcade's wires, Dr Fred's high score, the inner door's code, saved from the Purple Tentacle, the lab's door, the meteor refused and Dr Fred's other film, the meteor "
+ 		"picked up, the key and the trunk, the launch's films and the ending seen, not again)", routePolice, routePoliceSteps, routeBook, routeBookSteps, routeSpace, routeSpaceSteps);
++	// (From 0461 the Edsel launched with its trunk open, and with no meteor in it.)
++	warning("SCUMMVERSE sandbox selftest edsel: launched with its trunk open %d (shut first, then the launch); launched empty %d (%d of 5 steps: the key, the trunk open then shut "
++		"first, the sky's film alone, the one played in room 52 with 152 kept, no ending; kept through a save; the ways into the garage from the pool deck and the lab into room 52)", edselShut, edselEmpty, edselEmptySteps);
+ 	// (From 0291 a review of 0288's endings.)
+ 	warning("SCUMMVERSE sandbox selftest endings more: %d the Purple Meteor in the lab with everyone out while the meteor lies there (sent elsewhere, met nowhere else; the book "
+ 		"contract's film given there; once it is taken, neither there nor elsewhere); %d the Green Tentacle given the book contract or the kid's own refusing it, kept (his own "

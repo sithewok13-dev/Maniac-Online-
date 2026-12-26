@@ -1,0 +1,210 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3a72b2f4..dd17cae4 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -569,7 +569,12 @@ static const int kWorldExportVersion = 25;
+ // straw spun to gold, bit 217.12, and room 37's 605, bit 217.5, kept; the
+ // corpse's other drafts): "loom-v43"; from 0444 Loom's again (the straw
+ // room's door, bit 3459, kept: shut by the halls' first walk-in, its way
+-// back, 609, a line and 623 untouchable until it is opened): "loom-v44".
++// back, 609, a line and 623 untouchable until it is opened): "loom-v44";
++// from 0464 Loom's again (room 41 drawn and played as its scene's end
++// leaves it, the sword ground, kWorldArrivalVars, kWorldArrivalClasses,
++// its entry live; the sword's Twisting and Dulling, global script 90 to
++// the cathedral, room 43, caged, bit 218.2 kept, kWorldValueArrivals):
++// "loom-v45".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -741,7 +746,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
+ 		same(gameid, "samnmax") ? 16 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462)
+ 		same(gameid, "atlantis") ? 15 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448)
+-		same(gameid, "loom") ? 19 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444)
++		same(gameid, "loom") ? 20 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -2364,7 +2369,24 @@ struct WorldArrivalVar { short game, room; int var, value; short always; };
+ // (local scripts 2004, 2001, as the one played walks in) seen, bit 58.
+ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2, 0}, {7, 65, 0x8000 + 56, 1, 0}, {7, 65, 0x8000 + 58, 1, 0},
+ 	{8, 31, 0x8000 + 58, 1, 0}, // (from 0361)
+-	{2, 38, 0x8000 + 3482, 1, 1}}; // (from 0429 Loom's straw room, its halls' first walk-in seen: see above)
++	{2, 38, 0x8000 + 3482, 1, 1}, // (from 0429 Loom's straw room, its halls' first walk-in seen: see above)
++	// (From 0464 Loom's room 41, the Bishop's sword collected (read with
++	// descumm, nothing copied): its scene is a loop of lines and walks, local
++	// script 200, kept by var 207 (0 to 18), begun by 632's second tap (632
++	// given class 3 as the Bishop first walks in, local 208, untouchable as
++	// it is tapped), Edgewise's hammering (local 206: bit 3440, no draft
++	// spun while it is set, the sword on the anvil, 633, untouchable, 634
++	// touchable) and his grinding (207, which sets bit 221.7: 633
++	// touchable, 634 not) in turn. At 18 its end: the Bishop's farewell, 631
++	// given class 3, the two idle (local 209); 631's second tap (local 210,
++	// their talk) has Edgewise grind the sword while it lasts. The room as
++	// that talk leaves it, `always`: 207 at 18, 221.7 set (its entry
++	// grinding, 207), and 632 and 631 with class 3 (kWorldArrivalClasses:
++	// its entry then idles the two, 209, where it otherwise walked the
++	// Bishop in again, 208, as on a first visit). Before, the
++	// export settled the room in the hammering, the sword never touchable
++	// and nothing following it.)
++	{2, 41, 207, 18, 1}, {2, 41, 0x8000 + 3543, 1, 1}};
+ // From 0333 a game whose places' things are listed, for its things' export,
+ // with the one played already in the place as its entry runs, as a door
+ // leaves them (0293's arrival as a player arrives). The Last Crusade's start
+@@ -3338,6 +3360,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, 0x8000 + 3485, {1, 0, 0, 0}}, {2, 0x8000 + 3527, {1, 0, 0, 0}}, {2, 0x8000 + 3528, {1, 0, 0, 0}}, // (from 0429 Rusty dead, bit 217.13, his vision by his corpse, 220.7, and healed, 220.8: see kWorldValueArrivals)
+ 	{2, 0x8000 + 3482, {1, 0, 0, 0}}, {2, 0x8000 + 3484, {1, 0, 0, 0}}, {2, 0x8000 + 3477, {1, 0, 0, 0}}, // (from 0443 the halls' first walk-in had, bit 217.10, the straw spun to gold, 217.12, and room 37's 605 drawn, 217.5: see kWorldBoxAnswers, kWorldValueBits' twelfth row and kWorldValueArrivals)
+ 	{2, 0x8000 + 3459, {1, 0, 0, 0}}, // (from 0444 the straw room's door shut, bit 3459 as its negative: see kWorldKeptStarts)
++	{2, 0x8000 + 3490, {1, 0, 0, 0}}, // (from 0464 Bobbin caged in the cathedral, bit 218.2: see kWorldComesBacks)
+ 	{2, kWorldClassValue + 40, {1, 0, 0, 0}}, // (from 0414 the dark path's 828 given class 24 by Night Vision, global script 78: see kWorldValueWays)
+ 	{6, kWorldClassValue + 51, {1, 0, 0, 0}}, {6, kWorldClassValue + 52, {1, 0, 0, 0}}, // (from 0449 Sam & Max's freezer used, room 55's person come: kWorldKeptClasses)
+ 	// (From 0385 Day of the Tentacle's hamster, 219 1 to 7, bits 23 and 22
+@@ -3918,6 +3941,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{2, 38, 610, 33, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0}, {2, 38, 610, 49, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0},
+ 	{2, 38, 616, 48, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0}, {2, 38, 617, 32, 0, 0, 0, 0, kWorldBitsValue + 12, 0, 0, 0},
+ 	{2, 38, 609, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 3459, 0, 0, 0},
++	// (From 0464 the sword on the anvil, room 41's 633 (read with descumm,
++	// nothing copied): Twisting or Dulling (Sharpening backwards) spun on it
++	// is the Bishop's catching Bobbin, local script 204, which chains global
++	// script 90 (kWorldComesBacks), on to his cathedral, room 43, caged, bit
++	// 218.2 set: by that bit.)
++	{2, 41, 633, 36, 0, 0, 0, 0, 0x8000 + 3490, 0, 0, 0}, {2, 41, 633, 57, 0, 0, 0, 0, 0x8000 + 3490, 0, 0, 0},
+ 	{2, 37, 604, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 3477, 0, 0, 0}, {2, 37, 604, 38, 0, 0, 0, 0, 0x8000 + 3477, 0, 0, 0},
+ 	{2, 37, 604, 54, 0, 0, 0, 0, 0x8000 + 3477, 0, 0, 0},
+ 	SCUMMVERSE_LOOM_CORPSE(kWorldVerbLook), SCUMMVERSE_LOOM_CORPSE(32), SCUMMVERSE_LOOM_CORPSE(33), SCUMMVERSE_LOOM_CORPSE(34), SCUMMVERSE_LOOM_CORPSE(35),
+@@ -5550,7 +5579,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// (kWorldValueClasses, kWorldValuesWith); opened while its class 18 is
+ 	// set, global script 79: the bottle of near-grog (282) carried. Read with
+ 	// descumm, nothing copied.)
+-	{1, 29, 0x8000 + 372, 1, 1, 0, 0, 0, 0x8000 + 373, 1, 0}};
++	{1, 29, 0x8000 + 372, 1, 1, 0, 0, 0, 0x8000 + 373, 1, 0},
++	{2, 43, 0x8000 + 3490, 1, 1, 0, 0, 0, 0, 0, 0}}; // (from 0464 the cathedral with Bobbin caged: its entry's local 203 by bit 218.2, else 202, the cage open)
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+ // played on while it lasts (at most 600 frames), as a player watches it to
+@@ -5654,8 +5684,15 @@ static const WorldValueClass kWorldValueClasses[] = {
+ // at 1 gives it to 470 alone (four times, the original's). Arrived at
+ // without it, 471 and 472 lay over the straw (474, 475), which no click
+ // then found.
++// From 0464 a row of `var` 0 (and `value` 0): a class (any) the thing has on
++// every arrival there, as kWorldArrivalVars' `always` (a story state a
++// player has whenever they are there). Loom's room 41 (its entry, local
++// scripts 200 and 208, read with descumm, nothing copied): 632 given class
++// 3 as the Bishop first walks in (208), 631 at its scene's end (200 at 18);
++// with both its entry idles the two (local 209). See kWorldArrivalVars.
+ struct WorldArrivalClass { short game, room; int var; short value; int object; short cls; };
+-static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24}, {2, 28, 202, 1, 472, 24}};
++static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24}, {2, 28, 202, 1, 472, 24},
++	{2, 41, 0, 0, 632, 3}, {2, 41, 0, 0, 631, 3}}; // (from 0464)
+ // From 0319 the variables of its game that the script setting a value kept
+ // from `from` to `value` sets with it (`also` to `alsoValue`), which no
+ // answer reads alone (kWorldValueClasses' kind, for variables): the export's
+@@ -5742,7 +5779,13 @@ struct WorldLiveEntry { short game, room; };
+ // read with descumm, nothing copied): the decaf on Dr. Fred, global script
+ // 42, waits until his own while there (local 200, which 206 starts with him
+ // awake in his lab) sets bit 358. Before, it waited for good: none filed.
+-static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}}; // (from 0339 Loom's waterspout: see kWorldValueReaders)
++// From 0464 Loom's room 41 (its entry and local scripts 204 and 207, read
++// with descumm, nothing copied): Twisting or Dulling spun on the sword is
++// local 204, which waits for the grinding's stroke (bit 219.4 clear,
++// turned by local 207, which its entry starts while bit 221.7 is set: see
++// kWorldArrivalVars) before its lines. Before, it waited on a stroke no
++// script turned, and the spin said and changed nothing.
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}}; // (from 0339 Loom's waterspout: see kWorldValueReaders)
+ // From 0348 a walk box of a place that plays a thing's answer as the one
+ // played walks into it, while a value kept is so (its game's local script
+ // watching their walk box): the answer of `object` by `kind` there, as a tap
+@@ -5977,6 +6020,7 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+ 	{5, 22, 0x8000 + 14, 1, 0, 0, 0, 0}, // (from 0391 the vacuum's invention: global script 22, through room 53 and back to 13)
+ 	{5, 30, 0x8000 + 354, 1, 32, 0, 0, 1}, // (from 0408 the ending, global script 30, to room 32, Bernard played)
+ 	{2, 98, 0x8000 + 3527, 1, 0, 0, 0, 0}, // (from 0429 Rusty's vision by his corpse: global script 98, its walk-onto, through room 57 and back to the Forge, 34)
++	{2, 90, 0x8000 + 3490, 1, 43, 0, 0, 0}, // (from 0464 Bobbin caught by the Bishop: global script 90, chained by room 41's local 204 (the sword's Twisting or Dulling), through room 42 and 60, on to the cathedral, 43, caged)
+ 	{2, 86, 0x8000 + 3482, 1, 38, 0, 0, 0}, // (from 0443 the halls' first walk-in: global script 86, room 37's box 8, through room 58 and back to 37, on to the straw room, 38)
+ 	{2, 87, 0x8000 + 3485, 1, 0, 0, 0, 0}, // (from 0429 Rusty killed: global script 87, room 38's straw's second tap, through rooms 34, 68, 38, 37, 40 and 39 back to 38)
+ 	{2, 85, 209, 1, 0, 0, 0, 0}, {2, 112, 0x8000 + 3533, 1, 0, 0, 0, 0}, // (from 0428 the Forge's Rusty woken, through room 52, and his look's vision, through room 29, each back to room 34; see kWorldValueArrivals)
+@@ -9893,6 +9937,7 @@ static const WorldDraftUse kWorldDraftUses[] = {
+ 	{2, 34, 561, kWorldVerbDraft + 5 + 16}, {2, 34, 561, kWorldVerbDraft + 10}, // (from 0428 the Forge's Rusty met: Sleep backwards, his talk; Reflection, the two in each other's looks)
+ 	{2, 28, 470, kWorldVerbDraft + 1 + 16}, {2, 28, 471, kWorldVerbDraft + 1 + 16}, {2, 28, 472, kWorldVerbDraft + 1 + 16},
+ 	{2, 46, 685, kWorldVerbDraft + 11}, {2, 46, 685, kWorldVerbDraft + 0 + 16},
++	{2, 43, 643, kWorldVerbDraft + 0}, // (from 0464 the cage opened, global script 91: the cathedral arrived at with Bobbin caged, kWorldValueArrivals)
+ 	{2, 22, 405, kWorldVerbDraft + 6}, {2, 22, 405, kWorldVerbDraft + 6 + 16}, // (from 0356 the chalice emptied and filled, at its tower's top)
+ 	{2, 23, 422, kWorldVerbDraft + 7}, {2, 23, 422, kWorldVerbDraft + 8}, {2, 23, 423, kWorldVerbDraft + 7}, {2, 23, 423, kWorldVerbDraft + 8}, // (from 0366 Invisibility and Terror
+ 	{2, 23, 424, kWorldVerbDraft + 7}, {2, 23, 424, kWorldVerbDraft + 8}, {2, 23, 425, kWorldVerbDraft + 7}, {2, 23, 425, kWorldVerbDraft + 8}}; // on the shepherds out, kWorldWalkPasts)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 25f6c98b..343c26a1 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -635,6 +635,19 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 			for (const auto &p : kWorldPresetInstanceVars) if (p.game == gameIndex && p.room == room) writeVar(p.var, p.value);
+ 			for (const auto &p : kWorldPresetInstanceClassesOn) if (p.game == gameIndex && p.room == room) putClass(p.object, p.cls, true);
+ 		}
++		// (From 0464 a story state a player has whenever they are there, as
++		// the things export arrives there (kWorldArrivalVars' `always`,
++		// kWorldArrivalClasses' rows of `var` 0): the room drawn and its
++		// things listed so too, put back after with the rest. Loom's room 41
++		// as its scene's end leaves it, the sword ground: before, drawn in
++		// the hammering, the sword untouchable, which its answers there with
++		// the grinding then left unfound.)
++		if (game && !instance) {
++			const int gameIndex = (int)(game - kWorldGames);
++			for (const WorldArrivalVar &v : kWorldArrivalVars) if (v.always && v.game == gameIndex && v.room == room) { if (!keep.vm) keep.take(this); writeVar(v.var, v.value); }
++			for (const WorldArrivalClass &c : kWorldArrivalClasses)
++				if (!c.var && c.game == gameIndex && c.room == room && c.object > 0 && c.object < _numGlobalObjects) { if (!keep.vm) keep.take(this); putClass(c.object, c.cls, true); }
++		}
+ 		// (From 0333, listing its things, in a game of kWorldEntriesWithPlayed
+ 		// the one played there first, as a door leaves them before an entry
+ 		// runs: a cut-scene's end whose camera follows them no longer takes
+@@ -9811,9 +9824,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		for (const WorldValueClass &c : kWorldValueClasses)
+ 			if (valueSet.var && c.game == gameIndex && c.var == valueSet.var && c.value == valueSet.value && c.object > 0 && c.object < _numGlobalObjects) putClass(c.object, c.cls, c.set != 0);
+ 		// (From 0413 and the untouchable classes it sets that the place's entry
+-		// does not set again, kWorldArrivalClasses: Loom's lair's gold, straw.)
++		// does not set again, kWorldArrivalClasses: Loom's lair's gold, straw.
++		// From 0464 one of `var` 0 on every arrival: Loom's room 41's scene
++		// ended.)
+ 		for (const WorldArrivalClass &c : kWorldArrivalClasses)
+-			if (valueSet.var && c.game == gameIndex && c.room == room && c.var == valueSet.var && c.value == valueSet.value && c.object > 0 && c.object < _numGlobalObjects) putClass(c.object, c.cls, true);
++			if (((valueSet.var && c.var == valueSet.var && c.value == valueSet.value) || !c.var) && c.game == gameIndex && c.room == room && c.object > 0 && c.object < _numGlobalObjects) putClass(c.object, c.cls, true);
+ 		// (From 0319 with the variables the script setting it sets with it,
+ 		// kWorldValuesWith: Day of the Tentacle's bit 11 with 216 at 4, and
+ 		// with bit 135 at 5.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index e2183ac4..b7576af9 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -21800,6 +21800,26 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(saved() && keptValue(g, ghost) == 1 && keptValue(g, healed) == 1, "the vision and the healing not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0464 the sword on the anvil, room 41's 633: Twisting spun on it,
++	// and Dulling (Sharpening backwards), the Bishop's catching Bobbin (local
++	// script 204, which chains global script 90), on to his cathedral, room
++	// 43, caged (bit 218.2); through a save and a load.)
++	const int caged = 0x8000 + 3490, twisting = 4, sharpening = 9;
++	if (installed(g, 41) && installed(g, 43) && worldComesBack(g, 90) && worldKeptValue(g, caged) &&
++		PanelBridge::valueAnswered(g, 41, 633, kWorldVerbDraft + twisting, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, 41, 633, kWorldVerbDraft + sharpening + 16, 0, 0, 0, 0)) {
++		what = "the sword on the anvil twisted or dulled: the Bishop's catching Bobbin, on to his cathedral, caged (rooms 41 and 43)";
++		++c.cases;
++		bool ok = true;
++		for (const int draft : {twisting, sharpening + 16}) {
++			fresh();
++			_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++			ok = ok && check(enter(g, 41, 0, problem) && shown(633) && keptValue(g, caged) == 0, "room 41 not showing the sword on the anvil (633)");
++			ok = ok && check(chosen(633) && spun(draft) && _game == g && _room == 43 && keptValue(g, caged) == 1,
++				"Twisting or Dulling spun on the sword not the Bishop's catching Bobbin (global script 90), on to room 43, caged (bit 218.2)");
++			ok = ok && check(saved() && _game == g && _room == 43 && keptValue(g, caged) == 1, "Bobbin caged in room 43 not kept through a save and a load");
++		}
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -32623,7 +32643,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to

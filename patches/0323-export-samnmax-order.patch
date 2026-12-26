@@ -1,0 +1,168 @@
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 08e4fd36..dcf5c1c7 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -3967,6 +3967,20 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		struct From { int room, obj, picture; };
+ 		Common::Array<From> todo;
+ 		Common::HashMap<Common::String, bool> tried, ran;
++		// (From 0323 reversed: what each run asks to be tried from (0, a
++		// picture it leaves its thing in), what it leaves another in (1, `away`
++		// where that one is away until revealed) and reveals (2), by run: to
++		// put its answers back in the order the forward runs give them, as the
++		// other games' exports put theirs (see below). Before, Sam & Max's
++		// answers of one thing were written in the order they ran: its things
++		// file, its every answer the same, not the same bytes reversed.)
++		struct Asked { int what, room, obj, picture; bool away; };
++		Common::Array<Common::Array<Asked> > asked;
++		Common::HashMap<Common::String, uint> askedBy;
++		int asking = -1;
++		auto ask = [&](int what, int room, int obj, int picture, bool away) {
++			if (asking >= 0) { Asked a = {what, room, obj, picture, away}; asked[asking].push_back(a); }
++		};
+ 		auto wanted = [&](int room, int obj, int picture) {
+ 			const Common::String key = Common::String::format("%d %d %d", room, obj, picture);
+ 			if (picture < 0 || picture > 255 || tried.contains(key)) return;
+@@ -4008,6 +4022,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// whichever runs first, as scummverseExportOwnAnswers' unrevealed.)
+ 		Common::HashMap<uint32, Common::Array<int> > unrevealed;
+ 		auto reveal = [&](uint32 at) {
++			ask(2, at >> 16, at & 0xFFFF, 0, false); // (from 0323)
+ 			if (revealed.contains(at)) return;
+ 			revealed[at] = true;
+ 			if (!unrevealed.contains(at)) return;
+@@ -4038,6 +4053,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// (One run: the verb on the thing from that picture.)
+ 		auto run = [&](int room, int obj, int from, int kind) {
+ 			const int verb = verbOf(kind);
++			// (From 0323 reversed: what it asks for, kept by the run.)
++			asking = -1;
++			if (reversed) {
++				const Common::String key = Common::String::format("%d %d %d %d", room, obj, from, kind);
++				if (!askedBy.contains(key)) { askedBy[key] = asked.size(); asked.push_back(Common::Array<Asked>()); }
++				asking = askedBy[key];
++			}
+ 			putBack();
+ 			_rnd.setSeed(0x5C0BE + room);
+ 			const int at = verb && arrive(room) ? getObjectIndex(obj) : -1;
+@@ -4117,7 +4139,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (e.lines.empty() && e.after == from && !e.taken && e.others.empty()) { ++silent; return; }
+ 			effects.push_back(e);
+ 			// (On from where it leaves it, and the others.)
+-			if (!e.taken) wanted(room, obj, after);
++			if (!e.taken) { ask(0, room, obj, after, false); wanted(room, obj, after); }
+ 			for (uint k = 0; k + 2 < e.others.size(); k += 3)
+ 				if (e.others[k + 2] != kGiven && e.others[k + 1] != obj && !(e.others[k + 2] & kScummverseTouchAsWas)) {
+ 					const int other = e.others[k + 1];
+@@ -4126,13 +4148,16 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					// (From 0267 its picture without its touch; from 0281 one away
+ 					// there an answer reveals too.)
+ 					if (in && !worldLinkFrom(gameIndex, in->room, other)) {
+-						const uint32 asked = (uint32)in->room << 16 | (uint16)other;
+-						if (!(in->things[(entry & 0xFFFF) + 2] & Scummverse::PanelBridge::kThingAway) || revealed.contains(asked)) wanted(in->room, other, e.others[k + 2] & 0xFF);
+-						else unrevealed[asked].push_back(e.others[k + 2] & 0xFF); // (from 0284, see reveal)
++						const uint32 at = (uint32)in->room << 16 | (uint16)other;
++						const bool isAway = in->things[(entry & 0xFFFF) + 2] & Scummverse::PanelBridge::kThingAway;
++						ask(1, in->room, other, e.others[k + 2] & 0xFF, isAway); // (from 0323)
++						if (!isAway || revealed.contains(at)) wanted(in->room, other, e.others[k + 2] & 0xFF);
++						else unrevealed[at].push_back(e.others[k + 2] & 0xFF); // (from 0284, see reveal)
+ 					}
+ 				}
+ 		};
+ 		static const int kKinds[] = {kWorldVerbLook, kWorldVerbUse, kWorldVerbTalk, kWorldVerbPickUp};
++		const uint firstOne = effects.size(); // (from 0323: see below)
+ 		// (Each thing from its pictures 0 and 1, as before 0258; then those
+ 		// found in a picture past 1 and the pictures answers leave things in,
+ 		// each from that picture. From 0284 reversed: the places, their
+@@ -4162,6 +4187,91 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (ran.contains(Common::String::format("%d %d %d", f.room, f.obj, f.picture))) continue;
+ 			for (uint kn = 0; kn < ARRAYSIZE(kKinds); ++kn) if (!shouldQuit()) run(f.room, f.obj, f.picture, kKinds[scummverseRunAt(kn, ARRAYSIZE(kKinds), reversed)]);
+ 		}
++		asking = -1;
++		// (From 0323 reversed: the runs' order forwards, played again from what
++		// each run asked for (the things tried from their pictures 0 and 1, then
++		// those asked for, first asked first, each once; one away asked for
++		// once revealed), each answer put back at its run's place in it.)
++		if (reversed && !shouldQuit()) {
++			Common::HashMap<Common::String, uint32> seqOf;
++			Common::HashMap<Common::String, bool> tried2, ran2;
++			Common::HashMap<uint32, bool> revealed2;
++			Common::HashMap<uint32, Common::Array<int> > unrevealed2;
++			Common::Array<From> todo2;
++			uint32 seq = 0;
++			auto want2 = [&](int room, int obj, int picture) {
++				const Common::String key = Common::String::format("%d %d %d", room, obj, picture);
++				if (picture < 0 || picture > 255 || tried2.contains(key)) return;
++				tried2[key] = true;
++				From f = {room, obj, picture};
++				todo2.push_back(f);
++			};
++			auto reveal2 = [&](uint32 at) {
++				if (revealed2.contains(at)) return;
++				revealed2[at] = true;
++				if (!unrevealed2.contains(at)) return;
++				const Common::Array<int> pictures = unrevealed2[at];
++				unrevealed2.erase(at);
++				for (int picture : pictures) want2(at >> 16, at & 0xFFFF, picture);
++			};
++			auto replay = [&](int room, int obj, int from, int kind) {
++				const Common::String key = Common::String::format("%d %d %d %d", room, obj, from, kind);
++				if (!seqOf.contains(key)) seqOf[key] = seq++;
++				if (!askedBy.contains(key)) return;
++				for (const Asked &a : asked[askedBy[key]]) {
++					const uint32 at = (uint32)a.room << 16 | (uint16)a.obj;
++					if (a.what == 2) reveal2(at);
++					else if (a.what == 1 && a.away && !revealed2.contains(at)) unrevealed2[at].push_back(a.picture);
++					else want2(a.room, a.obj, a.picture);
++				}
++			};
++			for (const Room &r : found)
++				for (uint i = 0; i + 4 < r.things.size(); i += 5) {
++					const int obj = r.things[i];
++					if (worldLinkFrom(gameIndex, r.room, obj) || (r.things[i + 2] & Scummverse::PanelBridge::kThingAway) || r.things[i + 1] > 1) continue;
++					const Common::String key = Common::String::format("%d %d ", r.room, obj);
++					tried2[key + "0"] = tried2[key + "1"] = ran2[key + "0"] = ran2[key + "1"] = true;
++					for (uint kn = 0; kn < ARRAYSIZE(kKinds); ++kn)
++						for (int from = 0; from < 2; ++from) replay(r.room, obj, from, kKinds[kn]);
++				}
++			for (const Room &r : found)
++				for (uint i = 0; i + 4 < r.things.size(); i += 5)
++					if (r.things[i + 1] > 1 && !worldLinkFrom(gameIndex, r.room, r.things[i]) && !(r.things[i + 2] & Scummverse::PanelBridge::kThingAway)) {
++						want2(r.room, r.things[i], 0); want2(r.room, r.things[i], 1); want2(r.room, r.things[i], r.things[i + 1]);
++					}
++			for (uint next = 0; next < todo2.size(); ++next) {
++				const From f = todo2[next];
++				if (ran2.contains(Common::String::format("%d %d %d", f.room, f.obj, f.picture))) continue;
++				for (uint kn = 0; kn < ARRAYSIZE(kKinds); ++kn) replay(f.room, f.obj, f.picture, kKinds[kn]);
++			}
++			Common::Array<uint32> order;
++			uint unplaced = 0;
++			for (uint k = firstOne; k < effects.size(); ++k) {
++				const Common::String key = Common::String::format("%d %d %d %d", effects[k].room, effects[k].id, effects[k].from, effects[k].kind);
++				order.push_back(seqOf.contains(key) ? seqOf[key] : (++unplaced, 0xFFFFFFFFu));
++			}
++			scummverseRunOrder(effects, firstOne, order);
++			// (And the things run from their pictures 0 and 1 in the order they
++			// first ran, forwards: the things held are used on in that order
++			// below. Before, in the runs' order: Sam & Max's answers of two, the
++			// same, written in another order reversed.)
++			struct RanThere { int room, obj, from; };
++			Common::Array<RanThere> there;
++			Common::Array<uint32> thereOrder;
++			for (uint k = 0; k + 2 < ranThere.size(); k += 3) {
++				RanThere r = {ranThere[k], ranThere[k + 1], ranThere[k + 2]};
++				uint32 first = 0xFFFFFFFFu;
++				for (uint kn = 0; kn < ARRAYSIZE(kKinds); ++kn) {
++					const Common::String key = Common::String::format("%d %d %d %d", r.room, r.obj, r.from, kKinds[kn]);
++					if (seqOf.contains(key)) first = MIN(first, seqOf[key]);
++				}
++				if (first == 0xFFFFFFFFu) ++unplaced;
++				there.push_back(r); thereOrder.push_back(first);
++			}
++			scummverseRunOrder(there, 0, thereOrder);
++			for (uint k = 0; k < there.size(); ++k) { ranThere[3 * k] = there[k].room; ranThere[3 * k + 1] = there[k].obj; ranThere[3 * k + 2] = there[k].from; }
++			if (unplaced) warning("SCUMMVERSE world things: %s %u answers of one thing or things run not put back in the runs' order", kWorldGames[gameIndex].gameid, unplaced);
++		}
+ 		debug(1, "SCUMMVERSE world things: %s %d runs, %d answers (%d leaving the place, %d things found in a picture past 1, %d saying and changing nothing; %d others in a picture past 1, %d things given that are in no place; %d first lines of someone not there, %d come round again, %d lines past %d)",
+ 			kWorldGames[gameIndex].gameid, runs, (int)effects.size(), left, beyond, silent, past, away, unshown, rounds, cut, Scummverse::PanelBridge::kMostLines);
+ 		// (From 0267, so far.)

@@ -1,0 +1,1231 @@
+diff --git a/common/scummverse_duel.cpp b/common/scummverse_duel.cpp
+index b60b40ab..b47232c4 100644
+--- a/common/scummverse_duel.cpp
++++ b/common/scummverse_duel.cpp
+@@ -6,6 +6,7 @@
+ #include "common/scummverse_duel.h"
+ #include "common/scummverse_duel_engine.h"
+ 
++#include <algorithm>
+ #include <cstring>
+ #include <map>
+ 
+@@ -247,6 +248,241 @@ Fight::Result Fight::insult(int insult, Learned &learned, int &reply) {
+ 	return point(!(comeback < u.loseFrom && u.accepts(insult, comeback)));
+ }
+ 
++// ---- Boxing (from 0364) ----
++// "SVB1"; u16 the one played's health, light and heavy punch's most, punch
++// cost, block cost, regen; u8 boxers, per boxer u8 kind, u16 health, windUp,
++// block, punchLight, punchHeavy, blockInAttack, attackCost, blockCost, regen,
++// other, attack, hitsBack, combo, ringLo, ringHi, playedX, opponentX, u8
++// flags (1 openingPunch, 2 openingAttack). Nothing after.
++
++namespace {
++const int kReach = 32, kStep = 8; // (scripts 36, 37, 39 and 40: within 32 a punch reaches; a step 8)
++bool percent(int v) { return v >= 0 && v <= 100; }
++bool amount(int v) { return v >= 0 && v <= 10000; }
++}
++
++bool Boxer::valid() const {
++	if (kind < 1 || kind > 255 || !amount(health) || !amount(windUp) || !percent(block) || !amount(punchLight) || !amount(punchHeavy) || !percent(blockInAttack) ||
++		!amount(attackCost) || !amount(blockCost) || !amount(regen) || !amount(other) || !percent(attack) || !amount(hitsBack) || !percent(combo)) return false;
++	if (ringLo < 0 || ringHi > 4000 || ringLo + kStep > ringHi) return false;
++	// (Where each stands as it begins, within the ring; or neither given.)
++	return (!playedX && !opponentX) || (playedX >= ringLo && playedX <= ringHi && opponentX >= ringLo && opponentX <= ringHi && playedX != opponentX);
++}
++
++const Boxer *Boxing::boxer(int kind) const {
++	for (const Boxer &x : boxers) if (x.kind == kind) return &x;
++	return nullptr;
++}
++
++bool Boxing::valid() const {
++	if (health < 1 || !amount(health) || !amount(punchLight) || !amount(punchHeavy) || !amount(punchCost) || !amount(blockCost) || !amount(regen)) return false;
++	if (boxers.empty() || (int)boxers.size() > kMostBoxers) return false;
++	for (size_t i = 0; i < boxers.size(); ++i) {
++		if (!boxers[i].valid()) return false;
++		for (size_t j = 0; j < i; ++j) if (boxers[j].kind == boxers[i].kind) return false;
++	}
++	return true;
++}
++
++bool parseBoxing(const uint8_t *data, size_t size, Boxing &out, std::string &error) {
++	out = Boxing();
++	if (!data || size < 4 || std::memcmp(data, "SVB1", 4)) { error = "not a boxing file"; return false; }
++	Reader r = {data + 4, data + size, true};
++	for (int *f : {&out.health, &out.punchLight, &out.punchHeavy, &out.punchCost, &out.blockCost, &out.regen}) *f = r.u16();
++	const int count = r.u8();
++	for (int i = 0; i < count && r.ok; ++i) {
++		Boxer x;
++		x.kind = r.u8();
++		for (int *f : {&x.health, &x.windUp, &x.block, &x.punchLight, &x.punchHeavy, &x.blockInAttack, &x.attackCost, &x.blockCost, &x.regen, &x.other, &x.attack,
++			&x.hitsBack, &x.combo, &x.ringLo, &x.ringHi, &x.playedX, &x.opponentX}) *f = r.u16();
++		const int flags = r.u8();
++		if (flags & ~3) { error = "a boxer's flags"; out = Boxing(); return false; }
++		x.openingPunch = flags & 1; x.openingAttack = flags & 2;
++		out.boxers.push_back(x);
++	}
++	if (!r.ok) { error = "cut short"; out = Boxing(); return false; }
++	if (r.p != r.end) { error = "more after its end"; out = Boxing(); return false; }
++	if (!out.valid()) { error = "its numbers"; out = Boxing(); return false; }
++	return true;
++}
++
++std::vector<uint8_t> writeBoxing(const Boxing &b) {
++	std::vector<uint8_t> o = {'S', 'V', 'B', '1'};
++	auto u8 = [&](int v) { o.push_back((uint8_t)v); };
++	auto u16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
++	for (int v : {b.health, b.punchLight, b.punchHeavy, b.punchCost, b.blockCost, b.regen}) u16(v);
++	u8((int)b.boxers.size());
++	for (const Boxer &x : b.boxers) {
++		u8(x.kind);
++		for (int v : {x.health, x.windUp, x.block, x.punchLight, x.punchHeavy, x.blockInAttack, x.attackCost, x.blockCost, x.regen, x.other, x.attack, x.hitsBack,
++			x.combo, x.ringLo, x.ringHi, x.playedX, x.opponentX}) u16(v);
++		u8((x.openingPunch ? 1 : 0) | (x.openingAttack ? 2 : 0));
++	}
++	return o;
++}
++
++// (Scripts 42 and 43: off the buffer; past 0, the buffer 0 and the whole
++// amount off the health; never below 0; at least 1.)
++void Bout::hurtPlayed(int amount) {
++	if (amount < 1) amount = 1;
++	_b -= amount;
++	if (_b < 0) { _b = 0; _h -= amount; }
++	if (_h < 0) _h = 0;
++}
++
++void Bout::hurtOpponent(int amount) {
++	if (amount < 1) amount = 1;
++	_ob -= amount;
++	if (_ob < 0) { _ob = 0; _oh -= amount; }
++	if (_oh < 0) _oh = 0;
++}
++
++// (Script 35: each buffer at its health, each charge at its most, the
++// opponent's side by where each stands (220: 8 with him to the right).)
++bool Bout::start(const Boxing &boxing, const Boxer &boxer, int health, uint32_t seed) {
++	*this = Bout();
++	if (!boxing.valid() || !boxer.valid() || health < 1) return false;
++	_boxing = &boxing; _x = boxer;
++	_px = _x.playedX; _ox = _x.opponentX;
++	if (!_px && !_ox) { _px = (_x.ringLo + _x.ringHi) / 2 - kReach / 2; _ox = _px + kReach; }
++	_side = _ox > _px ? 1 : -1;
++	_h = _b = health;
++	_oh = _ob = _x.health;
++	_c1 = boxing.punchLight; _c2 = boxing.punchHeavy;
++	_g1 = _x.punchLight; _g2 = _x.punchHeavy;
++	_stance = _x.openingAttack ? 1 : 0;
++	_result = kOn;
++	_draws.reseed(seed);
++	// (37 begun: with 192 other than 0 (after the opening punch's reaction,
++	// or with an opening attack) an attack at once, 191 not set (at 9);
++	// else at rest, and its draw.)
++	if (_x.openingPunch) turn(kPunchHigh);
++	else opponentTurn(kNoMove, _stance != 0);
++	_first = false;
++	return true;
++}
++
++int Bout::distance() const { return _side > 0 ? _ox - _px : _px - _ox; }
++
++std::vector<int> Bout::moves() const {
++	std::vector<int> out;
++	if (over()) return out;
++	const int d = distance();
++	if (d < kReach) return {kStepBack};
++	out = {kBlockHigh, kBlockMiddle, kBlockLow};
++	if (d > kReach) out.push_back(kStepIn);
++	else for (int m : {kPunchHigh, kPunchMiddle, kPunchLow}) out.push_back(m);
++	out.push_back(kStepBack);
++	return out;
++}
++
++bool Bout::play(int move) {
++	const std::vector<int> offered = moves();
++	if (std::find(offered.begin(), offered.end(), move) == offered.end()) return false;
++	turn(move);
++	return true;
++}
++
++// (37: his turn, no attack of his under way: at rest; or at once (its start
++// with 192 other than 0) an attack, 39: out of reach a step in, else its
++// height against the one played's move.)
++void Bout::opponentTurn(int move, bool atOnce) {
++	bool attack = atOnce;
++	if (!attack) {
++		_stance = 7;
++		if (_hits >= _x.hitsBack) {
++			_hits = 0;
++			_ox = within(_ox + _side * kStep);
++			_round.turn = kStepBack;
++		} else attack = draw(100) < _x.attack;
++	}
++	if (!attack) return;
++	_stance = 0;
++	if (distance() > kReach) {
++		_ox = within(_ox - _side * kStep);
++		_round.turn = kStepIn;
++		_stance = 7;
++		return;
++	}
++	const int high = draw(1);
++	_winding = move == kBlockHigh ? (high ? 11 : 10) : move == kBlockMiddle ? (high ? 11 : 9) : move == kBlockLow ? (high ? 9 : 10) : 9;
++	hurtOpponent(_x.attackCost);
++	_stance = 12;
++	_round.turn = 12;
++	_round.winding = _winding;
++}
++
++// (36, 37, 39: a step past the ring's end undone.)
++int Bout::within(int x) const {
++	if (x < _x.ringLo) x += kStep;
++	if (x > _x.ringHi) x -= kStep;
++	return x;
++}
++
++void Bout::turn(int move) {
++	const Boxing &u = *_boxing;
++	_round = Round();
++	++_turns;
++	// (36: the move as made, its cost.)
++	if (distance() > kReach && move >= kPunchHigh && move <= kPunchLow) move = kStepIn;
++	if (distance() < kReach) move = kStepBack;
++	_round.move = move;
++	if (move >= kBlockHigh && move <= kBlockLow) hurtPlayed(u.blockCost);
++	else if (move == kStepBack) _px = within(_px - _side * kStep);
++	else if (move == kStepIn) _px = within(_px + _side * kStep);
++	else {
++		hurtPlayed(u.punchCost);
++		// (38: his reaction, one draw.)
++		const bool attacking = _stance >= 9 && _stance <= 12;
++		const int r = draw(100);
++		if (r <= (attacking ? _x.blockInAttack : _x.block)) {
++			_stance = move - 3;
++			_round.reaction = _stance;
++			hurtOpponent(_x.blockCost);
++			if (_winding) { _winding = 0; _round.stopped = true; }
++		}
++		// (40: the punch's hit, within reach.)
++		if (distance() <= kReach) {
++			const bool blocked = _stance == move - 3;
++			_round.dealt = blocked ? _c1 : _c2;
++			_round.landed = !blocked;
++			hurtOpponent(_round.dealt);
++			_c1 = _c2 = 1;
++			if (blocked) _hits = 0;
++			else {
++				++_hits;
++				if (draw(100) > _x.combo && _winding) { _winding = 0; _round.stopped = true; }
++			}
++			// (80: won.)
++			if (!_oh && !_ob) { _result = kWon; return; }
++		}
++	}
++	// (39 and 40: his attack begun lands, within reach.)
++	if (_winding) {
++		const int height = _winding;
++		_winding = 0;
++		_stance = 7; // (37 at rest again once 39 is over)
++		if (distance() <= kReach) {
++			_round.attack = height;
++			_round.blocked = move == height - 3;
++			_round.taken = _round.blocked ? _g1 : _g2;
++			hurtPlayed(_round.taken);
++			_g1 = _g2 = 1;
++			if (!_round.blocked) _hits = 0;
++			// (81: lost.)
++			if (!_h && !_b) { _result = kLost; return; }
++		}
++	} else opponentTurn(move, _first && _stance != 0);
++	_first = false;
++	// (44 to 46: a tick of the refills.)
++	auto up = [](int &v, int most) { if (v < most) v += most / 4 ? most / 4 : 1; if (v > most) v = most; };
++	up(_c1, u.punchLight); up(_c2, u.punchHeavy); up(_g1, _x.punchLight); up(_g2, _x.punchHeavy);
++	if (_ob < _oh) _ob += _x.regen;
++	if (_ob > _oh) _ob = _oh;
++	if (_b < _h) _b += u.regen;
++	if (_b > _h) _b = _h;
++}
++
+ } // End of namespace Duel
+ 
+ // ---- The engine's bridge (scummverse_duel_engine.h) ----
+@@ -279,6 +515,15 @@ int listed(const std::vector<int> &v, int *out, int capacity) {
+ }
+ } // End of anonymous namespace
+ 
++// (From 0364 boxing's files and bout under way.)
++namespace {
++std::map<int, Duel::Boxing> &boxings() { static std::map<int, Duel::Boxing> f; return f; }
++struct Boxed { int game = -1; Duel::Boxing boxing; Duel::Boxer boxer; Duel::Bout bout; };
++Boxed &boxed() { static Boxed b; return b; }
++Duel::Boxing &boxingBuilt() { static Duel::Boxing b; return b; }
++bool &boxingBegun() { static bool b = false; return b; }
++} // End of anonymous namespace
++
+ // (Read into one of its own first; the game's file replaced only when it
+ // is whole, none kept when it is not. A fight under way of that game ended
+ // either way: it points at the rules it replaces.)
+@@ -293,7 +538,7 @@ bool load(int game, const unsigned char *data, size_t size, char *error, int cap
+ 
+ bool loaded(int game) { return file(game) != nullptr; }
+ 
+-void clear() { files().clear(); under() = Under(); }
++void clear() { files().clear(); under() = Under(); boxings().clear(); boxed() = Boxed(); }
+ 
+ int rule(int game, const char *name) {
+ 	const Duel::Data *d = file(game);
+@@ -443,5 +688,103 @@ int written(unsigned char *out, int capacity) {
+ 	return (int)bytes.size();
+ }
+ 
++// ---- Boxing's (from 0364) ----
++
++// (As load: the bout under way of that game ended either way.)
++bool loadBoxing(int game, const unsigned char *data, size_t size, char *error, int capacity) {
++	if (boxed().game == game) boxed() = Boxed();
++	Duel::Boxing b;
++	std::string why;
++	if (!Duel::parseBoxing(data, size, b, why)) { boxings().erase(game); copy(why, error, capacity); return false; }
++	boxings()[game] = b;
++	return true;
++}
++
++bool boxingLoaded(int game) { return boxings().count(game) != 0; }
++
++int boxer(int game, int kind, const char *name) {
++	auto it = boxings().find(game);
++	if (it == boxings().end() || !name) return -1;
++	const Duel::Boxing &b = it->second;
++	if (kind == 0) {
++		const struct { const char *name; int value; } own[] = {{"health", b.health}, {"punchLight", b.punchLight}, {"punchHeavy", b.punchHeavy},
++			{"punchCost", b.punchCost}, {"blockCost", b.blockCost}, {"regen", b.regen}};
++		for (const auto &n : own) if (!std::strcmp(n.name, name)) return n.value;
++		return -1;
++	}
++	const Duel::Boxer *x = b.boxer(kind);
++	if (!x) return -1;
++	const struct { const char *name; int value; } numbers[] = {{"health", x->health}, {"windUp", x->windUp}, {"block", x->block}, {"punchLight", x->punchLight},
++		{"punchHeavy", x->punchHeavy}, {"blockInAttack", x->blockInAttack}, {"attackCost", x->attackCost}, {"blockCost", x->blockCost}, {"regen", x->regen},
++		{"other", x->other}, {"attack", x->attack}, {"hitsBack", x->hitsBack}, {"combo", x->combo}, {"ringLo", x->ringLo}, {"ringHi", x->ringHi},
++		{"playedX", x->playedX}, {"opponentX", x->opponentX}, {"openingPunch", x->openingPunch}, {"openingAttack", x->openingAttack}};
++	for (const auto &n : numbers) if (!std::strcmp(n.name, name)) return n.value;
++	return -1;
++}
++
++// (Its own copy of the file's numbers, so a file read again under it
++// changes nothing of it; it is ended all the same, as load ends a fight.)
++bool boutStart(int game, int kind, int health, unsigned seed, int opening) {
++	boxed() = Boxed();
++	auto it = boxings().find(game);
++	const Duel::Boxer *x = it == boxings().end() ? nullptr : it->second.boxer(kind);
++	if (!x || opening < -1 || opening > 3) return false;
++	Boxed &b = boxed();
++	b.boxing = it->second; b.boxer = *x;
++	if (opening >= 0) { b.boxer.openingPunch = opening & 1; b.boxer.openingAttack = opening & 2; }
++	if (!b.bout.start(b.boxing, b.boxer, health, seed)) { boxed() = Boxed(); return false; }
++	b.game = game;
++	return true;
++}
++
++int boutMoves(int *out, int capacity) {
++	return boxed().game < 0 ? 0 : listed(boxed().bout.moves(), out, capacity);
++}
++
++bool boutPlay(int move) { return boxed().game >= 0 && boxed().bout.play(move); }
++
++int bout(const char *name) {
++	if (boxed().game < 0 || !name) return -1;
++	const Duel::Bout &t = boxed().bout;
++	const Duel::Bout::Round &r = t.round();
++	const struct { const char *name; int value; } values[] = {{"result", t.result() == Duel::Bout::kWon ? kBoutWon : t.result() == Duel::Bout::kLost ? kBoutLost : kBoutOn},
++		{"playedHealth", t.playedHealth()}, {"playedBuffer", t.playedBuffer()}, {"opponentHealth", t.opponentHealth()}, {"opponentBuffer", t.opponentBuffer()},
++		{"distance", t.distance()}, {"winding", t.winding()}, {"turns", t.turns()}, {"move", r.move}, {"reaction", r.reaction}, {"dealt", r.dealt},
++		{"landed", r.landed}, {"attack", r.attack}, {"taken", r.taken}, {"blocked", r.blocked}, {"stopped", r.stopped}, {"turn", r.turn}, {"begun", r.winding}};
++	for (const auto &v : values) if (!std::strcmp(v.name, name)) return v.value;
++	return -1;
++}
++
++void boutEnd() { boxed() = Boxed(); }
++
++void boxingBegin(const int *played) {
++	Duel::Boxing &b = boxingBuilt();
++	b = Duel::Boxing();
++	boxingBegun() = played != nullptr;
++	if (!played) return;
++	int *fields[] = {&b.health, &b.punchLight, &b.punchHeavy, &b.punchCost, &b.blockCost, &b.regen};
++	for (int k = 0; k < 6; ++k) *fields[k] = played[k];
++}
++
++void boxingAdd(const int *n, int flags) {
++	if (!boxingBegun() || !n) return;
++	Duel::Boxer x;
++	int *fields[] = {&x.kind, &x.health, &x.windUp, &x.block, &x.punchLight, &x.punchHeavy, &x.blockInAttack, &x.attackCost, &x.blockCost, &x.regen, &x.other,
++		&x.attack, &x.hitsBack, &x.combo, &x.ringLo, &x.ringHi, &x.playedX, &x.opponentX};
++	for (int k = 0; k < 18; ++k) *fields[k] = n[k];
++	x.openingPunch = flags & 1; x.openingAttack = flags & 2;
++	boxingBuilt().boxers.push_back(x);
++}
++
++int boxingWritten(unsigned char *out, int capacity) {
++	if (!boxingBegun()) return 0;
++	const std::vector<uint8_t> bytes = Duel::writeBoxing(boxingBuilt());
++	Duel::Boxing check;
++	std::string why;
++	if (!Duel::parseBoxing(bytes.data(), bytes.size(), check, why)) return 0;
++	if (out && capacity >= (int)bytes.size()) std::memcpy(out, bytes.data(), bytes.size());
++	return (int)bytes.size();
++}
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+diff --git a/common/scummverse_duel.h b/common/scummverse_duel.h
+index 37328c71..de96aab1 100644
+--- a/common/scummverse_duel.h
++++ b/common/scummverse_duel.h
+@@ -149,6 +149,135 @@ private:
+ 	Draws _draws;
+ };
+ 
++// From 0364 boxing by a game's own rules: the Last Crusade's (its global
++// scripts 35 to 46, 60, 62, 80, 81 and 107, read with descumm, nothing
++// copied), played a turn at a time (its game plays it in real time, every
++// one of those scripts running at once).
++//
++// What a boxing file holds ("<game>-box.svd", "SVB1", written by the game's
++// own SCUMM engine as it exports its places: see
++// ScummEngine::scummverseExportBoxing) is read by parseBoxing(): the one
++// played's numbers (`Boxing`: script 35 sets them, his health global 54)
++// and each opponent's (`Boxer`, by its kind: global 62 sets kinds 1 to 6,
++// the officer's, kKindOfficer, global 107 inline), each by the variable
++// its scripts keep it in.
++//
++// A bout, as its scripts play it (Bout), each turn:
++// - The one played's move (script 36): a block (high, middle, low: 191 at
++//   6, 7, 8) costs him `blockCost`; a punch (9, 10, 11) costs him
++//   `punchCost`; a step back (16) or in (17) by 8 within the ring. A punch
++//   out of reach (more than 32 apart) is a step in; closer than 32, any
++//   move is a step back.
++// - A punch: the opponent's reaction (script 38). One draw of 0 to 100:
++//   with his attack under way (192 at 9 to 12) he blocks when it is at most
++//   `blockInAttack`, else when it is at most `block`. His block is at the
++//   punch's height (192 = 191 - 3), costs him `blockCost`, and ends his
++//   attack under way.
++// - The punch's hit (script 40): blocked when 192 is 191 - 3 (at rest, 7,
++//   he guards the middle), the opponent takes the light punch's charge
++//   (213), else the heavy one's (214) and a hit is counted (218); either
++//   way both charges fall to 1. Landed, a draw of 0 to 100 above `combo`
++//   ends his attack under way. Then his health and its buffer both at 0:
++//   won (script 80).
++// - His attack begun a turn before (script 39's wind-up, `windUp` its
++//   length in its game, one turn here) lands, within reach: blocked when
++//   the one played's move was a block at its height (191 = 192 - 3), he
++//   takes the opponent's light charge (201), else the heavy one (202), the
++//   hits counted cleared; both charges fall to 1. Then the one played's
++//   health and buffer both at 0: lost (script 81).
++// - The opponent's turn (script 37), no attack of his under way: at rest
++//   (7); with `hitsBack` hits counted or more, a step back (and the count
++//   cleared); else a draw of 0 to 100 under `attack` begins an attack
++//   (script 39): out of reach a step in; within it a height by a draw of 0
++//   or 1 against the one played's move (a block high: 11 or 10; middle: 11
++//   or 9; low: 9 or 10; else 9), costing him `attackCost`. His first turn
++//   (script 37's start: as the bout begins, or after the opening punch)
++//   attacks at once if a reaction (or `openingAttack`) left him other than
++//   0.
++// - A tick of the refills (scripts 44 to 46): each charge up by a quarter
++//   of its most (at least 1), each buffer by its regen, within its health.
++// Damage (scripts 42 and 43) comes off the buffer; once it would go below
++// 0, the buffer is 0 and the whole amount comes off the health (never below
++// 0). A bout begins (script 35) with each buffer at its health, each charge
++// at its most, the opponent at rest (0), and, with `openingPunch`, the one
++// played's first move a high punch (global 60 queues one but against the
++// type-6 guard's kind 6).
++// Its draws are its game's getRandomNr (0 to n, both included) from Draws,
++// in the scripts' order: the reaction, the landed punch's, the attack's,
++// its height's.
++struct Boxer {
++	int kind = 0;
++	int health = 0, windUp = 0, block = 0, punchLight = 0, punchHeavy = 0, blockInAttack = 0, attackCost = 0, blockCost = 0, regen = 0, other = 0,
++		attack = 0, hitsBack = 0, combo = 0; // (195, 197, 198, 199, 200, 203 to 208 (207 `other`, not read by the bout), 209, 210)
++	int ringLo = 0, ringHi = 0, playedX = 0, opponentX = 0; // (222, 223; where each stands as it begins: 0 and 0, where they stand)
++	bool openingPunch = false, openingAttack = false;
++	bool valid() const;
++};
++struct Boxing {
++	int health = 0, punchLight = 0, punchHeavy = 0, punchCost = 0, blockCost = 0, regen = 0; // (193, 211, 212, 215, 216, 217)
++	std::vector<Boxer> boxers;
++	const Boxer *boxer(int kind) const;
++	bool valid() const;
++};
++bool parseBoxing(const uint8_t *data, size_t size, Boxing &out, std::string &error);
++std::vector<uint8_t> writeBoxing(const Boxing &b);
++
++class Bout {
++public:
++	enum Move { kNoMove = 0, kBlockHigh = 6, kBlockMiddle = 7, kBlockLow = 8, kPunchHigh = 9, kPunchMiddle = 10, kPunchLow = 11, kStepBack = 16, kStepIn = 17 };
++	enum Result { kOn, kWon, kLost };
++	// What the last turn did: the move played (as script 36 made it), the
++	// opponent's block against a punch (6 to 8; 0 none), what the punch did
++	// to him (`dealt`, `landed` or blocked), his attack that landed this turn
++	// (its height, 9 to 11; 0 none), what it did to the one played
++	// (`taken`, `blocked`), his attack ended before it landed (`stopped`),
++	// and his turn: `turn` 0 at rest, kStepBack, kStepIn, or 12 an attack
++	// begun at `winding` (9 to 11).
++	struct Round {
++		int move = 0, reaction = 0, dealt = 0, attack = 0, taken = 0, turn = 0, winding = 0;
++		bool landed = false, blocked = false, stopped = false;
++	};
++	// Begun against `boxer` (its positions, or 140 and 172 within its ring
++	// where it has none), the one played at `health`, seeded; with
++	// `openingPunch`, its first turn played (round()).
++	bool start(const Boxing &boxing, const Boxer &boxer, int health, uint32_t seed);
++	// The moves the one played may make now (a punch out of reach is the
++	// step in; closer than 32 only the step back), in order.
++	std::vector<int> moves() const;
++	// A turn: false (nothing played) when over or the move not offered.
++	bool play(int move);
++	const Round &round() const { return _round; }
++	Result result() const { return _result; }
++	bool over() const { return _result != kOn; }
++	int playedHealth() const { return _h; }
++	int playedBuffer() const { return _b; }
++	int opponentHealth() const { return _oh; }
++	int opponentBuffer() const { return _ob; }
++	int distance() const;
++	int winding() const { return _winding; }
++	int stance() const { return _stance; }
++	int turns() const { return _turns; }
++	int draws() const { return _drawn; }
++	int playedX() const { return _px; }
++	int opponentX() const { return _ox; }
++
++private:
++	int draw(int n) { ++_drawn; return _draws.upTo(n); }
++	void hurtPlayed(int amount);
++	void hurtOpponent(int amount);
++	void turn(int move);
++	void opponentTurn(int move, bool atOnce);
++	int within(int x) const;
++	const Boxing *_boxing = nullptr;
++	Boxer _x;
++	Result _result = kWon;
++	Round _round;
++	int _h = 0, _b = 0, _oh = 0, _ob = 0, _c1 = 0, _c2 = 0, _g1 = 0, _g2 = 0, _hits = 0, _stance = 0, _winding = 0, _side = 1, _px = 0, _ox = 0;
++	int _turns = 0, _drawn = 0;
++	bool _first = true;
++	Draws _draws;
++};
++
+ } // End of namespace Duel
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_duel_engine.h b/common/scummverse_duel_engine.h
+index 462a7d41..bd75fdf8 100644
+--- a/common/scummverse_duel_engine.h
++++ b/common/scummverse_duel_engine.h
+@@ -47,6 +47,9 @@ enum {
+ // talk at its end (kTalkEnds: a pirate's left), and values its game keeps,
+ // as (variable, value) pairs.
+ static const int kFights = 1, kGoesHome = 2, kTalkEnds = 4;
++// From 0364 boxing's: the officer's kind (the kinds of its `setup` script
++// 1 on), the most boxers a file has.
++static const int kKindOfficer = 7, kMostBoxers = 16;
+ } // End of namespace Duel
+ 
+ namespace DuelBridge {
+@@ -107,6 +110,43 @@ void addLine(int kind, int which, int speaker, int color, const char *text);
+ void addOutcome(int kind, int which, int flags, const int *leaves, int count);
+ int written(unsigned char *out, int capacity);
+ 
++// From 0364 a game's boxing file (bytes of its "-box.svd", uncompressed:
++// Duel::Boxing), kept per game as its fight file is; false (with `error`),
++// and none, when malformed. clear() lets them go too.
++bool loadBoxing(int game, const unsigned char *data, size_t size, char *error, int capacity);
++bool boxingLoaded(int game);
++// A number of a boxer of kind `kind` by its name as Duel::Boxer has it
++// ("health", "windUp", "block", "punchLight", "punchHeavy",
++// "blockInAttack", "attackCost", "blockCost", "regen", "other", "attack",
++// "hitsBack", "combo", "ringLo", "ringHi", "playedX", "opponentX",
++// "openingPunch", "openingAttack"), or of the one played's with kind 0
++// (Duel::Boxing's "health", "punchLight", "punchHeavy", "punchCost",
++// "blockCost", "regen"); -1 none.
++int boxer(int game, int kind, const char *name);
++// The bout under way (one at a time, apart from a fight): against a boxer
++// of a game loaded, the one played at `health`, seeded; `opening` -1 as the
++// file has it, else its flags (1 a punch first, 2 the opponent's attack
++// first). The moves offered now (Duel::Bout::Move), a turn played, and
++// what it holds by name: "result" (0 on, 1 won, 2 lost), "playedHealth",
++// "playedBuffer", "opponentHealth", "opponentBuffer", "distance",
++// "winding", "turns", and the last turn's (Duel::Bout::Round) "move",
++// "reaction", "dealt", "landed", "attack", "taken", "blocked", "stopped",
++// "turn", "begun" (its `winding`); -1 none.
++static const int kBoutOn = 0, kBoutWon = 1, kBoutLost = 2;
++static const int kBlockHigh = 6, kBlockMiddle = 7, kBlockLow = 8, kPunchHigh = 9, kPunchMiddle = 10, kPunchLow = 11, kAttackBegun = 12, kStepBack = 16, kStepIn = 17;
++bool boutStart(int game, int kind, int health, unsigned seed, int opening);
++int boutMoves(int *out, int capacity);
++bool boutPlay(int move);
++int bout(const char *name);
++void boutEnd();
++// The export's: begun with the one played's six numbers (as Duel::Boxing
++// lists them), each boxer added (its kind and its seventeen numbers, as
++// Duel::Boxer lists them, and its flags), written into `out` (its size;
++// 0: none begun or not a whole file).
++void boxingBegin(const int *played);
++void boxingAdd(const int *numbers, int flags);
++int boxingWritten(unsigned char *out, int capacity);
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 5f4bcb05..ea5a4f86 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -397,7 +397,10 @@ static const int kWorldExportVersion = 25;
+ // plan, kWorldCatches; the outfit, the passes' class 10 and the guards
+ // passed kept): "indy3-v37"; from 0358 the Last Crusade's again (its
+ // uniforms put on, its pass used with the stamping machine, by the values
+-// kept they leave, kWorldValueReaders): "indy3-v38".
++// kept they leave, kWorldValueReaders): "indy3-v38"; from 0364 the Last
++// Crusade's again (its boxing, kWorldBoxings: "indy3-box.svd"; a guard's
++// catch ended in a fight played, kWorldCatches' kinds; the guards beaten
++// and the knock-outs kept): "indy3-v39".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -424,7 +427,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 13 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 20 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361)
+-		same(gameid, "indy3") ? 13 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358)
++		same(gameid, "indy3") ? 14 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 9 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362)
+@@ -2524,6 +2527,11 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 180, {5, 6, 0, 0}}, {3, kWorldClassValue + 26, {1, 0, 0, 0}}, {3, kWorldClassValue + 27, {1, 0, 0, 0}},
+ 	{3, 0x8000 + 1451, {1, 0, 0, 0}}, {3, 0x8000 + 1452, {1, 0, 0, 0}}, {3, 0x8000 + 1453, {1, 0, 0, 0}}, {3, 0x8000 + 1454, {1, 0, 0, 0}},
+ 	{3, 0x8000 + 1455, {1, 0, 0, 0}}, {3, 0x8000 + 1457, {1, 0, 0, 0}},
++	// (From 0364 its guards beaten (bits 1440 and their type, as global 60
++	// sets them after a fight won) and its knock-outs (182, at most 4):
++	// see kWorldCatches.)
++	{3, 0x8000 + 1441, {1, 0, 0, 0}}, {3, 0x8000 + 1442, {1, 0, 0, 0}}, {3, 0x8000 + 1443, {1, 0, 0, 0}}, {3, 0x8000 + 1444, {1, 0, 0, 0}},
++	{3, 0x8000 + 1445, {1, 0, 0, 0}}, {3, 0x8000 + 1447, {1, 0, 0, 0}}, {3, 182, {1, 2, 3, 4}},
+ 	{2, 113, {369, 353, 348, 0}}, {2, kWorldDraftHeard + 8, {1, 0, 0, 0}}, // (from 0353 room 18's upper hall; Terror heard in its sphere; from 0356 room 22's levels)
+ 	{7, 392, {11, 13, 0, 0}}, {7, 0x8000 + 96, {1, 0, 0, 0}}, {7, 0x8000 + 101, {1, 0, 0, 0}}, {7, 0x8000 + 277, {1, 0, 0, 0}}, // (from 0355 the crane cab: kWorldTalkBoxesTable)
+ 	{7, 0x8000 + 280, {1, 0, 0, 0}}, {7, 0x8000 + 72, {1, 0, 0, 0}}, {7, 0x8000 + 100, {1, 0, 0, 0}}, // (from 0355 the forks had, brought to Mo; the dog seen: the parts pile's row)
+@@ -2570,7 +2578,10 @@ struct WorldKeptCount { short game; int var; };
+ // battery (213: his local script 205 adds one for each).
+ // From 0338 the Last Crusade's guard's captures (132: global script 53 adds
+ // one each time, its line by it; the third the game's end).
+-static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}};
++// From 0364 its knock-outs (182: global 74 adds the fights won since, 183,
++// every half a minute, at most 4; the guards' talks read it), one each fight
++// won here, at once.
++static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}, {3, 182}};
+ inline bool worldKeptCount(int game, int var) {
+ 	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -4594,17 +4605,51 @@ inline const WorldTalk *worldScriptTalkRow(int game, int object) {
+ // here) is lost: back where the catch began, the guard not beaten (bit 1440
+ // and the guard's type never set here), its talk begun again on the next
+ // arrival. One catch an arrival, the first of its place's rows not passed.
++// From 0364 a fight played (kWorldBoxings): his talk's end at `fights` (115
++// at 1, as global 60 begins the boxing then) begins a bout against his
++// `kind` (the kind global 62 is run with: his floor plan's variable 134 on,
++// by his place in it). Won, the guard is beaten, as global 60 has it after
++// it: his bit (the row's beaten + `type`) and a knock-out kept, and he
++// catches the one played no more (global 60 puts him out of the castle).
++// Lost, the one played is put back where the catch began, the guard not
++// beaten: this replaces the original's game over (global 81 chains its
++// death, 83, then a restart or quit), the new engine having no deaths.
+ // The Last Crusade's castle floors (read with descumm, nothing copied):
+ // their entries (local 200 of rooms 20, 28 and 32) set their guards, the
+ // first floor's types 1 and 2, the second's 3 and 4, the third's 5, 6 and
+ // 7 (6 not here: see kWorldScriptTalks), each guard's bit 1450 + its type
+ // set once he is talked past. Not the original's: where the guards walk,
+ // when they come near, the guard who first saw another outfit (variable
+-// 169 on: a fight at once), the fight.
+-struct WorldCatch { short game, room; int talk, passed; short passes; };
+-static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000 + 1451, 2}, {3, 20, kWorldScriptTalk + 1, 0x8000 + 1452, 2},
+-	{3, 28, kWorldScriptTalk + 2, 0x8000 + 1453, 2}, {3, 28, kWorldScriptTalk + 3, 0x8000 + 1454, 2},
+-	{3, 32, kWorldScriptTalk + 4, 0x8000 + 1455, 2}, {3, 32, kWorldScriptTalk + 5, 0x8000 + 1457, 2}};
++// 169 on: a fight at once). From 0364 the first floor's kinds 1 and 2,
++// the second's 3 and 3, the third's 2 (and 5, the type-6 guard's) and 3.
++struct WorldCatch { short game, room; int talk, passed; short passes, type, kind, fights; };
++static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000 + 1451, 2, 1, 1, 1}, {3, 20, kWorldScriptTalk + 1, 0x8000 + 1452, 2, 2, 2, 1},
++	{3, 28, kWorldScriptTalk + 2, 0x8000 + 1453, 2, 3, 3, 1}, {3, 28, kWorldScriptTalk + 3, 0x8000 + 1454, 2, 4, 3, 1},
++	{3, 32, kWorldScriptTalk + 4, 0x8000 + 1455, 2, 5, 2, 1}, {3, 32, kWorldScriptTalk + 5, 0x8000 + 1457, 2, 7, 3, 1}};
++// From 0364 a game's boxing (common/scummverse_duel.h: its rules as its
++// scripts play them, a turn at a time), "<game>-box.svd", written by the
++// export (ScummEngine::scummverseExportBoxing) from the game's own scripts:
++// the one played's numbers (as script `fightScript` sets them, his health
++// as `startScript` does; 193 and 211 to 217), each kind's (1 to `kinds`, as
++// script `setup` sets them run with it; 195 to 210) and the officer's
++// (Duel::kKindOfficer, as `officerScript` sets them inline); each with its
++// ring (222 and 223: as `catchScript` sets it, the officer's as his), and
++// where each stands as it begins (`catchScript` puts Indy at `playedX`, the
++// guard at `opponentX`; the officer, `officerX`, Indy walked to
++// `officerPlayedX`), and whether the one played punches first (the guards'
++// but kind 6's; the officer's as his talk ends: not filed). The export
++// checks each kind's every number set, and each catch's kind and type as
++// its floor plan's entry sets them (variables 125 and 134 on, 186 its
++// floor), and fails on a mismatch. A bout's win sets the guard's `beaten`
++// + his type, and adds one to `knockOuts` (a value kept); see kWorldCatches.
++// The Last Crusade's: global 62 (kinds 1 to 6), 107 (the officer), 35 (the
++// fight), 60 (a guard's catch), 54 (the castle's start); bits 1440 on; 182.
++struct WorldBoxing { short game, setup, kinds, officerScript, fightScript, catchScript, startScript, playedX, opponentX, officerX, officerPlayedX; int beaten, knockOuts; };
++static const WorldBoxing kWorldBoxings[] = {{3, 62, 6, 107, 35, 60, 54, 140, 172, 174, 198, 0x8000 + 1440, 182}};
++inline const WorldBoxing *worldBoxing(int game) {
++	for (const WorldBoxing &b : kWorldBoxings) if (b.game == game) return &b;
++	return nullptr;
++}
+ inline bool worldCatchScreen(int game, int room) {
+ 	for (const WorldCatch &c : kWorldCatches) {
+ 		const WorldTalk *t = c.game == game ? worldScriptTalkRow(game, c.talk) : nullptr;
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 86bc2848..0b3c8af6 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1647,6 +1647,8 @@ protected:
+ 	bool scummverseExportThings(int game, const Common::Array<int> &rooms, const Common::Path &file, Common::String &problem);
+ 	// (From 0298 a game's insult sword fighting, kWorldDuels: "<game>-duel.svd".)
+ 	bool scummverseExportDuel(int game, const Common::Path &file, Common::String &problem);
++	// (From 0364 a game's boxing, kWorldBoxings: "<game>-box.svd".)
++	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0302 a game's conversations, kWorldTalks: "<game>-talks.svq".)
+ 	bool scummverseExportTalks(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0251, The Dig's and Full Throttle's things as their own verbs
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0e3db9d6..bcdeaa9c 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2030,6 +2030,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportDuel(gameIndex, duel, problem)) warning("SCUMMVERSE_WORLD_DUEL %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s fights skipped (%s)", game->gameid, problem.c_str()); empty(duel); }
+ 			}
++			// (From 0364 its boxing, kWorldBoxings, from the same start:
++			// "<game>-box.svd".)
++			const Common::Path box = dir.appendComponent(Common::String::format("%s-box.svd", game->gameid));
++			if (worldBoxing(gameIndex)) {
++				if (scummverseExportBoxing(gameIndex, box, problem)) warning("SCUMMVERSE_WORLD_BOXING %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s boxing skipped (%s)", game->gameid, problem.c_str()); empty(box); }
++			}
+ 			// (From 0302 its conversations, kWorldTalks, from the same start:
+ 			// "<game>-talks.svq".)
+ 			const Common::Path talks = dir.appendComponent(Common::String::format("%s-talks.svq", game->gameid));
+@@ -5917,6 +5924,162 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ 	return true;
+ }
+ 
++// From 0364 a game's boxing (kWorldBoxings; "<game>-box.svd", "SVB1": see
++// common/scummverse_duel.h and DuelBridge::boxingBegin): from the start its
++// things' export left, the game kept before and put back after. Each kind's
++// numbers as its `setup` script sets them, run with the kind (each of the
++// variables it sets put at a value none sets first: each must be set); the
++// one played's, the officer's and the rings as their scripts set them
++// inline (a run of constant writes, opcode 0x1A: its variable, its value,
++// the first so of each, found from the first variable named); the catch's
++// spots as its script puts Indy and the guard (putActor with constants,
++// opcode 0x01). Each catch of kWorldCatches checked against its floor plan:
++// the place's entry run (its floor's variable 186 cleared, as on first
++// arriving there), its guard's kind beside his type (variables 134 and 125
++// on). Each a mismatch told ("SCUMMVERSE world boxing: ... not as its
++// script has it", tools/export_worlds.py fails). Read with descumm,
++// nothing copied: global 60 queues the opening punch but against kind 6
++// (its `Local[6]`); the officer's opening is his talk's end's (variables 107
++// and 108), not filed (none).
++bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace DuelBridge = ::Scummverse::DuelBridge;
++	const WorldBoxing *w = worldBoxing(gameIndex);
++	if (!w || _game.version != 3 || VAR_EGO == 0xFF) { problem = "no boxing"; return false; }
++	static const int kFloor = 186, kTypes = 125, kKinds = 134, kNoPunch = 6, kSentinel = -12345;
++	static const int kOwn[6] = {193, 211, 212, 215, 216, 217};
++	static const int kTheirs[13] = {195, 197, 198, 199, 200, 203, 204, 205, 206, 207, 208, 209, 210};
++	ScummverseKept kept;
++	scummverseKeep(kept);
++	const int ego = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world boxing: %s %s %d (%d) not as its script has it", kWorldGames[gameIndex].gameid, what, a, b);
++		++mismatches;
++	};
++	auto quiet = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++		_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0;
++		for (int k = 0; k < kMaxCutsceneNum; ++k) vm.cutScenePtr[k] = 0;
++		stopTalk(); _sound->stopAllSounds(); scummverseDropAnimCommands();
++		_cursor.state = cursorState; _userPut = userPut;
++	};
++	auto fresh = [&]() {
++		quiet();
++		scummverseRestore(kept);
++		_sentenceNum = 0; _drawObjectQueNr = 0;
++	};
++	// (A script's bytes: a run of constant writes, from the first to `first`;
++	// a putActor of `actor` at `x`.)
++	auto code = [&](int script, Common::Array<byte> &out) {
++		out.clear();
++		if (script <= 0 || script >= (int)_res->_types[rtScript].size()) return;
++		ensureResourceLoaded(rtScript, script);
++		const byte *p = getResourceAddress(rtScript, script);
++		const int size = getResourceSize(rtScript, script);
++		if (p && size > 0) { out.resize(size); memcpy(out.data(), p, size); }
++	};
++	auto writes = [&](int script, int first, Common::HashMap<int, int> &out) {
++		out.clear();
++		Common::Array<byte> b;
++		code(script, b);
++		for (uint at = 0; at + 5 <= b.size(); ++at) {
++			if (b[at] != 0x1A || READ_LE_UINT16(&b[at + 1]) != first) continue;
++			for (uint k = at; k + 5 <= b.size() && b[k] == 0x1A; k += 5) {
++				const int var = READ_LE_UINT16(&b[k + 1]);
++				if (!out.contains(var)) out[var] = (int16)READ_LE_UINT16(&b[k + 3]);
++			}
++			return;
++		}
++	};
++	auto putAt = [&](int script, int actor, int x) {
++		Common::Array<byte> b;
++		code(script, b);
++		for (uint at = 0; at + 4 <= b.size(); ++at) if (b[at] == 0x01 && b[at + 1] == actor && READ_LE_UINT16(&b[at + 2]) == x) return true;
++		return false;
++	};
++	auto need = [&](const Common::HashMap<int, int> &set, int var, const char *what) {
++		if (set.contains(var)) return set.getVal(var);
++		mismatch(what, var, -1);
++		return 0;
++	};
++	// ---- The one played's, the rings. ----
++	fresh();
++	Common::HashMap<int, int> fight, start, ring, officer;
++	writes(w->fightScript, kOwn[1], fight);
++	writes(w->startScript, kOwn[0], start);
++	writes(w->catchScript, 222, ring);
++	writes(w->officerScript, kTheirs[0], officer);
++	int played[6];
++	played[0] = need(start, kOwn[0], "the one played's health");
++	for (int k = 1; k < 6; ++k) played[k] = need(fight, kOwn[k], "the one played's number");
++	const int lo = need(ring, 222, "the ring"), hi = need(ring, 223, "the ring");
++	if (!putAt(w->catchScript, 1, w->playedX)) mismatch("where Indy is put", w->playedX, w->catchScript);
++	bool guardPut = false;
++	for (const WorldCatch &c : kWorldCatches) {
++		const WorldScriptTalk *t = c.game == gameIndex ? worldScriptTalk(gameIndex, c.talk) : nullptr;
++		if (t && !guardPut && !putAt(w->catchScript, t->who, w->opponentX)) mismatch("where the guard is put", w->opponentX, t->who);
++		guardPut = guardPut || t;
++	}
++	DuelBridge::boxingBegin(played);
++	// ---- Each kind, as its script sets it. ----
++	for (int kind = 1; kind <= w->kinds && !shouldQuit(); ++kind) {
++		fresh();
++		for (int v : kTheirs) writeVar(v, kSentinel);
++		int a[NUM_SCRIPT_LOCAL];
++		memset(a, 0, sizeof(a));
++		a[0] = kind;
++		runScript(w->setup, false, false, a);
++		int n[18] = {kind};
++		for (int k = 0; k < 13; ++k) {
++			n[1 + k] = readVar(kTheirs[k]);
++			if (n[1 + k] == kSentinel) { mismatch("a kind's number not set", kind, kTheirs[k]); n[1 + k] = 0; }
++		}
++		// (As Duel::Boxer lists them, kTheirs' order.)
++		n[14] = lo; n[15] = hi; n[16] = w->playedX; n[17] = w->opponentX;
++		DuelBridge::boxingAdd(n, kind == kNoPunch ? 0 : 1);
++	}
++	// ---- The officer's, inline. ----
++	{
++		int n[18] = {::Scummverse::Duel::kKindOfficer};
++		for (int k = 0; k < 13; ++k) n[1 + k] = need(officer, kTheirs[k], "the officer's number");
++		n[14] = need(officer, 222, "the officer's ring"); n[15] = need(officer, 223, "the officer's ring");
++		n[16] = w->officerPlayedX; n[17] = w->officerX;
++		DuelBridge::boxingAdd(n, 0);
++	}
++	// ---- Each catch's kind, as its floor plan sets its guards. ----
++	for (const WorldCatch &c : kWorldCatches) {
++		if (c.game != gameIndex || shouldQuit()) continue;
++		fresh();
++		writeVar(kFloor, 0);
++		_EXCD_offs = 0;
++		const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0;
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		_actors[ego]->putActor(c.room);
++		startScene(c.room, nullptr, 0);
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++		quiet();
++		int kind = -1;
++		for (int k = 0; k < 3; ++k) if (readVar(kTypes + k) == c.type) kind = readVar(kKinds + k);
++		if (kind != c.kind) mismatch("a guard's kind", c.kind, kind);
++	}
++	fresh();
++	if (shouldQuit()) { problem = "stopped"; return false; }
++	const int size = DuelBridge::boxingWritten(nullptr, 0);
++	if (size <= 0) { problem = "not a whole boxing file"; return false; }
++	Common::Array<byte> bytes;
++	bytes.resize(size);
++	DuelBridge::boxingWritten(bytes.data(), size);
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(bytes.data(), bytes.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	if (mismatches) warning("SCUMMVERSE world boxing: %s %d not as its script has it", kWorldGames[gameIndex].gameid, mismatches);
++	debug(1, "SCUMMVERSE world boxing: %s %d bytes", kWorldGames[gameIndex].gameid, size);
++	return true;
++}
++
+ // From 0302 a person's or a shop's conversation as its game's scripts play
+ // it (kWorldTalks; "<game>-talks.svq", common/scummverse_talks.h): each row
+ // from the game's own start (the start the things export began from), its
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index bc765edb..44cc3fe8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -194,6 +194,7 @@ bool SandboxEngine::read(const Common::String &name, Common::Array<byte> &data)
+ void SandboxEngine::scan() {
+ 	_rooms.clear(); _characters.clear(); _insides.clear(); _closeUps.clear();
+ 	_duelUnread.clear(); DuelBridge::clear(); // (from 0298: fight files read afresh)
++	_boxingUnread.clear(); // (from 0364: boxing files too, DuelBridge::clear)
+ 	_dialogUnread.clear(); TalksBridge::clear(); // (from 0302: talks files likewise)
+ 	Common::FSList files;
+ 	_folder.getChildren(files, Common::FSNode::kListFilesOnly);
+@@ -573,6 +574,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	PanelBridge::clearChoices(); _duel = DuelPlay(); _duelGone = false; _duelPirates.clear();
+ 	if (_dialog.phase) dialogEnd(false); // (from 0302: a talk let go)
+ 	_catchDue = 0; // (from 0352: a guard's catch due here let go)
++	if (_bout.phase) boutEnd(false); // (from 0364: a fight let go)
+ 	_stepAway.row = -1; _stepAway.off = true; // (from 0292: a keeper sent away back, uncounted)
+ 	timedStart(leaving);
+ 	if (!_enteringCloseUp) _closeUp = CloseUp(); // (anywhere else: a close-up shown before let go unanswered)
+@@ -1905,6 +1907,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (_duel.phase && duelTapWhile(screenX, screenY)) return;
+ 	// (From 0302 a talk under way likewise.)
+ 	if (_dialog.phase && dialogTapWhile(screenX, screenY)) return;
++	// (From 0364 a guard's fight under way: its moves.)
++	if (_bout.phase && boutTapWhile(screenX, screenY)) return;
+ 	// The verb panel: a verb, a thing carried, its arrows.
+ 	int on = -1;
+ 	switch (PanelBridge::loaded() ? PanelBridge::hit(screenX, screenY, on) : 0) {
+@@ -5935,8 +5939,12 @@ void SandboxEngine::dialogHidden() {
+ 
+ // From 0352 a place a guard catches the one played in (kWorldCatches): the
+ // first of its guards here not passed (null: none).
++// From 0364 nor one beaten (his bit kept, kWorldBoxings): put out of the
++// castle, as global 60 puts him after a fight won.
+ const WorldCatch *SandboxEngine::catchHere() const {
+-	for (const WorldCatch &c : kWorldCatches) if (c.game == _game && c.room == _room && !keptValue(_game, c.passed)) return &c;
++	const WorldBoxing *b = _game >= 0 ? worldBoxing(_game) : nullptr;
++	for (const WorldCatch &c : kWorldCatches)
++		if (c.game == _game && c.room == _room && !keptValue(_game, c.passed) && !(b && keptValue(_game, b->beaten + c.type))) return &c;
+ 	return nullptr;
+ }
+ 
+@@ -5946,7 +5954,7 @@ const WorldCatch *SandboxEngine::catchHere() const {
+ // talk begun there by the values it reads (the outfit, the passes' class).
+ // False: none so, or his talk not there (none begun, the place as before).
+ bool SandboxEngine::catchBegin() {
+-	if (_game < 0 || _player < 0 || _closeUp.index >= 0 || _dialog.phase || _duel.phase) return false;
++	if (_game < 0 || _player < 0 || _closeUp.index >= 0 || _dialog.phase || _duel.phase || _bout.phase) return false;
+ 	if (const WorldCatch *found = catchHere()) {
+ 		const WorldCatch &c = *found;
+ 		const WorldTalk *row = worldScriptTalkRow(_game, c.talk);
+@@ -5954,6 +5962,7 @@ bool SandboxEngine::catchBegin() {
+ 		if (!row || !s || !dialogLoad(_game) || TalksBridge::find(_game, row->room, c.talk, kWorldVerbWalk, 0) < 0 || !screenShow(row->room, 0)) return false;
+ 		Catch k;
+ 		k.game = _game; k.room = c.room; k.passed = c.passed; k.passes = c.passes; k.ends = s->ends;
++		k.type = c.type; k.kind = c.kind; k.fights = c.fights;
+ 		_catch = k;
+ 		if (dialogBegin(c.talk, kWorldVerbWalk, -1, -1)) return true;
+ 		_catch = Catch();
+@@ -5967,9 +5976,13 @@ bool SandboxEngine::catchBegin() {
+ // talked past (its end at `passes`), that guard passed for good (kept); else
+ // (a fight, not played) nothing kept, the guard there still, his talk begun
+ // again on the next arrival.
++// From 0364 its end at `fights` a fight played where its game has one
++// (kWorldBoxings): its bout begun over his talk's place (boutBegin), the
++// catch over as it ends (boutEnd).
+ void SandboxEngine::catchOver(const Catch &k) {
+ 	const bool passed = k.ended == k.passes;
+ 	if (passed) _kept[k.game * 65536 + k.passed] = 1;
++	if (!passed && k.fights && k.ended == k.fights && boutBegin(k)) return;
+ 	if (!closeUpBack()) {
+ 		_closeUp = CloseUp();
+ 		Common::String problem;
+@@ -5979,6 +5992,136 @@ void SandboxEngine::catchOver(const Catch &k) {
+ 	if (!_testing) saveState();
+ }
+ 
++// ---- A guard's fight (from 0364; kWorldBoxings) ----
++
++enum { kBoutOff, kBoutChoosing };
++
++// A game's boxing file, read once (none: no fights played). One that could
++// not be read is not read again until the worlds are scanned again.
++bool SandboxEngine::boxingLoad(int game) {
++	if (game < 0 || game >= worldGameCount() || !worldBoxing(game) || _boxingUnread.contains(game)) return false;
++	if (DuelBridge::boxingLoaded(game)) return true;
++	Common::Array<byte> data;
++	char error[128];
++	if (!read(Common::String::format("%s-box.svd", kWorldGames[game].gameid), data)) { _boxingUnread[game] = true; return false; }
++	if (!DuelBridge::loadBoxing(game, data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s boxing not read (%s)", kWorldGames[game].gameid, error);
++		_boxingUnread[game] = true;
++		return false;
++	}
++	return true;
++}
++
++// A catch's talk ended in a fight: its bout against the guard's kind, the one
++// played at his health as the castle's start sets it (global 54; not what
++// fights before left him: not kept), over his talk's place (still shown);
++// its opening punch played, its moves up. False: none (no boxing file, or
++// not that kind).
++bool SandboxEngine::boutBegin(const Catch &k) {
++	if (k.game != _game || !k.kind || !boxingLoad(k.game)) return false;
++	const int health = DuelBridge::boxer(k.game, 0, "health");
++	if (health <= 0 || !DuelBridge::boutStart(k.game, k.kind, health, _random.getRandomNumber(0x7FFFFFFE) + 1, -1)) return false;
++	_bout = BoutPlay();
++	_bout.game = k.game; _bout.k = k;
++	boutTold();
++	boutList();
++	return _bout.phase == kBoutChoosing;
++}
++
++// What the last turn did, and where each stands, told over the place (the
++// app's own words; none of its game's).
++void SandboxEngine::boutTold() {
++	auto height = [](int move) { return move == DuelBridge::kBlockHigh || move == DuelBridge::kPunchHigh ? "high" : move == DuelBridge::kBlockMiddle || move == DuelBridge::kPunchMiddle ? "middle" : "low"; };
++	Common::String t;
++	const int move = DuelBridge::bout("move"), turns = DuelBridge::bout("turns");
++	if (turns > 0 && move >= DuelBridge::kBlockHigh && move <= DuelBridge::kBlockLow) t += Common::String::format("You block %s. ", height(move));
++	else if (turns > 0 && move >= DuelBridge::kPunchHigh && move <= DuelBridge::kPunchLow)
++		t += Common::String::format("You punch %s: %s (%d). ", height(move), DuelBridge::bout("landed") ? "it lands" : "he blocks it", DuelBridge::bout("dealt"));
++	else if (move == DuelBridge::kStepBack) t += "You step back. ";
++	else if (move == DuelBridge::kStepIn) t += "You step in. ";
++	if (DuelBridge::bout("attack") > 0)
++		t += Common::String::format("His %s punch %s (%d). ", height(DuelBridge::bout("attack")), DuelBridge::bout("blocked") ? "is blocked" : "lands", DuelBridge::bout("taken"));
++	else if (DuelBridge::bout("stopped") > 0) t += "His punch is stopped. ";
++	const int turn = DuelBridge::bout("turn");
++	if (turn == DuelBridge::kAttackBegun) t += Common::String::format("He winds up a %s punch. ", height(DuelBridge::bout("begun")));
++	else if (turn == DuelBridge::kStepBack) t += "He steps back. ";
++	else if (turn == DuelBridge::kStepIn) t += "He steps in. ";
++	t += Common::String::format("You %d, him %d.", DuelBridge::bout("playedHealth"), DuelBridge::bout("opponentHealth"));
++	_bout.told = t;
++	if (!_testing) announce(t.c_str());
++}
++
++// The moves the one played may make now, as script 36 has them.
++void SandboxEngine::boutList() {
++	int moves[16];
++	const int n = MIN<int>(DuelBridge::boutMoves(moves, ARRAYSIZE(moves)), ARRAYSIZE(moves));
++	if (n <= 0) { boutEnd(true); return; }
++	static const struct { int move; const char *text; } names[] = {{DuelBridge::kBlockHigh, "Block high"}, {DuelBridge::kBlockMiddle, "Block middle"},
++		{DuelBridge::kBlockLow, "Block low"}, {DuelBridge::kPunchHigh, "Punch high"}, {DuelBridge::kPunchMiddle, "Punch middle"}, {DuelBridge::kPunchLow, "Punch low"},
++		{DuelBridge::kStepIn, "Step in"}, {DuelBridge::kStepBack, "Step back"}};
++	Common::Array<const char *> pointers;
++	_bout.listed.clear();
++	for (int k = 0; k < n; ++k)
++		for (const auto &m : names) if (m.move == moves[k]) { _bout.listed.push_back(moves[k]); pointers.push_back(m.text); }
++	PanelBridge::setChoices(pointers.data(), pointers.size());
++	_bout.phase = kBoutChoosing;
++	_dirty = true;
++}
++
++// A move chosen: a turn played, told; its moves again, or its end.
++void SandboxEngine::boutChoose(int index) {
++	if (_bout.phase != kBoutChoosing || index < 0 || index >= (int)_bout.listed.size()) return;
++	PanelBridge::clearChoices();
++	if (!DuelBridge::boutPlay(_bout.listed[index])) { boutEnd(false); return; }
++	boutTold();
++	if (DuelBridge::bout("result") != DuelBridge::kBoutOn) { boutEnd(true); return; }
++	boutList();
++}
++
++bool SandboxEngine::boutTapWhile(int screenX, int screenY) {
++	if (_bout.phase != kBoutChoosing) return false;
++	const int at = PanelBridge::choiceAt(screenX, screenY, _width, _height);
++	if (at >= 0) boutChoose(at);
++	else if (at == PanelBridge::kChoiceUp || at == PanelBridge::kChoiceDown) PanelBridge::scrollChoices(at == PanelBridge::kChoiceUp ? -1 : 1, _width, _height);
++	_dirty = true;
++	return true;
++}
++
++// Over (or let go: `keep` false, as a place is entered; nothing kept).
++// Won, as global 60 has it after the fight: the guard's bit (1440 and his
++// type) and a knock-out kept, he catches the one played no more; global 52
++// then only dresses Indy again by his outfit (nothing kept changes), 120
++// his search of the guard (money for some types: the new engine has no
++// purse), 125 its points (not kept here). Lost: the original's game over
++// (global 81 chains 83, its death, then a restart or quit), here the one
++// played put back where the catch began, the guard not beaten, his talk
++// begun again on the next arrival. Either way, back where the catch began
++// (global 60 puts Indy back there after a win too).
++void SandboxEngine::boutEnd(bool keep) {
++	const BoutPlay b = _bout;
++	const int result = DuelBridge::bout("result");
++	_bout = BoutPlay();
++	PanelBridge::clearChoices();
++	DuelBridge::boutEnd();
++	_dirty = true;
++	_boutEnded = keep ? result : -1;
++	if (!keep || b.game < 0) return;
++	const WorldBoxing *w = worldBoxing(b.game);
++	const bool won = result == DuelBridge::kBoutWon;
++	if (won && w) {
++		_kept[b.game * 65536 + w->beaten + b.k.type] = 1;
++		const int count = worldKeptValueAs(b.game, w->knockOuts, keptValue(b.game, w->knockOuts) + 1);
++		if (count >= 0) _kept[b.game * 65536 + w->knockOuts] = count;
++	}
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(b.k.game, b.k.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after a guard's fight %s-%d (%s)", kWorldGames[b.k.game].gameid, b.k.room, problem.c_str());
++	}
++	if (!_testing) announce(won ? "You won the fight: the guard is out." : "You lost the fight. The original game ends here; here you are back where the guard caught you.");
++	if (!_testing) saveState();
++}
++
+ // The money's thing carried while there is any, named by its count as its
+ // game names it (its talks file); none, not carried.
+ void SandboxEngine::moneyShown(int game) {
+@@ -11925,6 +12068,34 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			return _game == g && _room == 20 && _closeUp.index < 0 && !_dialog.phase && fabs(x - caughtX) < 1 && fabs(y - caughtY) < 1;
+ 		};
+ 		auto arrive = [&]() { return enter(g, 22, 0, problem) && through(22, 318); };
++		// (From 0364 a talk's fight played, kWorldBoxings: its moves chosen as
++		// a player taps them. Lost: begun again with the one played at 1 (a
++		// block costs him that), the low block alone, never his height;
++		// won: blocking his punch where it winds, punching high (he guards
++		// the middle), stepping in. With no boxing file (an export of before
++		// 0364) a fight is let go unplayed, as before.)
++		auto boutUp = [&]() { return _bout.phase == kBoutChoosing && !_dialog.phase && _closeUp.index == kScreenShown && _closeUp.screen == 132 && !_bout.listed.empty(); };
++		auto boutMove = [&](int move) {
++			for (uint k = 0; k < _bout.listed.size(); ++k) if (_bout.listed[k] == move) { boutChoose(k); return true; }
++			return false;
++		};
++		auto lose = [&]() {
++			if (!boxingLoad(g)) return !_bout.phase; // (an export of before 0364: the fight let go unplayed, as then)
++			if (!boutUp() || !DuelBridge::boutStart(g, _bout.k.kind, 1, 7, 0)) return false;
++			boutList();
++			for (int t = 0; t < 2000 && _bout.phase; ++t) if (!boutMove(DuelBridge::kBlockLow) && !boutMove(DuelBridge::kStepBack)) return false;
++			talkSettle();
++			return _boutEnded == DuelBridge::kBoutLost;
++		};
++		auto win = [&]() {
++			if (!boutUp()) return false;
++			for (int t = 0; t < 2000 && _bout.phase; ++t) {
++				const int winding = DuelBridge::bout("winding");
++				if (!(winding ? boutMove(winding - 3) : boutMove(DuelBridge::kPunchHigh)) && !boutMove(DuelBridge::kStepIn) && !boutMove(DuelBridge::kStepBack)) return false;
++			}
++			talkSettle();
++			return _boutEnded == DuelBridge::kBoutWon;
++		};
+ 		const int entered = 0x8000 + 1493, first = 0x8000 + 1451, second = 0x8000 + 1452, signed520 = kWorldClassValue + 27;
+ 		what = "a guard's catch on Castle Brunwald's first floor (rooms 22, 20 and 132)";
+ 		++c.cases;
+@@ -11934,7 +12105,7 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			"the first floor arrived at: a guard's catch not due a while on, or not let go as Indy leaves before it");
+ 		ok = ok && check(arrive() && caught(0), "the first floor arrived at: its first guard's catch not shown as a screen, or his talk not begun");
+ 		ok = ok && check(choose(124) && TalksBridge::choices() == 1 && offered(14) == 0 && choose(14) && offered(124) >= 0, "his show menu not its cancel alone with no pass carried, or not back to his questions");
+-		ok = ok && check(choose(125) && back() && !keptValue(g, first), "his talk let go (a fight): not back where the catch began, or the guard passed");
++		ok = ok && check(choose(125) && lose() && back() && !keptValue(g, first) && !keptValue(g, 0x8000 + 1441), "his talk's fight lost: not back where the catch began, or the guard passed or beaten");
+ 		ok = ok && check(through(20, 309) && _room == 22 && through(22, 318) && caught(0) && choose(120) && choose(121) && choose(121) && back() && keptValue(g, first) == 1,
+ 			"not caught again on the next arrival, or not let past as its game lets Indy past (120, 121, 121)");
+ 		ok = ok && check(saved() && keptValue(g, first) == 1 && arrive() && caught(1), "the first guard passed not kept through a save and a load, or the second's catch not begun");
+@@ -11946,9 +12117,9 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			fresh();
+ 			_kept[g * 65536 + entered] = 1; _kept[g * 65536 + first] = 1;
+ 			ok = check(carry(g, 34, 520, "pass", 0) && arrive() && caught(1) && choose(124) && TalksBridge::choices() == 2 && offered(14) == 0 && offered(520) == 1 && offered(337) < 0 &&
+-				choose(520) && back() && !keptValue(g, second), "the pass (520) carried unsigned: not offered alone with the cancel, or shown not a fight");
++				choose(520) && lose() && back() && !keptValue(g, second), "the pass (520) carried unsigned: not offered alone with the cancel, or shown not a fight");
+ 			_kept[g * 65536 + signed520] = 1;
+-			ok = ok && check(through(20, 309) && through(22, 318) && caught(1) && choose(124) && choose(520) && _dialog.phase == kDialogChoosing && offered(124) >= 0 && choose(125) && back() &&
++			ok = ok && check(through(20, 309) && through(22, 318) && caught(1) && choose(124) && choose(520) && _dialog.phase == kDialogChoosing && offered(124) >= 0 && choose(125) && lose() && back() &&
+ 				!keptValue(g, second) && keptValue(g, signed520) == 1 && isCarried(g, 34, 520), "the pass signed: shown, not back to the guard's questions as its script has it, or not a fight then");
+ 			_kept[g * 65536 + second] = 1;
+ 			ok = ok && check(saved() && keptValue(g, second) == 1 && through(20, 309) && through(22, 318) && (talkSettle(), _room == 20 && !_dialog.phase && _closeUp.index < 0),
+@@ -11961,6 +12132,36 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			if (_dialog.phase) dialogEnd(false);
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0364 a guard's fight played: the first guard's talk ended in
++		// a fight (125), its bout over his talk's place, the opening punch
++		// played (global 60 queues it), the moves as script 36 offers them;
++		// let go as another place is entered (nothing kept); won, back where
++		// the catch began, the guard beaten (bit 1441) and a knock-out
++		// counted (182), not passed (1451), and caught no more: the next
++		// arrival the second guard's catch; kept through a save and a load;
++		// the second's lost, not beaten, the knock-outs as they were.)
++		what = "a guard's fight won and lost on Castle Brunwald's first floor (rooms 22, 20 and 132)";
++		if (boxingLoad(g)) {
++			++c.cases;
++			fresh();
++			_kept[g * 65536 + entered] = 1;
++			ok = check(arrive() && caught(0) && choose(125) && boutUp() && DuelBridge::bout("turns") == 1 && DuelBridge::bout("move") == DuelBridge::kPunchHigh && !_bout.told.empty() &&
++				(int)_bout.listed.size() >= 1, "his talk's fight: its bout not begun over his talk's place, or not with its opening punch");
++			if (ok && DuelBridge::bout("distance") == 32) {
++				static const int moves[] = {6, 7, 8, 9, 10, 11, 16};
++				for (int k = 0; k < 7; ++k) ok = ok && check(_bout.listed.size() == 7 && _bout.listed[k] == moves[k], "the bout's moves not as script 36 offers them");
++			}
++			ok = ok && check(enter(g, 22, 0, problem) && !_bout.phase && !keptValue(g, 0x8000 + 1441) && !keptValue(g, 182), "the bout not let go as another place is entered");
++			ok = ok && check(through(22, 318) && caught(0) && choose(125) && win() && back() && keptValue(g, 0x8000 + 1441) == 1 && keptValue(g, 182) == 1 && !keptValue(g, first),
++				"the bout won: not back where the catch began, or the guard not beaten, or the knock-out not counted");
++			ok = ok && check(saved() && keptValue(g, 0x8000 + 1441) == 1 && keptValue(g, 182) == 1 && through(20, 309) && through(22, 318) && caught(1),
++				"the guard beaten not kept through a save and a load, or he caught Indy again");
++			ok = ok && check(choose(125) && lose() && back() && !keptValue(g, 0x8000 + 1442) && keptValue(g, 182) == 1 && !keptValue(g, second),
++				"the second guard's bout lost: not back where the catch began, or he was beaten or passed");
++			if (_bout.phase) boutEnd(false);
++			if (_dialog.phase) dialogEnd(false);
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0358 the uniform and the pass as a player has them: room 27's
+ 		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
+ 		// clothes, 403, carried), kept through a save and a load, the first
+@@ -23772,7 +23973,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 62f4396c..485ae32b 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -519,12 +519,31 @@ private:
+ 	// value it sets once passed, its talk's end value and the one that passes,
+ 	// that end as its talk's steps leave it (0: not yet).)
+ 	// `_catchDue`: the ticks until a catch begins here, arrived at (0: none).
+-	struct Catch { int game = -1, room = -1, passed = 0, passes = 0, ends = 0, ended = 0; };
++	// (From 0364 also its guard's type and kind and the end that fights,
++	// kWorldCatches.)
++	struct Catch { int game = -1, room = -1, passed = 0, passes = 0, ends = 0, ended = 0, type = 0, kind = 0, fights = 0; };
+ 	Catch _catch;
+ 	int _catchDue = 0;
+ 	const WorldCatalog::WorldCatch *catchHere() const;
+ 	bool catchBegin();
+ 	void catchOver(const Catch &k);
++	// From 0364 a guard's fight played, a turn at a time (kWorldBoxings; its
++	// boxing file, common/scummverse_duel_engine.h): the catch it ends, the
++	// moves offered (`listed`), what the last turn did (`told`, also told
++	// over the place). Not kept: a load, or another place entered, lets it
++	// go (the guard not beaten). `_boutEnded`: how the last ended (the
++	// self-test's).
++	struct BoutPlay { int phase = 0, game = -1; Catch k; Common::Array<int> listed; Common::String told; };
++	BoutPlay _bout;
++	int _boutEnded = 0;
++	Common::HashMap<int, bool> _boxingUnread; // (games whose boxing file could not be read, until scan)
++	bool boxingLoad(int game);
++	bool boutBegin(const Catch &k);
++	void boutList();
++	void boutChoose(int index);
++	void boutTold();
++	bool boutTapWhile(int screenX, int screenY);
++	void boutEnd(bool keep);
+ 	void dialogHidden();
+ 	int _arrivedFrom = -1, _arrivedDoor = -1; // (from 0360: the door just come through, kWorldTalkDoors; -1 none)
+ 	const WorldCatalog::WorldValueWay *valueWay(int game, int room, int door) const; // (from 0316)

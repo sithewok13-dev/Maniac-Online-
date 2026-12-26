@@ -1,0 +1,183 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index d0e7eb5a..8f84c99a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -421,6 +421,9 @@ static const int kWorldExportVersion = 25;
+ // barbershop's four and Captain Blondebeard's, kWorldTalks,
+ // their bits kept; its talks' ways of the same menus sharing them):
+ // "comi-v37".
++// From 0445 The Curse of Monkey Island's again (Murray's talks in the swamp,
++// on arriving and by his Talk to, and the Voodoo Lady's first, kWorldTalks,
++// kWorldTalkBegins; room 30's tongue no door): "comi-v39".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -674,7 +677,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 32 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+-		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
++		same(gameid, "comi") ? 14 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+ 		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+@@ -3131,6 +3134,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+ 	{9, 0x8000 + 193, {1, 0, 0, 0}}, {9, 0x8000 + 197, {1, 0, 0, 0}}, // (from 0369 his questions asked once: kWorldTalkOnces)
+ 	{9, 0x8000 + 31, {1, 0, 0, 0}}, {9, 0x8000 + 311, {1, 0, 0, 0}}, {9, 0x8000 + 200, {1, 0, 0, 0}}, {9, 0x8000 + 206, {1, 0, 0, 0}}, {9, 0x8000 + 262, {1, 0, 0, 0}}, // (from 0430 Plunder Island's talks' bits: kWorldTalks)
++	{9, 0x8000 + 366, {1, 0, 0, 0}}, {9, 0x8000 + 374, {1, 0, 0, 0}}, // (from 0445 Murray met in the swamp, his talk to its end: kWorldTalks)
+ 	{9, 0x8000 + 285, {1, 0, 0, 0}}, // (from 0431 the cabana boy's: kWorldTalks)
+ 	{9, 0x8000 + 159, {1, 0, 0, 0}}, // (from 0370 the cannon's four hit: kWorldTalkBoxesTable)
+ 	{9, kWorldClassValue + 32, {1, 0, 0, 0}}, {9, 0x8000 + 168, {1, 0, 0, 0}}, // (from 0370 its rope cut with the cutlass, kWorldKeptClasses, and so marked)
+@@ -6799,6 +6803,24 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// find him there.)
+ 	{9, 19, 493, kWorldVerbTalk, 0, 0, 0, {}}, {9, 26, 670, kWorldVerbTalk, 0, 0x8000 + 285, 0, {}},
+ 	{9, 28, 684, kWorldVerbTalk, 0, 0, 0, {}},
++	// (From 0445 Murray's in the swamp (room 29; read with descumm, nothing
++	// copied). Its entry (local 2003) starts 2000 while bit 366 is clear,
++	// which waits for the one played in walk box 8, then has him jump out
++	// (his cut-scene), sets 366, makes him (703) touchable and goes on into
++	// his talk, local 2006: begun so on arriving, the one played put in box
++	// 8 (kWorldTalkBegins). Once 366 is set his Talk to begins 2006 while
++	// bit 374 is clear (set as his talk's last part is done), else his line.
++	// Before, he was untouchable in the new engine (its things file keeps
++	// his class as the export's start has it: untouchable until 2000),
++	// which the self-test found as "not shown". And the Voodoo Lady's first
++	// talk (room 30): the hand on the alligator's tongue (711) starts 2004,
++	// a cut-scene taking the one played into her place, which with bit 27
++	// clear goes on into 2013, her first talk. Her later talks (2006, bit 27
++	// set) are not yet: more menus than a file holds (its parts' bits 284 to
++	// 303 tell them apart, not each a question asked once); 27 is not read,
++	// so each talk with her is her first.)
++	{9, 29, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, 0, {}}, {9, 29, 703, kWorldVerbTalk, 0, 0x8000 + 374, 0, {}},
++	{9, 30, 711, kWorldVerbHand, 0, 0, 0, {}},
+ 	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
+ 	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
+ 	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
+@@ -7122,6 +7144,7 @@ struct WorldTalkBegin { short game, room; int object, var, value; short x, y; };
+ // (256 not 29: its local script 206), read with descumm, nothing copied.
+ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120},
+ 	{5, 29, 222, 223, 1018, 0, 0}, {5, 29, 222, 256, 0, 0, 0}, // (from 0346; from 0422 223 kept, kWorldKeptStarts: 1018 is its 29)
++	{9, 29, kWorldArrivalAnswer, 0x8000 + 366, 0, 170, 351}, {9, 29, 703, 0x8000 + 366, 1, 0, 0}, // (from 0445 Murray's: kWorldTalks)
+ 	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}, // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
+ 	{1, 21, 219, 0x8000 + 62, 1, 0, 0}, {1, 21, 219, 334, 150, 0, 0}, // (from 0384 the voodoo lady's by her jar: her talk begun before, the first book checked out numbered as her recipes', kWorldCarriedValues)
+ 	{1, 19, kWorldScriptTalk + 8, 0x8000 + 555, 1, 0, 0}, // (from 0383 Rapp Scallion's, his ghost shown already: global script 99's cut-scene, kWorldComesBacks)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 0f5fa3ae..a609cc5f 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -434,7 +434,7 @@ static const WorldLink kWorldMap_comiLinks[] = {
+ 	{20, 533, 18, 0, 0}, {20, 534, 18, 0, 0}, {20, 543, 18, 0, 0}, {21, 544, 15, 401, 0},
+ 	{22, 582, 15, 415, 0}, {22, 583, 23, 625, 0}, {22, 590, 21, 556, 0}, {22, 624, 15, 415, 0}, {23, 625, 22, 583, 0}, {23, 631, 15, 0, 0},
+ 	{23, 633, 22, 608, 0}, {26, 664, 13, 369, 0}, {26, 665, 27, 679, 0}, {27, 679, 26, 665, 0}, {27, 682, 28, 689, 0}, {28, 687, 13, 366, 0},
+-	{28, 689, 26, 664, 0}, {29, 701, 13, 368, 0}, {29, 702, 30, 706, 0}, {30, 706, 29, 702, 0}, {30, 710, 14, 0, 0}, {30, 711, 14, 0, 0},
++	{28, 689, 26, 664, 0}, {29, 701, 13, 368, 0}, {29, 702, 30, 706, 0}, {30, 706, 29, 702, 0}, {30, 710, 14, 0, 0},
+ 	{33, 767, 13, 367, 0}, {33, 768, 34, 777, 0}, {33, 769, 34, 777, 0}, {34, 777, 33, 0, 0}, {34, 778, 37, 0, 0}, {34, 779, 33, 0, 0},
+ 	{35, 781, 33, 769, 0}, {35, 782, 13, 0, 0}, {35, 783, 33, 769, 0}, {35, 790, 36, 791, 0}, {36, 791, 35, 790, 0}, {36, 792, 33, 0, 0},
+ 	{37, 819, 35, 0, 0}, {37, 821, 34, 0, 0}, {37, 822, 36, 0, 0}, {39, 827, 44, 0, 0}, {39, 843, 52, 0, 0}, {39, 844, 52, 0, 0},
+@@ -555,7 +555,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 69, kWorldMap_digLinks, 160, kWorldMap_digAreas, 3},
+-	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 142, kWorldMap_comiAreas, 6},
++	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 141, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+ };
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6ae456ec..a4eac15b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7116,7 +7116,19 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
+ 		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
+ 		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
+-		_actors[ego]->putActor(room);
++		// (From 0445 a version 8 game's: the one played put in the place
++		// unseen, as its game puts them in a place it then loads, where the
++		// last run's place is still the one loaded. A run's start (fresh)
++		// gives back the export's start's scale slots but leaves the last
++		// run's place and walk boxes loaded: put there, the one played was
++		// scaled by those boxes and the other place's slots before the place
++		// was loaded again. Its game sets every slot of a place from its own
++		// data as it loads it (The Curse's room 29 sets slot 2, which walk
++		// box 5 by Murray reads), so an unset slot of the other place was
++		// read: Murray's talk's second way failed, "a scale slot nothing
++		// set".)
++		if (_game.version == 8 && _currentRoom == room) { _actors[ego]->hideActor(); _actors[ego]->_room = room; }
++		else _actors[ego]->putActor(room);
+ 		startScene(room, nullptr, 0);
+ 		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
+ 		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
+@@ -7904,7 +7916,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
+ 			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
+ 			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
+-			_actors[ego]->putActor(t.room);
++			// (From 0445 put there unseen likewise, as arrive above.)
++			if (_game.version == 8 && _currentRoom == t.room) { _actors[ego]->hideActor(); _actors[ego]->_room = t.room; }
++			else _actors[ego]->putActor(t.room);
+ 			startScene(t.room, nullptr, 0);
+ 			// (From 0330 walked in to the spot its script watches, kWorldArrivalSpots,
+ 			// the camera following them as it follows the one played, its
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index c1bc0524..0075234c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -17481,6 +17481,48 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		ok = ok && check(coinOn(kWorldVerbTalk, pt.object) && leaveTalk() && _room == pt.room, "the talk not begun again, or not left again");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0445 Murray's in the swamp (room 29; read with descumm, nothing
++	// copied): come in from room 13 (its 368) with bit 366 clear, his
++	// cut-scene and his talk (local scripts 2000, 2006) begun on arriving,
++	// left by its last choices, 366 kept and he (703) touchable then; come in
++	// again, not begun again; through a save and a load, his Talk to begins
++	// 2006 and is left. Before, he was untouchable: his talk never begun.)
++	const int swamp = 29, murray = 703, met = 0x8000 + 366;
++	int fromSwamp = -1;
++	if (const WorldMap *map = worldMap(g))
++		for (int i = 0; i < map->linkCount; ++i) if (map->links[i].room == 13 && map->links[i].object == 368 && map->links[i].target == swamp) fromSwamp = i;
++	auto intoSwamp = [&]() {
++		if (fromSwamp < 0 || !enter(g, 13, 0, problem) || !travel(fromSwamp)) return false;
++		for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1);
++		return _game == g && _room == swamp;
++	};
++	if (dialogLoad(g) && installed(g, 13) && installed(g, swamp) && TalksBridge::find(g, swamp, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0) {
++		what = "Murray's talk in the swamp (room 29, 703)";
++		++c.cases;
++		fresh();
++		bool ok = check(keptValue(g, met) == 0 && intoSwamp() && _dialog.phase == kDialogChoosing, "come in from room 13 with bit 366 clear: his cut-scene and talk not begun");
++		ok = ok && check(leaveTalk() && _room == swamp && keptValue(g, met) == 1 && there(murray), "his talk not left by its last choices, bit 366 not kept, or he not touchable then");
++		ok = ok && check(intoSwamp() && _dialog.phase != kDialogChoosing && there(murray), "come in again: his talk begun again, or he not there");
++		ok = ok && check(saved() && enter(g, swamp, 0, problem) && keptValue(g, met) == 1 && there(murray), "bit 366 or he touchable not kept through a save and a load");
++		ok = ok && check(coinOn(kWorldVerbTalk, murray) && _dialog.phase == kDialogChoosing && leaveTalk() && _room == swamp, "his Talk to: his talk not begun, or not left");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0445 the Voodoo Lady's first talk (room 30): the hand on the
++	// alligator's tongue (711) takes the one played into her place (local
++	// script 2004) and begins it (2013); left by its last choices, through
++	// a save and a load, begun and left again. Before, the tongue was a door
++	// to room 14.)
++	const int lady = 30, tongue = 711;
++	if (dialogLoad(g) && installed(g, lady) && enter(g, lady, 0, problem) && dialogOf(tongue, kWorldVerbHand, -1) >= 0) {
++		what = "the Voodoo Lady's talk (room 30, 711)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, lady, 0, problem) && there(tongue), "her place not shown with the alligator's tongue");
++		ok = ok && check(coinOn(kWorldVerbHand, tongue) && _dialog.phase == kDialogChoosing, "the tongue's hand: her talk not begun");
++		ok = ok && check(leaveTalk() && _game == g && _room == lady, "her talk not left by its last choices, or the one played not in her place then");
++		ok = ok && check(saved() && enter(g, lady, 0, problem) && there(tongue) && coinOn(kWorldVerbHand, tongue) && leaveTalk() && _room == lady, "her talk not begun again through a save and a load, or not left again");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -30613,6 +30655,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					for (int kind : kinds)
+ 						for (int from = 0; from < pictures; ++from) {
+ 							if (recorded(g, room, id, kind, from) || valuedNow(g, room, id, kind, from, 0)) continue; // (from 0297 nor one a value kept answers)
++							if (!strcmp(kWorldGames[g].gameid, "comi") && dialogLoad(g) && dialogOf(id, kind, -1) >= 0) continue; // (from 0445 nor, in The Curse, one that begins its own talk: the Voodoo Lady's, the alligator's tongue's hand)
+ 							const bool there = played(g, room, id, from) || (from <= 1 && answersNothing(g, room, id));
+ 							if (!there && from != now && !(from < 32 && reached.contains(thingKey(g, room, id)) && (reached[thingKey(g, room, id)] & 1u << from))) continue;
+ 							const bool differs = StageBridge::picturesDiffer(o, 0, takenShown ? 1 : from);

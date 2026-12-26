@@ -1,0 +1,188 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4ef8f694..96b86ad7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1292,7 +1292,7 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueStarts): "zak-v51".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 24 : same(gameid, "monkey2") ? 38 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484, 37 from 0528, 38 from 0529; monkey 21 from 0507, 22 from 0508, 23 from 0509, 24 from 0660; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 24 : same(gameid, "monkey2") ? 39 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484, 37 from 0528, 38 from 0529, 39 from 0670; monkey 21 from 0507, 22 from 0508, 23 from 0509, 24 from 0660; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+ 		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 26 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644, 23 from 0645, 24 from 0646, 25 from 0647, 26 from 0648)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+@@ -11179,10 +11179,18 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ 	// 207 as the stone lock's screen is left solved; global 11 hands it over),
+ 	// its place room 67: kWorldAtlantisCarried931. The stone lock's export
+ 	// files it given by that arrival through this row.)
+-	{4, {67, 0, 0, 0}, {931, 0, 0, 0}}};
++	{4, {67, 0, 0, 0}, {931, 0, 0, 0}},
++	// (From 0670 Monkey Island 2's library card (room 30, 306, given by the
++	// librarian's talk): the bartender's talk (room 9, its local script
++	// 202) offers its first menu's first choice only with it carried; that
++	// choice sets bit 79, and only with 79 set do its menus lead to the
++	// drinks, where the straw (85) is given. Read with descumm, nothing
++	// copied. + 31, kWorldCarriedLibraryCard: its + 17 renumbered, + 17 the stack's Sam & Max hand.)
++	{1, {30, 0, 0, 0}, {306, 0, 0, 0}}};
+ // (From 0539 its row above, Sam & Max's hand carried: one name for its
+ // index, renumbered + 17 as stacked, after 0508's pot, + 16.)
+ static const int kWorldSamnmaxHandCarried = kWorldCarriedValue + 17;
++static const int kWorldCarriedLibraryCard = kWorldCarriedValue + 31; // (from 0670, provisional + 17: renumbered by the stacker to + 31, the next free row)
+ // From 0400 a thing an answer gives whose code lies in a room no place
+ // exports (its game keeping it there, owned by none, until given): named as
+ // its game names it there and given, carried, as one its place lists not
+@@ -11589,7 +11597,13 @@ struct WorldTalk { short game, room; int object; short kind, costume; int reads,
+ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540, {}},
+ 	{1, 14, 124, kWorldVerbPickUp, 0, 0, 124, {}}, {1, 14, 124, kWorldVerbUse, 0, 0, 124, {}},
+ 	{1, 48, 545, kWorldVerbTalk, 40, 0x8000 + 178, 519, {kWorldCarriedValue + 5}}, // (from 0359 by bit 178 and the figurehead carried, his map piece given)
+-	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 0, {0x8000 + 71, 0x8000 + 77, 0x8000 + 72}}, // (from 0304; from 0330 by 72 too)
++	// (From 0670 his drinks (local script 202, read with descumm, nothing
++	// copied): 79, 80 or 78 served while his (owner 15), bits 741 to 743;
++	// then, while 85, the straw, is not the one played's, his local 214
++	// picks it up: `gives` 85. The way to the drinks is by bit 79, set by
++	// his first menu's choice offered only with the library card carried
++	// (306, kWorldCarriedLibraryCard).)
++	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 85, {0x8000 + 71, 0x8000 + 77, 0x8000 + 72, kWorldCarriedLibraryCard}}, // (from 0304; from 0330 by 72 too; from 0670 gives 85, by the library card carried)
+ 	{0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 0, 276, 940, {}}, // (from 0316)
+ 	{3, 22, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 1493, 0, {}}, // (from 0349 the Last Crusade's butler at Brunwald's door)
+ 	// (From 0627 Loom's room 47, its first walk-in (its entry and local
+@@ -12424,7 +12438,7 @@ inline bool worldTalkVoyage(int game, int room, int object, int place) {
+ // to try (bits 246 to 249) and its four ways of beginning tell its 7197
+ // menus apart. (0660 brings Monkey Island's row; one table once stacked.)
+ struct WorldTalkRuns { short game, room; int object; short times; };
+-static const WorldTalkRuns kWorldTalkRuns[] = {{4, 28, kWorldArrivalAnswer, 4}, {0, 59, kWorldArrivalAnswer, 4}}; // (from 0660 Stan's tour's, room 59: see below)
++static const WorldTalkRuns kWorldTalkRuns[] = {{4, 28, kWorldArrivalAnswer, 4}, {0, 59, kWorldArrivalAnswer, 4}, {1, 9, 73, 4}}; // (from 0660 Stan's tour's, room 59; from 0670 the bartender's, room 9: see below)
+ static inline int worldTalkRunTimes(int game, int room, int object) {
+ 	for (const WorldTalkRuns &r : kWorldTalkRuns) if (r.game == game && r.room == room && r.object == object) return r.times;
+ 	return 1;
+@@ -12484,6 +12498,11 @@ static inline bool worldTalkMapEnd(int game, int room, int object, int place) {
+ // clear with a price asked, bit 36) tell its menus apart. Before, its menus
+ // had no end within kMostRuns (warned).
+ // (Stacked: Stan's row is in 0551's kWorldTalkRuns, above: one table, as 0551's note asks.)
++// From 0670 (its row in that table too) Monkey Island 2's bartender's talk (room 9, 73, its local
++// script 202, read with descumm, nothing copied): with the library card
++// carried (kWorldCarriedLibraryCard) its drinks' menus (79, 80 and 78
++// each served while his, owner 15; the straw, 85, given with the first)
++// and the mug (84) given back tell more menus apart than kMostRuns plays.
+ struct WorldTalkReseed { short game, room; int object; };
+ static const WorldTalkReseed kWorldTalkReseeds[] = {{0, 59, kWorldArrivalAnswer}};
+ static inline bool worldTalkReseeds(int game, int room, int object) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 663366f5..394a7fc5 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -36132,6 +36132,90 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 		if (ok && _dialog.phase) dialogEnd(false);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0670 the straw (85): the bartender's talk (room 9, its local
++	// script 202) leads to his drinks only with the library card carried
++	// (306, kWorldCarriedLibraryCard: its first menu's choice, bit 79); a
++	// drink served (79, 80 or 78, his), then his local 214 picks the straw
++	// up while it is not the one played's. Without the card no way in his
++	// talk gives it. A way, found in its file as begun by what is carried,
++	// played: a drink and the straw carried; a second drink: still one
++	// straw; through a save and a load. Read with descumm, nothing copied.)
++	if (installed(g, 9) && installed(g, 30) && TalksBridge::find(g, 9, 0, kWorldVerbTalk, 17) >= 0 && worldCarriedValue(g, kWorldCarriedLibraryCard)) {
++		what = "the bar's straw (room 9, the library card carried)";
++		++c.cases;
++		fresh();
++		auto bartenderHere = [&]() {
++			for (uint n = 0; n < _onStage.size(); ++n) if (_onStage[n] == worldAppearanceKey(g, 17) && !StageBridge::hidden((int)n)) return (int)n;
++			return -1;
++		};
++		// (A way through his talk, begun as dialogBegin begins it now, to a
++		// step giving `wanted`, `besides` not given by it; empty: none.)
++		auto wayTo = [&](int wanted, int besides) {
++			Common::Array<int> found;
++			const int bartender = bartenderHere();
++			if (bartender < 0) return found;
++			useOnPerson(kWorldVerbTalk, -1, bartender); settle();
++			const int t = _dialog.phase ? _dialog.talk : -1;
++			if (_dialog.phase) dialogEnd(false);
++			int room, object, k, costume, reads;
++			if (t < 0 || !TalksBridge::talk(g, t, room, object, k, costume, reads)) return found;
++			int values[1 + Talks::kMostAlso] = {reads ? valueNow(g, reads) : 0};
++			int count = 1;
++			for (int a = 0; a < Talks::kMostAlso && TalksBridge::talkAlso(g, t, a); ++a) values[count++] = valueNow(g, TalksBridge::talkAlso(g, t, a));
++			Common::Array<Common::Array<int> > ways(1);
++			Common::Array<int> seen;
++			auto replay = [&](const Common::Array<int> &way) {
++				if (!TalksBridge::begin(g, t, values, count, moneyNow(g))) return false;
++				for (int id : way) {
++					int index = -1;
++					for (int q = 0; TalksBridge::menuUp() && q < TalksBridge::choices(); ++q) { int n; char text[4]; if (TalksBridge::choice(q, n, text, sizeof(text)) && n == id) index = q; }
++					if (index < 0 || !TalksBridge::choose(index)) return false;
++				}
++				return TalksBridge::menuUp();
++			};
++			if (replay(ways[0])) seen.push_back(TalksBridge::menuIndex());
++			for (uint w = 0; w < ways.size() && w < 4096 && found.empty(); ++w)
++				for (int q = 0; found.empty() && replay(ways[w]) && q < TalksBridge::choices(); ++q) {
++					int id;
++					char text[4];
++					if (!TalksBridge::choice(q, id, text, sizeof(text)) || !TalksBridge::choose(q)) break;
++					Common::Array<int> further = ways[w];
++					further.push_back(id);
++					bool gives = false, other = false;
++					for (int l = 0; l < TalksBridge::stepGiven(); ++l) { int r, o; char name[4]; if (TalksBridge::stepGive(l, r, o, name, sizeof(name))) { gives = gives || o == wanted; other = other || o == besides; } }
++					if (gives && !other) found = further;
++					if (TalksBridge::menuUp() && Common::find(seen.begin(), seen.end(), TalksBridge::menuIndex()) == seen.end()) { seen.push_back(TalksBridge::menuIndex()); ways.push_back(further); }
++				}
++			TalksBridge::end();
++			return found;
++		};
++		auto play = [&](const Common::Array<int> &way) {
++			const int bartender = bartenderHere();
++			if (bartender < 0 || way.empty()) return false;
++			useOnPerson(kWorldVerbTalk, -1, bartender); settle();
++			for (int id : way) if (!_dialog.phase || !choose(id)) return false;
++			settle();
++			if (_dialog.phase) dialogEnd(false);
++			return _room == 9;
++		};
++		auto carriedCount = [&](int room, int id) {
++			int n = 0;
++			for (const Carried &k : _carried) n += k.game == g && k.room == room && k.id == id;
++			return n;
++		};
++		auto drinks = [&]() { return carriedCount(9, 79) + carriedCount(9, 80) + carriedCount(9, 78); };
++		bool ok = check(enter(g, 9, 0, problem) && bartenderHere() >= 0 && !isCarried(g, 30, 306) && wayTo(85, 0).empty() && wayTo(79, 0).empty(), "without the library card: the bartender's talk not here, or a way in it to a drink or the straw");
++		ok = ok && check(carry(g, 30, 306, "", 0, false) && enter(g, 9, 0, problem) && valueNow(g, kWorldCarriedLibraryCard) == 1, "the library card (306) not carried");
++		const Common::Array<int> first = ok ? wayTo(85, 0) : Common::Array<int>();
++		ok = ok && check(!first.empty() && play(first) && carriedCount(9, 85) == 1 && drinks() == 1 && isCarried(g, 30, 306), "the library card carried: no way in his talk to a drink with the straw, or not the straw and one drink carried");
++		// (A second drink: none of the first, the straw not given again.)
++		int second = 0;
++		for (int d : {79, 80, 78}) if (!second && !carriedCount(9, d)) second = d;
++		const Common::Array<int> again = ok && second ? wayTo(second, 0) : Common::Array<int>();
++		ok = ok && check(!again.empty() && play(again) && carriedCount(9, 85) == 1 && carriedCount(9, second) == 1 && drinks() == 2, "a second drink: not served, or a second straw");
++		ok = ok && check(saved() && carriedCount(9, 85) == 1 && drinks() == 2 && isCarried(g, 30, 306), "the straw and the drinks not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; ++c.straw; }
++	}
+ 	// (From 0330 the bra by Mad Marty's talk, the ticket carried: his 124's
+ 	// choices then 121 and 122 in the place of the rest; 121: the bra carried,
+ 	// the ticket used up, through a save and a load.)
+@@ -48754,8 +48838,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times; from 0479 the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, %d times; from 0484 the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, %d times; the pieces of the map counted, their Use carried by the count, %d times; from 0528 Part III begun, the swamp's crate shown once Wally is taken, opened, closed and used, the voyage to LeChuck's fortress, %d times; from 0529 the bones' room's passes and the song's order into LeChuck's fortress, its doggie door opened by the huge door, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.tree, largo.stool, largo.pieces, largo.crate, largo.fortress, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times; from 0479 the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, %d times; from 0484 the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, %d times; the pieces of the map counted, their Use carried by the count, %d times; from 0528 Part III begun, the swamp's crate shown once Wally is taken, opened, closed and used, the voyage to LeChuck's fortress, %d times; from 0529 the bones' room's passes and the song's order into LeChuck's fortress, its doggie door opened by the huge door, %d times; the bar's straw by a drink with the library card carried, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.tree, largo.stool, largo.pieces, largo.crate, largo.fortress, largo.straw, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f702a512..2b70dd6c 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1470,7 +1470,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0, tree = 0, stool = 0, pieces = 0, crate = 0, fortress = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for; from 0479 `tree`: the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again; from 0484 `stool`: the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, `pieces`: the pieces of the map counted, their Use carried by the count; from 0528 `crate`: Part III begun, the swamp's crate shown by Wally gone, used to the fortress; from 0529 `fortress`: the bones' room's passes and the song's order into LeChuck's fortress, its doggie door opened by the huge door)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0, tree = 0, stool = 0, pieces = 0, crate = 0, fortress = 0, straw = 0 /* (from 0670) */; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for; from 0479 `tree`: the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again; from 0484 `stool`: the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, `pieces`: the pieces of the map counted, their Use carried by the count; from 0528 `crate`: Part III begun, the swamp's crate shown by Wally gone, used to the fortress; from 0529 `fortress`: the bones' room's passes and the song's order into LeChuck's fortress, its doggie door opened by the huge door)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

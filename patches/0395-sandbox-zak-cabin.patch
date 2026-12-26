@@ -1,0 +1,327 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 61b3cc63..f4b5ed43 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -505,7 +505,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+-		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 10 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394)
++		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 11 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+@@ -995,6 +995,12 @@ inline const WorldRideScene *worldRideScene(int game, int room) {
+ 	for (const WorldRideScene &s : kWorldRideScenes) if (s.game == game && s.room == room) return &s;
+ 	return nullptr;
+ }
++// From 0395 the plane's cabin played on the way (its things answered, by
++// the export and by the new engine aboard): the Shuttle Bug's cockpit not.
++inline bool worldRidePlayed(int game, int room) {
++	const WorldRideScene *s = worldRideScene(game, room);
++	return s && s->kind == kWorldRidePlane;
++}
+ inline const WorldRideScene *worldRideInside(int game, int kind) {
+ 	for (const WorldRideScene &s : kWorldRideScenes) if (s.game == game && s.kind == kind) return &s;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 771f4fe8..6b37492c 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8957,8 +8957,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			warning("SCUMMVERSE world things: %s room %d: %d's draft (verb kind %d) uses one, no row of it (kWorldDraftUses)", kWorldGames[gameIndex].gameid, room, obj, kind);
+ 	};
+ 	auto run = [&](int room, int obj, int from, uint v, const WorldStepAway *stepped) {
+-		// (From 0256, not the inside of a ride: see below.)
+-		if (worldRideScene(gameIndex, room)) return;
++		// (From 0256, not the inside of a ride: see below; from 0395 but the
++		// plane's cabin, worldRidePlayed.)
++		if (worldRideScene(gameIndex, room) && !worldRidePlayed(gameIndex, room)) return;
+ 		putBack();
+ 		// (As the one played there, from 0253.)
+ 		const int played = worldPlayedIn(gameIndex, room);
+@@ -9275,7 +9276,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				int first = 0;
+ 				for (uint i = 0; i + 4 < things[k].size() && !first; i += 5)
+ 					if (!worldLinkFrom(gameIndex, room, things[k][i]) && !(things[k][i + 2] & Scummverse::PanelBridge::kThingAway) && things[k][i + 1] <= 1) first = things[k][i];
+-				if (!first || worldRideScene(gameIndex, room) || (pass && !playerPlaces.contains(room))) continue;
++				if (!first || (worldRideScene(gameIndex, room) && !worldRidePlayed(gameIndex, room)) || (pass && !playerPlaces.contains(room))) continue;
+ 				putBack();
+ 				const int played = worldPlayedIn(gameIndex, room);
+ 				ego = played > 0 && played < _numActors ? played : startEgo;
+@@ -9304,8 +9305,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const int played = worldPlayedIn(gameIndex, room);
+ 		ego = played > 0 && played < _numActors ? played : startEgo;
+ 		// (From 0256, not the inside of a ride (Zak's plane, the Shuttle
+-		// Bug's): no place, nothing touched there.)
+-		if (worldRideScene(gameIndex, room)) continue;
++		// Bug's): no place, nothing touched there. From 0395 the plane's
++		// cabin played (worldRidePlayed): its flight's clock, 241's wait of
++		// 28800 ticks, a wait of its game's clock, so it is arrived at as a
++		// player arrives (playerPlaces: as anyone else, every wait passed,
++		// the plane lands in Seattle, room 144, and nothing is there).)
++		if (worldRideScene(gameIndex, room) && !worldRidePlayed(gameIndex, room)) continue;
+ 		for (uint tn = 0; tn < things[k].size() / 5 && !shouldQuit(); ++tn) {
+ 			const uint i = 5 * scummverseRunAt(tn, things[k].size() / 5, reversed);
+ 			const int obj = things[k][i];
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 87d63156..09cf43ea 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -555,7 +555,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	if (game >= 0 && game < worldGameCount())
+ 		for (int k = 0; k < (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])); ++k)
+ 			if (kWorldSessions[k].game == game && kWorldSessions[k].room != room) _kept.erase(game * 65536 + kWorldSessionValue + k);
+-	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _seatedActors.clear(); _dressed.clear();
++	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
+ 	// (From 0362 a place of levels, worldEntryLevels, at none of them: at its
+ 	// first row's, as a way of its game sets it after (entryValues); come
+ 	// into otherwise (the menu, a test) it has a way out so: Loom's room 22
+@@ -1947,8 +1947,9 @@ void SandboxEngine::lightsRead(const Common::String &kept) {
+ }
+ 
+ void SandboxEngine::tap(int screenX, int screenY) {
+-	// (Riding out of sight: nobody to walk.)
+-	if (_player < 0 || _tram.riding || _riding.phase > kRideBoarded) return;
++	// (Riding out of sight: nobody to walk. From 0395 the plane's cabin
++	// played on the way, cabinPlayed.)
++	if (_player < 0 || _tram.riding || (_riding.phase > kRideBoarded && !cabinPlayed())) return;
+ 	// (From 0298 a duel under way: its choices, or the line said ended.)
+ 	if (_duel.phase && duelTapWhile(screenX, screenY)) return;
+ 	// (From 0302 a talk under way likewise.)
+@@ -1994,6 +1995,9 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	_beamX = x; _beamY = y; _beamSet = true; // (the flashlight where the pointer is)
++	// (From 0395 aboard the plane, a tap on the cabin: up from the seat
++	// first, where it was tapped read as the camera was.)
++	cabinStand();
+ 	const int wasOpening = _opening, wasDoor = _door;
+ 	_door = -1; _action = 0; _target = -1; _opening = 0;
+ 	// (Loom's: a thing, not a door, is chosen, or examined when it was. The
+@@ -4347,6 +4351,7 @@ void SandboxEngine::act() {
+ 	}
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinSit(sid, kind)) return; } // (from 0395)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -8760,6 +8765,7 @@ bool SandboxEngine::rideInside(int index) {
+ // rideInside.)
+ void SandboxEngine::seatAboard() {
+ 	int seated = 0;
++	_cabinUp = false; _cabinFitH = 1; _cabinFitW = -1; // (from 0395)
+ 	auto sit = [&](int n) {
+ 		if (seated >= ARRAYSIZE(kCabinSeats)) { StageBridge::hide(n, true); return; }
+ 		const int column = kCabinSeats[seated++], seat = column * 8;
+@@ -8789,10 +8795,11 @@ void SandboxEngine::seatAboard() {
+ 				const double total = (kCabinCushion - fit->top) * 100.0 / (100 - fit->sink);
+ 				const double hf = total / tall, wf = MAX(fit->width / (r - l), hf * 100 / fit->squash);
+ 				StageBridge::resize(n, hf, wf);
++				if (n == _player) { _cabinFitH = hf; _cabinFitW = wf; } // (from 0395)
+ 				top = fit->top; left = seat + fit->back;
+ 			} else {
+ 				const double f = MIN(1.0, MIN(kSeatTallest / tall, kSeatWidest / (r - l)));
+-				if (f < 1) { StageBridge::resize(n, f, -1); tall *= f; }
++				if (f < 1) { StageBridge::resize(n, f, -1); tall *= f; if (n == _player) _cabinFitH = f; }
+ 				top = kCabinCushion - tall * (100 - (tall < kSeatSmall ? 20 : kSeatWaist)) / 100.0;
+ 			}
+ 			if (measure(l, t, r, b)) {
+@@ -8801,6 +8808,7 @@ void SandboxEngine::seatAboard() {
+ 			}
+ 		}
+ 		StageBridge::seat(n, fx, MIN(fy, kCabinHeight - 1.0));
++		if (n == _player) { _cabinSeatX = fx; _cabinSeatY = MIN(fy, kCabinHeight - 1.0); } // (from 0395)
+ 		StageBridge::addPiece(kCabinEmpty * 8, 80, 40, 48, seat, 80, kCabinHeight);
+ 		StageBridge::addPiece(kCabinPainted * 8, 88, 40, 8, seat, 88, kCabinHeight);
+ 	};
+@@ -8818,7 +8826,7 @@ void SandboxEngine::seatAboard() {
+ }
+ 
+ void SandboxEngine::cabinPan(int ticks) {
+-	if (!_aboard || _cabinRight <= _cabinLeft) return;
++	if (!_aboard || _cabinUp || _cabinRight <= _cabinLeft) return; // (from 0395 up: the camera on them)
+ 	int left, top, width, height;
+ 	double rowScale, colScale;
+ 	StageBridge::view(left, top, width, height, rowScale, colScale);
+@@ -8832,6 +8840,47 @@ void SandboxEngine::cabinPan(int ticks) {
+ 	_dirty = true;
+ }
+ 
++// From 0395 the plane's cabin played (worldRidePlayed): its things answered
++// as its game's own sentences answer them (its things file, which records
++// them once the export plays the cabin), the one played first got up from
++// their seat. Its game's seat (room 11, 255; its standing-up, object 258's
++// and 259's code, and the seat's Use; read with descumm, nothing copied)
++// walks Zak from the seat to (68, 52) in its units, and Use on the seat sits
++// him again; its landing (263's code) waits for him seated. Here: up, their
++// fit to the seat undone, put there, the camera on them, not panned; the
++// seat used: back in it as boarded; the flight held at its end until then
++// (rideStep).
++bool SandboxEngine::cabinPlayed() const {
++	return _aboard && _riding.ride >= 0 && _riding.phase > kRideBoarded && kWorldRides[_riding.ride].kind == kWorldRidePlane && worldRidePlayed(_game, _room);
++}
++
++static const int kCabinStandX = 68 * 8, kCabinStandY = 52 * 2, kCabinSeatThing = 255;
++
++void SandboxEngine::cabinStand() {
++	if (!cabinPlayed() || _cabinUp || _player < 0) return;
++	for (uint i = 0; i < _seatedActors.size(); ++i) if (_seatedActors[i] == _player) { _seatedActors.remove_at(i); break; }
++	StageBridge::unpose(_player);
++	if (_cabinFitH != 1 || _cabinFitW > 0) StageBridge::resize(_player, 1 / _cabinFitH, _cabinFitW > 0 ? 1 / _cabinFitW : -1);
++	StageBridge::place(_player, kCabinStandX, kCabinStandY);
++	StageBridge::follow(_player);
++	_cabinUp = true;
++	_dirty = true;
++}
++
++bool SandboxEngine::cabinSit(int id, int kind) {
++	if (!cabinPlayed() || !_cabinUp || id != kCabinSeatThing || kind != kWorldVerbUse) return false;
++	StageBridge::stop(_player);
++	StageBridge::pose(_player, 1, kWorldSeatedKind, 0);
++	if (_cabinFitH != 1 || _cabinFitW > 0) StageBridge::resize(_player, _cabinFitH, _cabinFitW);
++	StageBridge::seat(_player, _cabinSeatX, _cabinSeatY);
++	_seatedActors.push_back(_player);
++	_cabinUp = false;
++	if (_cabinRight > _cabinLeft) StageBridge::lookAt((_cabinLeft + _cabinRight) / 2);
++	sentence("");
++	_dirty = true;
++	return true;
++}
++
+ void SandboxEngine::rideStep(int ticks) {
+ 	if (_riding.ride < 0 || _player < 0) return;
+ 	const WorldRide &ride = kWorldRides[_riding.ride];
+@@ -8869,6 +8918,9 @@ void SandboxEngine::rideStep(int ticks) {
+ 	}
+ 	const int previous = _riding.phase;
+ 	const int phase = _riding.phase += MIN(ticks, 60);
++	// (From 0395 the plane's cabin played: not landing with the one played
++	// up from their seat, cabinSit.)
++	if (previous > kRideBoarded && _cabinUp && cabinPlayed() && phase >= kRideBoarded + kRideTrip[ride.kind]) { _riding.phase = kRideBoarded + kRideTrip[ride.kind] - 1; return; }
+ 	if (previous <= kRideBoarded) {
+ 		// Walked off before it leaves: it goes without them.
+ 		if (!there) {
+@@ -24706,7 +24758,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -24714,6 +24766,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 	const int zakAll = zak >= 0 ? PanelBridge::effectCount(zak) : 0;
+ 	if (zakAll) {
+ 		Common::String problem;
++		// (From 0395 the plane's cabin, played, has records: entered as the
++		// ride's inside it is, as the replays below enter each place.)
++		_enteringInside = true;
+ 		auto thingIn = [&](int id) {
+ 			for (int o = 0; o < StageBridge::objectCount(); ++o) {
+ 				int oid, ox, oy, w, h, wx, wy, state;
+@@ -25009,6 +25064,64 @@ Common::Error SandboxEngine::verbsTest() {
+ 			else fail("the CashCard given to Annie (room 6) not answered as its game gives it", zak);
+ 			_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		}
++		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
++		// its gate, the flight under way, the toilet paper (room 11, 47)
++		// picked up as a player takes it, the panel's Pick up and a tap on it
++		// (the one played up from their seat first, and walked there); its
++		// flight's time over, not landed with them up; the seat (255) used:
++		// seated again, and it lands where it was bound. Wherever Zak's export
++		// is of this version and records 47 taken.)
++		{
++			int plane = -1, found, answers, after, others[3], count;
++			bool took = false;
++			char said[256];
++			for (int i = 0; i < ARRAYSIZE(kWorldRides); ++i) {
++				const WorldRide &r = kWorldRides[i];
++				const WorldRideScene *inside = worldRideInside(r.game, r.kind);
++				if (plane < 0 && r.game == zak && r.kind == kWorldRidePlane && installed(r.game, r.room) && inside && _insides.contains(inside->game * 1024 + inside->room)) plane = i;
++			}
++			if (plane >= 0 && _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists() && PanelBridge::gameThing(zak, 11, 47, found, answers) &&
++				PanelBridge::thingEffect(zak, 11, 47, kWorldVerbPickUp, found, after, others, count, 1, said, sizeof(said), &took) && took) {
++				++zakCabinAll;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				const WorldRide &r = kWorldRides[plane];
++				_enteringInside = false;
++				bool ok = enter(zak, r.room, 0, problem), up = false, held = false, sat = false;
++				if (ok) {
++					_riding = Riding();
++					_riding.ride = plane; _riding.phase = kRideBoarded + 1;
++					_riding.fromGame = r.game; _riding.fromRoom = r.room; _riding.toGame = r.game; _riding.toRoom = r.room;
++					StageBridge::position(_player, _riding.x, _riding.y);
++					ok = rideInside(plane) && _aboard && cabinPlayed() && !_cabinUp && _room == 11;
++				}
++				const int paper = ok ? thingIn(47) : -1, verb = ok ? verbOf(kWorldVerbPickUp) : -1;
++				int id, ox, oy, w, h, wx, wy, state, sx, sy;
++				ok = ok && paper >= 0 && verb >= 0 && isThing(paper) && StageBridge::object(paper, id, ox, oy, w, h, wx, wy, state);
++				if (ok) {
++					PanelBridge::select(verb);
++					StageBridge::lookAt(ox + w / 2.0);
++					StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++					tap(sx, sy);
++					up = _cabinUp;
++					settle();
++					ok = up && isCarried(zak, 11, 47) && _aboard;
++				}
++				if (ok) {
++					for (int t = 0; t < kRideTrip[kWorldRidePlane] + 120 && _riding.ride >= 0; ++t) step(1);
++					held = _aboard && _riding.ride == plane && _cabinUp;
++					const int seat = thingIn(kCabinSeatThing);
++					if (held && seat >= 0) { useOn(kWorldVerbUse, -1, seat); settle(); sat = !_cabinUp; }
++					for (int t = 0; sat && t < 600 && _riding.ride >= 0; ++t) step(1);
++					ok = held && sat && !_aboard && _riding.ride < 0 && _game == zak && _room == r.room && isCarried(zak, 11, 47);
++				}
++				if (ok) ++zakCabin;
++				else fail(Common::String::format("the plane's cabin (room 11) not played aboard: the toilet paper (47) not taken as a player takes it there (%s), the flight landing with them up (%s), or the seat not sitting them again and landing (%s)",
++					up ? "up" : "not up", held ? "held" : "not held", sat ? "seated" : "not seated").c_str(), zak);
++				_riding = Riding();
++				_enteringInside = true;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++			}
++		}
+ 		_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		for (const Carried &kept : placedCarried) carry(kept.game, kept.room, kept.id, kept.name, kept.picture, false);
+ 		_pictures = placedPictures;
+@@ -25037,13 +25150,14 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (answered(thingIn(id), room, id, kind, from, true) && slotted && kept) ++zakPanel;
+ 			else fail("a thing of Zak's not taken as its game takes it, with its panel", zak);
+ 		}
++		_enteringInside = false;
+ 		if (zakSeen + zakAway != zakSingles || !zakSeen || !zakTaken || zakKept != zakTaken || zakPanel != 1 || zakPairsSeen + zakPairsAway != zakPairs || !zakPairsSeen)
+ 			fail("Zak's records not all as its own sentences answer, none taken or kept, none taken with its panel, or no two things", zak);
+ 	}
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken: %d of %d records of one thing of %d things as its own sentences answer (%d away; %d lines, %d pictures changed, %d taken (%d places entered again as left), %d given, %d of them with no picture to carry), %d taken with its panel, in its slots; %d of %d of two things (Use) as its own sentence answers (%d not tried; %d a usual answer, %d using up, %d with both carried)",
+ 		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakUsual, zakUsedUp, zakBothCarried);
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+-		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll);
++		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 5cce6b1d..a9dc3af3 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -812,6 +812,17 @@ private:
+ 	void seatAboard();
+ 	bool _aboard = false, _enteringInside = false;
+ 	Common::Array<int> _seatedActors; // (stage actors seated aboard: posed so again after a selfie)
++	// From 0395 the plane's cabin played aboard (worldRidePlayed): a tap
++	// there gets the one played up from their seat (cabinStand: their fit to
++	// it undone, standing where its game's own standing up takes Zak), and
++	// the flight does not land until they are seated again (the seat used:
++	// cabinSit), as its game lands only with him seated. _cabinSeat: where
++	// they were seated and as fitted (height and width factors, -1 as tall).
++	bool _cabinUp = false;
++	double _cabinSeatX = 0, _cabinSeatY = 0, _cabinFitH = 1, _cabinFitW = -1;
++	bool cabinPlayed() const; // (aboard the plane, its cabin shown)
++	void cabinStand();
++	bool cabinSit(int id, int kind);
+ 	// Where the one played is, as kept: aboard a ride, the stop it was
+ 	// boarded at (false: nowhere).
+ 	bool keptPlace(int &game, int &room, double &x, double &y) const;

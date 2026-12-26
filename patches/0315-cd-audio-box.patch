@@ -1,0 +1,41 @@
+diff --git a/engines/scumm/scumm.cpp b/engines/scumm/scumm.cpp
+index adb9a2a6..2df96932 100644
+--- a/engines/scumm/scumm.cpp
++++ b/engines/scumm/scumm.cpp
+@@ -153,6 +153,25 @@ static bool scummverseSwitch(const char *key, bool otherwise) {
+ 	bool value;
+ 	return Common::parseBool(ConfMan.get(key), value) ? value : otherwise;
+ }
++// (From 0315: a run no one can answer a modal box in: a world export, a
++// self-test or probe (a scummverse_selftest* or scummverse_*probe* key in
++// any domain it reads), or the phone, where the CD edition's "rip its audio
++// tracks" box has no answer that helps. Monkey Island's CD edition without
++// its tracks stopped an export there for good, every game after it waiting.)
++static bool scummverseUnanswered() {
++#ifdef IPHONE
++	return true;
++#else
++	if (ConfMan.hasKey("scummverse_world_export")) return true;
++	const Common::ConfigManager::Domain *domains[] = {ConfMan.getDomain(Common::ConfigManager::kTransientDomain), ConfMan.getActiveDomain(),
++		ConfMan.getDomain(Common::ConfigManager::kSessionDomain), ConfMan.getDomain(Common::ConfigManager::kApplicationDomain)};
++	for (const Common::ConfigManager::Domain *domain : domains)
++		if (domain)
++			for (const auto &entry : *domain)
++				if (entry._key.hasPrefix("scummverse_selftest") || (entry._key.hasPrefix("scummverse_") && entry._key.contains("probe"))) return true;
++	return false;
++#endif
++}
+ 
+ 
+ struct dbgChannelDesc {
+@@ -1628,7 +1647,9 @@ void ScummEngine::setupScumm(const Common::Path &macResourceFile) {
+ 		if (!existExtractedCDAudioFiles(track)
+ 		    && !isDataAndCDAudioReadFromSameCD()
+ 			&& !(_game.id == GID_MONKEY && _game.features & GF_ULTIMATE_TALKIE)) {
+-			warnMissingExtractedCDAudio();
++			// (From 0315: the box only where someone can answer it; else the log.)
++			if (scummverseUnanswered()) warning("SCUMMVERSE: %s's CD audio tracks are not in its folder; it plays without them", _game.gameid);
++			else warnMissingExtractedCDAudio();
+ 		}
+ 		_system->getAudioCDManager()->open();
+ 	}

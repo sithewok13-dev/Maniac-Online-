@@ -1,0 +1,104 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 851057fc..e7a260d4 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -355,6 +355,9 @@ static const int kWorldExportVersion = 25;
+ // nexus's second door, 196; the alcove's ways back, the Pen Ultimate and the
+ // device answered by bit 206: kWorldValueReaders, kWorldOwnTapPlaces'
+ // `var`): "dig-v55".
++// From 0435 The Dig's again (the crystal cave arrived at once the plates are
++// set, as its entry leaves it then: kWorldValueArrivals, kWorldValueClasses):
++// "dig-v56".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -645,7 +648,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 30 : same(gameid, "tentacle") ? 31 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+-		same(gameid, "dig") ? 30 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434)
++		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+ 		same(gameid, "indy3") ? 25 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+@@ -4795,6 +4798,18 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{2, 23, kWorldClassValue + 29, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 23, kWorldClassValue + 28, 1, 1, 0, 0, 0, 0, 0, 422}, // (from 0366 the meadow's way open, first; the shepherds out, at one)
+ 	{9, 11, 0x8000 + 159, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0370 outside the hull once the cannon's four are hit: the debris and the floating skull touchable, its entry's local script 2004)
+ 	{8, 64, kWorldClassValue + 41, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0418 the crevice with Brink trapped in it: its entry's local script 2007 makes him, 445, touchable; see kWorldGatherings)
++	// (From 0435 The Dig's crystal cave, room 105, once the plates are set
++	// (bit 118, global script 262, which puts Brink there and clears his class
++	// 8, following: kWorldValueClasses; read with descumm, nothing copied).
++	// Its entry's local script 2024 reads Maggie's class 25 (taken by the
++	// creature), Brink's 8 and 12, and bits 118, 110 and 128, an
++	// ifClassOfIs of a class below 128 being true while the class is clear.
++	// With Maggie not taken, Brink not following and alive, and 118 set: 790
++	// in its picture 3, Brink by it, and his first scene there (its local
++	// script 2011, which sets bit 110) before his watch over the crystals
++	// (2012). Before, the cave was as the game starts it, 790 in the picture
++	// the plates' record leaves it in, 1.)
++	{8, 105, 0x8000 + 118, 1, 1, 0, 0, 0, 0, 0, 0},
+ 	{2, 24, kWorldClassValue + 36, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0379 the meadow once Fleece's story is told: see below)
+ 	{2, 28, 202, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 28, 202, 2, 2, 0, 0, 0, 0, 0, 0}, // (from 0413 the dragon's lair, its gold turned to straw, then the dragon gone: see above)
+ 	{2, 28, 0x8000 + 3476, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0414 the dragon asleep with the gold there: see above)
+@@ -4860,7 +4875,12 @@ static const WorldValueClass kWorldValueClasses[] = {
+ 	// the sentence script (global 2) reads to hand a thing given to him on
+ 	// to his verb 80 (local 203); without it, its refusal. Checked by the
+ 	// talks export: worldTalkSets.)
+-	{1, 0x8000 + 38, 1, 28, 266, 5, 1}};
++	{1, 0x8000 + 38, 1, 28, 266, 5, 1},
++	// (From 0435 The Dig's plates set (bit 118, global script 262, read with
++	// descumm, nothing copied): Brink (actor 5) put in the crystal cave, his
++	// class 8 (following) cleared, which the cave's entry reads (see
++	// kWorldValueArrivals).)
++	{8, 0x8000 + 118, 1, 105, 5, 8, 0}};
+ // From 0413 a thing's untouchable class (`cls`) that the script setting a
+ // value kept to `value` sets with it and the place's entry at that value
+ // does not set again (the thing keeps it from then on): set as the export
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 01850219..5691e1d2 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -18411,8 +18411,17 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 						"the tram's car parked in room 94 by the rescue not ridden from there to room 60");
+ 				}
+ 			}
+-			good = good && check(shownAsPlayed(57) && throughDoor(397, 105) && throughDoor(788, 57), "the bat creature's cave's platform (room 57, 397) not leading into the crystal cave (room 105), or its way (788) not back");
+-			if (good) ++c.caved;
++			good = good && check(shownAsPlayed(57) && throughDoor(397, 105), "the bat creature's cave's platform (room 57, 397) not leading into the crystal cave (room 105)");
++			// (From 0435 the cave arrived at with the plates set (bit 118): as
++			// its entry leaves it then (kWorldValueArrivals; the export arrives
++			// with Brink's class 8 cleared, as 262 leaves it), 790 in its
++			// picture 3, not the plates' record's 1; again so once back.)
++			int key[2] = {0, 0};
++			const bool asSet = good && arrivedWith(g, 105, key) && key[1] == 1 && pictureIn(g, 105, 790) == 3;
++			good = good && check(asSet, "the crystal cave (room 105) arrived at with the plates set (bit 118) not as its entry leaves it then (790 in its picture 3)");
++			good = good && check(throughDoor(788, 57), "the crystal cave's way (788) not back to room 57");
++			good = good && check(throughDoor(397, 105) && pictureIn(g, 105, 790) == 3, "the crystal cave arrived at again not as its entry leaves it with the plates set (790 in its picture 3)");
++			if (good) { ++c.caved; ++c.arrived; }
+ 		}
+ 	}
+ 	fresh();
+@@ -30293,8 +30302,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved); // (from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave, %d of them arriving there as the plates leave it",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved, digThings.arrived); // (from 0435 the cave as the plates leave it; from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f4c3fe68..49ef95af 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1097,7 +1097,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0; }; // (from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0, arrived = 0; }; // (from 0435 `arrived`; from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

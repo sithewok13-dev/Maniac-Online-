@@ -1,0 +1,107 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 57b67dcb..067643c0 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -300,7 +300,7 @@ static const int kWorldExportVersion = 25;
+ // "samnmax-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 15 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 16 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 11 : // (from 0310; 10 from 0317, 11 from 0321)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+@@ -2188,7 +2188,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 112, {1, 0, 0, 0}}, {1, 0x8000 + 113, {1, 0, 0, 0}}, {1, 0x8000 + 114, {1, 0, 0, 0}}, {1, 0x8000 + 115, {1, 0, 0, 0}},
+ 	{1, 0x8000 + 116, {1, 0, 0, 0}}, {1, 0x8000 + 117, {1, 0, 0, 0}}, {1, 0x8000 + 118, {1, 0, 0, 0}}, {1, 0x8000 + 119, {1, 0, 0, 0}},
+ 	{1, 0x8000 + 120, {1, 0, 0, 0}}, {1, 0x8000 + 121, {1, 0, 0, 0}}, {1, 0x8000 + 753, {1, 0, 0, 0}}, {1, 0x8000 + 100, {1, 0, 0, 0}},
+-	{5, 0x8000 + 7, {1, 0, 0, 0}}, {5, 213, {1, 2, 3, 0}}, {5, 215, {3, 4, 5, 6}}}; // (from 0322)
++	{5, 0x8000 + 7, {1, 0, 0, 0}}, {5, 213, {1, 2, 3, 0}}, {5, 215, {3, 4, 5, 6}}, // (from 0322)
++	{5, 214, {2, 3, 0, 0}}, {5, 0x8000 + 8, {1, 0, 0, 0}}, {5, 0x8000 + 13, {1, 0, 0, 0}}}; // (from 0325)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2465,6 +2466,8 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 98, 0, 0, 0, 213, 0, 0, 0}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 0, 0, 0, 213, 0, 0, 0},
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 0, 0, 0, 213, 0, 0, 0},
+ 	{5, 16, 114, kWorldVerbPickUp, 0, 0, 0, 0, 215, 0, 0, 0},
++	// (From 0325 the bucket and the rain: see kWorldComesBacks.)
++	{5, 14, 97, kWorldVerbUse, 105, 0, 0, 0, 214, 0, 0, 0}, {5, 7, 25, kWorldVerbUse, 105, kWorldAlsoCarried + 106, 0, 0, 214, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -2759,7 +2762,8 @@ struct WorldValueArrival { short game, room; int var; short first, last; int nee
+ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0},
+ 	{1, 11, 0x8000 + 94, 1, 1, 0, 0}, // (from 0304)
+ 	{2, 10, 0x8000 + 3530, 1, 1, 0, 3}, // (from 0312)
+-	{0, 61, 0x8000 + 89, 1, 1, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0}}; // (from 0316)
++	{0, 61, 0x8000 + 89, 1, 1, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0}, // (from 0316)
++	{5, 19, 0x8000 + 13, 1, 1, 0, 0}}; // (from 0325 Ben Franklin indoors: room 19's entry, its 201)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -2846,8 +2850,14 @@ inline bool worldLiveEntry(int game, int room) {
+ struct WorldChase { short game, room; int thing; short costume; int need; short fromX, fromY, x, y, reach; int caught, gone; };
+ static const WorldChase kWorldChases[] = {{5, 26, 182, 115, 190, 467, 136, 222, 117, 24, 0x8000 + 69, 0x8000 + 70}};
+ static const int kWorldChaseAnswer = 0xFFFC;
++// From 0325 Day of the Tentacle's 10, the rain (read with descumm, nothing
++// copied): the bucket (room 15, 105) of soapy water (214 at 3: filled at
++// room 14's well, 97, at 2; the soap, room 17's 121, at 3) used on room 7's
++// 25 with 106 (room 15's, shown by its 107 or 108 opened) carried starts it,
++// through room 8 and back to 7: bits 8 (the rain) and 13 (Ben Franklin
++// indoors, room 19's entry: kWorldValueArrivals).
+ struct WorldComesBack { short game, script; int var; short value; };
+-static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4}, {5, 28, 216, 5}};
++static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4}, {5, 28, 216, 5}, {5, 10, 0x8000 + 8, 1}};
+ inline const WorldComesBack *worldComesBack(int game, int script) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && c.script == script) return &c;
+ 	return nullptr;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b531cb07..df4571c6 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -10602,6 +10602,35 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(saved() && carriedCount(16, 114) == 1 && !shown(114), "the battery not kept carried");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0325, where its export has them, "tentacle-v41": the rain. The
++	// bucket (room 15, 105) carried; Ben Franklin not indoors (room 19's 130
++	// not there); the bucket filled at room 14's well (97: 214 at 2, the bucket
++	// kept); with it soapy (214 at 3, as the soap of room 17 leaves it: not
++	// played, see kWorldComesBacks) used on room 7's 25 without 106 carried,
++	// nothing; with it carried, the rain (global script 10's lines through
++	// room 8, more than ten; bits 8 and 13), through a save and a load; Ben
++	// Franklin indoors in room 19 then (its arrival: 130 touchable).)
++	const int bucket = 214, raining = 0x8000 + 8, indoors = 0x8000 + 13;
++	const bool rain = exported && installed(g, 7) && installed(g, 14) && installed(g, 15) && installed(g, 19) &&
++		PanelBridge::valueAnswered(g, 7, 25, kWorldVerbUse, 0, 105, kWorldAlsoCarried + 106, 3) && PanelBridge::valueAnswered(g, 14, 97, kWorldVerbUse, 0, 105, 0, 0);
++	if (rain) {
++		what = "Day of the Tentacle's rain by the bucket of soapy water (rooms 14, 7 and 19)";
++		++c.cases;
++		fresh();
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int soapy[2] = {kWorldAlsoCarried + 106, 3};
++		PanelBridge::thingAnswer(g, 7, 25, kWorldVerbUse, 0, 105, after, flags, others, count, 64, lines, soapy);
++		bool ok = check(carry(g, 15, 105, "", 0, false) && enter(g, 19, 0, problem) && !shown(130), "Ben Franklin indoors before the rain");
++		ok = ok && check(enter(g, 14, 0, problem) && useWith(kWorldVerbUse, carriedAt(15, 105), 97) && keptValue(g, bucket) == 2 && carriedCount(15, 105) == 1,
++			"the bucket not filled at the well (214 at 2, kept)");
++		_kept[g * 65536 + bucket] = 3; // (the soap put in: not played)
++		ok = ok && check(enter(g, 7, 0, problem) && shown(25) && useWith(kWorldVerbUse, carriedAt(15, 105), 25) && !keptValue(g, raining) && carriedCount(15, 105) == 1,
++			"the rain brought without 106 carried");
++		ok = ok && check(carry(g, 15, 106, "", 0, false) && useWith(kWorldVerbUse, carriedAt(15, 105), 25) && keptValue(g, raining) == 1 && keptValue(g, indoors) == 1 && lines > 10,
++			"the rain not brought as its game has it (bits 8 and 13, global script 10's lines through room 8)");
++		ok = ok && check(saved() && keptValue(g, raining) == 1 && keptValue(g, indoors) == 1 && enter(g, 19, 0, problem) && shown(130), "the rain not kept through a save and a load, or Ben Franklin not indoors then");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -20668,7 +20697,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		++dott.failed;
+ 		warning("SCUMMVERSE sandbox Day of the Tentacle's things: the random draws, the strolls' clock or the later steps not left as found, for the checks after");
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen, Red Edison's battery), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen, Red Edison's battery, the rain), %d kept through saves and loads; %d failed",
+ 		dott.played, dott.cases, dott.kept, dott.failed);
+ 	failed += dott.failed;
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as

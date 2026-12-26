@@ -1,0 +1,151 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index dcfd3a38..0908c5d0 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -405,9 +405,13 @@ static const int kWorldExportVersion = 25;
+ // filled, its story; kWorldEntriesFrom, kWorldValueArrivals,
+ // kWorldValueReaders, kWorldValueAlsos; the castle's way in by bit 215.11,
+ // kWorldEntryValues, kWorldValueWays): "loom-v33".
++// From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
++// Monkey's figurehead carried, his map piece given; the dog used on room
++// 62's maps by bit 43, its piece; those two pieces given to Wally):
++// "monkey2-v45".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 23 : /* (23 from 0357) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 20 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 12 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 19 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357)
+@@ -1984,7 +1988,9 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 347}, {5, 352}, // (from 0341 Dr. Fred's contract, the credit card)
+ 	{1, 118}, // (from 0342 the pins, given with the doll by the voodoo lady's talk)
+ 	{7, 59}, // (from 0343 Full Throttle's keys, given only by its bartender's row)
+-	{1, 231}}; // (from 0347 the juju bag, given by the voodoo lady's talk by 341)
++	{1, 231}, // (from 0347 the juju bag, given by the voodoo lady's talk by 341)
++	{1, 700}, // (from 0359 the dog's piece, given only by room 62's maps by 43)
++	{1, 600}}; // (from 0359 the dog, its pick up refused while the gardener is there)
+ // From 0343 a thing carried with no name of its own and no picture in any
+ // place, named for its things file's icon as another thing of its game is
+ // named in `room` (read there by the export, nothing copied): carried by that
+@@ -2510,7 +2516,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, 0x8000 + 280, {1, 0, 0, 0}}, {7, 0x8000 + 72, {1, 0, 0, 0}}, {7, 0x8000 + 100, {1, 0, 0, 0}}, // (from 0355 the forks had, brought to Mo; the dog seen: the parts pile's row)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{2, 198, {1, 2, 0, 0}}, {2, 0x8000 + 3509, {1, 0, 0, 0}}, {2, 0x8000 + 3514, {1, 0, 0, 0}}, // (from 0356 the sphere's visions; the chalice full, its story told)
+-	{2, 0x8000 + 3451, {1, 0, 0, 0}}}; // (from 0356 past the castle once: see kWorldEntryValues)
++	{2, 0x8000 + 3451, {1, 0, 0, 0}}, // (from 0356 past the castle once: see kWorldEntryValues)
++	{1, 0x8000 + 43, {1, 0, 0, 0}}, {1, 0x8000 + 55, {1, 0, 0, 0}}, {1, 0x8000 + 178, {1, 0, 0, 0}}}; // (from 0359)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2979,7 +2986,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// class 10, kWorldKeptClasses' 27; with the machine's ink, 116, as the
+ 	// export's start has it, not kept). Read with descumm, nothing copied.)
+ 	{3, 27, 405, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 180, 0, 0, 0},
+-	{3, 26, 395, kWorldVerbUse, 520, 0, 0, 0, kWorldClassValue + 27, 0, 0, 0}};
++	{3, 26, 395, kWorldVerbUse, 520, 0, 0, 0, kWorldClassValue + 27, 0, 0, 0},
++	// (From 0359 the antique dealer's piece and the dog's so too, each
++	// carried now: the dealer's by his talk, the dog's by room 62's maps.)
++	{1, 8, 65, kWorldVerbGive, 519, 0, 0, 0, kWorldCarriedValue + 4, 0, 0, 0}, {1, 8, 65, kWorldVerbGive, 700, 0, 0, 0, kWorldCarriedValue + 4, 0, 0, 0},
++	// (From 0359 the dog (room 53's, 600) used on room 62's maps (698): the
++	// dog's way into its verb 21 there, room 62's local script 201, by bit
++	// 43 (Elaine's piece blown into them, global script 46): the dog fetches
++	// it, 700 carried, the dog let go (600 owned to none), bit 55. Read with
++	// descumm, nothing copied.)
++	{1, 62, 698, kWorldVerbUse, 600, 0, 0, 0, 0x8000 + 43, 0, 0, 0},
++	// (From 0359 the antique dealer's map piece (room 48, 519) looked at or
++	// picked up where it lies: bit 178, which his talk's map piece questions
++	// read (its local script 206; 519's own verbs 8 and 9).)
++	{1, 48, 519, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 178, 0, 0, 0}, {1, 48, 519, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 178, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_PAGE
+ #undef SCUMMVERSE_INDY3_SLABS
+ #undef SCUMMVERSE_INDY3_SLAB
+@@ -4221,7 +4241,11 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ 	// bit 341, the four taken, the one played put by room 7's 41. Read with
+ 	// descumm, nothing copied. The export plays a row of kWorldValueReaders
+ 	// reading one so, with them carried and without.)
+-	{1, {62, 48, 40, 19}, {700, 519, 424, 200}}};
++	{1, {62, 48, 40, 19}, {700, 519, 424, 200}},
++	// (From 0359 the Mad Monkey's figurehead, room 66's, 704: the antique
++	// dealer's talk, room 48, its local script 206, offers his map piece for
++	// it with it carried, his 207 giving 519 and taking 704.)
++	{1, {66, 0, 0, 0}, {704, 0, 0, 0}}};
+ // From 0347 an answer by such a value (a row of kWorldValueReaders reading
+ // it, at 1) that, leaving `var` at `value`, takes every one of its things
+ // carried (its game's script owning them to none): the new engine takes
+@@ -4337,7 +4361,7 @@ inline const WorldTalkShow *worldTalkShow(int game) {
+ struct WorldTalk { short game, room; int object; short kind, costume; int reads, gives; int also[kWorldTalkAlso]; };
+ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540, {}},
+ 	{1, 14, 124, kWorldVerbPickUp, 0, 0, 124, {}}, {1, 14, 124, kWorldVerbUse, 0, 0, 124, {}},
+-	{1, 48, 545, kWorldVerbTalk, 40, 0, 0, {}},
++	{1, 48, 545, kWorldVerbTalk, 40, 0x8000 + 178, 519, {kWorldCarriedValue + 5}}, // (from 0359 by bit 178 and the figurehead carried, his map piece given)
+ 	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 0, {0x8000 + 71, 0x8000 + 77, 0x8000 + 72}}, // (from 0304; from 0330 by 72 too)
+ 	{0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 0, 276, 940, {}}, // (from 0316)
+ 	{3, 22, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 1493, 0, {}}, // (from 0349 the Last Crusade's butler at Brunwald's door)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index f03ef57e..63519e5c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -15484,8 +15484,10 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 		++c.cases;
+ 		fresh();
+ 		const int mapped = 0x8000 + 341, bag = 0x8000 + 259;
+-		auto giveWally = [&]() {
+-			const int item = carriedAt(40, 424), o = thingIn(65);
++		auto giveWally = [&](int piece) { // (from 0359 the piece given: the skeleton's, 424, or the dealer's, 519)
++			int item = carriedAt(40, 424);
++			for (int i = 0; piece == 519 && i < (int)_carried.size(); ++i) if (_carried[i].game == g && _carried[i].id == 519) item = i;
++			const int o = thingIn(65);
+ 			if (item < 0 || o < 0) return false;
+ 			Pair p;
+ 			p.kind = kWorldVerbGive; p.item = item;
+@@ -15495,13 +15497,35 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 			settle();
+ 			return true;
+ 		};
+-		auto piecesCarried = [&]() { return carriedAt(62, 700) >= 0 && carriedAt(48, 519) >= 0 && carriedAt(40, 424) >= 0 && carriedAt(19, 200) >= 0; };
+ 		bool ok = check(enter(g, 40, 0, problem) && shown(424) && doAt(kWorldVerbPickUp, 424) && carriedAt(40, 424) >= 0, "the skeleton's piece (room 40, 424) not picked up");
+-		ok = ok && check(enter(g, 8, 0, problem) && personHere(g, 8, 22) && shown(65) && giveWally() &&
++		ok = ok && check(enter(g, 8, 0, problem) && personHere(g, 8, 22) && shown(65) && giveWally(424) &&
+ 			_room == 8 && carriedAt(40, 424) >= 0 && !keptValue(g, mapped), "one piece given to Wally: not his line, or something taken");
+-		ok = ok && check(carry(g, 62, 700, "Map piece", 0, false) && carry(g, 48, 519, "Map piece", 0, false) && carry(g, 19, 200, "Map piece", 0, false) && piecesCarried() &&
+-			giveWally() && keptValue(g, mapped) == 1 && _room == 7, "the four carried, one given to Wally: not 341, or the one played not out in Woodtick");
+-		ok = ok && check(carriedAt(62, 700) < 0 && carriedAt(48, 519) < 0 && carriedAt(40, 424) < 0 && carriedAt(19, 200) < 0, "the four pieces not taken");
++		// (From 0359 the antique dealer's piece: the figurehead picked up in
++		// the Mad Monkey's wreck (room 66), his piece looked at (bit 178), he
++		// talked to and asked in turn (120 to 124): his 207, the piece carried,
++		// the figurehead taken. The dog's: the dog (room 53's, 600) carried by
++		// its name and bit 43 set (the gardener and Elaine's piece blown into
++		// room 62's maps not played here), the dog used on the maps there: the
++		// piece carried, the dog let go, bit 55. Rapp Scallion's by its name.)
++		const bool since0359 = PanelBridge::valueAnswered(g, 62, 698, kWorldVerbUse, 0, 600, 0, 1) && installed(g, 66) && installed(g, 48) && installed(g, 62);
++		if (since0359) {
++			ok = ok && check(enter(g, 66, 0, problem) && shown(704) && doAt(kWorldVerbPickUp, 704) && carriedAt(66, 704) >= 0, "the figurehead (room 66, 704) not picked up");
++			ok = ok && check(enter(g, 48, 0, problem) && shown(519) && doAt(kWorldVerbLook, 519) && keptValue(g, 0x8000 + 178) == 1, "the dealer's piece looked at: not bit 178");
++			int dealer = -1;
++			for (uint n = 0; ok && n < _onStage.size(); ++n) if (_onStage[n] == worldAppearanceKey(g, 40) && !StageBridge::hidden((int)n)) dealer = (int)n;
++			if (ok && dealer >= 0) { useOnPerson(kWorldVerbTalk, -1, dealer); settle(); }
++			ok = ok && check(dealer >= 0 && choose(120) && choose(121) && choose(122) && choose(123) && choose(124), "the dealer talked to: not his questions in turn");
++			if (ok && _dialog.phase) dialogEnd(false);
++			ok = ok && check(carriedAny(519) && carriedAt(66, 704) < 0, "the dealer's piece not given for the figurehead");
++			_kept[g * 65536 + 0x8000 + 43] = 1;
++			ok = ok && check(carry(g, 53, 600, "", 0, false) && enter(g, 62, 0, problem) && shown(698) && useWith(carriedAt(53, 600), 698) && carriedAny(700) && carriedAt(53, 600) < 0 &&
++				keptValue(g, 0x8000 + 55) == 1, "the dog used on room 62's maps: not its piece carried, the dog let go");
++			ok = ok && check(carry(g, 19, 200, "Map piece", 0, false) && enter(g, 8, 0, problem), "Rapp Scallion's piece not carried by its name");
++		} else ok = ok && check(carry(g, 62, 700, "Map piece", 0, false) && carry(g, 48, 519, "Map piece", 0, false) && carry(g, 19, 200, "Map piece", 0, false), "the other pieces not carried by their names");
++		auto carriedOf = [&](int room, int id) { return carriedAt(room, id) >= 0 || carriedAny(id); };
++		ok = ok && check(carriedOf(62, 700) && carriedOf(48, 519) && carriedAt(40, 424) >= 0 && carriedOf(19, 200) &&
++			giveWally(since0359 ? 519 : 424) && keptValue(g, mapped) == 1 && _room == 7, "the four carried, one given to Wally: not 341, or the one played not out in Woodtick");
++		ok = ok && check(!carriedOf(62, 700) && !carriedOf(48, 519) && carriedAt(40, 424) < 0 && !carriedOf(19, 200), "the four pieces not taken");
+ 		const WorldMap *swamp = worldMap(g);
+ 		int door = -1;
+ 		for (int i = 0; swamp && i < swamp->linkCount; ++i) if (swamp->links[i].room == 20 && swamp->links[i].target == 21) door = i;
+@@ -23455,7 +23479,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it), %d choices tapped, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps), %d choices tapped, %d kept through saves and loads; %d failed",
+ 		largo.played, largo.cases, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what

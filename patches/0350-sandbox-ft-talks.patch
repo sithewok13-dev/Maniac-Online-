@@ -1,0 +1,216 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index fcdf1d82..2215f41c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -388,7 +388,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 21 :
+-		same(gameid, "ft") ? 10 : same(gameid, "zak") ? 8 : // (ft 10 from 0343)
++		same(gameid, "ft") ? 11 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 17 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345)
+ 		same(gameid, "indy3") ? 11 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349)
+@@ -2467,7 +2467,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 56, {1, 0, 0, 0}}, {1, 0x8000 + 535, {1, 0, 0, 0}}, // (from 0342)
+ 	{1, 0x8000 + 341, {1, 0, 0, 0}}, {1, 0x8000 + 342, {1, 0, 0, 0}}, {1, 0x8000 + 259, {1, 0, 0, 0}}, // (from 0347)
+ 	{2, kWorldClassValue + 25, {1, 0, 0, 0}}, // (from 0348)
+-	{3, 0x8000 + 1493, {1, 0, 0, 0}}}; // (from 0349, kWorldKeptStarts)
++	{3, 0x8000 + 1493, {1, 0, 0, 0}}, // (from 0349, kWorldKeptStarts)
++	{7, 0x8000 + 44, {1, 0, 0, 0}}}; // (from 0350 Mo's talk's, the bike asked about: kWorldTalks)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -3981,7 +3982,8 @@ inline bool worldDuelValue(int game, int var) {
+ struct WorldTalkChoices { short game; int choice; short first, last; };
+ static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193, 120, 128}, // (from 0316 Monkey Island's)
+ 	{5, 177, 120, 128}, // (from 0319 Day of the Tentacle's)
+-	{3, 114, 120, 125}}; // (from 0349 the Last Crusade's: its talks' verb script, 18, puts the verb chosen in 114)
++	{3, 114, 120, 125}, // (from 0349 the Last Crusade's: its talks' verb script, 18, puts the verb chosen in 114)
++	{7, 255, 120, 128}}; // (from 0350 Full Throttle's, a version 7 game's: see kWorldTalks)
+ inline const WorldTalkChoices *worldTalkChoices(int game) {
+ 	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
+ 	return nullptr;
+@@ -4123,7 +4125,23 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// to 203, read with descumm, nothing copied): the first time (bit 198)
+ 	// 201; with his contract carried, until he has given his word (bit 37),
+ 	// 202; else 203.)
+-	{5, 29, 222, kWorldVerbTalk, 0, 0x8000 + 198, 0, {kWorldCarriedValue + 3, 0x8000 + 37, 0}}};
++	{5, 29, 222, kWorldVerbTalk, 0, 0x8000 + 198, 0, {kWorldCarriedValue + 3, 0x8000 + 37, 0}},
++	// (From 0350 Full Throttle's Mo, room 17, 106: the coin's teeth on her
++	// (her verb 10) start her local script 2003, which sets its verb script
++	// to 12 and has global 3 [5] set its verbs 120 to 128 up, each of her
++	// menus shown with them, a tap's verb into 255 (global 12 reads the verb
++	// under the pointer, says it as Ben but where array 373 marks it, and
++	// turns them off); the bike asked about (choice 122) sets bit 44, then
++	// what it needs (125) is asked about; her goodbyes end it (global 27,
++	// verb script 20 again). Read with descumm, nothing copied. No value
++	// read: by bit 44 too her menus are more than a file holds (1364), and
++	// her questions asked once (bits 147 to 150, 45, 46) are no own values
++	// (kWorldTalkOnces): her scripts show another in a place one leaves
++	// (no menu more than three and her goodbye). 788 menus as each is
++	// asked. Her visits' count (variable 234) is not read either: each talk
++	// is her first. Todd's three things of room 23 (156, 163, 164) answer no Talk
++	// (only Look and the hand or the boot): no talk of his.)
++	{7, 17, 106, kWorldVerbTalk, 0, 0, 0, {}}};
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 99778c39..325e9fe3 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5964,6 +5964,9 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ // local script 204's loadRoomWithEgo). Any other leaving, as before.
+ // From 0349 a v3 game's too (its talks' menus verbs as v4's, its choice its
+ // verb script's variable: the Last Crusade's).
++// From 0350 a version 7 game's too (Full Throttle's: menus of verbs, as Day
++// of the Tentacle's), a tap on a choice the pointer put on its verb as
++// drawn, as its verb script reads it (see there).
+ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace Talks = ::Scummverse::Talks;
+ 	namespace TalksBridge = ::Scummverse::TalksBridge;
+@@ -5972,7 +5975,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	const WorldTalkIcons *icons = how ? nullptr : worldTalkIcons(gameIndex);
+ 	const int choiceVar = how ? how->choice : icons ? icons->choice : 0;
+ 	const char *gameid = kWorldGames[gameIndex].gameid;
+-	if (!worldTalks(gameIndex) || (!how && !icons) || _game.version < 3 || _game.version > 6 || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF || VAR_VERB_SCRIPT == 0xFF ||
++	if (!worldTalks(gameIndex) || (!how && !icons) || _game.version < 3 || _game.version > 7 || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF || VAR_VERB_SCRIPT == 0xFF ||
+ 		(icons && (VAR_VIRT_MOUSE_X == 0xFF || VAR_VIRT_MOUSE_Y == 0xFF || VAR_CAMERA_POS_X == 0xFF))) {
+ 		problem = "no talks";
+ 		return false;
+@@ -6597,6 +6600,18 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					VAR(VAR_VIRT_MOUSE_Y) = icons->stripY + (_screenHeight - icons->stripY) / 2;
+ 					runInputScript(kSceneClickArea, 0, 1);
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
++				} else if (_game.version >= 7) {
++					// (From 0350 a later game's verb script, which reads the verb under
++					// the pointer (Full Throttle's global 12: getVerbFromXY): the
++					// pointer put on it, as drawn (its text measured, as its game's
++					// drawing measures it), for that click, then put back.)
++					const int slot = getVerbSlot(id, 0);
++					drawVerb(slot, 0); dropTexts();
++					const Common::Rect &at = _verbs[slot].curRect;
++					const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y);
++					VAR(VAR_VIRT_MOUSE_X) = at.left + MAX<int>(0, at.width() / 2); VAR(VAR_VIRT_MOUSE_Y) = at.top + MAX<int>(0, at.height() / 2);
++					runInputScript(kVerbClickArea, id, 1);
++					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+ 				} else runInputScript(kVerbClickArea, id, 1);
+ 				heard(s);
+ 				if (readVar(choiceVar) == id || !shownUp()) taken = true;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 90ef7d00..e7e193c6 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11676,6 +11676,15 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ // stopped at Ben's first (bit 104 left set), no keys were ever given, and
+ // the bike was never ridden: the opening's places were cut off from the
+ // rest of the game.
++// From 0350 Mo talked to (room 17, 106; its talks file, kWorldTalks) by the
++// teeth of the coin: her talk's first menu, the bike among its questions,
++// nothing yet of what it needs; the bike asked about (choice 122, its line
++// said by the one played as tapped): bit 44 kept, a menu after; what it
++// needs asked about (125): her menu of parts; her goodbye there (123): the
++// talk over, the one played still in the garage; through a save and a
++// load, bit 44 kept; talked to again: her talk from its first menu (each
++// her first), over by her goodbye (128). Before, her Talk was the first two
++// lines of her talk and nothing more.
+ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 	FtThings c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -11819,6 +11828,61 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 		ok = ok && check(bartender() && enter(g, 6, 0, problem) && coinOn(kWorldVerbHand, 60) && at(17), "the bike taken by the hand with the keys: not ridden to Mo's garage");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0350 Mo's talk, its game's menus of verbs, by the teeth of its
++	// coin, each choice tapped where its list shows it: see above.)
++	const int bikeAsked = 0x8000 + 44;
++	if (installed(g, 17) && dialogLoad(g) && TalksBridge::find(g, 17, 106, kWorldVerbTalk, 0) >= 0) {
++		what = "Mo's talk (room 17)";
++		++c.cases;
++		fresh();
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto offered = [&]() {
++			Common::Array<int> ids;
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text))) ids.push_back(id);
++			}
++			return ids;
++		};
++		// (A choice tapped where its list shows it: its first line the one
++		// played's, saying it, as its game's verb script has them say it.)
++		auto choose = [&](int number) {
++			int index = -1;
++			char chosen[256] = "";
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[256];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) { index = k; Common::strlcpy(chosen, text, sizeof(chosen)); }
++			}
++			int x, y, cw, ch;
++			for (int turn = 0; index >= 0 && turn < 64 && !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch); ++turn) {
++				int bx, by, bw, bh;
++				if (!PanelBridge::choicesBounds(_width, _height, bx, by, bw, bh)) return false;
++				tap(bx + bw - 2, index < PanelBridge::firstChoice() ? by + 2 : by + bh - 2);
++			}
++			if (index < 0 || !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch)) return false;
++			tap(x + cw / 2, y + ch / 2);
++			int speaker, costume, color;
++			char first[256] = "";
++			const bool said = _dialog.phase == kDialogSaying && TalksBridge::stepLine(0, speaker, costume, color, first, sizeof(first)) && speaker == Talks::kSpeakerPlayed && !strcmp(first, chosen);
++			c.said += TalksBridge::stepLines();
++			talkSettle();
++			return said;
++		};
++		bool ok = check(enter(g, 17, 0, problem) && there(106) && coinOn(kWorldVerbTalk, 106) && (talkSettle(), _dialog.phase == kDialogChoosing) && at(17),
++			"Mo talked to by the teeth of its coin: no menu of her talk");
++		const Common::Array<int> first = offered();
++		ok = ok && check(first.size() >= 2 && Common::find(first.begin(), first.end(), 122) != first.end() && Common::find(first.begin(), first.end(), 125) == first.end() && !keptValue(g, bikeAsked),
++			"her first menu not as its game has it (the bike to ask about, nothing yet of what it needs)");
++		ok = ok && check(choose(122) && _dialog.phase == kDialogChoosing && keptValue(g, bikeAsked) == 1, "the bike asked about: not as its game has it (its line said by the one played, bit 44, a menu after)");
++		ok = ok && check(choose(125) && _dialog.phase == kDialogChoosing && offered().size() >= 3, "what the bike needs asked about: not its menu of parts");
++		ok = ok && check(choose(123) && !_dialog.phase && at(17), "the talk not over by its last choice there, or the one played gone");
++		ok = ok && check(saved() && at(17) && keptValue(g, bikeAsked) == 1, "bit 44 not kept through a save and a load");
++		ok = ok && check(coinOn(kWorldVerbTalk, 106) && (talkSettle(), offered() == first) && choose(128) && !_dialog.phase && at(17),
++			"Mo talked to again: not her talk from its first menu, or it not over by its goodbye");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -21446,7 +21510,23 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
+ 				const int who = !_speech.empty() ? _speaker : -1, shownColor = !_speech.empty() ? _speechColor : _noticeColor;
+ 				const Common::String said = !_speech.empty() ? _speech : _notice;
+-				const int here = speaker == PanelBridge::kSpeakerNone ? -1 : speaker == PanelBridge::kSpeakerPlayed ? _player : speakerHere(g, speaker, costume);
++				int here = speaker == PanelBridge::kSpeakerNone ? -1 : speaker == PanelBridge::kSpeakerPlayed ? _player : speakerHere(g, speaker, costume);
++				// (From 0350 one its talk answers (kWorldTalks), each line of the
++				// same text otherwise said as its talk's step says it, where its
++				// record's is not: by whom and in what colour its talks file has
++				// it. Full Throttle's Mo talked to: her line's costume in its
++				// things file the one she wears as its run begins (71), in its
++				// talks file the one she says it in (70, her cast's), as each
++				// export reads it.)
++				int talkSpeaker, talkCostume, talkColor;
++				char talkText[256];
++				if (same && said == text && !(who == here && speakerRight(g, speaker, costume, here) && shownColor == (speaker == PanelBridge::kSpeakerPlayed ? -1 : color)) &&
++					_dialog.phase != kDialogOff && l < TalksBridge::stepLines() && TalksBridge::stepLine(l, talkSpeaker, talkCostume, talkColor, talkText, sizeof(talkText)) && !strcmp(talkText, text)) {
++					const int ours = talkSpeaker == Talks::kSpeakerNone ? -1 : talkSpeaker == Talks::kSpeakerPlayed ? _player : speakerHere(g, talkSpeaker, talkCostume);
++					if (who == ours && speakerRight(g, talkSpeaker, talkCostume, ours) && shownColor == (talkSpeaker == Talks::kSpeakerPlayed ? -1 : talkColor)) {
++						speaker = talkSpeaker; costume = talkCostume; color = talkColor; here = ours;
++					}
++				}
+ 				same = same && said == text && who == here && speakerRight(g, speaker, costume, here) && shownColor == (speaker == PanelBridge::kSpeakerPlayed ? -1 : color);
+ 				by += speaker != PanelBridge::kSpeakerPlayed;
+ 				if (speaker == PanelBridge::kSpeakerPlayed || speaker == PanelBridge::kSpeakerNone) continue;
+@@ -22751,7 +22831,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:

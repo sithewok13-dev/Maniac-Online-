@@ -1,0 +1,118 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 36797a60..2052ec9d 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -8573,7 +8573,7 @@ inline const WorldRowScene *worldRowScene(int game, int room, int var) {
+ 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var && !w.until) return &w;
+ 	return nullptr;
+ }
+-inline const WorldRowScene *worldRowSceneAlso(int game, int room, int also, int value) {
++static inline const WorldRowScene *worldRowSceneAlso(int game, int room, int also, int value) {
+ 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && also && w.var == also && w.until && value == 1) return &w;
+ 	return nullptr;
+ }
+@@ -9527,7 +9527,7 @@ struct WorldRcDrive {
+ static const WorldRcDrive kWorldRcDrives[] = {{7, 54, 293, 39, 287, 482,
+ 	0x8000 + 116, 0x8000 + 197, 0x8000 + 194, 0x8000 + 118, 0x8000 + 115,
+ 	199, 285, 55, 15, 8, 9, 461, 4, {21, 22}, {{54, 13, 23, 1, 12, 24, 12}, {55, 8, 15, 1, 7, 0, 0}}, {287, 284}}};
+-inline const WorldRcDrive *worldRcDrive(int game, int room) {
++static inline const WorldRcDrive *worldRcDrive(int game, int room) {
+ 	for (const WorldRcDrive &d : kWorldRcDrives) if (d.game == game && (d.room == room || d.toRoom == room)) return &d;
+ 	return nullptr;
+ }
+@@ -9559,11 +9559,11 @@ struct WorldMines {
+ static const WorldMines kWorldMines[] = {{7, 95, 468, 467, 482, 469, 288, 471, 10, 323, 11, 10,
+ 	{0x8000 + 195, 0x8000 + 196, 0x8000 + 200, 0x8000 + 302, 0x8000 + 110}, 0x8000 + 290, 0x8000 + 300,
+ 	kWorldClassValue + 320, kWorldClassValue + 321, kWorldClassValue + 322}};
+-inline const WorldMines *worldMines(int game, int room) {
++static inline const WorldMines *worldMines(int game, int room) {
+ 	for (const WorldMines &m : kWorldMines) if (m.game == game && m.room == room) return &m;
+ 	return nullptr;
+ }
+-inline const WorldMines *worldMinesOf(int game) {
++static inline const WorldMines *worldMinesOf(int game) {
+ 	for (const WorldMines &m : kWorldMines) if (m.game == game) return &m;
+ 	return nullptr;
+ }
+@@ -9614,27 +9614,27 @@ static const WorldBlinkWindow kWorldBlinkWindows[] = {{7, 61, 2000, {499, 500, 5
+ 	34, 115, 40, 6, 2, 3,
+ 	2001, 322, 327, kWorldVerbPush, {234, 235}, -23, 17, 52, 61, 7, 0x8000 + 17, {{328, 1}, {329, 11}},
+ 	321, kWorldClassValue + 323, 0x8000 + 304, 191, 62, 337}};
+-inline const WorldBlinkWindow *worldBlinkWindow(int game, int room) {
++static inline const WorldBlinkWindow *worldBlinkWindow(int game, int room) {
+ 	for (const WorldBlinkWindow &b : kWorldBlinkWindows) if (b.game == game && b.room == room) return &b;
+ 	return nullptr;
+ }
+-inline bool worldBlinkBit(int game, int var) {
++static inline bool worldBlinkBit(int game, int var) {
+ 	for (const WorldBlinkWindow &b : kWorldBlinkWindows) if (b.game == game && b.bit == var) return true;
+ 	return false;
+ }
+-inline const WorldBlinkWindow *worldBlinkKick(int game, int room, int object, int kind) {
++static inline const WorldBlinkWindow *worldBlinkKick(int game, int room, int object, int kind) {
+ 	const WorldBlinkWindow *b = worldBlinkWindow(game, room);
+ 	return b && kind == b->kind && object >= b->kickFirst && object <= b->kickLast ? b : nullptr;
+ }
+ // (Its count `frame` frames after the place is come into: whether `bit` is
+ // on then, and the step drawn (0: all digits at their first value), each
+ // digit k's picture by worldBlinkDigit.)
+-inline int worldBlinkStep(const WorldBlinkWindow &b, int frame, bool &on) {
++static inline int worldBlinkStep(const WorldBlinkWindow &b, int frame, bool &on) {
+ 	const int steps = 3 * 3 * 3 * 3, p = frame < 0 ? 0 : frame % b.cycle;
+ 	on = p >= b.first && p < b.first + b.on;
+ 	return (p < b.first ? p + 1 : on ? b.first : p - b.on + 1) % steps;
+ }
+-inline int worldBlinkDigit(const WorldBlinkWindow &b, int step, int k) {
++static inline int worldBlinkDigit(const WorldBlinkWindow &b, int step, int k) {
+ 	int d = step;
+ 	for (int n = k; n < 3; ++n) d /= 3;
+ 	return b.values[d % 3];
+@@ -11821,7 +11821,7 @@ inline bool worldTalkNever(int game, int room, int object, int var, int value) {
+ // lines were not its record's.
+ struct WorldIdleLines { short game, room, script; };
+ static const WorldIdleLines kWorldIdleLines[] = {{7, 54, 2019}};
+-inline bool worldIdleLines(int game, int room, int script) {
++static inline bool worldIdleLines(int game, int room, int script) {
+ 	for (const WorldIdleLines &i : kWorldIdleLines) if (i.game == game && i.room == room && i.script == script) return true;
+ 	return false;
+ }
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 3bbc74c2..8cd20f56 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -43397,7 +43397,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// it, someone not on the stage there. Once, the thing held let go by a
+ 	// right click, by a tap on the floor (walking there), by the box opened
+ 	// and by another place.
+-	struct HeldRecords { int pairs = 0, seen = 0, away = 0, usual = 0, people = 0, usedUp = 0, noPicture = 0, thingAway = 0, untapped = 0, nobody = 0, several = 0, bySomeone = 0, given = 0, unpictured = 0, drawn = 0, letGo = 0, heldUsual = 0, touching = 0, minesPlayed = 0;
++	struct HeldRecords { int noneCarried = 0, stillCarried = 0, unfiled = 0; /* (from 0638: the reasons of the skip that had none) */ int pairs = 0, seen = 0, away = 0, usual = 0, people = 0, usedUp = 0, noPicture = 0, thingAway = 0, untapped = 0, nobody = 0, several = 0, bySomeone = 0, given = 0, unpictured = 0, drawn = 0, letGo = 0, heldUsual = 0, touching = 0, minesPlayed = 0;
+ 		int offStage = 0, overThem = 0; // (from 0270)
+ 		int started = 0, startedSeen = 0, startedTried = 0; }; // (from 0306; from 0335 those tried, not away there)
+ 	auto heldReplay = [&](int g, HeldRecords &c) {
+@@ -43632,7 +43632,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// mood ring (286), the retriever's answer's, given to Shuv-Oohl in
+ 			// room 39: played by its own case, samnmaxThingsPlayed.)
+ 			if (first >= 0 && !carryable.contains(first) && lateCarried(first)) { ++c.away; ++c.noPicture; continue; }
+-			if (first < 0 || !carryable.contains(first) || isCarried(g, carryable[first], first) || !PanelBridge::thingAnswer(g, aRoom, aId, kind, aFrom, aWith, after, flags, others, count, 64, lines)) { ++c.away; continue; }
++			// (From 0638 each of these told by its reason, as the others are:
++			// no thing that can be carried answers with it, the one that does
++			// still carried after being put back, or its answer not found
++			// again where it is filed.)
++			if (first < 0 || !carryable.contains(first)) { ++c.away; ++c.noneCarried; continue; }
++			if (isCarried(g, carryable[first], first)) { ++c.away; ++c.stillCarried; continue; }
++			if (!PanelBridge::thingAnswer(g, aRoom, aId, kind, aFrom, aWith, after, flags, others, count, 64, lines)) { ++c.away; ++c.unfiled; continue; }
+ 			if (!aRoom) { flags &= ~8; after = from; c.heldUsual += 1; }
+ 			// (From 0631 one used on Full Throttle's minefield (468), whose
+ 			// session plays it, kWorldMines: from outside its field, as its
+@@ -43796,6 +43802,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (_room == room && (brought || count || (!person && (after != from || (flags & 1))))) enter(g, room, 0, problem);
+ 		}
+ 		if (c.pairs && (c.seen + c.away != c.pairs || !c.seen)) fail("its two things through its own controls not tried", g);
++		// (From 0638 every one not tried by its reason: these add up to it.)
++		if (c.away != c.noPicture + c.thingAway + c.untapped + c.nobody + c.noneCarried + c.stillCarried + c.unfiled) fail("its two things not tried not all told by their reasons", g);
++		if (c.noneCarried || c.stillCarried || c.unfiled)
++			warning("SCUMMVERSE sandbox selftest %s two things not tried, the rest: %d with no thing that can be carried answering with it, %d with that one still carried after being put back, %d whose answer is not found again where it is filed",
++				kWorldGames[g].title, c.noneCarried, c.stillCarried, c.unfiled);
+ 		warning("SCUMMVERSE sandbox selftest %s two things: %d of %d records of two things through its own controls as its own sentences answer (%d not tried: %d with one carried that has no picture to carry, %d away there, %d where no tap finds it, %d nobody there; %d a usual answer, %d given to someone, %d using up, %d of several lines, %d lines by someone else, %d giving one, %d of them with no picture to carry); %d held drawn as the pointer, %d let go by a right click, the floor, the box and another place; %d a thing held's usual answer, on one with none of its own; %d making something touchable or untouchable",
+ 			kWorldGames[g].title, c.seen, c.pairs, c.away, c.noPicture, c.thingAway, c.untapped, c.nobody, c.usual, c.people, c.usedUp, c.several, c.bySomeone, c.given, c.unpictured, c.drawn, c.letGo, c.heldUsual, c.touching);
+ 		// (From 0631 those on Full Throttle's minefield, kWorldMines.)

@@ -1,0 +1,474 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 06a68e16..db188776 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -511,6 +511,12 @@ static const int kWorldExportVersion = 25;
+ // Sophia is talked to there, kWorldTalkClears): "atlantis-v37".
+ // From 0399 Fate of Atlantis's again (the path chosen in Indy's office, room
+ // 1's arrival with the Lost Dialogue carried, 238 kept): "atlantis-v38".
++// From 0400 Fate of Atlantis's again (Costa's talk on the Azores, by the
++// figurine carried, kWorldCarriedValues, and Sophia's word of a trade, bit
++// 137; where the Lost Dialogue lies, bits 217 to 219 and 233, kept, picked
++// by chance, kWorldTalkChances; Barnett College's urn taken from its case
++// and used on the chest in room 5 giving it by 217, kWorldValueReaders,
++// kWorldKeptClasses): "atlantis-v39".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+@@ -519,7 +525,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+-		same(gameid, "atlantis") ? 13 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399)
++		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -2255,7 +2261,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
+ 	// Lou's things (bought only by rows of kWorldValueReaders) and the tool
+ 	// kit's (35 to 38, kWorldHeldIns).)
+-	{11, 18}, {11, 34}, {11, 35}, {11, 36}, {11, 37}, {11, 38}, {11, 39}, {11, 40}, {11, 41}, {11, 43}, {11, 44}};
++	{11, 18}, {11, 34}, {11, 35}, {11, 36}, {11, 37}, {11, 38}, {11, 39}, {11, 40}, {11, 41}, {11, 43}, {11, 44},
++	{4, 68}}; // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
+ // From 0343 a thing carried with no name of its own and no picture in any
+ // place, named for its things file's icon as another thing of its game is
+ // named in `room` (read there by the export, nothing copied): carried by that
+@@ -2620,7 +2627,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{3, 357, 6}, // (from 0373 the Last Crusade's key of room 147 looked at, which opens the uniform's hook: see kWorldValueReaders)
+ 	{3, 467, 10}, // (from 0375 the Last Crusade's alarm by Henry's cell let go: see kWorldValueReaders)
+ 	{3, 361, 6}, // (from 0377 the Last Crusade's room 25's door locked by the capture: see kWorldDoorLocks)
+-	{2, 433, -24}}; // (from 0379 Loom's lamb's ledge touchable, Fleece's story told: see kWorldValueArrivals)
++	{2, 433, -24}, // (from 0379 Loom's lamb's ledge touchable, Fleece's story told: see kWorldValueArrivals)
++	{4, 65, -6}}; // (from 0400 Fate of Atlantis's case in Barnett College's room 4 open, its urn free to take: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2821,6 +2829,13 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// kWorldKeptStarts: 2, 1 and 0), and the Lost Dialogue's talk there had
+ 	// (bit 210, as room 1's local 209 sets it): see kWorldTalks.)
+ 	{4, 238, {1, 2, 0, 0}}, {4, 0x8000 + 210, {1, 0, 0, 0}},
++	// (From 0400 Costa's word that he trades, as Sophia asks him (bit 137,
++	// room 19's local 209), and where the Lost Dialogue lies once he has the
++	// figurine (bits 217 to 219, one of them set, kWorldTalkChances; 233 the
++	// hint he gives, 1 to 5, his talk over for good once it is set): see
++	// kWorldTalks.)
++	{4, 0x8000 + 137, {1, 0, 0, 0}}, {4, 0x8000 + 217, {1, 0, 0, 0}}, {4, 0x8000 + 218, {1, 0, 0, 0}}, {4, 0x8000 + 219, {1, 0, 0, 0}},
++	{4, 233, {1, 2, 3, 4, 5, 0, 0, 0}}, {4, kWorldClassValue + 37, {1, 0, 0, 0}}, // (and the case of room 4 open, kWorldKeptClasses)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -3137,7 +3152,7 @@ inline int worldValueKey(int read, int also) { return (read & 0xFF) | (also & 0x
+ // nothing said, nothing recorded). Fate of Atlantis's elephant's nose (room
+ // 77, 1054), made touchable by the spiral set in the animal head.
+ struct WorldValueRevealed { short game, room; int object; };
+-static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}};
++static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5, 83}}; // (from 0400 the dusty chest, made touchable by the big crate's answers, 86 and 87)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -3229,6 +3244,28 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (room 60, 830), whose pick up gives beads only while it has class 8,
+ 	// which no answer exported gives it: out of reach, its line.)
+ 	{4, 73, 999, kWorldVerbPickUp, 0, 0, 0, 0, 238, 0, 0, 0},
++	// (From 0400 the Lost Dialogue given in Barnett College where Costa's
++	// talk has it lie (bits 217 to 219, kWorldTalkChances): the urn (68,
++	// room 4) taken once its case (65) is open, its class 6 cleared
++	// (kWorldKeptClasses' negative: opened and shut by its own Open and
++	// Close, or the urn's; shut, its line; taken, local 202), then used on the
++	// dusty chest (room 5, 83, with class 6; played as the urn's own Use
++	// hands it on, kWorldHandsOn): with 217 room 5's local 203, a
++	// cut-scene, gives it (937, bit 210 cleared; the urn taken), else its
++	// line. The chest's picture 1 and class 6 cleared, which the use also
++	// leaves, are not kept: the urn used
++	// before Costa has told of it does not spoil the chest, as it does in its
++	// game. The chest, untouchable until the big crate (86) is pushed or
++	// pulled, is played touchable (kWorldValueRevealeds), as the crate's
++	// answer leaves it. Read with descumm, nothing copied. Room 3's furnace (52, the wax
++	// cat, 112, put in it open: by 219), room 6's bookcase (95, by 218 with
++	// its five screws out, their class 6 cleared) and room 7's book (133, by 218 once its
++	// local 204 has shown it) are not rows: none of the things they need is
++	// had in the new engine (see the survey of 0400).)
++	{4, 4, 65, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0}, {4, 4, 65, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
++	{4, 4, 68, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0}, {4, 4, 68, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
++	{4, 4, 68, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
++	{4, 5, 83, kWorldVerbUse, 68, 0, 0, 0, 0x8000 + 217, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -5262,7 +5299,33 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ 	// (From 0399 Fate of Atlantis's Lost Dialogue, 937 (its game's start puts
+ 	// it in room 68, owned by none): room 1's entry begins the path's talk
+ 	// only while Indy owns it, see kWorldTalks.)
+-	{4, {68, 0, 0, 0}, {937, 0, 0, 0}}};
++	{4, {68, 0, 0, 0}, {937, 0, 0, 0}},
++	// (From 0400 its eel figurine, 277 (room 26, Iceland's): Costa's talk
++	// offers his trade for it only while Indy owns it, see kWorldTalks.)
++	{4, {26, 0, 0, 0}, {277, 0, 0, 0}}};
++// From 0400 a thing an answer gives whose code lies in a room no place
++// exports (its game keeping it there, owned by none, until given): named as
++// its game names it there and given, carried, as one its place lists not
++// (by its name, an icon of its own drawn nowhere). Fate of Atlantis's Lost
++// Dialogue (937, room 68), given by Barnett College's dusty chest
++// (kWorldValueReaders). Before, an answer's given thing of no place was
++// left out of its record.
++struct WorldGivenFrom { short game, room; int thing; };
++static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}};
++// From 0400 a Use whose thing used hands it on to the other (its script's
++// own sentence with the two the other way round, by a class its taking
++// always gives it): the export plays the other's Use with it, as that
++// sentence does. Fate of Atlantis's urn (room 4, 68; its Use, with its
++// class 6, which room 4's local 202 sets as it is taken) on the dusty chest
++// (room 5, 83). Read with descumm, nothing copied. Played the urn's way, its
++// game's sentence script answered with its default line (why was not
++// traced).
++struct WorldHandsOn { short game, room; int object, with; };
++static const WorldHandsOn kWorldHandsOns[] = {{4, 5, 83, 68}};
++inline bool worldHandsOn(int game, int room, int object, int with) {
++	for (const WorldHandsOn &h : kWorldHandsOns) if (h.game == game && h.room == room && h.object == object && h.with == with) return true;
++	return false;
++}
+ // From 0347 an answer by such a value (a row of kWorldValueReaders reading
+ // it, at 1) that, leaving `var` at `value`, takes every one of its things
+ // carried (its game's script owning them to none): the new engine takes
+@@ -5537,7 +5600,33 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// and 7 give it then (room 3's local 205, 5's local 203, 6's 95 and 7's
+ 	// 133, each a cut-scene), none of which the new engine plays yet: so it
+ 	// is never carried but by a self-test.)
+-	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 10, 0, {0x8000 + 210, 0, 0}}};
++	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 10, 0, {0x8000 + 210, 0, 0}},
++	// (From 0400 Costa's on the Azores (room 19; its door, 209, opened by
++	// Indy: local 204, which chains his talk, 207, only while 233 is 0; read
++	// with descumm, nothing copied): by Sophia's word that he trades (bit
++	// 137), the figurine carried (kWorldCarriedValues) and 233. His trade
++	// offered (choice 124) asks what Indy has; the figurine given (120, taken
++	// from him) has him tell where the Lost Dialogue lies, one of bits 217 to
++	// 219 picked by chance (kWorldTalkChances) and 233 the hint, and go in.)
++	{4, 19, 209, kWorldVerbOpen, 0, 0x8000 + 137, 0, {kWorldCarriedValue + 11, 233, 0}}};
++// From 0400 values of a game its script sets one of by chance, each as
++// likely, the others cleared: a talk's step that leaves any of them set has
++// the new engine set one of them so (its own pick, each as likely), the
++// others cleared, whichever the export's run left. The export checks that
++// each step leaving one leaves exactly one of them set (else warned,
++// tools/export_worlds.py failing). Fate of Atlantis's Costa (room 19's local
++// 207, the figurine given: a number 0 to 2 at random, bit 217, 218 or 219;
++// read with descumm, nothing copied): where in Barnett College the Lost
++// Dialogue lies (217 room 5's chest, 218 room 6's bookcase or room 7's
++// book, 219 room 3's furnace).
++static const int kWorldTalkChanceMost = 4;
++struct WorldTalkChance { short game; int vars[kWorldTalkChanceMost]; };
++static const WorldTalkChance kWorldTalkChances[] = {{4, {0x8000 + 217, 0x8000 + 218, 0x8000 + 219, 0}}};
++inline const WorldTalkChance *worldTalkChance(int game, int var) {
++	for (const WorldTalkChance &c : kWorldTalkChances)
++		for (int v : c.vars) if (c.game == game && v && v == var) return &c;
++	return nullptr;
++}
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0b0877fe..dca1c55e 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6981,6 +6981,19 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (scriptedNow->opens[k] && !worldKeptValue(gameIndex, scriptedNow->opens[k]) && readVar(scriptedNow->opens[k]) && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) {
+ 				s.leaves.push_back(scriptedNow->opens[k]); s.leaves.push_back(readVar(scriptedNow->opens[k]));
+ 			}
++		// (From 0400 a step leaving any of its game's values picked by chance,
++		// kWorldTalkChances: exactly one of them set after it, as its script
++		// picks one; else told, tools/export_worlds.py failing.)
++		for (const WorldTalkChance &c : kWorldTalkChances) {
++			if (c.game != gameIndex) continue;
++			int changed = 0, set = 0;
++			for (int v : c.vars) {
++				if (!v) continue;
++				set += keptRead(v) != 0;
++				for (uint n = 0; n + 1 < s.leaves.size(); n += 2) changed += s.leaves[n] == v;
++			}
++			if (changed && set != 1) mismatch("a step leaving values picked by chance not one of them set (kWorldTalkChances)", room, c.vars[0]);
++		}
+ 		s.money = money ? readVar(money->var) - b.money : 0;
+ 		// (From 0318 one its scripts give the one played's things to, to keep
+ 		// for them (kWorldKeepers), as the things export files it: what was
+@@ -8610,6 +8623,23 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (!name.empty()) scummverseUnlistedNames()[n.thing] = name;
+ 		}
+ 	}
++	// (From 0400 a thing given from a room no place exports, kWorldGivenFroms:
++	// its code read from that room, named as its game names it there, given
++	// as one its place lists not. Unnamed there: told, tools/export_worlds.py
++	// failing.)
++	for (const WorldGivenFrom &f : kWorldGivenFroms) {
++		if (old || f.game != gameIndex || placeOf.contains(f.thing) || unlisted.contains(f.thing) || shouldQuit()) continue;
++		putBack();
++		if (f.thing > 0 && f.thing < _numGlobalObjects && whereIsObject(f.thing) != WIO_INVENTORY) addObjectToInventory(f.thing, f.room);
++		const Common::String name = f.thing > 0 && f.thing < _numGlobalObjects ? scummverseObjectName(f.thing) : Common::String();
++		putBack();
++		if (name.empty()) {
++			warning("SCUMMVERSE world things: %s %d not named as its code in room %d names it (kWorldGivenFroms)", kWorldGames[gameIndex].gameid, f.thing, f.room);
++			continue;
++		}
++		unlisted[f.thing] = f.room;
++		scummverseUnlistedNames()[f.thing] = name;
++	}
+ 	for (const WorldNamedAs &n : kWorldNamedAs)
+ 		if (n.game == gameIndex && !scummverseUnlistedNames().contains(n.thing))
+ 			warning("SCUMMVERSE world things: %s %d not named as %d of room %d (kWorldNamedAs)", kWorldGames[gameIndex].gameid, n.thing, n.as, n.room);
+@@ -11353,7 +11383,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					else if (heldThing && v.with) { // (from 0327)
+ 						if (heldThing->held > 0 && heldThing->held < _numVariables) VAR(heldThing->held) = v.with;
+ 						if (heldThing->heldFirst) doSentence(heldThing->verb, v.with, on); else doSentence(heldThing->verb, on, v.with);
+-					} else if (v.with) doSentence(verb, v.with, on); else doSentence(verb, v.object, 0);
++					} else if (v.with && worldHandsOn(gameIndex, v.room, on, v.with)) doSentence(verb, on, v.with); // (from 0400 the other's Use, kWorldHandsOns)
++					else if (v.with) doSentence(verb, v.with, on); else doSentence(verb, v.object, 0);
+ 					// (From 0340 what a screen it shows draws as text, kWorldCarriedIns'
+ 					// `screen`: the diary's page's note, its lines told over it.)
+ 					const WorldCarriedIn *paged = usedIn ? worldCarriedIn(gameIndex, v.room, v.object, v.kind) : nullptr;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 1153a695..4f586bc3 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -162,7 +162,7 @@ static bool keptBool(const char *key, bool otherwise) {
+ 	return ConfMan.hasKey(key) && Common::parseBool(ConfMan.get(key), value) ? value : otherwise;
+ }
+ 
+-SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws") {
++SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance") {
+ 	_phone = {scummverseTalkAppearance, scummverseTalkVisitor, scummverseTalkScene, scummverseTalkPicking, scummverseTalkPick, scummverseTravelScene,
+ 		scummverseCastGame, scummverseCastMember, scummverseCastShow, scummversePlacesBegin, scummversePlacesItem, scummversePlacesCancel, scummversePlacesShow, scummversePlacesHide,
+ 		scummverseAIRemark, scummverseAIPoll};
+@@ -6060,6 +6060,24 @@ void SandboxEngine::dialogDoes() {
+ 		const int as = worldKeptValueAs(g, var, worldKeptCount(g, var) ? held((long long)value + keptValue(g, var)) : value);
+ 		if (as >= 0) _kept[g * 65536 + var] = as;
+ 	}
++	// (From 0400 values its game sets one of by chance, kWorldTalkChances:
++	// where the step leaves any of them set, one of them picked here, each as
++	// likely, the others cleared, whichever the export's run left. Fate of
++	// Atlantis's Costa: where the Lost Dialogue lies, bits 217 to 219.)
++	for (const WorldTalkChance &c : kWorldTalkChances) {
++		if (c.game != g) continue;
++		int count = 0;
++		bool left = false;
++		for (int v : c.vars) count += v != 0;
++		for (int k = 0; k < TalksBridge::stepLeaves(); ++k) {
++			int var, value;
++			left = left || (TalksBridge::stepLeave(k, var, value) && value && worldTalkChance(g, var) == &c);
++		}
++		if (!left || !count) continue;
++		const int pick = (int)_chance.getRandomNumber(count - 1);
++		for (int n = 0, i = 0; n < kWorldTalkChanceMost; ++n)
++			if (c.vars[n] && worldKeptValue(g, c.vars[n])) _kept[g * 65536 + c.vars[n]] = i++ == pick ? 1 : 0;
++	}
+ 	const WorldMoney *m = worldMoney(g);
+ 	if (m && TalksBridge::stepMoney()) { _kept[g * 65536 + m->var] = held((long long)moneyNow(g) + TalksBridge::stepMoney()); moneyShown(g); }
+ 	// (From the review of 0304 one of the cast a value it leaves takes away
+@@ -16647,6 +16665,175 @@ SandboxEngine::AtlantisPath SandboxEngine::atlantisPathPlayed() {
+ 	return c;
+ }
+ 
++// From 0400 the "verbs" check's (see verbsTest): where Fate of Atlantis's
++// Lost Dialogue lies, as Costa tells it, and Barnett College giving it
++// there, as a player plays them (kWorldTalks' row of Costa's door, room
++// 19's 209; kWorldTalkChances; kWorldValueReaders' rows of rooms 4 and 5).
++// Costa's door opened with the figurine carried (277, kWorldCarriedValues)
++// but without Sophia's word of a trade (bit 137): his talk, no trade
++// offered. With her word: the trade (choice 124), the figurine given (120):
++// it taken, bit 217, 218 or 219 kept (one, picked by chance: each picked in
++// some of the tries, a talk each from nothing) and 233, the one played in
++// Barnett College's hall (room 2); through a save and a load; his door
++// opened again: no menu, nothing changed. Then with 217 kept: the urn (68)
++// not taken with its case (65) shut; the case opened, the urn taken; the
++// big crate (86) pushed, the urn used on the dusty chest (room 5, 83): the
++// Lost Dialogue (937) carried, the urn gone; through a save and a load;
++// Indy's office (room 1) entered: its talk begun (0399's). With 219 kept
++// instead: the urn used on the chest, no Lost Dialogue, the urn kept.
++// Before, Costa had no talk, 217 to 219 were not kept, and 937 was never
++// given.
++SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
++	AtlantisDialogue c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's Lost Dialogue: %s: %s", what, how); }
++		return ok;
++	};
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	auto offered = [&](int id) {
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) return k;
++		}
++		return -1;
++	};
++	// (Choices taken in turn, each its lines said: false, one not offered.)
++	auto choose = [&](std::initializer_list<int> ids) {
++		for (int id : ids) {
++			const int index = offered(id);
++			if (index < 0) return false;
++			dialogChoose(index);
++			c.talked += TalksBridge::stepLines();
++			settle();
++		}
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	// (A verb on a thing of the place, as a player taps it; with a thing
++	// carried first, as Use is chosen with it.)
++	auto use = [&](int kind, int id, int with) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		if (with) {
++			Pair p;
++			p.kind = kind; p.item = carriedAt(with);
++			if (p.item < 0) return false;
++			_holding = p;
++		}
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	const int door = 209, figurine = 277, word = 0x8000 + 137, told = 233, dialogue = 937, urn = 68, kase = 65, chest = 83, crate = 86;
++	const int lies[3] = {0x8000 + 217, 0x8000 + 218, 0x8000 + 219};
++	auto picked = [&]() {
++		int n = 0, which = -1;
++		for (int k = 0; k < 3; ++k) if (keptValue(g, lies[k]) == 1) { ++n; which = k; }
++		return n == 1 ? which : -1;
++	};
++	const bool exported = g >= 0 && installed(g, 19) && installed(g, 2) && installed(g, 4) && installed(g, 5) && dialogLoad(g) &&
++		TalksBridge::find(g, 19, door, kWorldVerbOpen, 0) >= 0 && worldTalkChance(g, lies[0]);
++	// (Without Sophia's word: his talk, no trade.)
++	if (exported) {
++		what = "Costa's door opened with the figurine but without Sophia's word of a trade (room 19)";
++		++c.cases;
++		fresh();
++		bool ok = check(carry(g, 26, figurine, "figurine", 0) && enter(g, 19, 0, problem) && dialogBegin(door, kWorldVerbOpen, -1, -1), "his talk not begun");
++		settle();
++		ok = ok && check(_dialog.phase == kDialogChoosing && offered(124) < 0 && picked() < 0 && isCarried(g, 26, figurine), "no menu, or his trade offered without her word");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) ++c.played;
++	}
++	// (With it: the trade, each try a talk from nothing, until each place is
++	// picked (at most 30 tries).)
++	if (exported) {
++		what = "Costa's door opened with Sophia's word and the figurine, the figurine given (rooms 19 and 2)";
++		++c.cases;
++		bool ok = true;
++		for (int t = 0; t < 30 && ok && !(c.picks[0] && c.picks[1] && c.picks[2]); ++t) {
++			fresh();
++			_kept[g * 65536 + word] = 1;
++			ok = check(carry(g, 26, figurine, "figurine", 0) && enter(g, 19, 0, problem) && dialogBegin(door, kWorldVerbOpen, -1, -1), "his talk not begun");
++			settle();
++			ok = ok && check(choose({124, 120}) && !_dialog.phase, "the trade or the figurine not offered");
++			const int p = picked();
++			ok = ok && check(p >= 0 && keptValue(g, told) > 0 && !isCarried(g, 26, figurine) && at(2), "not one place picked, 233 not kept, the figurine kept, or the one played not in Barnett College's hall");
++			if (ok) ++c.picks[p];
++		}
++		ok = ok && check(c.picks[0] && c.picks[1] && c.picks[2], "one of the three places never picked");
++		const int p = picked();
++		ok = ok && check(saved() && picked() == p && keptValue(g, told) > 0 && enter(g, 19, 0, problem), "the place or 233 not kept through a save and a load");
++		if (ok && dialogBegin(door, kWorldVerbOpen, -1, -1)) settle();
++		ok = ok && check(_dialog.phase != kDialogChoosing && picked() == p && keptValue(g, told) > 0, "his door opened again: a menu, or the place changed");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (Barnett College by 217: the urn, the chest, the office.)
++	const bool barnett = exported && installed(g, 1) && PanelBridge::valueAnswered(g, 5, chest, kWorldVerbUse, 0, urn, 0, 1);
++	if (barnett) {
++		what = "the urn taken from its case and used on the dusty chest with 217 kept (rooms 4, 5 and 1)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + lies[0]] = 1;
++		bool ok = check(enter(g, 4, 0, problem) && use(kWorldVerbPickUp, urn, 0) && carriedAt(urn) < 0, "the urn not there, or taken with its case shut");
++		ok = ok && check(use(kWorldVerbOpen, kase, 0) && use(kWorldVerbPickUp, urn, 0) && carriedAt(urn) >= 0, "the case not opened, or the urn not taken from it");
++		ok = ok && check(enter(g, 5, 0, problem) && use(kWorldVerbPush, crate, 0) && use(kWorldVerbUse, chest, urn), "the crate not pushed, or the chest not there to use the urn on");
++		ok = ok && check(isCarried(g, 68, dialogue) && carriedAt(urn) < 0, "the Lost Dialogue not given, or the urn kept");
++		ok = ok && check(saved() && isCarried(g, 68, dialogue) && enter(g, 1, 0, problem) && arrivalTalk() && (settle(), _dialog.phase == kDialogChoosing),
++			"the Lost Dialogue not kept through a save and a load, or Indy's office's talk not begun with it");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (barnett) {
++		what = "the urn used on the dusty chest with 219 kept, not 217 (rooms 4 and 5)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + lies[2]] = 1;
++		bool ok = check(enter(g, 4, 0, problem) && use(kWorldVerbOpen, kase, 0) && use(kWorldVerbPickUp, urn, 0) && carriedAt(urn) >= 0, "the urn not taken from its case");
++		ok = ok && check(enter(g, 5, 0, problem) && use(kWorldVerbPush, crate, 0) && use(kWorldVerbUse, chest, urn) && !isCarried(g, 68, dialogue) && carriedAt(urn) >= 0,
++			"the Lost Dialogue given where Costa did not tell, or the urn gone");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0312 the "verbs" check's (see verbsTest): leaving Loom Island as a
+ // player leaves it, through its own controls, as its things file has it
+ // (kWorldValueReaders' rows of the sky over the cliff, kWorldValueArrivals'
+@@ -27495,6 +27682,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's path: %d of %d played as a player plays them (Indy's office without the Lost Dialogue, no talk; with it, Sophia there, the path chosen in her talk, the fists' or the team's; out in the hall; the office again, no menu; the Thera dig's jar's bead by the path), %d lines said in its talk, %d beads had, %d kept through saves and loads; %d failed",
+ 		atlantisPath.played, atlantisPath.cases, atlantisPath.talked, atlantisPath.beads, atlantisPath.kept, atlantisPath.failed);
+ 	failed += atlantisPath.failed;
++	// (From 0400) Where the Lost Dialogue lies, told by Costa, and given in
++	// Barnett College: see atlantisDialoguePlayed.
++	const AtlantisDialogue lost = atlantisDialoguePlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Lost Dialogue: %d of %d played as a player plays them (Costa's door opened with Sophia's word of a trade and the figurine: his talk, the figurine given, where it lies picked by chance; his talk over for good; the urn taken from its case and used on the dusty chest: the Lost Dialogue given only where he told; Indy's office's talk begun with it), %d lines said in its talks, picked %d, %d and %d times (217 to 219), %d kept through saves and loads; %d failed",
++		lost.played, lost.cases, lost.talked, lost.picks[0], lost.picks[1], lost.picks[2], lost.kept, lost.failed);
++	failed += lost.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index ac9b70cf..a1cc6e98 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1066,6 +1066,8 @@ private:
+ 	AtlantisBusy atlantisBusyPlayed();
+ 	struct AtlantisPath { int cases = 0, played = 0, talked = 0, beads = 0, kept = 0, failed = 0; }; // (from 0399)
+ 	AtlantisPath atlantisPathPlayed();
++	struct AtlantisDialogue { int cases = 0, played = 0, talked = 0, picks[3] = {0, 0, 0}, kept = 0, failed = 0; }; // (from 0400)
++	AtlantisDialogue atlantisDialoguePlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)
+@@ -1283,6 +1285,7 @@ private:
+ 	bool isFlashlight(const Carried &c) const;
+ 	Common::RandomSource _random;
+ 	Common::RandomSource _draws; // (from 0374 kWorldKeptDraws' own, so that _random's draws stay as they were)
++	Common::RandomSource _chance; // (from 0400 a talk's pick by chance, kWorldTalkChances: apart from _random, whose draws others' checks follow)
+ };
+ 
+ } // End of namespace Scummverse

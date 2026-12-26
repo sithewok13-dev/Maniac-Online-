@@ -1,0 +1,187 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 6dcbb33c..0ee8e712 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -506,6 +506,9 @@ static const int kWorldExportVersion = 25;
+ // parrot's, letting everyone into the temple; Sophia at Tikal, asked there
+ // to keep him busy; the tomb opened, he gone for good, kWorldTalkPeople,
+ // kWorldCastWhiles, kWorldCastGones): "atlantis-v36".
++// From 0398 Fate of Atlantis's again (Sternhart kept busy no longer once
++// the temple is come back into, kWorldEntryValues' row of bit 167, or once
++// Sophia is talked to there, kWorldTalkClears): "atlantis-v37".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+@@ -514,7 +517,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+-		same(gameid, "atlantis") ? 11 : // (from 0307; from 0311; 11 from 0397)
++		same(gameid, "atlantis") ? 12 : // (from 0307; from 0311; 11 from 0397, 12 from 0398)
+ 		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -5054,6 +5057,21 @@ inline const WorldTalkPerson *worldTalkPerson(int game) {
+ 	for (const WorldTalkPerson &p : kWorldTalkPeople) if (p.game == game) return &p;
+ 	return nullptr;
+ }
++// From 0398 a value kept that a talk begun in its place clears at once (a
++// game of kWorldTalkPeople): its place's local `script`, which sets it,
++// runs on until the talk's `with` is set, then clears it and stops, and its
++// place's talk script waits for it before the talk goes on. The new engine
++// clears it as such a talk begins there; the export starts that script there
++// as its game starts it, sees it set, sets `with` and sees it cleared (else a
++// mismatch fails tools/export_worlds.py). Fate of Atlantis's Sternhart kept
++// busy (bit 167; read with descumm, nothing copied): Sophia's choice 122
++// starts room 77's local 205, which sets 167, counts to 500 frames (or from
++// 470, coming back into the temple: kWorldEntryValues) and ends at once
++// once 176 is set; room 77's talk script, 202, waits for it. Before, 167
++// was kept as set once set: he stayed off room 76's stage whatever was done,
++// until the tomb took him for good.
++struct WorldTalkClear { short game, room; int var; short script; };
++static const WorldTalkClear kWorldTalkClears[] = {{4, 77, 0x8000 + 167, 205}};
+ // From 0318 a game whose talks' menus are icons, not verbs (its talks file
+ // "SVQ3": each choice's picture, Talks::Icon): its menu the things whose
+ // numbers its array `icons` holds (the array's variable; its first `slots`,
+@@ -6064,7 +6082,14 @@ struct WorldEntryValue { short game, room; int var; short value; };
+ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0},
+ 	{2, 26, 0x8000 + 3451, 1}, {2, 45, 0x8000 + 3451, 1}, {2, 46, 0x8000 + 3451, 1}, {2, 47, 0x8000 + 3451, 1}, // (from 0356)
+ 	{1, 6, 0x8000 + 560, 1}, // (from 0383 Rapp Scallion's shack, room 6, been to: its entry sets 560, which his talk reads, kWorldScriptTalks)
+-	{4, 76, 212, 0}}; // (from 0397 Fate of Atlantis's title guessed, which room 76's entry clears: its parrot's talk reads it)
++	{4, 76, 212, 0}, // (from 0397 Fate of Atlantis's title guessed, which room 76's entry clears: its parrot's talk reads it)
++	// (From 0398 its Sternhart kept busy (bit 167), which room 77's entry
++	// ends on coming back into the temple: with the tomb's disk (1055) still
++	// in its picture 0 and 167 set, it starts its local script 205 with 470,
++	// which counts on to 500 (about 30 frames), clears 167 and walks him back
++	// to 67,120. Once the tomb is opened, 174 has him gone whatever 167 holds,
++	// so the row clears it each time; the export checks it as it arrives.)
++	{4, 77, 0x8000 + 167, 0}};
+ // From 0338 a value kept that a script its game starts turns as the one
+ // played leaves a place (`var` at `value`: to `to`), however they leave it;
+ // checked by the export: that script (`script`, global) started there, at
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0bdb1dcd..ed4ce6ca 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7968,9 +7968,53 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (e.game != gameIndex) continue;
+ 		fresh(seed + e.room);
+ 		keptWrite(e.var, e.value ? 0 : 1);
+-		if (!arrive(e.room) || keptRead(e.var) != e.value) mismatch("a place's entry not setting its value (kWorldEntryValues)", e.room, e.var);
++		// (From 0398 arrived at again where the first arrival leaves it
++		// unset, as a player comes back: a place whose first entry its game
++		// plays otherwise, Fate of Atlantis's temple, bit 166.)
++		bool set = arrive(e.room) && keptRead(e.var) == e.value;
++		if (!set && _currentRoom == e.room) set = arrive(e.room) && keptRead(e.var) == e.value;
++		if (!set) mismatch("a place's entry not setting its value (kWorldEntryValues)", e.room, e.var);
+ 		else ++entries;
+ 	}
++	// (From 0398 a value a talk begun in its place clears, kWorldTalkClears:
++	// arrived at twice, as a player comes back; its script started there as
++	// its game starts it, the value then set; the talk's `with` set to the
++	// actor talked to there (its row's cast actor, kWorldCastActors), the
++	// value cleared and the script over. Fate of Atlantis's room 77's 205,
++	// bit 167.)
++	int clears = 0;
++	const WorldTalkPerson *talker = worldTalkPerson(gameIndex);
++	for (const WorldTalkClear &w : kWorldTalkClears) {
++		if (w.game != gameIndex) continue;
++		int actor = 0;
++		for (const WorldTalk &t : kWorldTalks)
++			if (t.game == gameIndex && t.room == w.room && t.object > kWorldPersonThing && worldCastActor(gameIndex, t.costume)) actor = worldCastActor(gameIndex, t.costume)->actor;
++		fresh(seed + w.room);
++		keptWrite(w.var, 0);
++		bool ok = talker && actor && arrive(w.room) && arrive(w.room) && !keptRead(w.var);
++		auto cycles = [&](int most, int value) {
++			for (int cycle = 0; cycle < most && _currentRoom == w.room && keptRead(w.var) != value && !shouldQuit(); ++cycle) {
++				scummverseSkipCutscene();
++				VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++				runAllScripts(); _sound->stopAllSounds(); dropTexts();
++			}
++			return _currentRoom == w.room && keptRead(w.var) == value;
++		};
++		if (ok) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			runScript(w.script, false, false, args);
++		}
++		ok = ok && cycles(60, 1);
++		if (ok) writeVar(talker->with, actor);
++		ok = ok && cycles(60, 0) && !isScriptRunning(w.script);
++		if (talker) writeVar(talker->with, 0);
++		quiet();
++		if (!ok) mismatch("a talk begun not clearing its value as its scripts clear it (kWorldTalkClears)", w.room, w.var);
++		else ++clears;
++	}
++	if (clears) debug(1, "SCUMMVERSE world talks: %s %d values a talk clears as their scripts clear them", gameid, clears);
+ 	// (From 0320 one an entry turns into another, kWorldEntryTurns: arrived at
+ 	// with it at its row's value and at 0.)
+ 	for (const WorldEntryTurn &t : kWorldEntryTurns) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 034abab1..67624cb1 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -5993,6 +5993,11 @@ bool SandboxEngine::dialogBegin(int id, int kind, int person, int thing) {
+ 	if (object > 0 && object < kWorldCarriedValue)
+ 		for (const WorldTalkBegin &b : kWorldTalkBegins)
+ 			if (b.game == _game && b.room == room && b.object == object && worldKeptValue(_game, b.var) && keptValue(_game, b.var) != b.value) return false;
++	// (From 0398 a value kept that a talk begun here clears at once,
++	// kWorldTalkClears, as the script that set it ends then: Fate of
++	// Atlantis's Sternhart kept busy no longer once Sophia is talked to in
++	// the temple, back in room 76's cast.)
++	for (const WorldTalkClear &w : kWorldTalkClears) if (w.game == _game && w.room == _room && worldKeptValue(_game, w.var)) _kept.erase(_game * 65536 + w.var);
+ 	// (From 0304 by each further value it reads too: Monkey Island 2's
+ 	// bartender by the rat in the soup, the cook fired and the job taken.)
+ 	// (From 0330 one that is things carried, kWorldCarriedValues: 1 while each
+@@ -16295,6 +16300,14 @@ SandboxEngine::AtlantisKeeper SandboxEngine::atlantisKeeperPlayed() {
+ // is guessed (nothing known), the title then not offered. Before, Sophia was
+ // never at Tikal, no talk of Atlantis's was played, and with the wanderers
+ // off the lamp was never had.
++// From 0398 his being kept busy ended as its game ends it: Sophia asked to
++// keep him busy (bit 167), then talked to again in the temple: 167 cleared
++// as her talk begins (kWorldTalkClears), she offering it again; asked again,
++// he off room 76's stage, through a save and a load, the temple entered
++// otherwise than by a way of its game (as the app resumes there): kept busy
++// still; come back into by a way (kWorldEntryValues): 167 cleared, he back
++// on room 76's stage, through a save and a load. Before, 167 was kept as set
++// until the tomb took him: he never came back before it.
+ SandboxEngine::AtlantisBusy SandboxEngine::atlantisBusyPlayed() {
+ 	AtlantisBusy c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -16434,6 +16447,26 @@ SandboxEngine::AtlantisBusy SandboxEngine::atlantisBusyPlayed() {
+ 			"Sternhart not gone for good once the tomb is opened, through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0398 kept busy no longer: Sophia talked to again; the temple come
++	// back into by its way.)
++	if (exported) {
++		what = "Sternhart kept busy no longer: Sophia talked to again in the temple, the temple come back into (rooms 77 and 76)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + letIn] = 1;
++		bool ok = check(enter(g, 77, 0, problem) && who(sternhart) >= 0 && talk(sophia) && has(offered(), 122) && choose({122}) && !_dialog.phase && keptValue(g, busy) == 1 && at(77),
++			"Sophia not asked to keep him busy (bit 167)");
++		ok = ok && check(talk(sophia) && !keptValue(g, busy) && has(offered(), 122), "Sophia talked to again: bit 167 not cleared as her talk begins");
++		ok = ok && check(choose({122}) && !_dialog.phase && keptValue(g, busy) == 1 && enter(g, 76, 0, problem) && who(sternhart) < 0 && !personHere(g, 76, sternhart),
++			"kept busy again: he on room 76's stage");
++		ok = ok && check(saved() && keptValue(g, busy) == 1 && enter(g, 77, 0, problem) && keptValue(g, busy) == 1,
++			"bit 167 not kept through a save and a load, or cleared with the temple shown otherwise than by its way");
++		if (ok) entryValues(g, 77, 76);
++		ok = ok && check(!keptValue(g, busy) && enter(g, 76, 0, problem) && who(sternhart) >= 0 && personHere(g, 76, sternhart),
++			"the temple come back into by its way: bit 167 not cleared, or he not back before it");
++		ok = ok && check(saved() && !keptValue(g, busy) && enter(g, 76, 0, problem) && who(sternhart) >= 0, "bit 167 cleared not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	// (The temple before he lets them in: he not there, Sophia not offering.)
+ 	if (exported) {
+ 		what = "the temple entered before his title lets them in (room 77)";
+@@ -27300,7 +27333,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0397) Its Tikal past the lamp: Sternhart's title, Sophia keeping
+ 	// him busy, the tomb opened: see atlantisBusyPlayed.
+ 	const AtlantisBusy busy = atlantisBusyPlayed();
+-	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's keeper kept busy: %d of %d played as a player plays them (Sternhart's title by the parrot, everyone let into the temple; Sophia keeping him busy, the lamp taken; the tomb opened, he gone for good), %d lines said in its talks, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's keeper kept busy: %d of %d played as a player plays them (Sternhart's title by the parrot, everyone let into the temple; Sophia keeping him busy, the lamp taken; kept busy no longer once she is talked to again or the temple is come back into; the tomb opened, he gone for good), %d lines said in its talks, %d kept through saves and loads; %d failed",
+ 		busy.played, busy.cases, busy.talked, busy.kept, busy.failed);
+ 	failed += busy.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see

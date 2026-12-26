@@ -1,0 +1,633 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 2574d7bc..e8aa6dd7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -518,7 +518,10 @@ static const int kWorldExportVersion = 25;
+ // four questions kept, bits 1477 to 1480): "indy3-v54"; from 0455 the
+ // Last Crusade's again (the zeppelin's radioman away by the bowl's talk,
+ // room 39's 584 locked while he is in room 40, his talk, global 78, and his
+-// fight there, kWorldCastAways): "indy3-v55".
++// fight there, kWorldCastAways): "indy3-v55"; from 0471 the Last Crusade's
++// again (the Grail temple's three trials, rooms 83 to 85, each by its own
++// verb script, a fall back to room 82's door, kWorldTrials; its trial file,
++// "indy3-trial.svd"): "indy3-v56".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -762,7 +765,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+-		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
++		same(gameid, "indy3") ? 31 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471)
+ 		same(gameid, "samnmax") ? 18 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470)
+ 		same(gameid, "atlantis") ? 17 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466)
+ 		same(gameid, "loom") ? 20 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464)
+@@ -8716,6 +8719,79 @@ inline const WorldCastAway *worldCastAwayIn(int game, int room) {
+ 	for (const WorldCastAway &a : kWorldCastAways) if (a.game == game && a.room == room) return &a;
+ 	return nullptr;
+ }
++// From 0471 a place whose own verb script (`script`, a local script its entry
++// makes VAR_VERB_SCRIPT) plays a trial on the one played's walks there (Walk
++// taps, its `kind`), as its game plays it:
++// - kWorldTrialLine: a walk to `pass` passes; any other walk to `at` or past
++//   it (source x) falls;
++// - kWorldTrialGrid: each walk a step of one cell toward the tap on the
++//   grid of kWorldTrialGrids; a step onto a cell its trial file has unsafe
++//   for the word drawn falls, one onto its last column (`at`) passes;
++// - kWorldTrialLeap: a walk to `pass` with the one played at y `at`
++//   passes, at any other y falls;
++// - kWorldTrialThrough: arrived at by `pass`, on at once (its cut-scene's
++//   end) to `to`, the word (kWorldTrialWord) drawn as it is reached while
++//   `bit` is clear.
++// Passed: into `to` at `toX`, `toY` (its points, global 125, not kept). Fallen:
++// `bit` kept 1 and back into `back` by `backObject` (the original's
++// loadRoomWithEgo after its fall's cut-scene; there played on as its
++// kWorldTrialThrough row has it): the new engine having no deaths, the trial
++// begun again. Other verbs as ever. The export checks each in its script's
++// bytes (its entry's VAR_VERB_SCRIPT, the pass's test and its way on, the
++// fall's bit and way back) and fails on a mismatch ("SCUMMVERSE world
++// trials: ... not as its script has it"). The Last Crusade's Grail temple
++// (read with descumm, nothing copied):
++// - room 82, arrived at by 861 (from room 81's 858, or a fall), plays local
++//   200: with bit 1506 clear its cut-scene and 116 drawn (getRandomNr(5)),
++//   then into room 83 at 40,108 by 876;
++// - room 83 (verb script local 200): a walk past x 288 to 878 (Indy kneels)
++//   passes into room 84 (its entry puts him at 132,108, cell 0,4); anywhere
++//   else falls;
++// - room 84 (local 202, then 203): the grid, its word by 116 (string 32, set
++//   by its entry; room 84 uses the zeppelin's alarm's count as its scratch,
++//   here a value of the new engine alone instead, kWorldTrialWord, so the
++//   alarm's values stay); its last column, 21, into room 85 (its entry walks
++//   him to 45,94);
++// - room 85 (local 200, then 201): 880 walked to at y 94 (the bridge's row)
++//   into room 86 by 881 at 522,90, at any other y the fall.
++// Each fall sets bit 1506 and loads room 82 by 861.
++static const int kWorldTrialThrough = 0, kWorldTrialLine = 1, kWorldTrialGrid = 2, kWorldTrialLeap = 3;
++struct WorldTrial { short game, room, kind, script; int pass; short at, to, toX, toY, back, backObject; int bit; };
++static const WorldTrial kWorldTrials[] = {{3, 82, kWorldTrialThrough, 200, 861, 0, 83, 40, 108, 0, 0, 0x8000 + 1506},
++	{3, 83, kWorldTrialLine, 200, 878, 288, 84, 132, 108, 82, 861, 0x8000 + 1506},
++	{3, 84, kWorldTrialGrid, 202, 0, 21, 85, 45, 94, 82, 861, 0x8000 + 1506},
++	{3, 85, kWorldTrialLeap, 200, 880, 94, 86, 522, 90, 82, 861, 0x8000 + 1506}};
++inline const WorldTrial *worldTrial(int game, int room) {
++	for (const WorldTrial &t : kWorldTrials) if (t.game == game && t.room == room) return &t;
++	return nullptr;
++}
++// From 0471 a grid trial's cells (kWorldTrialGrid): `cols` by `rows` (its
++// first `first`), each at `left` + `cell` times its column + `cell` / 2,
++// `top` + `cell` times its row + `cell` / 2; the one played begun at
++// `startCol`, `startRow`; its letters the strings `strings` on (one a row),
++// its words string `word` as its entry sets it by `by` (each value in turn,
++// 0 to `words` less one), `safe` a letter no word needs. The export writes
++// for each word its row's safe cells (a letter of the word, or `safe`) and
++// the word ("<game>-trial.svd", "SVT1"), as recorded from the user's data;
++// the new engine draws one (kWorldTrialWord: 1 and on, 0 not drawn) and
++// says it as the trial begins. The Last Crusade's room 84 (read with descumm,
++// nothing copied): local 201's 120 + 24c + 12, 24r + 12; local 202's columns
++// 0 to 21 and rows 1 to 7; local 200's start 0,4 and strings 25 to 31;
++// local 203's test of the letter against 46; its entry's six words by 116.
++struct WorldTrialGrid { short game, room, left, top, cell, cols, first, rows, startCol, startRow, strings, word, words, safe; int by; };
++static const WorldTrialGrid kWorldTrialGrids[] = {{3, 84, 120, 0, 24, 22, 1, 7, 0, 4, 25, 32, 6, 46, 116}};
++inline const WorldTrialGrid *worldTrialGrid(int game, int room) {
++	for (const WorldTrialGrid &g : kWorldTrialGrids) if (g.game == game && g.room == room) return &g;
++	return nullptr;
++}
++static const int kWorldTrialWord = 0x7D80; // (from 0471 the word a grid trial drew, kept by the new engine alone: not kWorldCastAway's 0x7D00 and its actors)
++// (A value a game's trials keep through a save: a grid's word, and a
++// trial's fall's bit, 1506 for the Last Crusade.)
++inline bool worldTrialValue(int game, int var) {
++	for (const WorldTrialGrid &g : kWorldTrialGrids) if (g.game == game && var == kWorldTrialWord) return true;
++	for (const WorldTrial &t : kWorldTrials) if (t.game == game && t.bit && var == t.bit) return true;
++	return false;
++}
+ struct WorldEntryValue { short game, room; int var; short value; int unless; };
+ // From 0427 one set only while a value kept is 0 (`unless`; 0 always). The
+ // Last Crusade's zeppelin's alarm, 116 (read with descumm, nothing copied):
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 14f69918..c873bb58 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -149,7 +149,7 @@ static const WorldRoom kWorldMap_indy3Rooms[] = {
+ 	{32, 2, 32}, {34, 0, 34}, {35, 0, 35}, {36, 0, 36}, {38, 0, 38}, {39, 0, 39}, {40, 0, 40}, {41, 0, 41}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46},
+ 	{47, 1, 47}, {48, 0, 48}, {49, 0, 49}, {50, 0, 50}, {51, 0, 51}, {52, 0, 52}, {53, 0, 53}, {54, 0, 54}, {55, 0, 55}, {56, 0, 56},
+ 	{57, 0, 57}, {58, 0, 58}, {59, 0, 59}, {60, 1, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {66, 1, 66}, {71, 0, 71}, {73, 0, 73},
+-	{77, 0, 77}, {81, 0, 81}, {82, 0, 82}, {86, 0, 86}, {91, 0, 91}, {129, 0, 21}, {130, 0, 21}, {131, 0, 21}, {132, 0, 21}, {133, 0, 23},
++	{77, 0, 77}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {84, 0, 84}, {85, 0, 85}, {86, 0, 86}, {91, 0, 91}, {129, 0, 21}, {130, 0, 21}, {131, 0, 21}, {132, 0, 21}, {133, 0, 23},
+ 	{134, 0, 23}, {135, 0, 23}, {136, 0, 23}, {137, 0, 23}, {138, 0, 23}, {139, 0, 23}, {140, 0, 23}, {141, 0, 23}, {142, 0, 24}, {143, 0, 24},
+ 	{144, 0, 23}, {145, 0, 23}, {146, 0, 24}, {147, 0, 24}, {148, 0, 24}, {149, 0, 24}, {150, 0, 24}, {151, 0, 23}, {152, 0, 24}, {153, 0, 23},
+ 	{154, 0, 23}, {155, 0, 23}, {156, 0, 23}, {157, 0, 24}, {158, 0, 24}, {159, 0, 23}, {160, 0, 24}, {161, 0, 24}, {162, 0, 24}, {163, 0, 23},
+@@ -549,7 +549,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 41, kWorldMap_loomLinks, 89, kWorldMap_loomAreas, 2},
+-	{kWorldMap_indy3Rooms, 119, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
++	{kWorldMap_indy3Rooms, 122, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 10eb4233..d83f64ff 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1663,6 +1663,7 @@ protected:
+ 	bool scummverseExportFlight(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0466 a game's fist fights, kWorldFistFights: "<game>-fists.svd".)
+ 	bool scummverseExportFists(int game, const Common::Path &file, Common::String &problem);
++	bool scummverseExportTrials(int game, const Common::Path &file, Common::String &problem); // (from 0471)
+ 	bool scummverseExportRoad(int game, const Common::Path &file, Common::String &problem); // (from 0388)
+ 	// (From 0389 a game's road ridden, kWorldRoadRides: "<game>-ride.svd";
+ 	// its film's stand-in, called where the export passes a film over; an
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1e1f679a..c9f914d8 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2162,6 +2162,14 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportFists(gameIndex, fists, problem)) warning("SCUMMVERSE_WORLD_FISTS %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s fists skipped (%s)", game->gameid, problem.c_str()); empty(fists); }
+ 			}
++			// (From 0471 its trials, kWorldTrials: "<game>-trial.svd".)
++			const Common::Path trial = dir.appendComponent(Common::String::format("%s-trial.svd", game->gameid));
++			bool trials = false;
++			for (const WorldTrial &t : kWorldTrials) trials = trials || t.game == gameIndex;
++			if (trials) {
++				if (scummverseExportTrials(gameIndex, trial, problem)) warning("SCUMMVERSE_WORLD_TRIAL %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s trials skipped (%s)", game->gameid, problem.c_str()); empty(trial); }
++			}
+ 			// (From 0388 its road's fights, kWorldRoads: "<game>-road.svd".)
+ 			const Common::Path road = dir.appendComponent(Common::String::format("%s-road.svd", game->gameid));
+ 			if (worldRoad(gameIndex)) {
+@@ -6430,6 +6438,162 @@ bool ScummEngine::scummverseExportFlight(int gameIndex, const Common::Path &file
+ 	return true;
+ }
+ 
++// From 0471 a game's trials (kWorldTrials, kWorldTrialGrids; "<game>-trial.svd",
++// "SVT1"), each checked in its place's bytes (its entry and local scripts):
++// its entry's VAR_VERB_SCRIPT at its `script` (not a way through's); its
++// pass's test (a thing's number compared, 0x48, or a line's x, 0x38 of
++// VAR_VIRT_MOUSE_X; a grid's last column, of its column's variable; a
++// leap's y) and its way on (loadRoom, 0x72, or loadRoomWithEgo, 0x24, its
++// thing, room and spot); its fall's bit set (0x1A of the bit, 1) and its way
++// back (0x24 of `backObject`, `back`); a grid's start and its safe letter's
++// test (0x08, not equal). Each a mismatch told ("SCUMMVERSE world trials:
++// ... not as its script has it", tools/export_worlds.py fails). Its file:
++// for each grid, its size, then each word (its entry's string `word` in
++// turn, by `by` 0 on) as recorded from the user's data, its length and its
++// letters, then each row's safe cells, a bit a column (that word's letters
++// and `safe`; nothing else).
++bool ScummEngine::scummverseExportTrials(int gameIndex, const Common::Path &file, Common::String &problem) {
++	if (_game.version != 3 || !(_game.features & GF_SMALL_HEADER) || VAR_VERB_SCRIPT == 0xFF) { problem = "no trials"; return false; }
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world trials: %s %s %d (%d) not as its script has it", kWorldGames[gameIndex].gameid, what, a, b);
++		++mismatches;
++	};
++	// (A room's blocks of a kind: its entry ("EN"), or its local scripts
++	// ("LS"), each one's bytes; `id` one of them only (0: all).)
++	auto blocks = [&](int room, bool local, int id, Common::Array<Common::Array<byte> > &out) {
++		out.clear();
++		if (room <= 0 || room >= (int)_res->_types[rtRoom].size()) return;
++		ensureResourceLoaded(rtRoom, room);
++		const byte *p = getResourceAddress(rtRoom, room);
++		const int size = getResourceSize(rtRoom, room);
++		for (int at = 6; p && at + 6 <= size;) {
++			const int n = (int)READ_LE_UINT32(p + at);
++			if (n < 6 || at + n > size) break;
++			if (local ? (p[at + 4] == 'L' && p[at + 5] == 'S' && n > 7 && (!id || p[at + 6] == id)) : (p[at + 4] == 'E' && p[at + 5] == 'N')) {
++				const int from = at + (local ? 7 : 6);
++				Common::Array<byte> b;
++				b.resize(at + n - from); memcpy(b.data(), p + from, at + n - from);
++				out.push_back(b);
++			}
++			at += n;
++		}
++	};
++	auto bytes = [](std::initializer_list<int> l) { Common::Array<byte> a; for (int v : l) a.push_back((byte)v); return a; };
++	auto lo = [](int v) { return v & 0xFF; };
++	auto hi = [](int v) { return (v >> 8) & 0xFF; };
++	auto has = [&](const Common::Array<Common::Array<byte> > &in, const Common::Array<byte> &want) {
++		for (const Common::Array<byte> &b : in)
++			for (uint at = 0; at + want.size() <= b.size(); ++at) if (!memcmp(b.data() + at, want.data(), want.size())) return true;
++		return false;
++	};
++	// (A loadRoomWithEgo, 0x24, of any thing into `room` at `x`, `y`.)
++	auto loads = [&](const Common::Array<Common::Array<byte> > &in, int room, int x, int y) {
++		for (const Common::Array<byte> &b : in)
++			for (uint at = 0; at + 8 <= b.size(); ++at)
++				if (b[at] == 0x24 && b[at + 3] == room && READ_LE_UINT16(&b[at + 4]) == (uint16)x && READ_LE_UINT16(&b[at + 6]) == (uint16)y) return true;
++		return false;
++	};
++	// (A test of `value`, a word: its opcode, any variable, the value.)
++	auto tests = [&](const Common::Array<Common::Array<byte> > &in, int opcode, int value) {
++		for (const Common::Array<byte> &b : in)
++			for (uint at = 0; at + 5 <= b.size(); ++at) if (b[at] == opcode && READ_LE_UINT16(&b[at + 3]) == (uint16)value) return true;
++		return false;
++	};
++	Common::Array<byte> out;
++	out.push_back('S'); out.push_back('V'); out.push_back('T'); out.push_back('1');
++	int grids = 0;
++	for (const WorldTrialGrid &g : kWorldTrialGrids) grids += g.game == gameIndex;
++	out.push_back((byte)grids);
++	for (const WorldTrial &t : kWorldTrials) {
++		if (t.game != gameIndex || shouldQuit()) continue;
++		Common::Array<Common::Array<byte> > entry, locals;
++		blocks(t.room, false, 0, entry);
++		blocks(t.room, true, 0, locals);
++		if (entry.empty() || locals.empty()) { mismatch("a trial's place's scripts", t.room, 0); continue; }
++		if (t.kind != kWorldTrialThrough && !has(entry, bytes({0x1A, lo(VAR_VERB_SCRIPT), hi(VAR_VERB_SCRIPT), lo(t.script), hi(t.script)}))) mismatch("a trial's verb script", t.script, t.room);
++		if (t.kind != kWorldTrialThrough) {
++			if (!has(locals, bytes({0x1A, lo(t.bit), hi(t.bit), 1, 0}))) mismatch("a trial's fall's bit", t.bit - 0x8000, t.room);
++			if (!has(locals, bytes({0x24, lo(t.backObject), hi(t.backObject), t.back}))) mismatch("a trial's fall's way back", t.backObject, t.room);
++		}
++		switch (t.kind) {
++		case kWorldTrialThrough:
++			if (!loads(locals, t.to, t.toX, t.toY)) mismatch("a way through's way on", t.to, t.room);
++			if (!has(locals, bytes({0xA8, lo(t.bit), hi(t.bit)}))) mismatch("a way through's bit", t.bit - 0x8000, t.room);
++			break;
++		case kWorldTrialLine:
++			if (!tests(locals, 0x48, t.pass)) mismatch("a line's pass", t.pass, t.room);
++			if (!has(locals, bytes({0x38, lo(VAR_VIRT_MOUSE_X), hi(VAR_VIRT_MOUSE_X), lo(t.at), hi(t.at)}))) mismatch("a line's x", t.at, t.room);
++			if (!has(locals, bytes({0x72, t.to}))) mismatch("a line's way on", t.to, t.room);
++			break;
++		case kWorldTrialLeap:
++			if (!tests(locals, 0x48, t.pass)) mismatch("a leap's pass", t.pass, t.room);
++			if (!tests(locals, 0x48, t.at)) mismatch("a leap's y", t.at, t.room);
++			if (!loads(locals, t.to, t.toX, t.toY)) mismatch("a leap's way on", t.to, t.room);
++			break;
++		case kWorldTrialGrid: {
++			const WorldTrialGrid *g = worldTrialGrid(gameIndex, t.room);
++			if (!g) { mismatch("a grid's cells", t.room, 0); break; }
++			if (!tests(locals, 0x48, t.at) || t.at != g->cols - 1) mismatch("a grid's last column", t.at, t.room);
++			if (!has(locals, bytes({0x72, t.to}))) mismatch("a grid's way on", t.to, t.room);
++			if (!has(locals, bytes({0x1A, 100, 0, lo(g->startCol), hi(g->startCol)})) || !has(locals, bytes({0x1A, 101, 0, lo(g->startRow), hi(g->startRow)}))) mismatch("a grid's start", g->startCol, g->startRow);
++			if (!tests(locals, 0x08, g->safe)) mismatch("a grid's safe letter", g->safe, t.room);
++			// (Its rows (PutCodeInString, 0x27 1, of `strings` on) and its
++			// words (of `word`, in its entry's order).)
++			Common::Array<Common::Array<byte> > rows, words;
++			rows.resize(g->rows);
++			auto strings = [&](const Common::Array<Common::Array<byte> > &in, int id, Common::Array<Common::Array<byte> > &found, bool all) {
++				for (const Common::Array<byte> &b : in)
++					for (uint at = 0; at + 3 < b.size(); ++at) {
++						if (b[at] != 0x27 || b[at + 1] != 1 || b[at + 2] != id) continue;
++						Common::Array<byte> text;
++						uint k = at + 3;
++						for (; k < b.size() && b[k]; ++k) text.push_back(b[k]);
++						if (k >= b.size()) continue;
++						if (all) found.push_back(text);
++						else if (found.empty()) found.push_back(text);
++						at = k;
++					}
++			};
++			for (int r = 0; r < g->rows; ++r) {
++				Common::Array<Common::Array<byte> > one;
++				strings(locals, g->strings + r, one, false);
++				if (one.size() != 1 || (int)one[0].size() != g->cols) { mismatch("a grid's row", g->strings + r, one.empty() ? -1 : (int)one[0].size()); continue; }
++				rows[r] = one[0];
++			}
++			strings(entry, g->word, words, true);
++			if ((int)words.size() != g->words) mismatch("a grid's words", g->words, words.size());
++			out.push_back((byte)g->cols); out.push_back((byte)g->rows); out.push_back((byte)words.size());
++			for (const Common::Array<byte> &w : words) {
++				out.push_back((byte)MIN<uint>(w.size(), 31));
++				for (uint k = 0; k < w.size() && k < 31; ++k) out.push_back(w[k]);
++				for (int r = 0; r < g->rows; ++r) {
++					uint32 mask = 0;
++					for (int c = 0; c < g->cols && c < (int)rows[r].size(); ++c) {
++						const byte ch = rows[r][c];
++						bool safe = ch == g->safe;
++						for (uint k = 0; !safe && k < w.size(); ++k) safe = ch && w[k] == ch;
++						if (safe) mask |= 1u << c;
++					}
++					for (int k = 0; k < 4; ++k) out.push_back((byte)(mask >> (8 * k)));
++				}
++			}
++			break;
++		}
++		default:
++			mismatch("a trial's kind", t.kind, t.room);
++		}
++	}
++	if (mismatches) { problem = "not as its scripts have it"; return false; }
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(out.data(), out.size());
++	compressed->finalize();
++	debug(1, "SCUMMVERSE world trials: %s %d bytes, %d grids", kWorldGames[gameIndex].gameid, (int)out.size(), grids);
++	return true;
++}
++
+ // From 0364 a game's boxing (kWorldBoxings; "<game>-box.svd", "SVB1": see
+ // common/scummverse_duel.h and DuelBridge::boxingBegin): from the start its
+ // things' export left, the game kept before and put back after. Each kind's
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 63509939..d88848a9 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -201,6 +201,7 @@ void SandboxEngine::scan() {
+ 	_rooms.clear(); _characters.clear(); _insides.clear(); _closeUps.clear();
+ 	_duelUnread.clear(); DuelBridge::clear(); // (from 0298: fight files read afresh)
+ 	_boxingUnread.clear(); // (from 0364: boxing files too, DuelBridge::clear)
++	_trialGrid = TrialGrid(); // (from 0471 a trial file too)
+ 	_roadUnread.clear(); // (from 0388: road files too)
+ 	_rideUnread.clear(); // (from 0389: ride files too)
+ 	_fistsUnread.clear(); FistsBridge::clear(); // (from 0466: fists files too)
+@@ -2056,6 +2057,12 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	// (From 0395 aboard the plane, a tap on the cabin: up from the seat
+ 	// first, where it was tapped read as the camera was.)
+ 	cabinStand();
++	// (From 0471 a walk in a trial's place, kWorldTrials: its own verb
++	// script's.)
++	if (!_holding.kind && PanelBridge::loaded() && !PanelBridge::distaff()) {
++		const int tapVerb = PanelBridge::over() ? PanelBridge::pointerVerb() : PanelBridge::selected();
++		if ((tapVerb < 0 || PanelBridge::verbKind(tapVerb) == kWorldVerbWalk) && trialTap(x, y)) { if (!PanelBridge::over()) PanelBridge::select(-1); return; }
++	}
+ 	const int wasOpening = _opening, wasDoor = _door;
+ 	_door = -1; _action = 0; _target = -1; _opening = 0;
+ 	// (Loom's: a thing, not a door, is chosen, or examined when it was. The
+@@ -7530,6 +7537,139 @@ bool SandboxEngine::castAwaySends(const Catch &k) {
+ 	return true;
+ }
+ 
++// ---- A trial (from 0471; kWorldTrials) ----
++
++// A game's trial file ("<game>-trial.svd", "SVT1"): its grid's words and
++// safe cells, read once (none: its grid not played).
++bool SandboxEngine::trialLoad(int game) {
++	if (_trialGrid.game == game) return _trialGrid.cols > 0;
++	_trialGrid = TrialGrid();
++	_trialGrid.game = game;
++	Common::Array<byte> d;
++	if (game < 0 || game >= worldGameCount() || !read(Common::String::format("%s-trial.svd", kWorldGames[game].gameid), d)) return false;
++	uint at = 5;
++	if (d.size() < 8 || memcmp(d.data(), "SVT1", 4) || d[4] < 1) return false;
++	const int cols = d[at], rows = d[at + 1], words = d[at + 2];
++	at += 3;
++	if (cols < 1 || cols > 32 || rows < 1 || rows > 16 || words < 1 || words > 16) return false;
++	TrialGrid g;
++	g.game = game; g.cols = cols; g.rows = rows;
++	for (int w = 0; w < words; ++w) {
++		if (at >= d.size()) return false;
++		const uint length = d[at++];
++		if (at + length + 4 * rows > d.size()) return false;
++		g.words.push_back(Common::String((const char *)d.data() + at, length));
++		at += length;
++		for (int r = 0; r < rows; ++r, at += 4) g.masks.push_back(READ_LE_UINT32(d.data() + at));
++	}
++	_trialGrid = g;
++	return true;
++}
++
++// The trial of the place here (null: none, or the tour on).
++const WorldTrial *SandboxEngine::trialHere() const {
++	return _game >= 0 && _player >= 0 && !_touring.on ? worldTrial(_game, _room) : nullptr;
++}
++
++// Into a trial's place at its spot, the one played standing there: moved
++// into its walk boxes as its game's putActor moves them, but on a grid
++// exactly there (its entry gives the one played classes 148 and 150, never
++// clipped and not held to its boxes).
++bool SandboxEngine::trialInto(int room, int x, int y) {
++	Common::String problem;
++	if (!installed(_game, room) || !enter(_game, room, 0, problem)) return false;
++	if (_player >= 0) {
++		StageBridge::stop(_player);
++		if (worldTrialGrid(_game, room)) StageBridge::seat(_player, x, y);
++		else StageBridge::place(_player, x, y);
++		_dirty = true;
++	}
++	trialBegun();
++	return true;
++}
++
++// As a trial's place is come into: a grid's word drawn (its row's `by` the
++// original's), and said.
++void SandboxEngine::trialBegun() {
++	const WorldTrialGrid *g = _game >= 0 ? worldTrialGrid(_game, _room) : nullptr;
++	if (!g || !trialLoad(_game) || _trialGrid.words.empty()) return;
++	if (keptValue(_game, kWorldTrialWord) < 1 || keptValue(_game, kWorldTrialWord) > (int)_trialGrid.words.size())
++		_kept[_game * 65536 + kWorldTrialWord] = 1 + (int)_draws.getRandomNumber(_trialGrid.words.size() - 1);
++	if (!_testing) announce(Common::String::format("Step only where the word lets you: %s", _trialGrid.words[keptValue(_game, kWorldTrialWord) - 1].c_str()).c_str());
++}
++
++// A way through (kWorldTrialThrough), arrived at by its thing: on at once to
++// where it leads, the grid's word drawn anew while its bit is clear (as the
++// original's 116 at its first arrival). False: none so.
++bool SandboxEngine::trialThrough(int game, int room, int arrival) {
++	const WorldTrial *t = game >= 0 && game == _game && !_touring.on ? worldTrial(game, room) : nullptr;
++	if (!t || t->kind != kWorldTrialThrough || arrival != t->pass || !installed(game, t->to)) return false;
++	if (!keptValue(game, t->bit)) _kept.erase(game * 65536 + kWorldTrialWord);
++	return trialInto(t->to, t->toX, t->toY);
++}
++
++// Fallen: its bit kept, back by its way back (played on through it).
++void SandboxEngine::trialFall(const WorldTrial &t) {
++	_kept[_game * 65536 + t.bit] = 1;
++	Common::String problem;
++	if (!installed(_game, t.back) || !enter(_game, t.back, 0, problem)) return;
++	if (!trialThrough(_game, t.back, t.backObject) && _player >= 0) placePlayer(t.toX, t.toY);
++	if (!_testing) { announce("You fell: the original game sends you back to the temple's door, the first trial again."); saveState(); }
++}
++
++// Passed: into its way on.
++void SandboxEngine::trialPass(const WorldTrial &t) {
++	if (trialInto(t.to, t.toX, t.toY) && !_testing) saveState();
++}
++
++// A thing of the place here under the source point x, y (by its number).
++bool SandboxEngine::trialThingAt(int number, double x, double y) const {
++	for (int i = 0; i < StageBridge::objectCount(); ++i) {
++		int id, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(i, id, ox, oy, w, h, wx, wy, state) && id == number && x >= ox && x < ox + w && y >= oy && y < oy + h) return true;
++	}
++	return false;
++}
++
++// A walk tapped at x, y (source pixels) in a trial's place, as its verb
++// script plays it. False: not a trial's, or a walk as ever (short of a
++// line's x).
++bool SandboxEngine::trialTap(double x, double y) {
++	const WorldTrial *t = trialHere();
++	if (!t || t->kind == kWorldTrialThrough) return false;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	switch (t->kind) {
++	case kWorldTrialLine:
++		if (trialThingAt(t->pass, x, y)) { trialPass(*t); return true; }
++		if (x >= t->at) { trialFall(*t); return true; }
++		return false;
++	case kWorldTrialLeap:
++		if (!trialThingAt(t->pass, x, y)) return false;
++		if (fabs(py - t->at) < 0.5) trialPass(*t);
++		else trialFall(*t);
++		return true;
++	case kWorldTrialGrid: {
++		const WorldTrialGrid *g = worldTrialGrid(_game, _room);
++		if (keptValue(_game, kWorldTrialWord) < 1) trialBegun(); // (come into otherwise: drawn now)
++		const int word = keptValue(_game, kWorldTrialWord);
++		if (!g || !trialLoad(_game) || word < 1 || word > (int)_trialGrid.words.size() || _trialGrid.cols != g->cols || _trialGrid.rows != g->rows) return true;
++		const int c = (int)floor((px - g->left) / g->cell), r = (int)floor((py - g->top) / g->cell);
++		int tc = (int)(x - g->left) / g->cell, tr = (int)(y - g->top) / g->cell; // (its script's division)
++		tc = CLIP<int>(tc, c - 1, c + 1); tr = CLIP<int>(tr, r - 1, r + 1);
++		if (tc < 0 || tc >= g->cols || tr < g->first || tr >= g->first + g->rows || (tc == c && tr == r)) return true;
++		StageBridge::stop(_player);
++		StageBridge::seat(_player, g->left + g->cell * tc + g->cell / 2, g->top + g->cell * tr + g->cell / 2); // (not held to its boxes, as trialInto)
++		_dirty = true;
++		if (!(_trialGrid.masks[(word - 1) * g->rows + tr - g->first] >> tc & 1)) trialFall(*t);
++		else if (tc == t->at) trialPass(*t);
++		return true;
++	}
++	default:
++		return false;
++	}
++}
++
+ // From 0411 a catch in its own place that takes the one played on once
+ // its guard is talked past or beaten (kWorldCatchOnwards): its values let
+ // go, then there as an answer's way takes them (goThere: those following
+@@ -9041,6 +9181,7 @@ bool SandboxEngine::travel(int index) {
+ 	if (ownWay) answerPlaceLeft(game, from); // (from 0338)
+ 	if (enter(game, link.target, arrival, problem)) {
+ 		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); _arrivedFrom = from; _arrivedDoor = link.object; arrivalTalk(); _arrivedFrom = _arrivedDoor = -1; }
++		if (ownWay && trialThrough(game, link.target, arrival)) return true; // (from 0471)
+ 		if (doorLines > 0) sayAnswer(game, from, link.object, kWorldVerbAct, doorFrom, 0, doorLines);
+ 		if (walked) { // (from 0338)
+ 			if (walkElsewhere && _player >= 0) { StageBridge::walkable(walkX, walkY); placePlayer(walkX, walkY); } // (from 0340)
+@@ -11805,6 +11946,9 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// (From 0470 a vortex's, kWorldVortexRows: the door drawn 0 to 4, a
+ 			// code 0 to 7, the doors open 0 to 15; else let go.)
+ 			const bool vortex = g >= 0 && g < worldGameCount() && worldVortexValue(g, var) && value >= 0 && value <= (var == kWorldVortexValue ? 4 : var == kWorldVortexValue + 3 ? 15 : 7);
++			const bool drawn = g >= 0 && g < worldGameCount() && worldTrialValue(g, var); // (from 0471 a grid's word, 1 to 16; a fall's bit, 1)
++			if (drawn && var == kWorldTrialWord && (value < 1 || value > 16)) continue;
++			if (drawn && var >= 0x8000) value = value ? 1 : 0;
+ 			// (From 0426 a flight's: its bit 1, its planes and those shot within
+ 			// 0 and 1000, a damaged state's below 0 let go.)
+ 			bool flown = g >= 0 && g < worldGameCount() && worldFlightValue(g, var);
+@@ -11814,8 +11958,8 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool roadHealth = g >= 0 && g < worldGameCount() && worldRoadCarValue(g, var);
+ 			if (roadHealth) value = CLIP<int>(value, 0, worldRoadCar(g)->healthMost);
+ 			flown = flown || roadHealth;
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's)
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -16286,6 +16430,75 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		_playerKey = was;
+ 		_carriedAway = awayKept;
+ 	}
++	// (From 0471 the Grail temple's trials (kWorldTrials): room 81's 858 into
++	// room 82, on through it into room 83; a walk at x 300 there falls: bit
++	// 1506 kept, back through room 82 into room 83; a walk to 878 passes into
++	// room 84, its word drawn; a step onto a cell not safe for it falls; a way
++	// of safe cells, a step at a time, to its last column passes into room 85
++	// at 45,94; 880 walked to from 45,110 falls; from 45,94 passes into room
++	// 86 at 522,90. The fall's bit and the word kept through a save and a
++	// load.)
++	what = "the Grail temple's trials (rooms 82 to 85: room 82's door on through, the line, the grid by its word, the leap, each fall back to the door)";
++	if (installed(g, 81) && installed(g, 82) && installed(g, 83) && installed(g, 84) && installed(g, 85) && installed(g, 86) && trialLoad(g) && worldTrialGrid(g, 84)) {
++		++c.cases;
++		fresh();
++		const int fell = 0x8000 + 1506;
++		const WorldTrialGrid &grid = *worldTrialGrid(g, 84);
++		_kept.erase(g * 65536 + fell); _kept.erase(g * 65536 + kWorldTrialWord);
++		auto thingCentre = [&](int number, double &x, double &y) {
++			for (int i = 0; i < StageBridge::objectCount(); ++i) {
++				int id, ox, oy, w, h, wx, wy, state;
++				if (StageBridge::object(i, id, ox, oy, w, h, wx, wy, state) && id == number) { x = ox + w / 2.0; y = oy + h / 2.0; return true; }
++			}
++			return false;
++		};
++		// (A spot as its game's putActor leaves it: moved into the walk boxes,
++		// but on the grid, not held to them.)
++		auto spot = [&](double x, double y) { double px, py; StageBridge::position(_player, px, py); if (!worldTrialGrid(g, _room)) StageBridge::walkable(x, y); return fabs(px - x) < 0.5 && fabs(py - y) < 0.5; };
++		auto cellX = [&](int col) { return grid.left + grid.cell * col + grid.cell / 2.0; };
++		auto cellY = [&](int row) { return grid.top + grid.cell * row + grid.cell / 2.0; };
++		auto safeCell = [&](int col, int row) {
++			const int word = keptValue(g, kWorldTrialWord);
++			return word >= 1 && col >= 0 && col < grid.cols && row >= grid.first && row < grid.first + grid.rows && (_trialGrid.masks[(word - 1) * grid.rows + row - grid.first] >> col & 1);
++		};
++		double tx = 0, ty = 0;
++		bool ok = check(enter(g, 81, 0, problem) && through(81, 858) && _room == 83 && spot(40, 108) && !keptValue(g, fell), "room 81's 858: not on through room 82 into room 83 at 40,108");
++		ok = ok && check(trialTap(300, 108) && _room == 83 && spot(40, 108) && keptValue(g, fell) == 1, "room 83, a walk at x 300: not fallen back into room 83, or bit 1506 not kept");
++		ok = ok && check(thingCentre(878, tx, ty) && trialTap(tx, ty) && _room == 84 && spot(132, 108) && keptValue(g, kWorldTrialWord) >= 1, "room 83, a walk to 878: not into room 84 at 132,108, or no word drawn");
++		// (A step onto a neighbour not safe, where the start has one.)
++		int badCol = -1, badRow = -1;
++		for (int dc = 0; dc <= 1 && badCol < 0; ++dc)
++			for (int dr = -1; dr <= 1 && badCol < 0; ++dr) if ((dc || dr) && grid.startRow + dr >= grid.first && grid.startRow + dr < grid.first + grid.rows && !safeCell(grid.startCol + dc, grid.startRow + dr)) { badCol = grid.startCol + dc; badRow = grid.startRow + dr; }
++		if (badCol >= 0) {
++			ok = ok && check(trialTap(cellX(badCol), cellY(badRow)) && _room == 83 && keptValue(g, fell) == 1, "room 84, a step onto a cell not safe: not fallen back into room 83");
++			ok = ok && check(thingCentre(878, tx, ty) && trialTap(tx, ty) && _room == 84, "room 83's 878 again: not into room 84");
++		}
++		// (A way of safe cells, found from the start, walked a step at a time.)
++		Common::HashMap<int, int> cameFrom;
++		Common::Array<int> todo;
++		const int start = grid.startCol * 16 + grid.startRow;
++		cameFrom[start] = -1; todo.push_back(start);
++		int end = -1;
++		for (uint k = 0; k < todo.size() && end < 0; ++k) {
++			const int col = todo[k] / 16, row = todo[k] % 16;
++			if (col == grid.cols - 1) { end = todo[k]; break; }
++			for (int dc = -1; dc <= 1; ++dc)
++				for (int dr = -1; dr <= 1; ++dr) {
++					const int n = (col + dc) * 16 + row + dr;
++					if (safeCell(col + dc, row + dr) && !cameFrom.contains(n)) { cameFrom[n] = todo[k]; todo.push_back(n); }
++				}
++		}
++		Common::Array<int> way;
++		for (int at = end; at >= 0 && at != start; at = cameFrom[at]) way.insert_at(0, at);
++		bool walked = ok && end >= 0;
++		for (uint k = 0; walked && k < way.size(); ++k) walked = trialTap(cellX(way[k] / 16), cellY(way[k] % 16)) && (k + 1 == way.size() ? _room == 85 : _room == 84 && spot(cellX(way[k] / 16), cellY(way[k] % 16)));
++		ok = ok && check(walked && _room == 85 && spot(45, 94), "room 84, a way of safe cells to its last column: not into room 85 at 45,94");
++		ok = ok && check(saved() && keptValue(g, fell) == 1 && keptValue(g, kWorldTrialWord) >= 1, "bit 1506 or the word not kept through a save and a load");
++		ok = ok && check(trialInto(85, 45, 94) && thingCentre(880, tx, ty) && (StageBridge::place(_player, 45, 110), trialTap(tx, ty)) && _room == 83, "room 85, 880 walked to from 45,110: not fallen back into room 83");
++		ok = ok && check(trialInto(85, 45, 94) && thingCentre(880, tx, ty) && trialTap(tx, ty) && _room == 86 && spot(522, 90), "room 85, 880 walked to from 45,94: not into room 86 at 522,90");
++		_kept.erase(g * 65536 + fell); _kept.erase(g * 65536 + kWorldTrialWord);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -33339,7 +33552,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box; from 0454 the bowl's talk by his coins, its four questions kept; from 0455 the radioman away by it, room 39's 584 locked while he is in room 40, his talk and his fight there), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box; from 0454 the bowl's talk by his coins, its four questions kept; from 0455 the radioman away by it, room 39's 584 locked while he is in room 40, his talk and his fight there; from 0471 the Grail temple's three trials, each fall back to its door), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 19820b58..5e2448d2 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -633,6 +633,19 @@ private:
+ 	void catchOver(const Catch &k);
+ 	bool catchOnward(const Catch &k); // (from 0411 kWorldCatchOnwards)
+ 	bool castAwaySends(const Catch &k); // (from 0455 kWorldCastAways)
++	// From 0471 a trial (kWorldTrials): its grid's file, read once; a walk
++	// tapped in its place; its way through, fall and pass.
++	struct TrialGrid { int game = -1, cols = 0, rows = 0; Common::Array<Common::String> words; Common::Array<uint32> masks; };
++	TrialGrid _trialGrid;
++	bool trialLoad(int game);
++	const WorldCatalog::WorldTrial *trialHere() const;
++	bool trialInto(int room, int x, int y);
++	void trialBegun();
++	bool trialThrough(int game, int room, int arrival);
++	void trialFall(const WorldCatalog::WorldTrial &t);
++	void trialPass(const WorldCatalog::WorldTrial &t);
++	bool trialThingAt(int number, double x, double y) const;
++	bool trialTap(double x, double y);
+ 	// From 0364 a guard's fight played, a turn at a time (kWorldBoxings; its
+ 	// boxing file, common/scummverse_duel_engine.h): the catch it ends, the
+ 	// moves offered (`listed`), what the last turn did (`told`, also told

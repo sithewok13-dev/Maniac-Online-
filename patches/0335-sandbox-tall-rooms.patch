@@ -1,0 +1,479 @@
+diff --git a/common/scummverse_stage.cpp b/common/scummverse_stage.cpp
+index 37be00ce..291509c3 100644
+--- a/common/scummverse_stage.cpp
++++ b/common/scummverse_stage.cpp
+@@ -18,7 +18,12 @@ View View::fit(int sourceWidth, int sourceHeight, double pixelAspect, int gameSc
+ 	v.screenWidth = screenWidth; v.screenHeight = screenHeight;
+ 	if (sourceWidth <= 0 || sourceHeight <= 0 || screenWidth <= 0 || screenHeight <= 0) return v;
+ 	const double aspect = pixelAspect > 0 ? pixelAspect : 1;
+-	v.rowScale = std::min((double)screenHeight / sourceHeight, screenWidth * aspect / std::max(1, gameScreenWidth));
++	// (From 0335 one taller than its game's own screen: scaled as that screen
++	// is, scrolling up and down: see View::cameraY.)
++	const int gameRows = gameScreenWidth >= 640 ? 480 : 200;
++	const bool tall = gameScreenWidth > 0 && sourceHeight > gameRows;
++	if (tall) v.gameScreenRows = gameRows;
++	v.rowScale = std::min((double)screenHeight / (tall ? gameRows : sourceHeight), screenWidth * aspect / std::max(1, gameScreenWidth));
+ 	v.colScale = v.rowScale / aspect;
+ 	v.width = (int)std::lround(sourceWidth * v.colScale);
+ 	v.height = (int)std::lround(sourceHeight * v.rowScale);
+@@ -34,17 +39,24 @@ int View::centred(double sourceX) const {
+ 
+ void View::follow(double sourceX) { camera = centred(sourceX); }
+ 
++int View::centredY(double sourceY) const {
++	const int most = std::max(0, height - screenHeight);
++	return tall() ? std::max(0, std::min(most, (int)std::lround(sourceY * rowScale - screenHeight / 2.0))) : 0;
++}
++
++void View::followY(double sourceY) { cameraY = centredY(sourceY); }
++
+ Point View::toScene(int screenX, int screenY) const {
+ 	Point p;
+ 	p.x = colScale > 0 ? (screenX - left + camera) / colScale : 0;
+-	p.y = rowScale > 0 ? (screenY - top) / rowScale : 0;
++	p.y = rowScale > 0 ? (screenY - top + cameraY) / rowScale : 0;
+ 	return p;
+ }
+ 
+ Point View::toScreen(double sourceX, double sourceY) const {
+ 	Point p;
+ 	p.x = sourceX * colScale - camera + left;
+-	p.y = sourceY * rowScale + top;
++	p.y = sourceY * rowScale - cameraY + top;
+ 	return p;
+ }
+ 
+@@ -394,7 +406,7 @@ std::vector<Box> boxesOf(const World::SourceScene &scene) {
+ bool Scene::load(const uint8_t *data, size_t size, double pixelAspect, int gameScreenWidth, int screenWidth, int screenHeight, std::string &error) {
+ 	World::SourceScene source;
+ 	if (!World::parseScene(data, size, source, error)) return false;
+-	_source = std::move(source); _boxes = boxesOf(_source); _actors.clear(); _props.clear(); _marks.clear(); _follow = -1; _cameraGoal = 0; _dark = false; _beam = Beam();
++	_source = std::move(source); _boxes = boxesOf(_source); _actors.clear(); _props.clear(); _marks.clear(); _follow = -1; _cameraGoal = _cameraGoalY = 0; _dark = false; _beam = Beam();
+ 	_links = linksOf(_boxes, _source.boxNext, (int)_source.boxes.size());
+ 	_view = View::fit(_source.width, _source.height, pixelAspect, gameScreenWidth, screenWidth, screenHeight);
+ 	for (int c = 0; c < 256; ++c)
+@@ -475,10 +487,13 @@ void Scene::walkTo(int n, Point to) {
+ 
+ void Scene::follow(int n) {
+ 	_follow = n;
+-	if (n >= 0 && n < (int)_actors.size()) { _view.follow(_actors[n].at.x); _cameraGoal = _view.camera; }
++	if (n >= 0 && n < (int)_actors.size()) { _view.follow(_actors[n].at.x); _cameraGoal = _view.camera; _view.followY(_actors[n].at.y); _cameraGoalY = _view.cameraY; }
+ }
+ 
+-void Scene::lookAt(double sourceX) { _follow = -1; _view.follow(sourceX); _cameraGoal = _view.camera; }
++void Scene::lookAt(double sourceX, double sourceY) {
++	_follow = -1; _view.follow(sourceX); _cameraGoal = _view.camera;
++	if (sourceY >= 0) { _view.followY(sourceY); _cameraGoalY = _view.cameraY; } // (from 0335)
++}
+ 
+ void Scene::setWalk(double speedX, double speedY, int stepTicks) {
+ 	_speedX = speedX > 0 ? speedX : 8; _speedY = speedY > 0 ? speedY : 2; _stepTicks = std::max(1, stepTicks);
+@@ -633,6 +648,12 @@ void Scene::update(int ticks) {
+ 	if (x < edge || x > _view.screenWidth - edge) _cameraGoal = _view.centred(_actors[_follow].at.x);
+ 	const int scroll = std::max(1, (int)std::lround(_cameraSpeed * _view.colScale * ticks));
+ 	_view.camera += std::max(-scroll, std::min(scroll, _cameraGoal - _view.camera));
++	// (From 0335 a tall one's camera up and down likewise: View::cameraY.)
++	if (!_view.tall()) return;
++	const double y = _actors[_follow].at.y * _view.rowScale - _view.cameraY, edgeY = _view.screenHeight / 4.0;
++	if (y < edgeY || y > _view.screenHeight - edgeY) _cameraGoalY = _view.centredY(_actors[_follow].at.y);
++	const int scrollY = std::max(1, (int)std::lround(_cameraSpeed * _view.rowScale * ticks));
++	_view.cameraY += std::max(-scrollY, std::min(scrollY, _cameraGoalY - _view.cameraY));
+ }
+ 
+ // The frame to show: that facing, pose and step, else the nearest there is.
+@@ -732,7 +753,7 @@ static bool rectOf(const Placement &p, const View &v, int &x0, int &y0, int &x1,
+ 	if (!p.frame) return false;
+ 	x0 = std::max(std::max(0, v.left), (int)std::floor(p.x0)); y0 = std::max(std::max(0, v.top), (int)std::floor(p.y0));
+ 	x1 = std::min(std::min(v.screenWidth, v.left + v.width - v.camera), (int)std::ceil(p.x0 + p.frame->width * p.across));
+-	y1 = std::min(std::min(v.screenHeight, v.top + v.height), (int)std::ceil(p.y0 + p.frame->height * p.down));
++	y1 = std::min(std::min(v.screenHeight, v.top + v.height - v.cameraY), (int)std::ceil(p.y0 + p.frame->height * p.down));
+ 	return x0 < x1 && y0 < y1;
+ }
+ 
+@@ -866,7 +887,7 @@ void Scene::render(uint32_t *pixels, int pitch, const std::vector<Rect> &clips)
+ 		placed[k] = p;
+ 	}
+ 	const int shown = _dark && !_beam.on ? 0 : std::min(v.width - v.camera, v.screenWidth - v.left);
+-	const int rows = std::min(v.height, v.screenHeight - v.top);
++	const int rows = std::min(v.height - v.cameraY, v.screenHeight - v.top); // (from 0335 below a tall one's camera row)
+ 	for (const Rect &area : clips) {
+ 		const Rect clip(std::max(0, area.x0), std::max(0, area.y0), std::min(v.screenWidth, area.x1), std::min(v.screenHeight, area.y1));
+ 		if (clip.empty()) continue;
+@@ -876,11 +897,11 @@ void Scene::render(uint32_t *pixels, int pitch, const std::vector<Rect> &clips)
+ 		const int sx0 = std::max(0, clip.x0 - v.left), sx1 = std::min(shown, clip.x1 - v.left);
+ 		for (int y = clip.y0; y < clip.y1; ++y) {
+ 			uint32_t *row = pixels + (size_t)y * pitch;
+-			const int sy = y - v.top;
+-			const bool scene = sy >= 0 && sy < rows && sx0 < sx1;
++			const int shownRow = y - v.top, sy = shownRow + v.cameraY; // (from 0335 a tall one's from its camera row)
++			const bool scene = shownRow >= 0 && shownRow < rows && sx0 < sx1;
+ 			// (A row drawn from the same row of the scene as the one above it
+ 			// is the same: copied.)
+-			if (scene && y > clip.y0 && sy > 0 && _rows[sy] == _rows[sy - 1]) { std::memcpy(row + clip.x0, row - pitch + clip.x0, (size_t)(clip.x1 - clip.x0) * sizeof(uint32_t)); continue; }
++			if (scene && y > clip.y0 && shownRow > 0 && _rows[sy] == _rows[sy - 1]) { std::memcpy(row + clip.x0, row - pitch + clip.x0, (size_t)(clip.x1 - clip.x0) * sizeof(uint32_t)); continue; }
+ 			if (!scene || _dark) { std::fill(row + clip.x0, row + clip.x1, 0xFF000000u); if (!scene) continue; }
+ 			else { std::fill(row + clip.x0, row + v.left + sx0, 0xFF000000u); std::fill(row + v.left + sx1, row + clip.x1, 0xFF000000u); }
+ 			const uint8_t *in = &_scaled[(size_t)sy * v.width + v.camera];
+@@ -957,8 +978,8 @@ void join(std::vector<Rect> &rects, int screenWidth, int screenHeight) {
+ 
+ Rect Scene::onScreen(int x0, int y0, int x1, int y1) const {
+ 	const View &v = _view;
+-	const int shown = std::min(v.width - v.camera, v.screenWidth - v.left), rows = std::min(v.height, v.screenHeight - v.top);
+-	const Rect r(std::max(x0 - v.camera, 0) + v.left, std::max(y0, 0) + v.top, std::min(x1 - v.camera, shown) + v.left, std::min(y1, rows) + v.top);
++	const int shown = std::min(v.width - v.camera, v.screenWidth - v.left), rows = std::min(v.height - v.cameraY, v.screenHeight - v.top);
++	const Rect r(std::max(x0 - v.camera, 0) + v.left, std::max(y0 - v.cameraY, 0) + v.top, std::min(x1 - v.camera, shown) + v.left, std::min(y1 - v.cameraY, rows) + v.top);
+ 	return r.empty() ? Rect() : r;
+ }
+ 
+@@ -990,7 +1011,7 @@ void Scene::tileColors(int sx, int sy, int sw, int sh) {
+ // (The same but for the camera: the scene's place on the screen the same.)
+ static bool sameView(const View &a, const View &b) {
+ 	return a.screenWidth == b.screenWidth && a.screenHeight == b.screenHeight && a.rowScale == b.rowScale && a.colScale == b.colScale &&
+-		a.width == b.width && a.height == b.height && a.left == b.left && a.top == b.top;
++		a.width == b.width && a.height == b.height && a.left == b.left && a.top == b.top && a.cameraY == b.cameraY; // (from 0335 a tall one's camera row moved: all)
+ }
+ 
+ void Scene::changes(std::vector<Rect> &rects) {
+@@ -1155,7 +1176,7 @@ bool Scene::markLook(const Mark &m, double &size, double &wet, Rect &rect) const
+ 	const Point c = v.toScreen(m.at.x, m.at.y);
+ 	// (Only over the place: not the bars beside or under it.)
+ 	const int left = std::max(v.left, 0), right = std::min(v.left + v.width - v.camera, v.screenWidth);
+-	const int top = std::max(v.top, 0), bottom = std::min(v.top + v.height, v.screenHeight);
++	const int top = std::max(v.top, 0), bottom = std::min(v.top + v.height - v.cameraY, v.screenHeight);
+ 	rect.x0 = std::max(left, (int)std::floor(c.x - rx * 1.3)); rect.x1 = std::min(right, (int)std::ceil(c.x + rx * 1.3));
+ 	rect.y0 = std::max(top, (int)std::floor(c.y - ry * 1.3)); rect.y1 = std::min(bottom, (int)std::ceil(c.y + ry * 1.3));
+ 	if (rect.empty()) rect = Rect();
+@@ -1662,7 +1683,7 @@ int sceneWidth() { return stage().source().width; }
+ int sceneHeight() { return stage().source().height; }
+ int boxCount() { return (int)stage().boxes().size(); }
+ int camera() { return stage().view().camera; }
+-void lookAt(double x) { stage().lookAt(x); }
++void lookAt(double x, double y) { stage().lookAt(x, y); }
+ void setWalk(double speedX, double speedY, int stepTicks) { stage().setWalk(speedX, speedY, stepTicks); }
+ void walkable(double &x, double &y) {
+ 	const std::vector<Stage::Box> &boxes = stage().boxes();
+diff --git a/common/scummverse_stage.h b/common/scummverse_stage.h
+index 6e3bdef2..8513e957 100644
+--- a/common/scummverse_stage.h
++++ b/common/scummverse_stage.h
+@@ -36,6 +36,15 @@ struct View {
+ 	int width = 0, height = 0;   // the scaled scene
+ 	int left = 0, top = 0;       // where it starts on screen when narrower or shorter
+ 	int camera = 0;
++	// (From 0335 a scene taller than its game's own screen (its rows,
++	// gameScreenRows: 200, 480 for a game whose screen is 640 wide) is
++	// scaled as that screen is, the rest below or above it scrolling as the
++	// original's camera does: cameraY, the scaled scene's top row shown;
++	// 0 for any other, as before.)
++	int cameraY = 0, gameScreenRows = 0;
++	bool tall() const { return gameScreenRows > 0 && height > screenHeight; }
++	int centredY(double sourceY) const;    // the camera's row centred there, within the scene
++	void followY(double sourceY);
+ 	// pixelAspect: a source pixel's height over its width; gameScreenWidth:
+ 	// the width of the game's own screen in source pixels.
+ 	static View fit(int sourceWidth, int sourceHeight, double pixelAspect, int gameScreenWidth, int screenWidth, int screenHeight);
+@@ -227,7 +236,7 @@ public:
+ 	// The camera keeps this one in view: centred now, then scrolling only
+ 	// when they come near an edge (a quarter of the screen), as the games do.
+ 	void follow(int actor);
+-	void lookAt(double sourceX);         // the camera centred there now (following nobody)
++	void lookAt(double sourceX, double sourceY = -1); // the camera centred there now (following nobody; from 0335 a tall one's row too, where sourceY >= 0)
+ 	// How everyone added from now on walks (the scene's game's own pace).
+ 	void setWalk(double speedX, double speedY, int stepTicks);
+ 	// The screen (0xAARRGGBB, `pitch` pixels a row): the scene and everyone,
+@@ -375,7 +384,7 @@ private:
+ 	std::vector<Mark> _marks;
+ 	void trimMarks(); // (past kMarks there: the oldest there let go)
+ 	int _follow = -1;
+-	int _cameraGoal = 0;
++	int _cameraGoal = 0, _cameraGoalY = 0; // (from 0335 its row too)
+ 	bool _dark = false;
+ 	uint32_t _darkColor = kDarkColor;
+ 	struct Beam { bool on = false; int x = 0, y = 0, w = 0, h = 0; };
+diff --git a/common/scummverse_stage_engine.h b/common/scummverse_stage_engine.h
+index d2154aa9..906b0c1e 100644
+--- a/common/scummverse_stage_engine.h
++++ b/common/scummverse_stage_engine.h
+@@ -104,7 +104,7 @@ int sceneWidth();
+ int sceneHeight();
+ int boxCount();
+ int camera();                                  // the scaled scene's left edge on screen
+-void lookAt(double x);                         // the camera centred there (source pixels)
++void lookAt(double x, double y = -1);          // the camera centred there (source pixels; from 0335 a tall scene's row too, y >= 0)
+ bool drawnRect(int actor, int &x0, int &y0, int &x1, int &y1);
+ bool drawnAt(int actor, int screenX, int screenY);
+ int actorAt(int screenX, int screenY, int skip = -1); // front-most drawn there, but skip (-1: none, or a prop in front)
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ec423c6a..8c3e42b1 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -306,7 +306,9 @@ static const int kWorldExportVersion = 25;
+ // Dig's again (Borden's call going on to the asteroid's surface as the
+ // detonation leaves it, room 8, kWorldStoryPlaces, and taking the arming
+ // key, kWorldCalls' `takes`; the pig's hatch drawn open, kWorldActorThings'
+-// `openAnim`): "dig-v38".
++// `openAnim`): "dig-v38"; from 0335 The Dig's again (its rooms taller
++// than its screen, its tunnel, room 10, and the core, room 9, in its door
++// map; Borden's go-ahead on into the tunnel): "dig-v39".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -333,7 +335,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 13 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329)
++		same(gameid, "dig") ? 14 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335)
+ 		same(gameid, "indy3") ? 8 : // (from 0305; 8 from 0333)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -3321,8 +3323,15 @@ struct WorldStoryPlace { short game, room, from; };
+ // ending there (read with descumm, nothing copied). Its entry's cut-scene
+ // (global script 155) takes the one played on into the tunnel, room 10,
+ // which is taller than the screen: no scene of it can be exported, so the
+-// story stops on the surface here.
+-static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}, {8, 8, 2}};
++// story stops on the surface here (from 0335 it goes on: see below).
++// From 0335 no row of The Dig's: the tunnel (room 10, taller than the
++// screen: its scene scrolls up and down) is exported, its way up leading
++// into the surface, which a story place has no door into; the surface stays
++// its story area's first room (kWorldMap_digAreas, "Asteroid"), the tunnel
++// reached from it by its crack (77), the core (room 9) from the tunnel's
++// dark tunnel (83), each with its way back (tools/world_maps.py's
++// STORY_PLACES, which keep their doors).
++static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}};
+ // From 0333 places only an answer takes the one played to, no door of its
+ // map leading in and none out: kept by tools/world_maps.py (its
+ // ANSWER_PLACES), reached from `from` (one of the places whose answer goes
+@@ -4160,7 +4169,8 @@ inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
+ // one played stood there: Borden's go-ahead takes the arming key (global
+ // script 19) and the one played to the surface (room 8, kWorldStoryPlaces),
+ // its story going on in room 10, no place; before, he was left in the
+-// cockpit, the key carried.
++// cockpit, the key carried. From 0335 room 10 is a place: the go-ahead ends
++// there, the one played where its game leaves them.
+ struct WorldCall { short game, screen; int button; short var, who; int topic; short from; int needs[2]; short sets, setsValue; int takes; };
+ static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2, {0, 0}, 0, 0, 0},
+ 	{8, 79, 544, 263, 12, 93, 2, {kWorldClassValue + 16, kWorldClassValue + 17}, 315, 1, 43}}; // (from 0327; from 0329 the key taken)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 892c5095..fff38688 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -373,38 +373,39 @@ static const WorldArea kWorldMap_ftAreas[] = {
+ 	{95, "Minefield"},
+ };
+ static const WorldRoom kWorldMap_digRooms[] = {
+-	{2, 1, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {11, 0, 11}, {16, 0, 16}, {18, 0, 18},
+-	{19, 0, 19}, {20, 0, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26}, {29, 0, 29}, {30, 0, 30},
+-	{31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {37, 0, 37}, {38, 0, 38}, {39, 0, 39}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43},
+-	{44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {53, 0, 53}, {54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {60, 0, 60},
+-	{61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65}, {68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78},
+-	{80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95},
+-	{101, 0, 101},
++	{2, 1, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {11, 0, 11},
++	{16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26},
++	{29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {37, 0, 37}, {38, 0, 38}, {39, 0, 39}, {41, 0, 41},
++	{42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {53, 0, 53}, {54, 0, 54}, {56, 0, 56}, {57, 0, 57},
++	{58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65}, {68, 0, 68}, {70, 0, 70}, {75, 0, 75},
++	{77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92},
++	{94, 0, 94}, {95, 0, 95}, {101, 0, 101},
+ };
+ static const WorldLink kWorldMap_digLinks[] = {
+ 	{2, 44, 4, 54, 0}, {2, 46, 4, 54, 0}, {2, 47, 5, 59, 0}, {2, 48, 6, 64, 0}, {2, 49, 7, 70, 0}, {3, 53, 11, 98, 0},
+ 	{4, 54, 2, 46, 0}, {4, 55, 2, 46, 0}, {4, 56, 2, 46, 0}, {4, 57, 2, 46, 0}, {5, 59, 2, 47, 0}, {5, 60, 2, 47, 0},
+ 	{5, 61, 2, 47, 0}, {5, 62, 2, 47, 0}, {6, 64, 2, 48, 0}, {6, 65, 2, 48, 0}, {6, 66, 2, 48, 0}, {6, 67, 2, 48, 0},
+-	{7, 70, 2, 49, 0}, {7, 71, 2, 49, 0}, {7, 72, 2, 49, 0}, {7, 73, 2, 49, 0}, {11, 95, 38, 320, 0}, {11, 98, 3, 53, 0},
+-	{16, 134, 18, 147, 0}, {16, 135, 20, 157, 0}, {16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0},
+-	{20, 157, 16, 135, 0}, {20, 158, 16, 135, 0}, {20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0},
+-	{23, 173, 80, 552, 0}, {23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0},
+-	{23, 188, 25, 216, 0}, {24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0},
+-	{29, 243, 30, 246, 0}, {29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0},
+-	{31, 251, 34, 262, 0}, {31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0},
+-	{34, 261, 92, 612, 0}, {34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0},
+-	{38, 320, 11, 95, 0}, {39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0},
+-	{41, 342, 22, 170, 0}, {42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0},
+-	{44, 352, 41, 341, 0}, {46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0},
+-	{53, 381, 54, 384, 0}, {53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0},
+-	{60, 420, 94, 697, 0}, {60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0},
+-	{62, 429, 101, 784, 0}, {62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0},
+-	{65, 446, 68, 467, 0}, {65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0},
+-	{75, 511, 77, 524, 0}, {77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0},
+-	{77, 528, 61, 427, 0}, {78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0},
+-	{82, 558, 29, 244, 0}, {83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0},
+-	{91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0},
+-	{94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
++	{7, 70, 2, 49, 0}, {7, 71, 2, 49, 0}, {7, 72, 2, 49, 0}, {7, 73, 2, 49, 0}, {8, 77, 10, 0, 0}, {9, 80, 10, 0, 0},
++	{10, 82, 8, 0, 0}, {10, 83, 9, 0, 0}, {11, 95, 38, 320, 0}, {11, 98, 3, 53, 0}, {16, 134, 18, 147, 0}, {16, 135, 20, 157, 0},
++	{16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0}, {20, 157, 16, 135, 0}, {20, 158, 16, 135, 0},
++	{20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0}, {23, 173, 80, 552, 0}, {23, 175, 95, 699, 0},
++	{23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 188, 25, 216, 0}, {24, 214, 33, 260, 0},
++	{25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0}, {29, 243, 30, 246, 0}, {29, 244, 82, 558, 0},
++	{30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0}, {31, 251, 34, 262, 0}, {31, 252, 77, 527, 0},
++	{32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0}, {34, 261, 92, 612, 0}, {34, 262, 31, 251, 0},
++	{37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0}, {38, 320, 11, 95, 0}, {39, 321, 38, 319, 0},
++	{39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0}, {41, 342, 22, 170, 0}, {42, 344, 39, 323, 0},
++	{42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0}, {44, 352, 41, 341, 0}, {46, 887, 89, 590, 0},
++	{48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0}, {53, 381, 54, 384, 0}, {53, 382, 83, 562, 0},
++	{54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0}, {60, 420, 94, 697, 0}, {60, 421, 101, 785, 0},
++	{61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0}, {62, 430, 61, 423, 0},
++	{62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0}, {65, 446, 68, 467, 0}, {65, 450, 68, 0, 0},
++	{68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0},
++	{77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0},
++	{80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0},
++	{83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0},
++	{91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0},
++	{95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+@@ -549,7 +550,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 96, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 61, kWorldMap_digLinks, 138, kWorldMap_digAreas, 3},
++	{kWorldMap_digRooms, 63, kWorldMap_digLinks, 142, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 52, kWorldMap_comiLinks, 143, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index cc1825c6..e6fb9907 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -514,10 +514,19 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 		const ScaleSlot &slot = _scaleSlots[i - 1];
+ 		if (slot.y1 == 0 && slot.y2 == 199 && slot.scale1 == 1 && slot.scale2 == 1) setScaleSlot(i, 0, 0, 255, 0, 199, 255);
+ 	}
+-	if (_roomHeight <= 0 || _roomHeight > _screenHeight || _roomWidth < _screenWidth) { problem = "unsupported room size"; return false; }
++	// (From 0335 a v7 or v8 game's room taller than its screen too, at most
++	// 480 rows (a scene file's most): its camera scrolls up and down, its
++	// main screen as tall as the room (initVirtScreen makes it so, its
++	// screens set up as its game sets them, from the top of its screen); the
++	// new engine's stage scrolls it so (Stage::View::cameraY). Before, such a
++	// room was refused: The Dig's tunnel, room 10.)
++	bool tall = _game.version >= 7 && _roomHeight > _screenHeight && _roomHeight <= 480;
++	if (tall && _virtscr[kMainVirtScreen].h != _roomHeight) initScreens(0, _screenHeight);
++	tall = tall && _virtscr[kMainVirtScreen].h == _roomHeight;
++	if (_roomHeight <= 0 || (_roomHeight > _screenHeight && !tall) || _roomWidth < _screenWidth) { problem = "unsupported room size"; return false; }
+ 	// (The things pass keeps the screens the game set itself: its scripts
+ 	// draw verbs and objects where the game's own screens have them.)
+-	if (_virtscr[kMainVirtScreen].h != _roomHeight && !things) {
++	if (_virtscr[kMainVirtScreen].h != _roomHeight && !things && !tall) {
+ 		const int top = _roomHeight + 16 <= _screenHeight ? 16 : 0;
+ 		initScreens(top, top + _roomHeight);
+ 	}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index d0d15468..9122c7ce 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -467,7 +467,9 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (Controls over the scene, Sam & Max's: the scene keeps the screen; its
+ 	// box opens over it.)
+ 	if (panel && !PanelBridge::over()) {
+-		const int sceneRows = data.size() > 10 ? data[8] | data[9] << 8 : 0;
++		// (From 0335 one taller than its game's screen as that screen: it
++		// scrolls, StageBridge's view.)
++		const int sceneRows = MIN(data.size() > 10 ? data[8] | data[9] << 8 : 0, screenWidthOf(game) >= 640 ? 480 : 200);
+ 		const double scale = MIN((double)_height / MAX(1, sceneRows + PanelBridge::rows()), _width * pixelAspect(game) / MAX(1, PanelBridge::columns()));
+ 		stageHeight = _height - PanelBridge::rowsAt(scale);
+ 	} else if (!panel) {
+@@ -12390,11 +12392,51 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 				// as the detonation leaves it, where its record goes: room 8.)
+ 				int goesTo, gx, gy, gf;
+ 				if (good && borden->takes) good = check(carriedCount(rows[1]->room, borden->takes) == 0, "the arming key not taken by the go-ahead");
+-				if (good && PanelBridge::answerGoes(g, penTap->screen, borden->button, kWorldVerbAct, 0, 0, goesTo, gx, gy, gf)) {
++				// (Its export of this version, its marker there: the record's going
++				// on wanted, not only played where it has one.)
++				const bool current = _folder.getChild(Common::String::format("%s-v%d.svx", kWorldGames[g].gameid, worldExportVersion(kWorldGames[g].gameid))).exists();
++				const bool goesOn = PanelBridge::answerGoes(g, penTap->screen, borden->button, kWorldVerbAct, 0, 0, goesTo, gx, gy, gf);
++				if (good && current) good = check(goesOn, "the go-ahead's record not going on to the asteroid's surface (export The Dig again)");
++				if (good && goesOn) {
+ 					double px, py;
+ 					StageBridge::position(_player, px, py);
+-					good = check(_game == g && _room == goesTo && goesTo == 8 && fabs(px - gx) < 2 && fabs(py - gy) < 2 && !StageBridge::hidden(_player), "the go-ahead not going on to the asteroid's surface (room 8) where its record has it");
+-					good = good && check(saved() && _room == 8, "not kept on the surface through a save and a load");
++					// (From 0335 into the tunnel, room 10, where its export has it.)
++					good = check(_game == g && _room == goesTo && (goesTo == 8 || goesTo == 10) && fabs(px - gx) < 2 && fabs(py - gy) < 2 && !StageBridge::hidden(_player),
++						"the go-ahead not going on into the asteroid (room 8, from 0335 room 10) where its record has it");
++					good = good && check(saved() && _room == goesTo, "not kept there through a save and a load");
++					// (From 0335 the tunnel, taller than the screen: shown scrolled
++					// to the one played (on screen, the scene taller than the stage
++					// shows); its dark tunnel into the core (room 9) and back, its way
++					// up to the surface (room 8) and the surface's crack back down,
++					// each a door gone through as a player taps it.)
++					auto throughDoor = [&](int id, int to) {
++						const int o = thingIn(id);
++						int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++						if (o < 0 || !isDoor(o) || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++						StageBridge::lookAt(ox + w / 2.0);
++						StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++						// (Off the screen up or down: walked towards it first, the
++						// camera following, as a player scrolls the tunnel.)
++						if (sy < 0 || sy >= _height) {
++							double tx = ox + w / 2.0, ty = oy + h / 2.0;
++							StageBridge::walkable(tx, ty);
++							StageBridge::follow(_player); StageBridge::walkTo(_player, tx, ty); settle();
++							StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++							if (sy < 0 || sy >= _height) return false;
++						}
++						quiet(); tap(sx, sy); settle();
++						return _game == g && _room == to;
++					};
++					if (good && goesTo == 10) {
++						int left, top, width, height, x0, y0, x1, y1;
++						double rowScale, colScale;
++						StageBridge::view(left, top, width, height, rowScale, colScale);
++						good = check(height > _height && StageBridge::drawnRect(_player, x0, y0, x1, y1) && y0 < _height && y1 > 0, "the tunnel not scrolled to the one played, or not taller than the stage");
++						good = good && check(installed(g, 9) && throughDoor(83, 9), "the tunnel's dark tunnel not leading into the core (room 9)");
++						good = good && check(throughDoor(80, 10), "the core's way not leading back into the tunnel");
++						good = good && check(throughDoor(82, 8), "the tunnel's way up not leading to the surface (room 8)");
++						good = good && check(throughDoor(77, 10) && saved() && _room == 10, "the surface's crack not leading back into the tunnel, or not kept so");
++					}
+ 				}
+ 				good = good && check(shownAsPlayed(2) && penTapped() && callBorden() && _speech.empty() && _notice.empty() && _room == 2, "Borden's go-ahead played again");
+ 			} // (an export before 0327's: no call of his, none played)
+@@ -18976,7 +19018,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// and by another place.
+ 	struct HeldRecords { int pairs = 0, seen = 0, away = 0, usual = 0, people = 0, usedUp = 0, noPicture = 0, thingAway = 0, untapped = 0, nobody = 0, several = 0, bySomeone = 0, given = 0, unpictured = 0, drawn = 0, letGo = 0, heldUsual = 0, touching = 0;
+ 		int offStage = 0, overThem = 0; // (from 0270)
+-		int started = 0, startedSeen = 0; }; // (from 0306)
++		int started = 0, startedSeen = 0, startedTried = 0; }; // (from 0306; from 0335 those tried, not away there)
+ 	auto heldReplay = [&](int g, HeldRecords &c) {
+ 		Common::String problem;
+ 		loadThings(g);
+@@ -19028,7 +19070,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		auto thingPoint = [&](int o, int &sx, int &sy) {
+ 			int oid, ox, oy, ow, oh, wx, wy, st;
+ 			if (!StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, st)) return false;
+-			StageBridge::lookAt(ox + ow / 2.0);
++			StageBridge::lookAt(ox + ow / 2.0, oy + oh / 2.0); // (from 0335 a tall one's row too)
+ 			Common::Array<int> things;
+ 			for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
+ 			for (int a = 0; a < 81; ++a) {
+@@ -19046,7 +19088,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			double x, y;
+ 			int x0, y0, x1, y1;
+ 			StageBridge::position(n, x, y);
+-			StageBridge::lookAt(x);
++			StageBridge::lookAt(x, y); // (from 0335 a tall one's row too)
+ 			if (!StageBridge::drawnRect(n, x0, y0, x1, y1)) return false;
+ 			for (int a = 1; a < 8; ++a)
+ 				for (int b = 1; b < 8; ++b) {
+@@ -19168,6 +19210,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			int sx = -1, sy = -1;
+ 			const bool there = held && (person ? personPoint(n, sx, sy) : thingPoint(o, sx, sy));
+ 			if (held && !there) { ++c.away; ++c.untapped; letGo(); }
++			c.startedTried += held && there && with != 0xFFFF && worldStartThing(g, with); // (from 0335)
+ 			if (!held) fail("a thing carried not held as the pointer through its own controls", g);
+ 			bool same = false;
+ 			const bool own = (flags & 8) != 0;
+@@ -19287,8 +19330,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 		bool starts = false;
+ 		for (const WorldStartThing &st : kWorldStartThings) starts = starts || st.game == g;
+ 		if (starts)
+-			warning("SCUMMVERSE sandbox selftest %s two things held from its start: %d records of two things with one its start gives held, %d of them through its own controls as its own sentences answer",
+-				kWorldGames[g].title, c.started, c.startedSeen);
++			warning("SCUMMVERSE sandbox selftest %s two things held from its start: %d records of two things with one its start gives held, %d of them through its own controls as its own sentences answer; %d not tried (away there)",
++				kWorldGames[g].title, c.started, c.startedSeen, c.started - c.startedTried); // (from 0335 those not tried: The Dig's tunnel's things away)
+ 	};
+ 	// Sam & Max's things as its own sentences answer (its things file, from
+ 	// 0247; from 0258 "SVO9", its answers whole): every record, the thing in

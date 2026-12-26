@@ -1,0 +1,674 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 7bda89b2..3525bd87 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -780,6 +780,10 @@ static const int kWorldExportVersion = 25;
+ // him (kWorldTalkGives); room 78's way into the market with actor 11
+ // following, kWorldDoorFollows): "atlantis-v60" (provisional: the stacker
+ // renumbers).
++// From 0562 Fate of Atlantis's again (the labyrinth's cells, rooms 50 and
++// 51, and room 72's 178 to 181 places of their own, staged as its boot
++// script maps them; 50, 51 and 72 no places, kWorldPlaceMoves):
++// "atlantis-v57" as stacked ("atlantis-v65" as written).
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -1108,7 +1112,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+-		same(gameid, "atlantis") ? 31 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557)
++		same(gameid, "atlantis") ? 32 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -1465,7 +1469,11 @@ static const WorldPresetClass kWorldPresetClassesOff[] = {
+ // engine arrives at the door it drew (vortexArrival). Read with descumm,
+ // nothing copied.
+ struct WorldPresetVar { short game; int var; short value; };
+-static const WorldPresetVar kWorldPresetVars[] = {{8, 430, 5}, {5, 0x8000 + 31, 1}, {6, 252, 345}};
++// From 0562 Fate of Atlantis's Var 412 at 1, the labyrinth's trapdoor in
++// cell 157 (room 51's entry draws it 1 to 3 at random on the first arrival
++// in cell 177; 146's 610, 157's 647 and 648, 171's and 174's 695 and 696
++// read it): its maps' doors static (read with descumm, nothing copied).
++static const WorldPresetVar kWorldPresetVars[] = {{8, 430, 5}, {5, 0x8000 + 31, 1}, {6, 252, 345}, {4, 412, 1}};
+ struct WorldPresetScript { short game, room, script; };
+ static const WorldPresetScript kWorldPresetScripts[] = {
+ 	{8, 31, 2000}, {8, 49, 2000}, {8, 56, 2002}, {8, 61, 2002}, {8, 75, 2001},
+@@ -1555,17 +1563,22 @@ static const WorldPresetHeight kWorldPresetHeights[] = {{4, 94, 144}};
+ // A v5 template room exported as one of its instances: its entry script
+ // furnishes the instance its VAR_ROOM names (the pseudo room the game maps
+ // onto it), with these variables (0x8000 + n: bit n) and classes set
+-// first; the game's state is put back after. Fate of Atlantis's labyrinth
+-// cell 161 (room 50, five doors) and catacomb cell 169 (51, a head on the
+-// shelf 641 so its gate's walk box is on), and the Sahara as the screen
+-// with the dig site (20 as 138: on camels).
++// first; the game's state is put back after. Fate of Atlantis's Sahara as
++// the screen with the dig site (20 as 138: on camels). (Before 0562 also
++// the labyrinth's cell 161 (room 50) and the catacombs' cell 169 (51): from
++// 0562 every cell is a place of its own, kWorldMaps' pseudo rooms of a v5
++// game, worldMapPseudo.)
+ struct WorldPresetInstance { short game, room, instance; };
+-static const WorldPresetInstance kWorldPresetInstances[] = {{4, 50, 161}, {4, 51, 169}, {4, 20, 138}};
++static const WorldPresetInstance kWorldPresetInstances[] = {{4, 20, 138}};
++// (Keyed by the template for an instance, by the pseudo room itself for a
++// v5 game's pseudo room (worldMapPseudo, from 0562): 178 as arrived at from
++// 179, Var 224 (room 72's local 200 puts the one played at 974 then).)
+ struct WorldPresetInstanceVar { short game, room; int var, value; };
+ static const WorldPresetInstanceVar kWorldPresetInstanceVars[] = {
+-	{4, 20, 250, 138}, {4, 20, 238, 2}, {4, 20, 0x8000 + 360, 1},
++	{4, 20, 250, 138}, {4, 20, 238, 2}, {4, 20, 0x8000 + 360, 1}, {4, 178, 224, 179},
+ };
+-static const WorldPresetRoomClass kWorldPresetInstanceClassesOn[] = {{4, 51, 641, 19}};
++// (169: a head on the shelf 641 so its gate's walk box is on.)
++static const WorldPresetRoomClass kWorldPresetInstanceClassesOn[] = {{4, 169, 641, 19}};
+ inline int worldPresetInstance(int game, int room) {
+ 	for (const auto &p : kWorldPresetInstances) if (p.game == game && p.room == room) return p.instance;
+ 	return 0;
+@@ -2451,6 +2464,17 @@ static const WorldLegacyPlace kWorldLegacyPlaces[] = {
+ 	{6, 59}, {7, 6}, {7, 7}, {7, 17}, {7, 43}, {7, 51}, {8, 5}, {8, 18},
+ 	{8, 22}, {8, 31}, {9, 14}, {9, 15}, {9, 22}, {9, 55}, {9, 67}, {9, 86}
+ };
++// From 0562 a place no longer one (its instances places of their own): a
++// save, a wanderer, the van, the tour, the way back or the lights that name
++// it are moved to `to`, where `to` is installed and `from` is not. Fate of
++// Atlantis's labyrinth (room 50, exported as cell 161 before), its
++// catacombs (51, as 169) and room 72 (as itself, nothing touchable: 178).
++struct WorldPlaceMove { short game, from, to; };
++static const WorldPlaceMove kWorldPlaceMoves[] = {{4, 50, 161}, {4, 51, 169}, {4, 72, 178}};
++inline int worldPlaceMoved(int game, int room) {
++	for (const WorldPlaceMove &m : kWorldPlaceMoves) if (m.game == game && m.from == room) return m.to;
++	return room;
++}
+ // A game's verb panel (the new engine's step 2c), exported from the game's
+ // own start ("<game>-ui.svi"): which of its verbs does what (the game's own
+ // verb numbers), its sentence line, its inventory slots (names, or
+@@ -2825,7 +2849,11 @@ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2, 0}, {7, 65,
+ 	// (others' scripts reuse them), so set as that entry sets them on every
+ 	// arrival of the things export, which runs no entry there: 210 at 119,
+ 	// 213 at 8.)
+-	{4, 7, 210, 119, 1}, {4, 7, 213, 8, 1}};
++	{4, 7, 210, 119, 1}, {4, 7, 213, 8, 1},
++	// (From 0562 Fate of Atlantis's Var 412 at 1 in the cells that read it
++	// (kWorldPresetVars): the things export starts from its game's start,
++	// where 412 is 0 until cell 177's first arrival draws it.)
++	{4, 146, 412, 1, 1}, {4, 157, 412, 1, 1}, {4, 171, 412, 1, 1}, {4, 174, 412, 1, 1}, {4, 177, 412, 1, 1}};
+ // From 0333 a game whose places' things are listed, for its things' export,
+ // with the one played already in the place as its entry runs, as a door
+ // leaves them (0293's arrival as a player arrives). The Last Crusade's start
+@@ -13732,6 +13760,21 @@ inline const WorldMap *worldMap(int game) {
+ 	if (game < 0 || game >= worldGameCount() || game >= (int)(sizeof(kWorldMaps) / sizeof(kWorldMaps[0]))) return nullptr;
+ 	return kWorldMaps[game].roomCount ? &kWorldMaps[game] : nullptr;
+ }
++// From 0562 a room's resource as its game's map has it (0: not in the map),
++// and whether it is a v5 or v6 game's pseudo room (by kWorldGames' version,
++// not an edition's): 128 and over, drawn from another room's resource,
++// staged as its boot script maps it (Fate of Atlantis's labyrinth cells,
++// room 72's 178 to 181). The v3/v4 games' are pseudo rooms by their version.
++inline int worldMapResource(int game, int room) {
++	const WorldMap *map = worldMap(game);
++	for (int i = 0; map && i < map->roomCount; ++i) if (map->rooms[i].room == room) return map->rooms[i].resource;
++	return 0;
++}
++inline bool worldMapPseudo(int game, int room) {
++	if (game < 0 || game >= worldGameCount() || kWorldGames[game].version < 5 || kWorldGames[game].version > 6 || room < 0x80) return false;
++	const int resource = worldMapResource(game, room);
++	return resource > 0 && resource != room;
++}
+ // The door object `object` of a game's room, or null.
+ inline const WorldLink *worldLinkFrom(int game, int room, int object) {
+ 	const WorldMap *map = worldMap(game);
+@@ -14045,6 +14088,12 @@ inline const WorldGame *worldGame(const char *gameid) {
+ 	for (const auto &game : kWorldGames) if (sameId(game.gameid, gameid)) return &game;
+ 	return nullptr;
+ }
++// From 0562 a row of kWorldGames' index, by its gameid (-1: none): never by
++// its address, as each translation unit has its own copy of the table.
++static inline int worldGameIndex(const WorldGame *g) {
++	if (g) for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, g->gameid)) return k;
++	return -1;
++}
+ // From 0511 a place whose game dims some of its colours while a value kept
+ // reads 0 (kWorldKeptValues): its room intensity (darkenPalette: red, green
+ // and blue each times `scale` / 255) on `count` ranges of colours, first and
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 547c2499..bfa6230f 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -220,57 +220,72 @@ static const WorldRoom kWorldMap_atlantisRooms[] = {
+ 	{1, 0, 1}, {2, 0, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {10, 0, 10}, {12, 0, 12}, {13, 0, 13},
+ 	{14, 0, 14}, {16, 0, 16}, {17, 0, 17}, {18, 0, 18}, {19, 0, 19}, {20, 1, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23}, {26, 0, 26},
+ 	{27, 0, 27}, {28, 0, 28}, {29, 0, 29}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {35, 0, 35}, {36, 0, 36}, {37, 0, 37}, {39, 0, 39},
+-	{40, 0, 40}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {50, 0, 50}, {51, 0, 51},
+-	{52, 0, 52}, {53, 0, 53}, {54, 0, 54}, {55, 0, 55}, {56, 0, 56}, {57, 0, 57}, {59, 0, 59}, {60, 0, 60}, {61, 0, 61}, {63, 0, 63},
+-	{64, 0, 64}, {65, 0, 65}, {66, 1, 66}, {67, 0, 67}, {69, 0, 69}, {71, 0, 71}, {72, 0, 72}, {73, 0, 73}, {75, 1, 75}, {76, 0, 76},
+-	{77, 0, 77}, {78, 0, 78}, {80, 0, 80}, {82, 0, 82}, {85, 1, 85}, {86, 1, 86}, {87, 1, 87}, {88, 1, 88}, {92, 0, 92}, {93, 0, 93},
+-	{94, 0, 94}, {95, 1, 95}, {97, 0, 97},
++	{40, 0, 40}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {52, 0, 52}, {53, 0, 53},
++	{54, 0, 54}, {55, 0, 55}, {56, 0, 56}, {57, 0, 57}, {59, 0, 59}, {60, 0, 60}, {61, 0, 61}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65},
++	{66, 1, 66}, {67, 0, 67}, {69, 0, 69}, {71, 0, 71}, {73, 0, 73}, {75, 1, 75}, {76, 0, 76}, {77, 0, 77}, {78, 0, 78}, {80, 0, 80},
++	{82, 0, 82}, {85, 1, 85}, {86, 1, 86}, {87, 1, 87}, {88, 1, 88}, {92, 0, 92}, {93, 0, 93}, {94, 0, 94}, {95, 1, 95}, {97, 0, 97},
++	{140, 0, 50}, {141, 0, 50}, {142, 0, 50}, {143, 0, 50}, {144, 0, 50}, {146, 0, 50}, {148, 0, 50}, {149, 0, 50}, {150, 0, 50}, {151, 0, 50},
++	{152, 0, 50}, {153, 0, 50}, {154, 0, 50}, {155, 0, 50}, {156, 0, 50}, {157, 0, 50}, {158, 0, 50}, {160, 0, 50}, {161, 0, 50}, {162, 0, 51},
++	{163, 0, 51}, {164, 0, 51}, {165, 0, 51}, {166, 0, 51}, {167, 0, 51}, {169, 0, 51}, {170, 0, 51}, {171, 0, 51}, {172, 0, 51}, {174, 0, 51},
++	{175, 0, 51}, {176, 0, 51}, {177, 0, 51}, {178, 0, 72}, {179, 0, 72}, {180, 0, 72}, {181, 0, 72},
+ };
+ static const WorldLink kWorldMap_atlantisLinks[] = {
+ 	{14, 163, 94, 1223, 0}, {14, 164, 94, 1224, 0}, {14, 165, 21, 255, 0}, {16, 172, 94, 1217, 0}, {17, 180, 94, 1220, 0}, {18, 207, 94, 1219, 0},
+ 	{20, 229, 32, 0, 0}, {20, 246, 32, 0, 0}, {20, 254, 32, 352, 0}, {21, 255, 14, 165, 0}, {32, 350, 20, 0, 0}, {32, 351, 20, 0, 1},
+-	{32, 352, 67, 921, 0}, {32, 371, 20, 0, 1}, {32, 373, 20, 0, 1}, {32, 374, 20, 0, 1}, {33, 376, 50, 610, 0}, {33, 378, 50, 610, 0},
++	{32, 352, 67, 921, 0}, {32, 371, 20, 0, 1}, {32, 373, 20, 0, 1}, {32, 374, 20, 0, 1}, {33, 376, 149, 610, 0}, {33, 378, 149, 610, 0},
+ 	{35, 386, 88, 1154, 0}, {35, 387, 88, 1154, 0}, {36, 392, 85, 1126, 0}, {37, 419, 87, 1145, 0}, {40, 447, 41, 480, 0}, {41, 478, 40, 447, 0},
+ 	{41, 480, 40, 447, 0}, {43, 502, 44, 524, 0}, {43, 503, 44, 525, 0}, {43, 504, 44, 525, 0}, {43, 505, 44, 525, 0}, {43, 506, 44, 525, 0},
+ 	{43, 507, 44, 524, 0}, {43, 508, 44, 524, 0}, {43, 509, 44, 525, 0}, {43, 510, 44, 524, 0}, {43, 511, 44, 525, 0}, {44, 524, 43, 502, 0},
+-	{44, 525, 43, 511, 0}, {46, 574, 92, 1170, 0}, {50, 610, 33, 376, 0}, {50, 612, 56, 793, 0}, {50, 613, 51, 679, 0}, {50, 630, 52, 704, 0},
+-	{50, 631, 57, 796, 0}, {51, 658, 53, 710, 0}, {51, 679, 50, 613, 0}, {51, 684, 59, 814, 0}, {51, 685, 54, 717, 0}, {51, 689, 50, 613, 0},
+-	{52, 704, 50, 630, 0}, {53, 710, 51, 658, 0}, {54, 716, 51, 685, 0}, {54, 717, 51, 685, 0}, {56, 793, 50, 612, 0}, {57, 795, 51, 685, 0},
+-	{57, 796, 50, 631, 0}, {57, 798, 51, 684, 0}, {57, 799, 50, 610, 0}, {59, 811, 50, 612, 0}, {59, 814, 51, 684, 0}, {59, 815, 51, 684, 0},
+-	{59, 826, 50, 612, 0}, {60, 827, 50, 610, 0}, {60, 828, 50, 612, 0}, {61, 834, 50, 610, 0}, {67, 927, 20, 254, 0}, {67, 932, 20, 254, 0},
+-	{69, 950, 95, 0, 0}, {75, 1032, 33, 0, 0}, {75, 1033, 67, 920, 0}, {85, 1121, 48, 582, 0}, {85, 1122, 93, 1206, 0}, {85, 1123, 87, 1143, 0},
+-	{85, 1124, 86, 1132, 0}, {85, 1125, 86, 1133, 0}, {85, 1126, 36, 392, 0}, {85, 1127, 93, 1205, 0}, {85, 1128, 92, 1184, 0}, {85, 1129, 92, 1170, 0},
+-	{85, 1130, 92, 1170, 0}, {85, 1131, 92, 1184, 0}, {86, 1132, 85, 1124, 0}, {86, 1133, 85, 1125, 0}, {86, 1134, 88, 1151, 0}, {86, 1135, 88, 1152, 0},
+-	{86, 1136, 93, 1212, 0}, {86, 1137, 92, 1170, 0}, {86, 1138, 92, 1170, 0}, {86, 1139, 92, 1184, 0}, {86, 1140, 92, 1170, 0}, {86, 1141, 92, 1169, 0},
+-	{86, 1142, 92, 1184, 0}, {87, 1143, 85, 1123, 0}, {87, 1144, 88, 1150, 0}, {87, 1145, 37, 419, 0}, {87, 1146, 92, 1184, 0}, {87, 1147, 92, 1184, 0},
+-	{87, 1148, 92, 1184, 0}, {87, 1149, 92, 1184, 0}, {88, 1150, 87, 1144, 0}, {88, 1151, 86, 1134, 0}, {88, 1152, 86, 1135, 0}, {88, 1153, 46, 573, 0},
+-	{88, 1154, 35, 386, 0}, {88, 1155, 97, 1247, 0}, {88, 1156, 92, 1184, 0}, {88, 1157, 93, 1206, 0}, {92, 1169, 86, 1141, 0}, {92, 1170, 85, 1129, 0},
+-	{92, 1181, 97, 1252, 1}, {92, 1184, 94, 1216, 0}, {92, 1196, 97, 1251, 1}, {93, 1205, 85, 1127, 0}, {93, 1206, 85, 1122, 0}, {93, 1212, 86, 1136, 0},
+-	{94, 1216, 92, 1184, 0}, {94, 1217, 16, 172, 0}, {94, 1218, 92, 1169, 1}, {94, 1219, 18, 207, 0}, {94, 1220, 17, 180, 0}, {94, 1224, 14, 164, 0},
+-	{95, 1237, 33, 380, 0}, {95, 1238, 63, 0, 0}, {95, 1239, 41, 484, 0}, {97, 1247, 88, 1155, 0}, {1, 16, 2, 34, 0}, {2, 31, 6, 92, 0},
+-	{2, 36, 75, 0, 0}, {2, 34, 1, 0, 0}, {2, 32, 3, 0, 0}, {3, 40, 2, 32, 0}, {3, 50, 2, 32, 0}, {3, 46, 2, 32, 0},
+-	{3, 45, 2, 32, 0}, {3, 44, 2, 32, 0}, {3, 55, 2, 32, 0}, {3, 56, 2, 32, 0}, {3, 57, 2, 32, 0}, {3, 51, 7, 0, 0},
+-	{4, 61, 5, 0, 0}, {4, 63, 5, 0, 0}, {5, 79, 4, 0, 0}, {5, 82, 4, 0, 0}, {5, 80, 4, 0, 0}, {5, 77, 6, 96, 0},
+-	{5, 78, 6, 96, 0}, {5, 1388, 4, 0, 0}, {6, 96, 5, 78, 0}, {6, 91, 7, 0, 0}, {6, 92, 2, 31, 0}, {6, 103, 5, 78, 0},
+-	{7, 113, 3, 0, 0}, {10, 136, 12, 158, 0}, {10, 138, 12, 158, 0}, {10, 140, 75, 0, 0}, {12, 158, 10, 0, 0}, {13, 160, 26, 279, 0},
+-	{13, 161, 75, 0, 0}, {17, 182, 14, 0, 0}, {18, 191, 46, 553, 0}, {18, 195, 31, 0, 0}, {19, 210, 75, 0, 0}, {21, 258, 55, 725, 0},
+-	{22, 260, 55, 780, 0}, {22, 261, 55, 780, 0}, {22, 262, 23, 263, 0}, {23, 263, 22, 0, 0}, {26, 279, 13, 160, 0}, {27, 284, 28, 0, 0},
+-	{27, 287, 75, 0, 0}, {28, 292, 27, 284, 0}, {29, 303, 75, 0, 0}, {29, 301, 80, 1086, 0}, {29, 302, 78, 1064, 0}, {29, 328, 78, 1070, 0},
+-	{29, 304, 64, 856, 0}, {31, 341, 18, 0, 0}, {31, 342, 18, 0, 0}, {33, 379, 43, 521, 0}, {33, 380, 41, 0, 0}, {33, 381, 72, 0, 0},
+-	{39, 424, 40, 0, 0}, {39, 435, 66, 0, 0}, {39, 437, 66, 0, 0}, {39, 445, 40, 0, 0}, {40, 446, 39, 0, 0}, {40, 451, 33, 0, 0},
+-	{40, 458, 66, 0, 0}, {40, 467, 39, 0, 0}, {40, 462, 33, 0, 0}, {41, 479, 66, 0, 0}, {41, 484, 33, 0, 0}, {42, 500, 75, 0, 0},
+-	{42, 497, 75, 0, 0}, {43, 521, 33, 379, 0}, {46, 553, 18, 191, 0}, {46, 573, 88, 0, 0}, {48, 582, 85, 0, 0}, {49, 596, 63, 851, 0},
+-	{52, 706, 61, 0, 0}, {53, 715, 48, 0, 0}, {55, 725, 21, 258, 0}, {55, 780, 22, 260, 0}, {56, 794, 60, 0, 0}, {57, 797, 61, 833, 0},
+-	{59, 812, 72, 0, 0}, {59, 813, 72, 0, 0}, {61, 833, 57, 797, 0}, {63, 851, 49, 596, 0}, {63, 853, 69, 945, 0}, {63, 854, 69, 945, 0},
+-	{63, 855, 69, 945, 0}, {64, 856, 29, 304, 0}, {65, 866, 78, 0, 0}, {65, 874, 20, 0, 0}, {67, 920, 75, 0, 0}, {67, 915, 73, 996, 0},
+-	{67, 925, 32, 0, 0}, {67, 921, 32, 352, 0}, {69, 945, 63, 0, 0}, {69, 942, 72, 0, 0}, {72, 985, 49, 0, 0}, {72, 987, 75, 0, 0},
+-	{72, 978, 41, 0, 0}, {72, 981, 69, 942, 0}, {72, 982, 59, 812, 0}, {72, 983, 33, 381, 0}, {73, 993, 67, 915, 0}, {73, 997, 67, 0, 0},
+-	{75, 1024, 29, 303, 0}, {75, 1018, 2, 0, 0}, {75, 1019, 76, 1035, 0}, {75, 1020, 13, 161, 0}, {75, 1021, 19, 210, 0}, {75, 1027, 29, 303, 0},
+-	{75, 1026, 27, 282, 0}, {75, 1029, 33, 0, 0}, {75, 1030, 49, 0, 0}, {75, 1031, 49, 0, 0}, {75, 1025, 27, 282, 0}, {75, 1028, 2, 0, 0},
+-	{75, 1034, 10, 0, 0}, {76, 1035, 75, 0, 0}, {76, 1049, 77, 1052, 0}, {77, 1052, 76, 1049, 0}, {78, 1064, 29, 328, 0}, {78, 1070, 29, 328, 0},
+-	{78, 1065, 65, 0, 0}, {78, 1066, 65, 0, 0}, {78, 1067, 65, 0, 0}, {78, 1068, 65, 0, 0}, {78, 1069, 65, 0, 0}, {80, 1089, 20, 0, 0},
+-	{80, 1086, 29, 301, 0}, {82, 1096, 48, 0, 0}, {82, 1097, 48, 0, 0}, {82, 1098, 48, 0, 0}, {82, 1099, 48, 0, 0}, {82, 1100, 48, 0, 0},
+-	{82, 1101, 48, 0, 0}, {82, 1102, 48, 0, 0},
++	{44, 525, 43, 511, 0}, {46, 574, 92, 1170, 0}, {52, 704, 141, 610, 0}, {53, 710, 162, 696, 0}, {54, 716, 170, 0, 0}, {54, 717, 164, 685, 0},
++	{56, 793, 151, 612, 0}, {57, 795, 163, 687, 0}, {57, 796, 175, 684, 0}, {57, 798, 165, 684, 0}, {57, 799, 158, 610, 0}, {59, 811, 146, 612, 0},
++	{59, 814, 162, 684, 0}, {59, 815, 170, 684, 0}, {59, 826, 154, 0, 0}, {60, 827, 154, 610, 0}, {60, 828, 140, 612, 0}, {61, 834, 144, 610, 0},
++	{67, 927, 20, 254, 0}, {67, 932, 20, 254, 0}, {69, 950, 95, 0, 0}, {75, 1032, 33, 0, 0}, {75, 1033, 67, 920, 0}, {85, 1121, 48, 582, 0},
++	{85, 1122, 93, 1206, 0}, {85, 1123, 87, 1143, 0}, {85, 1124, 86, 1132, 0}, {85, 1125, 86, 1133, 0}, {85, 1126, 36, 392, 0}, {85, 1127, 93, 1205, 0},
++	{85, 1128, 92, 1184, 0}, {85, 1129, 92, 1170, 0}, {85, 1130, 92, 1170, 0}, {85, 1131, 92, 1184, 0}, {86, 1132, 85, 1124, 0}, {86, 1133, 85, 1125, 0},
++	{86, 1134, 88, 1151, 0}, {86, 1135, 88, 1152, 0}, {86, 1136, 93, 1212, 0}, {86, 1137, 92, 1170, 0}, {86, 1138, 92, 1170, 0}, {86, 1139, 92, 1184, 0},
++	{86, 1140, 92, 1170, 0}, {86, 1141, 92, 1169, 0}, {86, 1142, 92, 1184, 0}, {87, 1143, 85, 1123, 0}, {87, 1144, 88, 1150, 0}, {87, 1145, 37, 419, 0},
++	{87, 1146, 92, 1184, 0}, {87, 1147, 92, 1184, 0}, {87, 1148, 92, 1184, 0}, {87, 1149, 92, 1184, 0}, {88, 1150, 87, 1144, 0}, {88, 1151, 86, 1134, 0},
++	{88, 1152, 86, 1135, 0}, {88, 1153, 46, 573, 0}, {88, 1154, 35, 386, 0}, {88, 1155, 97, 1247, 0}, {88, 1156, 92, 1184, 0}, {88, 1157, 93, 1206, 0},
++	{92, 1169, 86, 1141, 0}, {92, 1170, 85, 1129, 0}, {92, 1181, 97, 1252, 1}, {92, 1184, 94, 1216, 0}, {92, 1196, 97, 1251, 1}, {93, 1205, 85, 1127, 0},
++	{93, 1206, 85, 1122, 0}, {93, 1212, 86, 1136, 0}, {94, 1216, 92, 1184, 0}, {94, 1217, 16, 172, 0}, {94, 1218, 92, 1169, 1}, {94, 1219, 18, 207, 0},
++	{94, 1220, 17, 180, 0}, {94, 1224, 14, 164, 0}, {95, 1237, 33, 380, 0}, {95, 1238, 63, 0, 0}, {95, 1239, 41, 484, 0}, {97, 1247, 88, 1155, 0},
++	{1, 16, 2, 34, 0}, {2, 31, 6, 92, 0}, {2, 36, 75, 0, 0}, {2, 34, 1, 0, 0}, {2, 32, 3, 0, 0}, {3, 40, 2, 32, 0},
++	{3, 50, 2, 32, 0}, {3, 46, 2, 32, 0}, {3, 45, 2, 32, 0}, {3, 44, 2, 32, 0}, {3, 55, 2, 32, 0}, {3, 56, 2, 32, 0},
++	{3, 57, 2, 32, 0}, {3, 51, 7, 0, 0}, {4, 61, 5, 0, 0}, {4, 63, 5, 0, 0}, {5, 79, 4, 0, 0}, {5, 82, 4, 0, 0},
++	{5, 80, 4, 0, 0}, {5, 77, 6, 96, 0}, {5, 78, 6, 96, 0}, {5, 1388, 4, 0, 0}, {6, 96, 5, 78, 0}, {6, 91, 7, 0, 0},
++	{6, 92, 2, 31, 0}, {6, 103, 5, 78, 0}, {7, 113, 3, 0, 0}, {10, 136, 12, 158, 0}, {10, 138, 12, 158, 0}, {10, 140, 75, 0, 0},
++	{12, 158, 10, 0, 0}, {13, 160, 26, 279, 0}, {13, 161, 75, 0, 0}, {17, 182, 14, 0, 0}, {18, 191, 46, 553, 0}, {18, 195, 31, 0, 0},
++	{19, 210, 75, 0, 0}, {21, 258, 55, 725, 0}, {22, 260, 55, 780, 0}, {22, 261, 55, 780, 0}, {22, 262, 23, 263, 0}, {23, 263, 22, 0, 0},
++	{26, 279, 13, 160, 0}, {27, 284, 28, 0, 0}, {27, 287, 75, 0, 0}, {28, 292, 27, 284, 0}, {29, 303, 75, 0, 0}, {29, 301, 80, 1086, 0},
++	{29, 302, 78, 1064, 0}, {29, 328, 78, 1070, 0}, {29, 304, 64, 856, 0}, {31, 341, 18, 0, 0}, {31, 342, 18, 0, 0}, {33, 379, 43, 521, 0},
++	{33, 380, 41, 0, 0}, {33, 381, 181, 983, 0}, {39, 424, 40, 0, 0}, {39, 435, 66, 0, 0}, {39, 437, 66, 0, 0}, {39, 445, 40, 0, 0},
++	{40, 446, 39, 0, 0}, {40, 451, 33, 0, 0}, {40, 458, 66, 0, 0}, {40, 467, 39, 0, 0}, {40, 462, 33, 0, 0}, {41, 479, 66, 0, 0},
++	{41, 484, 33, 0, 0}, {42, 500, 75, 0, 0}, {42, 497, 75, 0, 0}, {43, 521, 33, 379, 0}, {46, 553, 18, 191, 0}, {46, 573, 88, 0, 0},
++	{48, 582, 85, 0, 0}, {49, 596, 63, 851, 0}, {52, 706, 61, 0, 0}, {53, 715, 48, 0, 0}, {55, 725, 21, 258, 0}, {55, 780, 22, 260, 0},
++	{56, 794, 60, 0, 0}, {57, 797, 61, 833, 0}, {59, 812, 180, 982, 0}, {59, 813, 181, 971, 0}, {61, 833, 57, 797, 0}, {63, 851, 49, 596, 0},
++	{63, 853, 69, 945, 0}, {63, 854, 69, 945, 0}, {63, 855, 69, 945, 0}, {64, 856, 29, 304, 0}, {65, 866, 78, 0, 0}, {65, 874, 20, 0, 0},
++	{67, 920, 75, 0, 0}, {67, 915, 73, 996, 0}, {67, 925, 32, 0, 0}, {67, 921, 32, 352, 0}, {69, 945, 63, 0, 0}, {69, 942, 179, 981, 1},
++	{73, 993, 67, 915, 0}, {73, 997, 67, 0, 0}, {75, 1024, 29, 303, 0}, {75, 1018, 2, 0, 0}, {75, 1019, 76, 1035, 0}, {75, 1020, 13, 161, 0},
++	{75, 1021, 19, 210, 0}, {75, 1027, 29, 303, 0}, {75, 1026, 27, 282, 0}, {75, 1029, 33, 0, 0}, {75, 1030, 49, 0, 0}, {75, 1031, 49, 0, 0},
++	{75, 1025, 27, 282, 0}, {75, 1028, 2, 0, 0}, {75, 1034, 10, 0, 0}, {76, 1035, 75, 0, 0}, {76, 1049, 77, 1052, 0}, {77, 1052, 76, 1049, 0},
++	{78, 1064, 29, 328, 0}, {78, 1070, 29, 328, 0}, {78, 1065, 65, 0, 0}, {78, 1066, 65, 0, 0}, {78, 1067, 65, 0, 0}, {78, 1068, 65, 0, 0},
++	{78, 1069, 65, 0, 0}, {80, 1089, 20, 0, 0}, {80, 1086, 29, 301, 0}, {82, 1096, 48, 0, 0}, {82, 1097, 48, 0, 0}, {82, 1098, 48, 0, 0},
++	{82, 1099, 48, 0, 0}, {82, 1100, 48, 0, 0}, {82, 1101, 48, 0, 0}, {82, 1102, 48, 0, 0}, {140, 612, 60, 828, 0}, {140, 631, 165, 660, 0},
++	{141, 610, 52, 704, 0}, {141, 636, 177, 684, 0}, {142, 610, 143, 612, 1}, {142, 612, 144, 613, 0}, {142, 613, 156, 603, 1}, {143, 601, 148, 613, 0},
++	{143, 602, 156, 601, 0}, {143, 612, 142, 610, 0}, {144, 610, 61, 834, 0}, {144, 613, 142, 612, 0}, {144, 631, 175, 685, 0}, {146, 610, 157, 648, 0},
++	{146, 612, 59, 0, 0}, {148, 613, 143, 601, 0}, {149, 610, 33, 376, 0}, {149, 613, 169, 679, 0}, {150, 612, 169, 684, 0}, {151, 610, 165, 685, 0},
++	{151, 612, 56, 793, 0}, {151, 630, 165, 610, 0}, {152, 613, 176, 681, 0}, {152, 636, 172, 684, 0}, {153, 613, 167, 681, 0}, {154, 610, 60, 827, 0},
++	{154, 612, 59, 826, 0}, {155, 612, 161, 630, 0}, {155, 636, 161, 631, 0}, {156, 601, 143, 602, 0}, {156, 602, 166, 685, 0}, {156, 603, 142, 613, 0},
++	{157, 610, 177, 660, 0}, {157, 612, 174, 660, 0}, {158, 610, 57, 799, 0}, {158, 612, 167, 684, 0}, {160, 613, 162, 685, 0}, {161, 610, 166, 681, 0},
++	{161, 612, 176, 684, 0}, {161, 613, 172, 688, 0}, {161, 630, 155, 612, 0}, {161, 631, 155, 636, 0}, {162, 684, 59, 814, 0}, {162, 685, 160, 613, 0},
++	{162, 696, 53, 710, 0}, {163, 682, 167, 685, 0}, {163, 684, 169, 685, 0}, {163, 687, 57, 795, 0}, {164, 684, 176, 685, 0}, {164, 685, 54, 717, 0},
++	{164, 688, 170, 658, 0}, {165, 660, 140, 631, 0}, {165, 684, 57, 798, 0}, {165, 685, 151, 610, 0}, {166, 681, 161, 610, 0}, {166, 685, 156, 602, 0},
++	{167, 681, 153, 613, 0}, {167, 684, 158, 612, 0}, {167, 685, 163, 682, 0}, {169, 658, 175, 688, 0}, {169, 679, 149, 613, 0}, {169, 684, 150, 612, 0},
++	{169, 685, 163, 684, 0}, {170, 658, 164, 688, 0}, {170, 684, 59, 0, 0}, {170, 686, 54, 716, 0}, {171, 684, 174, 685, 0}, {171, 685, 177, 674, 0},
++	{172, 684, 152, 636, 0}, {172, 688, 161, 613, 0}, {174, 660, 157, 612, 0}, {174, 685, 171, 684, 0}, {175, 684, 57, 796, 0}, {175, 685, 144, 631, 0},
++	{175, 688, 169, 658, 0}, {176, 681, 152, 613, 0}, {176, 684, 161, 612, 0}, {176, 685, 164, 684, 0}, {177, 660, 157, 610, 0}, {177, 674, 171, 685, 0},
++	{177, 684, 141, 636, 0}, {178, 974, 179, 982, 1}, {179, 982, 178, 974, 1}, {179, 981, 69, 942, 0}, {179, 984, 49, 0, 1}, {180, 982, 59, 812, 0},
++	{180, 987, 75, 0, 1}, {181, 983, 33, 381, 1}, {181, 978, 41, 0, 1},
+ };
+ static const WorldArea kWorldMap_atlantisAreas[] = {
+ 	{42, "Submarine, surfaced"},
+@@ -551,7 +566,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 42, kWorldMap_loomLinks, 86, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 123, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+-	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 260, kWorldMap_atlantisAreas, 3},
++	{kWorldMap_atlantisRooms, 107, kWorldMap_atlantisLinks, 333, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 51, kWorldMap_tentacleLinks, 117, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 92, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 103, kWorldMap_ftAreas, 10},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 75f8c64c..9994c0f1 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -486,13 +486,18 @@ static bool scummverseCaptureActor(VirtScreen &vs, int W, int H, Actor *a, int a
+ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Common::String &problem, bool scripted, const short *shown, int shownCount, const Common::Array<byte> *depths, Common::Array<int> *things) {
+ 	// v3/v4 pseudo rooms (128+) are instances of a template room that their
+ 	// entry script furnishes; they are always exported with that script.
+-	const bool pseudo = room >= 0x80 && _game.version <= 4;
++	// (From 0562 a v5 or v6 game's too, where its map draws one from another
++	// room's resource, worldMapPseudo: Fate of Atlantis's labyrinth cells and
++	// room 72's 178 to 181, staged as its boot script maps them.)
++	const WorldGame *game = worldGame(_game.gameid);
++	const bool laterPseudo = game && room >= 0x80 && _game.version >= 5 && _game.version < 7 && worldMapPseudo(worldGameIndex(game), room);
++	const bool pseudo = room >= 0x80 && (_game.version <= 4 || laterPseudo);
+ 	const int resource = pseudo ? _resourceMapper[room & 0x7F] : room;
++	if (laterPseudo && resource != worldMapResource(worldGameIndex(game), room)) { problem = "pseudo room not mapped"; return false; }
+ 	if (resource <= 0 || resource >= _numRooms) { problem = "room out of range"; return false; }
+ 	if (_game.version >= 4 && !_res->_types[rtRoom][resource]._roomno) { problem = "room missing"; return false; }
+ 	// Floor plans (Castle Brunwald's floors) reveal their sections as the hero
+ 	// explores them; the scene shows every section.
+-	const WorldGame *game = worldGame(_game.gameid);
+ 	const bool floorPlan = game && worldRoomKind((int)(game - kWorldGames), room) == kWorldFloorPlan;
+ 	// (Zak's own rooms with their entry scripts too: their colours and
+ 	// walk boxes are theirs.)
+@@ -637,7 +642,9 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 		// its random picks, the Last Crusade's road checkpoints' (room 72's
+ 		// local scripts 200 and 201): the same picks each time.)
+ 		if (pseudo) _rnd.setSeed(0x5C0BE + room);
+-		if (instance) {
++		// (From 0562 a v5 or v6 game's pseudo room likewise, its rows keyed by
++		// itself: 169's 641, 178's Var 224.)
++		if (instance || laterPseudo) {
+ 			if (!keep.vm) keep.take(this);
+ 			_rnd.setSeed(0x5C0BE + logical);
+ 			const int gameIndex = (int)(game - kWorldGames);
+@@ -1953,9 +1960,11 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 	// leaves it, kWorldLaidPuzzles: touchable, in its picture `from`.)
+ 	for (const WorldLaidPuzzle &p : kWorldLaidPuzzles) if (p.game == gameIndex) { putClass(p.thing, kObjectClassUntouchable, false); putState(p.thing, p.from); }
+ 	// v3/v4 pseudo rooms: the mapping the game's boot script would set up.
++	// (From 0562 a v5 or v6 game's of its map too, worldMapPseudo.)
+ 	if (const WorldMap *map = worldMap(gameIndex))
+-		for (int i = 0; i < map->roomCount && _game.version <= 4; ++i)
+-			if (map->rooms[i].room >= 0x80) _resourceMapper[map->rooms[i].room & 0x7F] = map->rooms[i].resource;
++		for (int i = 0; i < map->roomCount; ++i)
++			if (map->rooms[i].room >= 0x80 && (_game.version <= 4 || (_game.version < 7 && worldMapPseudo(gameIndex, map->rooms[i].room))))
++				_resourceMapper[map->rooms[i].room & 0x7F] = map->rooms[i].resource;
+ 	Common::Array<int> rooms;
+ 	for (int i = 0; i < game->sceneCount; ++i) rooms.push_back(game->scenes[i].room);
+ 	if (const WorldMap *map = worldMap(gameIndex))
+@@ -2056,6 +2065,16 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			}
+ 		}
+ 	}
++	// (From 0562 a place moved, kWorldPlaceMoves: an older export's scene of
++	// it emptied, as a room no longer exported is; the tour and the sandbox
++	// pass over an empty scene.)
++	for (const WorldPlaceMove &m : kWorldPlaceMoves) {
++		bool listed = m.game != gameIndex;
++		for (int r : rooms) listed = listed || r == m.from;
++		const Common::Path file = dir.appendComponent(Common::String::format("%s-%d.svw", game->gameid, m.from));
++		Common::DumpFile stale;
++		if (!listed && Common::FSNode(file).exists() && stale.open(file, true)) stale.finalize();
++	}
+ 	// (From 0475 the markings' patterns, kWorldMarkings, as its start's
+ 	// script draws from them: each setVarRange of two words on `var` in
+ 	// `script`'s code, in order, a 24-bit mask of the pair; written only when
+@@ -13061,6 +13080,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 			_actors[ego]->putActor(logical);
+ 		}
++		// (From 0562 a v5 or v6 game's pseudo room (worldMapPseudo), on every
++		// arrival: its own rows first, as its scene is exported (169's 641,
++		// 178's Var 224); the game put back whole before each run.)
++		if (room >= 0x80 && _game.version >= 5 && _game.version < 7 && worldMapPseudo(gameIndex, room)) {
++			for (const auto &p : kWorldPresetInstanceVars) if (p.game == gameIndex && p.room == room) writeVar(p.var, p.value);
++			for (const auto &p : kWorldPresetInstanceClassesOn) if (p.game == gameIndex && p.room == room) putClass(p.object, p.cls, true);
++		}
+ 		if (valueSet.var) keptWrite(valueSet.var, valueSet.value); // (from 0296; from 0301 a class, kWorldKeptClasses)
+ 		// (From 0374 one its game draws, kWorldKeptDraws: its actor in the room
+ 		// drawn (none at 0), as its draw puts them: Henry, actor 2, in his
+@@ -16535,7 +16561,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	}
+ 	// (Its room's resource: an oldest game's room of 128 and over is one of
+ 	// a room's (the airports'), as its game maps it.)
+-	auto resourceOf = [&](int room) { return room >= 0x80 && _game.version <= 4 ? (int)_resourceMapper[room & 0x7F] : room; };
++	auto resourceOf = [&](int room) { return room >= 0x80 && (_game.version <= 4 || (_game.version < 7 && worldMapPseudo(gameIndex, room))) ? (int)_resourceMapper[room & 0x7F] : room; }; // (from 0562 a v5 or v6 game's pseudo room too)
+ 	// (Carried as its game's pick up leaves it: the kid's, in the inventory
+ 	// with its script, in its picture 1, untouchable there; from 0260 a
+ 	// later game's, its class untouchable, as its pick up leaves it.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index e0871aa9..d9400092 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -256,6 +256,12 @@ bool SandboxEngine::installed(int game, int room) const {
+ 	return game >= 0 && game < worldGameCount() && room > 0 && _rooms.contains(game * 1024 + room);
+ }
+ 
++int SandboxEngine::movedPlace(int game, int room) const {
++	if (game < 0 || game >= worldGameCount()) return room;
++	const int to = worldPlaceMoved(game, room);
++	return to != room && !installed(game, room) && installed(game, to) ? to : room;
++}
++
+ bool SandboxEngine::hasCharacter(int key) const { return key > 0 && _characters.contains(key); }
+ 
+ bool SandboxEngine::firstPlace(int game, int &room) const {
+@@ -269,7 +275,7 @@ bool SandboxEngine::startPlace(int &game, int &room) const {
+ 	const Common::String asked = ConfMan.hasKey("scummverse_place") ? ConfMan.get("scummverse_place") : Common::String();
+ 	for (game = 0; game < worldGameCount() && !asked.empty(); ++game) {
+ 		const Common::String prefix = Common::String(kWorldGames[game].gameid) + "-";
+-		if (asked.hasPrefix(prefix) && (room = atoi(asked.c_str() + prefix.size())) > 0 && installed(game, room)) return true;
++		if (asked.hasPrefix(prefix) && (room = movedPlace(game, atoi(asked.c_str() + prefix.size()))) > 0 && installed(game, room)) return true; // (from 0562 an old place moved)
+ 	}
+ 	if (!asked.empty()) warning("SCUMMVERSE sandbox: %s is not installed", asked.c_str());
+ 	for (game = 0; game < worldGameCount(); ++game)
+@@ -2155,7 +2161,7 @@ void SandboxEngine::lightsRead(const Common::String &kept) {
+ 		char *end;
+ 		const long key = strtol(p, &end, 10);
+ 		if (end == p) break;
+-		if (key > 0 && key < 1024 * 1024) _dark[(int)key] = true;
++		if (key > 0 && key < 1024 * 1024) _dark[placeMoved((int)key)] = true; // (from 0562 moved)
+ 		p = *end == ',' ? end + 1 : end;
+ 	}
+ }
+@@ -13644,6 +13650,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 	if (tag != MKTAG('S', 'V', 'S', '1') && tag != MKTAG('S', 'V', 'S', '2') && tag != MKTAG('S', 'V', 'S', '3') && tag != MKTAG('S', 'V', 'S', '4') && tag != MKTAG('S', 'V', 'S', '5') && tag != MKTAG('S', 'V', 'S', '6') &&
+ 		tag != MKTAG('S', 'V', 'S', '7') && tag != MKTAG('S', 'V', 'S', '8') && tag != MKTAG('S', 'V', 'S', '9')) return false;
+ 	game = in->readSint16LE(); room = in->readSint16LE();
++	room = movedPlace(game, room); // (from 0562 a place no longer one, moved: kWorldPlaceMoves)
+ 	const int key = in->readSint32LE();
+ 	x = in->readSint32LE() / 16.0; y = in->readSint32LE() / 16.0;
+ 	const uint32 signature = in->readUint32LE();
+@@ -13660,8 +13667,12 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 	const bool everyone = !in->err() && !in->eos();
+ 	if (_wanderers) {
+ 		buildWanderers();
++		// (From 0562 one at a place no longer one, moved: kWorldPlaceMoves.)
++		auto moved = [&](int code) {
++			return code > 0 && Wander::placeKind(code) == Wander::kWorld ? Wander::placeCode(Wander::kWorld, Wander::placeGame(code), movedPlace(Wander::placeGame(code), Wander::placeRoom(code))) : code;
++		};
+ 		if (everyone && signature == WanderBridge::signature() && values == WanderBridge::packedCount())
+-			for (int i = 0; i < values; ++i) WanderBridge::unpack(i, packed[i]);
++			for (int i = 0; i < values; ++i) WanderBridge::unpack(i, (int)(((uint32)moved(packed[i] & 0xFFFF) & 0xFFFF) | ((uint32)moved((int)((uint32)packed[i] >> 16)) & 0xFFFF) << 16));
+ 	}
+ 	// What was changed and taken, and what is carried (dropped as a whole
+ 	// when the file ends early).
+@@ -13671,7 +13682,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		Common::HashMap<int, int> pictures;
+ 		const int changed = in->readUint16LE();
+ 		for (int i = 0; i < changed; ++i) {
+-			const int g = in->readSint16LE(), r = in->readSint16LE(), id = in->readUint16LE(), picture = in->readByte();
++			const int g = in->readSint16LE(), r = movedPlace(g, in->readSint16LE()), id = in->readUint16LE(), picture = in->readByte(); // (from 0562 moved, kWorldPlaceMoves)
+ 			if (g >= 0 && g < worldGameCount() && r >= 0 && r < 1024) pictures[thingKey(g, r, id)] = picture;
+ 		}
+ 		Common::Array<Carried> carried;
+@@ -13679,6 +13690,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		for (int i = 0; i < count && !in->eos(); ++i) {
+ 			Carried c;
+ 			c.game = in->readSint16LE(); c.room = in->readSint16LE(); c.id = in->readUint16LE(); c.picture = in->readByte();
++			c.room = movedPlace(c.game, c.room); // (from 0562)
+ 			const int length = in->readByte();
+ 			char name[256];
+ 			c.name = Common::String(name, in->read(name, length));
+@@ -13690,6 +13702,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		for (int i = 0; i < marks && !in->eos(); ++i) {
+ 			Stain s;
+ 			s.game = in->readSint16LE(); s.room = in->readSint16LE();
++			s.room = movedPlace(s.game, s.room); // (from 0562)
+ 			s.x = in->readSint32LE() / 16.0; s.y = in->readSint32LE() / 16.0; s.width = in->readUint16LE() / 16.0;
+ 			if (s.game >= 0 && s.game < worldGameCount() && s.room >= 0) stains.push_back(s);
+ 		}
+@@ -13697,7 +13710,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		Common::HashMap<int, Turned> turned;
+ 		const int views = tag == MKTAG('S', 'V', 'S', '4') || tag == MKTAG('S', 'V', 'S', '5') || tag == MKTAG('S', 'V', 'S', '6') || tag == MKTAG('S', 'V', 'S', '7') || tag == MKTAG('S', 'V', 'S', '8') || tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+ 		for (int i = 0; i < views && !in->eos(); ++i) {
+-			const int g = in->readSint16LE(), r = in->readSint16LE(), id = in->readUint16LE(), value = in->readByte(), paid = in->readByte();
++			const int g = in->readSint16LE(), r = movedPlace(g, in->readSint16LE()), id = in->readUint16LE(), value = in->readByte(), paid = in->readByte(); // (from 0562 moved)
+ 			Turned t;
+ 			t.value = value == 255 ? -1 : value; t.paid = paid;
+ 			if (g >= 0 && g < worldGameCount() && r >= 0 && r < 1024) turned[thingKey(g, r, id)] = t;
+@@ -13731,6 +13744,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		for (int i = 0; i < seenCount && !in->eos(); ++i) {
+ 			Seen f;
+ 			f.game = in->readSint16LE(); f.room = in->readSint16LE(); f.id = in->readUint16LE(); f.scene = in->readSint16LE();
++			f.room = movedPlace(f.game, f.room); // (from 0562)
+ 			const WorldCloseUp *c = f.game >= 0 && f.game < worldGameCount() ? worldCloseUpOf(f.game, f.room, f.id, f.scene) : nullptr;
+ 			for (const Seen &read : seen) if (read.game == f.game && read.room == f.room && read.id == f.id && read.scene == f.scene) c = nullptr;
+ 			if (c && c->once && worldCloseUpFilm(*c) && c->closeUp == f.scene) seen.push_back(f);
+@@ -13741,7 +13755,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		Common::HashMap<int, int> touchedNow;
+ 		const int touchedCount = tag == MKTAG('S', 'V', 'S', '8') || tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+ 		for (int i = 0; i < touchedCount && !in->eos(); ++i) {
+-			const int g = in->readSint16LE(), r = in->readSint16LE(), id = in->readUint16LE(), touch = in->readByte();
++			const int g = in->readSint16LE(), r = movedPlace(g, in->readSint16LE()), id = in->readUint16LE(), touch = in->readByte(); // (from 0562 moved)
+ 			if (g >= 0 && g < worldGameCount() && r >= 0 && r < 1024 && touch >= kTouchedTouchable && touch <= kTouchedGuessed) touchedNow[thingKey(g, r, id)] = touch;
+ 		}
+ 		if (tag != MKTAG('S', 'V', 'S', '8') && tag != MKTAG('S', 'V', 'S', '9'))
+@@ -13850,6 +13864,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 		for (int i = 0; i < laterCount && !in->eos(); ++i) {
+ 			Later l;
+ 			l.game = in->readSint16LE(); l.room = in->readSint16LE(); l.id = in->readUint16LE(); l.kind = in->readByte(); l.from = in->readByte();
++			l.room = movedPlace(l.game, l.room); // (from 0562)
+ 			l.with = in->readUint16LE(); l.need = in->readUint16LE(); l.value = in->readSint32LE(); l.picture = in->readByte(); l.script = in->readUint16LE(); l.at = in->readSint32LE();
+ 			bool known = false;
+ 			for (const WorldValueReader &v : kWorldValueReaders)
+@@ -13945,8 +13960,10 @@ Common::Error SandboxEngine::run() {
+ 	int setting, vanX, vanY;
+ 	if (keptInt(kTourSpeedKey, setting)) Tour::setSpeed(setting);
+ 	_tourSpeed = Tour::speed();
+-	_touring.resumePlace = keptInt(kTourResumeKey, setting) ? setting : -1;
+-	if (keptInt(kVanPlaceKey, setting)) _vanPlace = setting;
++	// (From 0562 a place no longer one moved, kWorldPlaceMoves: the tour's,
++	// the van's, the lights', the way back's.)
++	_touring.resumePlace = keptInt(kTourResumeKey, setting) ? placeMoved(setting) : -1;
++	if (keptInt(kVanPlaceKey, setting)) _vanPlace = placeMoved(setting);
+ 	if (ConfMan.hasKey(kDarkKey)) lightsRead(ConfMan.get(kDarkKey));
+ 	_flashlight = keptBool(kFlashlightKey, _flashlight);
+ 	if (ConfMan.hasKey(kFollowersKey)) followersRead(ConfMan.get(kFollowersKey));
+@@ -13955,7 +13972,10 @@ Common::Error SandboxEngine::run() {
+ 	vanHome();
+ 	if (ConfMan.hasKey(kWayBackKey)) {
+ 		WayBack w;
+-		if (sscanf(ConfMan.get(kWayBackKey).c_str(), "%d %d %d %d %d", &w.game, &w.room, &w.door, &w.atGame, &w.atRoom) == 5) _wayBack = w;
++		if (sscanf(ConfMan.get(kWayBackKey).c_str(), "%d %d %d %d %d", &w.game, &w.room, &w.door, &w.atGame, &w.atRoom) == 5) {
++			w.room = movedPlace(w.game, w.room); w.atRoom = movedPlace(w.atGame, w.atRoom); // (from 0562)
++			_wayBack = w;
++		}
+ 	}
+ 
+ 	// (The "resume" check starts as a launch starts, below.)
+@@ -26840,6 +26860,142 @@ bool SandboxEngine::stoneTap(int screenX, int screenY) {
+ 	return true;
+ }
+ 
++// From 0562 the "verbs" check's (see verbsTest): Fate of Atlantis's
++// template rooms' instances as places of their own (worldMapPseudo): the
++// labyrinth's cells (room 50's, 140 to 161) and the catacombs' (51's, 162
++// to 177), and room 72's 178 to 181. Through their doors as the maps file
++// has them (each Walk by VAR_ROOM, read with descumm): 149's 613 to 169;
++// 141's 610 to room 52 and back by 52's 704 to 141; 179's 982 to 178 and
++// back by 178's 974; room 59's 812 to 180 and room 33's 381 to 181. A save
++// in the old room 72 (no place since) with 985 carried from it, one
++// wanderer at the old 51: loaded at 178, 985 carried from 178, the
++// wanderer at 169; one in the old 50 with 602 shown in its picture 1:
++// loaded at 161 with it so (kWorldPlaceMoves); the van's place and the
++// tour's moved so too (placeMoved).
++SandboxEngine::AtlantisTemplates SandboxEngine::atlantisTemplatesPlayed() {
++	AtlantisTemplates c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried, awayKept = _carriedAway;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); _carriedAway.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's template places: %s: %s", what, how); }
++		return ok;
++	};
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	auto through = [&](int room, int door) {
++		const WorldMap *map = worldMap(g);
++		for (int i = 0; map && i < map->linkCount; ++i)
++			if (map->links[i].room == room && map->links[i].object == door) { const bool went = travel(i); settle(); return went; }
++		return false;
++	};
++	// (The saved state's place rewritten, as an older export's save names
++	// it: its game and room after the tag.)
++	auto savedAt = [&](int room) {
++		Common::Array<byte> data;
++		{
++			Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(kStateFile));
++			if (!in) return false;
++			data.resize(in->size());
++			if (in->read(data.data(), data.size()) != data.size() || data.size() < 8) return false;
++		}
++		WRITE_LE_INT16(data.data() + 6, room);
++		Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(kStateFile, false));
++		if (!out) return false;
++		out->write(data.data(), data.size());
++		out->finalize();
++		return true;
++	};
++	const bool exported = g >= 0 && worldMapPseudo(g, 161) && installed(g, 149) && installed(g, 169) && installed(g, 141) && installed(g, 52) &&
++		installed(g, 178) && installed(g, 179) && installed(g, 180) && installed(g, 181) && installed(g, 59) && installed(g, 33) && installed(g, 161) &&
++		!installed(g, 50) && !installed(g, 51) && !installed(g, 72);
++	if (exported) {
++		what = "149's 613 to 169 (the labyrinth's cell to the catacombs' cell)";
++		++c.cases;
++		fresh();
++		const bool ok = check(enter(g, 149, 0, problem) && through(149, 613) && at(169), "not in 169");
++		if (ok) { ++c.played; ++c.doors; }
++	}
++	if (exported) {
++		what = "141's 610 to room 52, and back by 52's 704 to 141";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 141, 0, problem) && through(141, 610) && at(52), "not in room 52");
++		ok = ok && check(through(52, 704) && at(141), "not back in 141");
++		if (ok) { ++c.played; c.doors += 2; }
++	}
++	if (exported) {
++		what = "179's 982 to 178, and back by 178's 974 to 179 (room 72's instances)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 179, 0, problem) && through(179, 982) && at(178), "not in 178");
++		ok = ok && check(through(178, 974) && at(179), "not back in 179");
++		if (ok) { ++c.played; c.doors += 2; }
++	}
++	if (exported) {
++		what = "room 59's 812 to 180, room 33's 381 to 181";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 59, 0, problem) && through(59, 812) && at(180), "not in 180");
++		ok = ok && check(enter(g, 33, 0, problem) && through(33, 381) && at(181), "not in 181");
++		if (ok) { ++c.played; c.doors += 2; }
++	}
++	if (exported) {
++		what = "a save in the old room 72 with 985 carried from it, a wanderer at the old 51 (to 178, 985 from 178, the wanderer at 169)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 178, 0, problem), "178 not entered");
++		Carried old;
++		old.game = g; old.room = 72; old.id = 985; old.picture = 0;
++		_carriedAway.push_back(old);
++		const bool wandering = _wanderers && WanderBridge::packedCount() > 0;
++		const int was51 = Wander::placeCode(Wander::kWorld, g, 51), now169 = Wander::placeCode(Wander::kWorld, g, 169);
++		if (wandering) WanderBridge::unpack(0, (int)((uint32)was51 | (uint32)was51 << 16));
++		saveState();
++		ok = ok && check(savedAt(72), "the state not rewritten");
++		fresh();
++		int sg = -1, sr = -1;
++		double sx, sy;
++		ok = ok && check(loadState(sg, sr, sx, sy) && sg == g && sr == 178, "not loaded at 178");
++		ok = ok && check(isCarried(g, 178, 985) && !isCarried(g, 72, 985), "985 not carried from 178");
++		ok = ok && check(!wandering || ((uint32)WanderBridge::packed(0) & 0xFFFF) == (uint32)now169, "the wanderer not at 169");
++		ok = ok && check(placeMoved(g * 1024 + 72) == g * 1024 + 178 && placeMoved(g * 1024 + 50) == g * 1024 + 161 && placeMoved(g * 1024 + 49) == g * 1024 + 49, "the van's or the tour's place not moved so");
++		if (ok) { ++c.played; ++c.moved; ++c.kept; }
++	}
++	if (exported) {
++		what = "a save in the old room 50 with 602 in its picture 1 (to 161, 602 so)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 161, 0, problem), "161 not entered");
++		_pictures[thingKey(g, 50, 602)] = 1;
++		saveState();
++		ok = ok && check(savedAt(50), "the state not rewritten");
++		fresh(); _pictures.clear();
++		int sg = -1, sr = -1;
++		double sx, sy;
++		ok = ok && check(loadState(sg, sr, sx, sy) && sg == g && sr == 161, "not loaded at 161");
++		ok = ok && check(_pictures.contains(thingKey(g, 161, 602)) && _pictures[thingKey(g, 161, 602)] == 1 && !_pictures.contains(thingKey(g, 50, 602)), "602 not in its picture 1 in 161");
++		if (ok) { ++c.played; ++c.moved; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_carriedAway = awayKept;
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
++
+ // From 0530 the "verbs" check's (see verbsTest): Fate of Atlantis's book
+ // read (kWorldReadings). Carried into the office (room 1), no picks yet;
+ // looked at: its screen (room 83), the picks drawn (five 98 can draw), its
+@@ -41837,6 +41993,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's shop: %d of %d played as a player plays them (Algiers' shop, room 64, by the path: its keeper's talk, 863 named, bought, 868 given, his catch at the door; his servant's talk, 286 and 865 given him; room 78's ways into the market, bit 320; the trader's trade at his wish 0 and 0 only, Var 374 unmodelled), %d named, %d bought, %d given, %d caught, %d followed, %d kept through saves and loads, %d wishes untraded; %d failed",
+ 		algiersShop.played, algiersShop.cases, algiersShop.named, algiersShop.bought, algiersShop.given, algiersShop.caught, algiersShop.followed, algiersShop.kept, algiersShop.wishOnly, algiersShop.failed);
+ 	failed += algiersShop.failed;
++	// (From 0562) Its template rooms' instances as places: see atlantisTemplatesPlayed.
++	const AtlantisTemplates templates = atlantisTemplatesPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's template places: %d of %d played as a player plays them (the labyrinth's and the catacombs' cells and room 72's 178 to 181 places of their own: 149 to 169, 141 to 52 and back, 179 to 178 and back, 59 to 180, 33 to 181; saves in the old 72 and 50 loaded at 178 and 161), %d doors, %d moved, %d kept through saves and loads; %d failed",
++		templates.played, templates.cases, templates.doors, templates.moved, templates.kept, templates.failed);
++	failed += templates.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 504738dc..2a1556dd 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -59,6 +59,11 @@ private:
+ 	bool read(const Common::String &name, Common::Array<byte> &data) const;
+ 	void scan(); // the places and characters installed
+ 	bool installed(int game, int room) const;
++	// (From 0562 where a place no longer installed is now, kWorldPlaceMoves:
++	// `to` where it is installed, else the place itself; placeMoved likewise
++	// for game * 1024 + room.)
++	int movedPlace(int game, int room) const;
++	int placeMoved(int code) const { return code >= 0 ? code / 1024 * 1024 + movedPlace(code / 1024, code % 1024) : code; }
+ 	bool hasCharacter(int key) const;
+ 	bool readCharacter(int key, Common::Array<byte> &data) const; // its character file (a custom one's carried)
+ 	bool startPlace(int &game, int &room) const;
+@@ -1397,6 +1402,8 @@ private:
+ 	AtlantisAlgiers atlantisAlgiersPlayed();
+ 	struct AtlantisShop { int cases = 0, played = 0, named = 0, bought = 0, given = 0, caught = 0, followed = 0, kept = 0, wishOnly = 0, failed = 0; }; // (from 0557)
+ 	AtlantisShop atlantisShopPlayed();
++	struct AtlantisTemplates { int cases = 0, played = 0, doors = 0, moved = 0, kept = 0, failed = 0; }; // (from 0562)
++	AtlantisTemplates atlantisTemplatesPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)

@@ -1,0 +1,272 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8fab4630..4a9fc808 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -5808,7 +5808,8 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// and 93 keep it (read with descumm, nothing copied), by 155: opened, it
+ 	// starts 76, which exposes it (1) while its holder is in a lit place
+ 	// with the main power on (the export plays it where it lies; in the
+-	// darkroom the original waits until the kid is out of it); read, its
++	// darkroom the original waits until the kid is out of it: from 0682 so
++	// too, kWorldLitWaits); read, its
+ 	// line by 155; used with the darkroom's tray (room 23, 391; script 77)
+ 	// by Michael alone (the kids' mask, 1 << 4), with the main power on: the
+ 	// tray's developer (171 at 3 or 4) develops it, ruined (2) if it was
+@@ -8186,6 +8187,41 @@ static inline int worldValueAlso(const WorldValueReader &v) {
+ 		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
+ 	return 0;
+ }
++// From 0682 a row of kWorldValueReaders of a thing carried (its place
++// `room`, `object`, its verb `kind`) whose script sets `var` to `value` only
++// while the one who has it is in a lit place with the main power on, and
++// else waits, looking again every `every` ticks of its clock until it is so
++// (ended once `var` is set otherwise or the thing is no longer theirs). Its
++// things file plays it carried where it lies, lit: `var` set, its last
++// `held` lines said as it is. The new engine answers it so where the one
++// played is in such a place (its lights not turned off, the main power on);
++// elsewhere its lines but those, `var` left, and the wait kept (its value
++// kept, kWorldLitWaitValue plus the row's index: the ticks to its next
++// look, 1 to `every`); then, at each look, `var` set and those lines said
++// once the one played, still carrying it, is in such a place. Used so again
++// while it waits, nothing (its script still running). The mansion's film
++// opened (room 1, 56; its Open starts global script 76, read with descumm,
++// nothing copied): exposed (155 at 1) only while its holder's room's light
++// is on (its game's bit variable 2816 plus the room, 0) and the main power
++// on (157's state), looked at once and then every 900 ticks; opened in the
++// darkroom with its light off it is not, until its holder is in a lit
++// place; developed first (script 77, 155 at 2 or 3), it never is. Before,
++// it was exposed as it was opened, wherever.
++struct WorldLitWait { short game, room; int object; short kind; int var; short value, every, held; };
++static const WorldLitWait kWorldLitWaits[] = {{10, 1, 56, kWorldVerbOpen, 155, 1, 900, 1}};
++static const int kWorldLitWaitValue = 0x4010, kWorldLitWaitsMost = 16; // (0x4010 to 0x401F: not kWorldHeld's 0x4000 and 0x4001, nor kWorldStartGiven's 0x4002 and 0x4003)
++static inline int worldLitWaitCount() { return (int)(sizeof(kWorldLitWaits) / sizeof(kWorldLitWaits[0])); }
++// (The row's index of that thing's verb, -1 none.)
++static inline int worldLitWaitIndex(int game, int room, int object, int kind) {
++	for (int k = 0; k < worldLitWaitCount() && k < kWorldLitWaitsMost; ++k)
++		if (kWorldLitWaits[k].game == game && kWorldLitWaits[k].room == room && kWorldLitWaits[k].object == object && kWorldLitWaits[k].kind == kind) return k;
++	return -1;
++}
++// (Whether a value kept is a wait of one of `game`'s rows.)
++static inline bool worldLitWaitValue(int game, int var) {
++	const int k = var - kWorldLitWaitValue;
++	return k >= 0 && k < worldLitWaitCount() && k < kWorldLitWaitsMost && kWorldLitWaits[k].game == game;
++}
+ // From 0296 a later game's rows too (a thing of its place, no `kids`,
+ // `marks`, `powered` or `later`): the export plays each as it plays an answer
+ // of two (or of one, no `with`) with the value it reads at each it can hold,
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 73a7824c..05e89092 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1792,9 +1792,17 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
+ 	if (dead) return true;
+ 	if (!reader || !PanelBridge::thingAnswer(c.game, room, c.id, kind, from, 0, after, flags, four, count, 64, lines, valued)) return false;
+ 	for (int k = 0; k < count; ++k) { three[3 * k] = four[4 * k]; three[3 * k + 1] = four[4 * k + 1]; three[3 * k + 2] = four[4 * k + 3] ? 2 : four[4 * k + 2]; }
++	// (From 0682 one that waits for a lit place, kWorldLitWaits: while it
++	// waits, nothing (its script still running); its value not set yet and
++	// the one played where it is dark or the main power off, its lines but
++	// its last `held`, its value left, the wait kept until its next look.)
++	const int litWait = usedIn ? -1 : worldLitWaitIndex(c.game, c.room, c.id, kind);
++	const int litKey = c.game * 65536 + kWorldLitWaitValue + litWait;
++	if (litWait >= 0 && _kept.contains(litKey)) return true;
++	const WorldLitWait *waits = litWait >= 0 && !keptValue(c.game, kWorldLitWaits[litWait].var) && !litForWait(c.game) ? &kWorldLitWaits[litWait] : nullptr;
+ 	const WorldCarriedIn *in = usedIn ? worldCarriedIn(c.game, room, c.id, kind) : nullptr;
+ 	if (in && in->screen && keptValue(c.game, reader->reads)) screenShow(in->screen, c.id); // (at the value it reads set: the diary named)
+-	sayAnswer(c.game, room, c.id, kind, from, 0, lines, valued);
++	sayAnswer(c.game, room, c.id, kind, from, 0, waits ? MAX(0, lines - waits->held) : lines, valued);
+ 	othersAfter(c.game, three, count, room, c.id);
+ 	// (From 0457 one its answer uses up alone (owned by none after, its
+ 	// record's firstGone): gone, as one used with another carried is. Day of
+@@ -1805,6 +1813,10 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
+ 			if (_carried[n].game == c.game && _carried[n].room == c.room && _carried[n].id == c.id) { useUp((int)n); break; }
+ 	touchesAfter(c.game, room, c.id, kind, from, 0, valued);
+ 	valuesAfter(c.game, *reader, from, valued);
++	if (waits && keptValue(c.game, waits->var) == waits->value) {
++		_kept.erase(c.game * 65536 + waits->var);
++		_kept[litKey] = waits->every;
++	}
+ 	int hands[3 * 8];
+ 	if (PanelBridge::answerHands(c.game, room, c.id, kind, from, 0, hands, 8, valued)) handsAfter(c.game, room, c.id, kind, from, 0, valued);
+ 	return true;
+@@ -2149,6 +2161,42 @@ bool SandboxEngine::placeDark(int game, int room) const {
+ 	return PanelBridge::mainPower(game, powerRoom, powerId, off) && PanelBridge::unpowered(game, room) && game == _game && pictureOf(powerRoom, powerId) == off;
+ }
+ 
++// From 0682 (kWorldLitWaits) the one played where a wait of `game`'s ends:
++// their place's lights not turned off and `game`'s main power on, as its
++// script reads them (the mansion's film: the holder's room's light bit and
++// the main power, whichever room; its dark rooms start lit here, as the
++// open world's lights do).
++bool SandboxEngine::litForWait(int game) const {
++	if (_game < 0 || game < 0 || _dark.contains(_game * 1024 + _room)) return false;
++	int powerRoom, powerId, off;
++	return !(PanelBridge::mainPower(game, powerRoom, powerId, off) && pictureIn(game, powerRoom, powerId) == off);
++}
++
++// From 0682 each wait of kWorldLitWaits on its clock: ended once its value
++// is set otherwise or its thing is no longer carried; at each look (every
++// `every` ticks) its value set and its last `held` lines said, where the
++// one played is lit for it (litForWait), else waiting on.
++void SandboxEngine::litWaitStep(int ticks) {
++	for (int k = 0; k < worldLitWaitCount() && k < kWorldLitWaitsMost; ++k) {
++		const WorldLitWait &w = kWorldLitWaits[k];
++		const int key = w.game * 65536 + kWorldLitWaitValue + k;
++		if (w.game < 0 || w.game >= worldGameCount() || !_kept.contains(key)) continue;
++		if (keptValue(w.game, w.var) || !isCarried(w.game, w.room, w.object)) { _kept.erase(key); if (!_testing) saveState(); continue; }
++		const int left = _kept[key] - ticks;
++		if (left > 0) { _kept[key] = left; continue; }
++		if (!litForWait(w.game)) { _kept[key] = MAX(1, w.every + left % w.every); continue; }
++		_kept.erase(key);
++		loadThings(w.game);
++		int valued[2], after, flags, four[4 * 64], count, lines = 0;
++		if (valueReader(w.game, w.room, w.object, w.kind, 1, 0, valued) && PanelBridge::thingAnswer(w.game, w.room, w.object, w.kind, 1, 0, after, flags, four, count, 64, lines, valued))
++			sayAnswer(w.game, w.room, w.object, w.kind, 1, 0, lines, valued, lines - w.held);
++		_kept[w.game * 65536 + w.var] = w.value;
++		keptThingAfter(w.game, w.var, w.value);
++		_dirty = true;
++		if (!_testing) saveState();
++	}
++}
++
+ // The mansion's flashlight, carried and turned on: in a dark place its
+ // beam where the pointer last was (as the original's follows the cursor),
+ // else round the one played.
+@@ -6062,9 +6110,9 @@ void SandboxEngine::speak(int actor, const Common::String &line, int color) {
+ // one of someone not here told over the place (speakerHere), as no one's
+ // are: before, said by the one played in their colour, as if theirs (Full
+ // Throttle's room 54, its bartender's 172 lines Ben's).
+-void SandboxEngine::sayAnswer(int game, int room, int id, int kind, int from, int with, int lines, const int *valued) {
++void SandboxEngine::sayAnswer(int game, int room, int id, int kind, int from, int with, int lines, const int *valued, int first) {
+ 	_saying.clear();
+-	for (int k = 0; k < lines; ++k) {
++	for (int k = MAX(first, 0); k < lines; ++k) {
+ 		int speaker, costume, color;
+ 		char text[256];
+ 		if (!PanelBridge::answerLine(game, room, id, kind, from, with, k, speaker, costume, color, text, sizeof(text), valued) || !*text) continue;
+@@ -13170,6 +13218,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (!_touring.on) timedStep(ticks);
+ 	if (!_touring.on) laterStep(ticks); // (from 0282)
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
++	if (!_touring.on) litWaitStep(ticks); // (from 0682)
+ 	duelStep(ticks); // (from 0298)
+ 	dialogStep(ticks); // (from 0302)
+ 	showingStep(ticks); // (from 0419)
+@@ -15879,6 +15928,10 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			bool ended = false;
+ 			for (const WorldTalkFinal &f : kWorldTalkFinals) ended = ended || (f.game == g && f.ends == var);
+ 			if (ended && value != 1) continue;
++			// (From 0682 a wait of kWorldLitWaits: its ticks to its next look, 1
++			// to its row's `every`; a damaged state's otherwise let go.)
++			const bool litWaiting = g >= 0 && g < worldGameCount() && worldLitWaitValue(g, var);
++			if (litWaiting && (value < 1 || value > kWorldLitWaits[var - kWorldLitWaitValue].every)) continue;
+ 			// (From 0640 its players', a game whose switch lists them: who holds
+ 			// a thing one of them; a place left a room installed, x and y not
+ 			// below 0; else let go.)
+@@ -15889,7 +15942,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// (From 0529 a place's passes, kWorldRoomSequences: its step, passes
+ 			// and done bit within their most; else let go.)
+ 			const bool sequenced = g >= 0 && g < worldGameCount() && worldRoomSequenceValue(g, var, value) >= 0;
+-			if (g >= 0 && g < worldGameCount() && (sequenced || worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
++			if (g >= 0 && g < worldGameCount() && (sequenced || worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended || litWaiting ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")) || (worldCockpitValue(g, var) && value >= 0 && value <= 0xFFFF))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings'; from 0574 a cockpit's)
+ 		}
+ 		Common::Array<Later> later;
+@@ -40273,6 +40326,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int jarContents = 0, jarContentsSteps = 0; // (from 0532)
+ 	int plantGrown = 0, plantSteps = 0; // (from 0533)
+ 	int filmDeveloped = 0, filmSteps = 0; // (from 0534)
++	int litWaited = 0, litWaitSteps = 0; // (from 0682)
+ 	int greenRoom = 0, greenRoomSteps = 0; // (from 0500)
+ 	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
+ 	Common::String walkedStuck[2][3];
+@@ -43119,6 +43173,51 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++filmDeveloped;
+ 				else fail("the film not developed, ruined or given to Weird Ed, or the Purple Tentacle not led away, as scripts 77, 93 and 49 keep them", maniac);
+ 			}
++			// (6g) From 0682 the film opened carried as script 76 keeps it
++			// (kWorldLitWaits): in the darkroom lit, exposed at once (155 at
++			// 1); with its light turned off, its first line only, not exposed,
++			// waiting; opened again, nothing; still not after 1800 ticks there;
++			// kept through a save; in a lit place, exposed at its next look,
++			// its last line said; opened in the dark again and developed there
++			// by Michael (155 at 3), the wait over, never exposed after; opened
++			// in a lit place (room 26) with the main power off, waiting,
++			// exposed once the power is on again.
++			if (endingsThere && installed(maniac, 1) && installed(maniac, 23) && installed(maniac, 26)) {
++				routeStart();
++				const int michael = worldAppearanceKey(maniac, 4), waitKey = maniac * 65536 + kWorldLitWaitValue + worldLitWaitIndex(maniac, 1, 56, kWorldVerbOpen);
++				auto film = [&]() { return carriedAt(1, 56); };
++				auto open = [&]() { const int f = film(); _speech.clear(); _saying.clear(); if (f >= 0) useItem(f, kWorldVerbOpen); return f >= 0; };
++				auto exposedWithin = [&](int most) { int t = 0; for (; !keptValue(maniac, 155) && t < most; t += 60) step(60); return keptValue(maniac, 155) == 1 && !_kept.contains(waitKey) && !_speech.empty(); };
++				_kept[maniac * 65536 + 99] = 1; // (the Green Tentacle let by: the darkroom's way open)
++				_kept.erase(maniac * 65536 + 155); _kept.erase(waitKey);
++				_dark.erase(maniac * 1024 + 23);
++				bool ok = worldLitWaitIndex(maniac, 1, 56, kWorldVerbOpen) >= 0 && as(dave) && take(1, 56) >= 0 && go(23) && !StageBridge::dark() && open() &&
++					keptValue(maniac, 155) == 1 && !_kept.contains(waitKey) && !_speech.empty();
++				litWaitSteps += ok;
++				_kept.erase(maniac * 65536 + 155);
++				ok = ok && thingIn(420) >= 0 && doAt(kWorldVerbTurnOff, thingIn(420)) && _dark.contains(maniac * 1024 + 23) && open() &&
++					!keptValue(maniac, 155) && _kept.contains(waitKey) && keptValue(maniac, waitKey % 65536) == 900 && !_speech.empty();
++				litWaitSteps += ok;
++				ok = ok && open() && _speech.empty() && _saying.empty() && (stepFor(1800), true) && !keptValue(maniac, 155) && _kept.contains(waitKey);
++				litWaitSteps += ok;
++				ok = ok && reload() && _kept.contains(waitKey) && keptValue(maniac, waitKey % 65536) >= 1 && keptValue(maniac, waitKey % 65536) <= 900 && !keptValue(maniac, 155) && film() >= 0;
++				litWaitSteps += ok;
++				ok = ok && go(26) && !StageBridge::dark() && exposedWithin(960);
++				litWaitSteps += ok;
++				_kept.erase(maniac * 65536 + 155);
++				ok = ok && as(michael) && go(23) && StageBridge::dark() && open() && _kept.contains(waitKey) && !keptValue(maniac, 155);
++				_kept[maniac * 65536 + 171] = 3;
++				ok = ok && thingIn(391) >= 0 && with(kWorldVerbUse, film(), 391) && keptValue(maniac, 155) == 3 && (stepFor(60), true) && !_kept.contains(waitKey) &&
++					go(26) && (stepFor(1800), true) && keptValue(maniac, 155) == 3;
++				litWaitSteps += ok;
++				_kept.erase(maniac * 65536 + 155);
++				ok = ok && powerSet(false) && go(26) && !litForWait(maniac) && open() && _kept.contains(waitKey) && (stepFor(1800), true) && !keptValue(maniac, 155) &&
++					powerSet(true) && go(26) && !StageBridge::dark() && litForWait(maniac) && exposedWithin(960);
++				litWaitSteps += ok;
++				_dark.erase(maniac * 1024 + 23); _kept.erase(waitKey);
++				if (ok) ++litWaited;
++				else fail("the film opened in the dark exposed, or not exposed once its holder is in a lit place, as script 76 keeps it", maniac);
++			}
+ 			// (6d) From 0500 room 12 as his scripts 51 and 161 keep it: Bernard
+ 			// at the way up tried, his own line, walked out by 456 to room 13;
+ 			// at the way down to the darkroom (458), the same; giving him the
+@@ -48305,6 +48404,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0534 the film.)
+ 	warning("SCUMMVERSE sandbox selftest film: %d (%d of 7 steps: Dave at the tray, nothing; Michael at the empty tray, his line; developed; ruined, heated or exposed; "
+ 		"given to Weird Ed exposed, refused, then developed, his; the Purple Tentacle led away by him; kept through a save)", filmDeveloped, filmSteps);
++	// (From 0682 the film opened in the dark.)
++	warning("SCUMMVERSE sandbox selftest film in the dark: %d (%d of 7 steps: opened in the darkroom lit, exposed at once; its light off, not, waiting; opened again, "
++		"nothing, still not; kept through a save; in a lit place, exposed at its next look; developed in the dark, never; the main power off, not until it is on)", litWaited, litWaitSteps);
+ 	// (From 0533 the man-eating plant.)
+ 	warning("SCUMMVERSE sandbox selftest plant: %d (%d of 6 steps: the climb barred; the tap's water, nothing; the pool's, grown, still barred; the Pepsi given, drunk, "
+ 		"up and back down; the developer killing it, its line; the pool's water growing it again, kept through a save)", plantGrown, plantSteps);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 2b70dd6c..39d2844e 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -281,7 +281,7 @@ private:
+ 	struct Said { int actor = -1, color = -1; Common::String text; };
+ 	Common::Array<Said> _saying;
+ 	int _speechColor = -1, _noticeColor = -1; // (the line said now, told now)
+-	void sayAnswer(int game, int room, int id, int kind, int from, int with, int lines, const int *valued = nullptr); // (from 0286 `valued`: a value reader's answer)
++	void sayAnswer(int game, int room, int id, int kind, int from, int with, int lines, const int *valued = nullptr, int first = 0); // (from 0286 `valued`: a value reader's answer; from 0682 `first`: its lines from that one)
+ 	int speakerHere(int game, int speaker, int costume) const; // a stage actor; -1: no one's, or someone not here (the place's notice)
+ 	bool speakerRight(int game, int speaker, int costume, int here) const; // (from 0270, the self-tests': whether `here` is who says it)
+ 	void speak(int actor, const Common::String &line, int color);
+@@ -367,6 +367,7 @@ private:
+ 	// mansion's circuit breakers) where its own scripts leave it dark then.
+ 	bool placeDark(int game, int room) const;
+ 	bool placeDim(); // (from 0511)
++	bool litForWait(int game) const;        // (from 0682 the one played in a lit place with the main power on: kWorldLitWaits)
+ 	void lightsSave(bool flush) const;      // (into the settings)
+ 	bool flashlightLit() const;             // the mansion's flashlight carried, on, in the dark
+ 	// Followers (the chat's Follow): those asked along walk after the one
+@@ -741,6 +742,7 @@ private:
+ 	bool holderKey(int game, int room, int id, int kind, int from, int with, int *key) const;
+ 	void holderAfter(int game, int room, int id, int kind, int from, int with, const int *key);
+ 	void holderStep(int ticks);
++	void litWaitStep(int ticks);            // (from 0682 kWorldLitWaits: each wait looked at on its clock)
+ 	void holderBack(int game, int id);
+ 	bool castGone(int key) const;
+ 	// (From 0313 those here of the cast drawn in a pose of their own while a

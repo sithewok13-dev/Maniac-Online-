@@ -1,0 +1,549 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ce486943..6dcbb33c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -502,6 +502,10 @@ static const int kWorldExportVersion = 25;
+ // played as its entry's verb 17, kWorldSoldThings): "zak-v34".
+ // From 0394 Zak's again (Give: to its people, and to a thing of class 4 by
+ // its entry 19, kWorldGivesThrough): "zak-v35".
++// From 0397 Fate of Atlantis's again (its talks: Sternhart's title, by the
++// parrot's, letting everyone into the temple; Sophia at Tikal, asked there
++// to keep him busy; the tomb opened, he gone for good, kWorldTalkPeople,
++// kWorldCastWhiles, kWorldCastGones): "atlantis-v36".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+@@ -510,7 +514,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+-		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
++		same(gameid, "atlantis") ? 11 : // (from 0307; from 0311; 11 from 0397)
+ 		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -2731,7 +2735,7 @@ inline int worldKeptClassValue(const WorldKeptClass &c, bool has) { return has !
+ // ways onto the dock read it); Meathook's island's far side (597's class 24,
+ // kWorldKeptClasses) and his beast let out (486's class 6 taken, its
+ // negative).
+-struct WorldKeptValue { short game; int var; short values[7]; }; // (from 0316 five: Monkey Island's dock's 276; from 0385 seven: Day of the Tentacle's hamster, 219)
++struct WorldKeptValue { short game; int var; short values[8]; }; // (from 0316 five: Monkey Island's dock's 276; from 0385 seven: Day of the Tentacle's hamster, 219; from 0397 eight: Fate of Atlantis's 212)
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
+ 	{10, 160, {1, 2, 0, 0}}, {10, 108, {2, 0, 0, 0}}, {10, 162, {1, 2, 0, 0}}, // (from 0288)
+@@ -2801,6 +2805,12 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, 113, {369, 353, 348, 0}}, {2, kWorldDraftHeard + 8, {1, 0, 0, 0}}, // (from 0353 room 18's upper hall; Terror heard in its sphere; from 0356 room 22's levels)
+ 	{7, 392, {11, 13, 0, 0}}, {7, 0x8000 + 96, {1, 0, 0, 0}}, {7, 0x8000 + 101, {1, 0, 0, 0}}, {7, 0x8000 + 277, {1, 0, 0, 0}}, // (from 0355 the crane cab: kWorldTalkBoxesTable)
+ 	{7, 0x8000 + 280, {1, 0, 0, 0}}, {7, 0x8000 + 72, {1, 0, 0, 0}}, {7, 0x8000 + 100, {1, 0, 0, 0}}, // (from 0355 the forks had, brought to Mo; the dog seen: the parts pile's row)
++	// (From 0397 Fate of Atlantis's Tikal: Sternhart kept busy by Sophia (bit
++	// 167, room 77's local 205), the temple let in by his title (184, room
++	// 76's local 211) and its tomb opened (174, room 77's local 200: see
++	// kWorldCastGones, kWorldCastWhiles).)
++	{4, 0x8000 + 167, {1, 0, 0, 0}}, {4, 0x8000 + 184, {1, 0, 0, 0}}, {4, 0x8000 + 174, {1, 0, 0, 0}},
++	{4, 0x8000 + 165, {1, 0, 0, 0}}, {4, 212, {1, 2, 3, 4, 5, 6, 7, 8}}, // (from 0397 his title: the parrot's, and the one guessed)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -3107,6 +3117,17 @@ static const int kWorldAlsoCarried = 0x6000;
+ static const int kWorldCarriedValue = 0x6800, kWorldCarriedMost = 4; // (not kWorldAlsoCarried's 0x6000)
+ struct WorldValueReader { short game, room; int object; short kind, with; int need; short bare, powered; int reads; short later, kids, marks; }; // (from 0296 `reads` an int, as kWorldKeptValues' `var`)
+ inline int worldValueKey(int read, int also) { return (read & 0xFF) | (also & 0xFF) << 8; }
++// From 0397 a row's thing its place starts untouchable that another's
++// answer makes touchable (0281's revealed): the export plays its rows with
++// it touchable, as that answer leaves it (else its game refuses it there:
++// nothing said, nothing recorded). Fate of Atlantis's elephant's nose (room
++// 77, 1054), made touchable by the spiral set in the animal head.
++struct WorldValueRevealed { short game, room; int object; };
++static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}};
++inline bool worldValueRevealed(int game, int room, int object) {
++	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
++	return false;
++}
+ static const WorldValueReader kWorldValueReaders[] = {
+ 	{10, 17, 366, kWorldVerbUse, 32, 30, 0, 0, 0, 0, 0, 0}, {10, 17, 366, kWorldVerbUse, 188, 30, 0, 0, 0, 0, 0, 0},
+ 	{10, 17, 366, kWorldVerbUse, 32, 0, 30, 0, 0, 0, 0, 0}, {10, 17, 366, kWorldVerbUse, 188, 0, 30, 0, 0, 0, 0, 0},
+@@ -3182,6 +3203,11 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{4, 77, 1053, kWorldVerbUse, 1056, 0, 0, 0, kWorldClassValue + 7, 0, 0, 0},
+ 	// (From 0311 its kerosene lamp picked up in front of its keeper: see below.)
+ 	{4, 76, 1050, kWorldVerbPickUp, 0, kWorldPersonThing + 62, 0, 0, 0, 0, 0, 0},
++	// (From 0397 its elephant's nose pulled, the tomb opened: the first time
++	// (bit 178) its Pull starts room 77's local 200, which sets bit 174,
++	// Sternhart taking the disk (1055) and gone in for good, kWorldCastGones;
++	// by 174 itself.)
++	{4, 77, 1054, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 174, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -4612,7 +4638,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+ 	{1, 16, 0x8000 + 56, 0}, // (from 0342 Largo, driven off Scabb)
+ 	{1, 22, 0x8000 + 259, 0}, // (from 0347 Wally, taken by LeChuck once the juju bag is given)
+ 	{2, 73, kWorldClassValue + 25, 18}, {2, 79, kWorldClassValue + 25, 18}, // (from 0353)
+-	{1, 18, 0x8000 + 210, 0}}; // (from 0363 the gardener, gone from the gate once the dog has sniffed 613)
++	{1, 18, 0x8000 + 210, 0}, // (from 0363 the gardener, gone from the gate once the dog has sniffed 613)
++	// (From 0397 Fate of Atlantis's Sternhart, costume 62: away from room 76
++	// while Sophia keeps him busy (bit 167), as its entry puts him in only
++	// while it is clear; gone for good once the tomb is open (174), as room
++	// 76's and 77's entries put him in only while it is clear.)
++	{4, 62, 0x8000 + 167, 76}, {4, 62, 0x8000 + 174, 0}};
+ // From 0313 one of a game's cast drawn in another animation of its own
+ // costume while a value kept is set, as its place's entry draws them then:
+ // the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
+@@ -5002,11 +5033,27 @@ static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193
+ 	{5, 177, 120, 128}, // (from 0319 Day of the Tentacle's)
+ 	{3, 114, 120, 125}, // (from 0349 the Last Crusade's: its talks' verb script, 18, puts the verb chosen in 114)
+ 	{7, 255, 120, 128}, // (from 0350 Full Throttle's, a version 7 game's: see kWorldTalks)
+-	{9, 255, 500, 515}}; // (from 0369 The Curse of Monkey Island's: its menus' choices numbered from 500, the small pirate's to 507, within a menu's most)
++	{9, 255, 500, 515}, // (from 0369 The Curse of Monkey Island's: its menus' choices numbered from 500, the small pirate's to 507, within a menu's most)
++	{4, 165, 120, 128}}; // (from 0397 Fate of Atlantis's: its talk verb script, 17, puts the verb chosen in 165)
+ inline const WorldTalkChoices *worldTalkChoices(int game) {
+ 	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
+ 	return nullptr;
+ }
++// From 0397 a game of verb menus whose Talk to one of its cast is, as a
++// game of icons' (kWorldTalkIcons' `with`, `script`), its place's talk
++// script with the actor talked to in `with`, as its verb script starts it:
++// a row of kWorldTalks with `object` kWorldPersonThing and their costume.
++// Fate of Atlantis's (read with descumm, nothing copied): its verb script,
++// global 4, takes a Talk to an actor of class 141 into variable 176 and
++// starts the script variable 164 names (each place's entry sets it: room
++// 76's local 209, room 77's 202, which chains Sophia's talk, 203, or
++// Sternhart's, 204, by 176).
++struct WorldTalkPerson { short game; int with, script; };
++static const WorldTalkPerson kWorldTalkPeople[] = {{4, 176, 164}};
++inline const WorldTalkPerson *worldTalkPerson(int game) {
++	for (const WorldTalkPerson &p : kWorldTalkPeople) if (p.game == game) return &p;
++	return nullptr;
++}
+ // From 0318 a game whose talks' menus are icons, not verbs (its talks file
+ // "SVQ3": each choice's picture, Talks::Icon): its menu the things whose
+ // numbers its array `icons` holds (the array's variable; its first `slots`,
+@@ -5210,7 +5257,14 @@ inline int worldCarriedRoom(int game, int object) {
+ struct WorldGoesWith { short game, from, to; int var; short value; };
+ static const WorldGoesWith kWorldGoesWith[] = {{1, 13, 21, 0x8000 + 535, 1}};
+ struct WorldCastWhile { short game, room, costume; int var, unless; };
+-static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue + 2, 0x8000 + 56}};
++// From 0397 `var` 0: there always (but while `unless` is set), as one who
++// goes with the one played there in its game: Fate of Atlantis's Sophia
++// (the cast's costume 12) at Tikal, rooms 76 and 77, as their entries put
++// her actor (2) beside Indy; and its Sternhart (62) in the temple, room 77,
++// once his title has let them in (bit 184), as its entry puts him in, until
++// the tomb is opened (174). Read with descumm, nothing copied.
++static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue + 2, 0x8000 + 56},
++	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}}; // (from 0397)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]))) return nullptr;
+@@ -5409,7 +5463,20 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{9, 9, 277, kWorldVerbTalk, 25, 0x8000 + 495, 0, {0x8000 + 117}}, // (from 0369 The Curse's small pirate)
+ 	{9, 10, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0370 The Curse's cannon: kWorldTalkBoxesTable)
+ 	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
+-	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}}; // (from 0375 Henry's captor's, over room 31, reading nothing)
++	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
++	// (From 0397 Fate of Atlantis's Sternhart before his temple (room 76: its
++	// local scripts 209 and 211, read with descumm, nothing copied; begun
++	// with bit 149, kWorldTalkBegins, as its entry puts him there only then):
++	// his title asked (by bit 165, the parrot's: the right one offered), the
++	// right one (bit 184) taking everyone into the temple, room 77, by its
++	// loadRoom, a wrong one or none left in 212; the parrot (local 213, with
++	// bit 150 too) asked of it, the title by 212 at 1 (bit 165); and Sophia in
++	// the temple (room 77's local 203, by 184 and 174: Sternhart there only
++	// then, kWorldCastWhiles): asked to keep him busy, choice 122, its local
++	// 205 sets bit 167.)
++	{4, 76, kWorldPersonThing + 62, kWorldVerbTalk, 62, 0x8000 + 165, 0, {}},
++	{4, 76, kWorldPersonThing + 72, kWorldVerbTalk, 72, 212, 0, {}},
++	{4, 77, kWorldPersonThing + 12, kWorldVerbTalk, 12, 0x8000 + 184, 0, {0x8000 + 174, 0, 0}}};
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -5565,7 +5632,9 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}, // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
+ 	{1, 21, 219, 0x8000 + 62, 1, 0, 0}, {1, 21, 219, 334, 150, 0, 0}, // (from 0384 the voodoo lady's by her jar: her talk begun before, the first book checked out numbered as her recipes', kWorldCarriedValues)
+ 	{1, 19, kWorldScriptTalk + 8, 0x8000 + 555, 1, 0, 0}, // (from 0383 Rapp Scallion's, his ghost shown already: global script 99's cut-scene, kWorldComesBacks)
+-	{1, 56, kWorldArrivalAnswer, 0x8000 + 40, 0, 0, 0}}; // (from 0381)
++	{1, 56, kWorldArrivalAnswer, 0x8000 + 40, 0, 0, 0}, // (from 0381)
++	{4, 76, kWorldPersonThing + 62, 0x8000 + 149, 1, 0, 0}, // (from 0397 Sternhart's, bit 149 set: room 76's entry puts him in only then)
++	{4, 76, kWorldPersonThing + 72, 0x8000 + 149, 1, 0, 0}, {4, 76, kWorldPersonThing + 72, 0x8000 + 150, 1, 0, 0}}; // (from 0397 the parrot's, 150 too: its talk only then)
+ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
+ 	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
+ 	return nullptr;
+@@ -5994,7 +6063,8 @@ struct WorldEntryValue { short game, room; int var; short value; };
+ // (room 43, 639) then leads to room 45, else to 44 (kWorldValueWays).
+ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0},
+ 	{2, 26, 0x8000 + 3451, 1}, {2, 45, 0x8000 + 3451, 1}, {2, 46, 0x8000 + 3451, 1}, {2, 47, 0x8000 + 3451, 1}, // (from 0356)
+-	{1, 6, 0x8000 + 560, 1}}; // (from 0383 Rapp Scallion's shack, room 6, been to: its entry sets 560, which his talk reads, kWorldScriptTalks)
++	{1, 6, 0x8000 + 560, 1}, // (from 0383 Rapp Scallion's shack, room 6, been to: its entry sets 560, which his talk reads, kWorldScriptTalks)
++	{4, 76, 212, 0}}; // (from 0397 Fate of Atlantis's title guessed, which room 76's entry clears: its parrot's talk reads it)
+ // From 0338 a value kept that a script its game starts turns as the one
+ // played leaves a place (`var` at `value`: to `to`), however they leave it;
+ // checked by the export: that script (`script`, global) started there, at
+@@ -6229,8 +6299,23 @@ inline int worldSpeakerCostume(int game, int actor, int wearing) {
+ // they give them), for a row of kWorldValueReaders whose `need` is them,
+ // where the export finds nobody so dressed. Fate of Atlantis's Sternhart
+ // (room 76's entry: actor 11, costume 62, talk colour 11).
++// From 0397 also who says a line of its talks (kWorldTalks) and who is
++// talked to there, where the costume that actor wears is none of its
++// cast's: Fate of Atlantis's Sophia, actor 2, whom its start dresses in 28
++// about the game (global script 1, talk colour 13, read with descumm,
++// nothing copied), the cast's Sophia costume 12. Its things' answers as
++// before (by kWorldSpeakers: else every Give to her, in each place she
++// goes with Indy, filed anew).
+ struct WorldCastActor { short game, costume, actor, color; };
+-static const WorldCastActor kWorldCastActors[] = {{4, 62, 11, 11}, {1, 16, 6, 10}};
++static const WorldCastActor kWorldCastActors[] = {{4, 62, 11, 11}, {1, 16, 6, 10}, {4, 12, 2, 13}};
++// (From 0397 the cast's costume of a talk's speaker: as kWorldSpeakers has
++// it, or, where that is none of its cast's, kWorldCastActors' of its actor.)
++inline int worldTalkSpeakerCostume(int game, int actor, int wearing) {
++	const int costume = worldSpeakerCostume(game, actor, wearing);
++	for (const WorldCastGuest &c : kWorldCast) if (c.game == game && c.guest.costume == costume) return costume;
++	for (const WorldCastActor &c : kWorldCastActors) if (c.game == game && c.actor == actor && wearing) return c.costume;
++	return costume;
++}
+ inline const WorldCastActor *worldCastActor(int game, int costume) {
+ 	for (const WorldCastActor &c : kWorldCastActors) if (c.game == game && c.costume == costume) return &c;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 5199d9a0..0bdb1dcd 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6540,6 +6540,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	const WorldTalkChoices *how = worldTalkChoices(gameIndex);
+ 	// (From 0318 a game whose menus are icons: its own, kWorldTalkIcons.)
+ 	const WorldTalkIcons *icons = how ? nullptr : worldTalkIcons(gameIndex);
++	// (From 0397 a game of verb menus whose Talk to one of its cast is its
++	// place's talk script likewise, kWorldTalkPeople.)
++	const WorldTalkPerson *people = how ? worldTalkPerson(gameIndex) : nullptr;
++	const int personWith = icons ? icons->with : people ? people->with : 0, personScript = icons ? icons->script : people ? people->script : 0;
+ 	const int choiceVar = how ? how->choice : icons ? icons->choice : 0;
+ 	const char *gameid = kWorldGames[gameIndex].gameid;
+ 	// (From 0369 a version 8 game's of verbs too: The Curse of Monkey Island's.)
+@@ -6679,6 +6683,15 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			runAllScripts(); _sound->stopAllSounds(); dropTexts();
+ 		}
+ 		const bool there = _currentRoom == room;
++		// (From 0397 one of kWorldCastWhiles here not there by its values (its
++		// `var` not so, or its `unless` set), as the new engine's stage leaves
++		// them out: their actor (kWorldCastActors) put out of it. Fate of
++		// Atlantis's Sternhart in the temple before his title lets them in.)
++		for (const WorldCastWhile &w : kWorldCastWhiles) {
++			const WorldCastActor *ca = there && w.game == gameIndex && w.room == room && w.var && !worldCarriedValue(gameIndex, w.var) ? worldCastActor(gameIndex, w.costume) : nullptr;
++			if (!ca || ca->actor <= 0 || ca->actor >= _numActors || ca->actor == ego || !_actors[ca->actor]->isInCurrentRoom()) continue;
++			if (!keptRead(w.var) || (w.unless && keptRead(w.unless))) _actors[ca->actor]->putActor(0);
++		}
+ 		quiet();
+ 		return there;
+ 	};
+@@ -7014,8 +7027,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (l.text.empty()) return;
+ 		const int actor = getTalkingActor();
+ 		if (actor == VAR(VAR_EGO)) l.speaker = Talks::kSpeakerPlayed;
+-		else if (actor > 0 && actor < _numActors && actor < 255 && worldSpeakerCostume(gameIndex, actor, _actors[actor]->_costume)) {
+-			l.speaker = Talks::kSpeakerSomeone; l.costume = worldSpeakerCostume(gameIndex, actor, _actors[actor]->_costume); l.color = _actors[actor]->_talkColor;
++		else if (actor > 0 && actor < _numActors && actor < 255 && worldTalkSpeakerCostume(gameIndex, actor, _actors[actor]->_costume)) { // (from 0397 kWorldCastActors' too)
++			l.speaker = Talks::kSpeakerSomeone; l.costume = worldTalkSpeakerCostume(gameIndex, actor, _actors[actor]->_costume); l.color = _actors[actor]->_talkColor;
+ 		} else l.color = actor > 0 && actor < _numActors ? _actors[actor]->_talkColor : _string[0].color;
+ 		if ((int)s.lines.size() < Talks::kMostStepLines) s.lines.push_back(l);
+ 	};
+@@ -7199,9 +7212,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// (From 0318 one of its cast talked to (kWorldTalkIcons' `with`): their
+ 		// actor there in their costume.)
+ 		int person = 0;
+-		if (!arrival && icons && t.object >= kWorldPersonThing && arrive(t.room))
++		if (!arrival && (icons || people) && t.object >= kWorldPersonThing && arrive(t.room))
+ 			for (int n = 1; n < _numActors && !person; ++n)
+-				if (n != ego && _actors[n]->isInCurrentRoom() && worldSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume) person = n;
++				if (n != ego && _actors[n]->isInCurrentRoom() && worldTalkSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume) person = n;
+ 		if (!snap && !arrival && !scripted && (!verb || (person ? false : !arrive(t.room) || getObjectIndex(t.object) <= 0))) { r.failed = true; mismatch("a talk's place or thing not there", t.room, t.object); return; }
+ 		const int scriptBegun = scripted ? worldScriptTalkScript(*scripted, value) : 0;
+ 		if (scripted && (!scriptBegun || !arrive(t.room) || scripted->who <= 0 || scripted->who >= _numActors || scripted->who == ego)) { r.failed = true; mismatch("a script's talk's place or script not there", t.room, value); return; }
+@@ -7240,6 +7253,15 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			_actors[ego]->putActor(x, y, t.room);
+ 			if (person) _actors[ego]->adjustActorPos();
+ 			if (with && !_actors[with]->isInCurrentRoom()) { _actors[with]->putActor(_actors[ego]->getRealPos().x + 32, _actors[ego]->getRealPos().y, t.room); _actors[with]->adjustActorPos(); }
++			// (From 0397 a value it reads that its place's entry sets each time
++			// (kWorldEntryValues) written again once arrived, as a player's
++			// answer there leaves it before the talk: Fate of Atlantis's 212,
++			// the title guessed, which room 76's entry clears, its parrot's.)
++			for (const WorldEntryValue &e : kWorldEntryValues) {
++				if (e.game != gameIndex || e.room != t.room) continue;
++				if (t.reads && e.var == t.reads) keptWrite(t.reads, value);
++				for (int k = 0; k < kWorldTalkAlso; ++k) if (t.also[k] && e.var == t.also[k]) keptWrite(t.also[k], also[k]);
++			}
+ 		}
+ 		_scummverseStepBudget = snap ? snap->budget : 4000000;
+ 		Before b = before();
+@@ -7290,11 +7312,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			runScript(scriptBegun, false, false, args);
+ 		} else if (person) {
+ 			// (From 0318 a Talk to one of its cast as its verb script starts it:
+-			// them in `with`, its place's talk script.)
+-			writeVar(icons->with, person);
++			// them in `with`, its place's talk script. From 0397 a game's of
++			// kWorldTalkPeople too.)
++			writeVar(personWith, person);
+ 			int args[NUM_SCRIPT_LOCAL];
+ 			memset(args, 0, sizeof(args));
+-			const int script = readVar(icons->script);
++			const int script = readVar(personScript);
+ 			if (script > 0) runScript(script, false, false, args);
+ 		} else if (!snap) doSentence(verb, t.object, 0);
+ 		uint fed = snap ? snap->fed : 0;
+@@ -7767,9 +7790,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// (A person's: one of its cast there, who says its lines.)
+ 		if (t.costume) {
+ 			fresh(seed + t.room);
++			// (From 0397 with its values written as kWorldTalkBegins has it, as
++			// its runs are: Sternhart's bit 149.)
++			for (const WorldTalkBegin &tb : kWorldTalkBegins) if (tb.game == gameIndex && tb.room == t.room && tb.object == t.object) keptWrite(tb.var, tb.value);
+ 			bool there = arrive(t.room);
+ 			bool cast = false;
+-			for (int n = 1; there && n < _numActors; ++n) cast = cast || (_actors[n]->_room == t.room && worldSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume);
++			for (int n = 1; there && n < _numActors; ++n) cast = cast || (_actors[n]->_room == t.room && worldTalkSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume);
+ 			if (!cast) mismatch("a talk's person not there", t.room, t.costume);
+ 		}
+ 		// (Each value it reads at 0 and at each kWorldKeptValues lists; from
+@@ -11163,6 +11189,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					const int shownRoom = here(v.room);
+ 					if (!as && !usedIn) showAs(v.object, from);
+ 					if (old && v.bare) showAs(v.bare, 0); // (from 0396 an oldest game's `bare` in its picture 0, as the mansion's: Zak's galley's food in)
++					// (From 0397 one its place starts untouchable, played touchable, as
++					// the answer that reveals it leaves it: kWorldValueRevealed.)
++					if (!as && worldValueRevealed(gameIndex, v.room, v.object)) putClass(v.object, kObjectClassUntouchable, false);
+ 					// (From 0368 one a puzzle laid shows, kWorldLaidPuzzles, as its
+ 					// answers of two are played: its value set, its thing gone.)
+ 					if (const WorldLaidPuzzle *laid = as ? nullptr : worldLaidPuzzleShown(gameIndex, v.room, v.object)) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 69a51b49..034abab1 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -4655,11 +4655,12 @@ void SandboxEngine::castThingPosted(int game, int room, Common::Array<int> &keys
+ 
+ // From 0342 those of kWorldCastWhiles here while their value is so (and
+ // their `unless` not): Monkey Island 2's Largo in his room with the doll
+-// carried, before he is driven off.
++// carried, before he is driven off. From 0397 one of `var` 0 always (but
++// while its `unless` is set): Fate of Atlantis's Sophia at Tikal.
+ void SandboxEngine::castWhilesPosted(int game, int room, Common::Array<int> &keys) const {
+ 	for (const WorldCastWhile &w : kWorldCastWhiles) {
+ 		const int key = w.game >= 0 && w.game < worldGameCount() ? worldAppearanceKey(w.game, w.costume) : 0;
+-		if (!key || w.game != game || w.room != room || !hasCharacter(key) || !valueNow(game, w.var) || (w.unless && valueNow(game, w.unless))) continue;
++		if (!key || w.game != game || w.room != room || !hasCharacter(key) || (w.var && !valueNow(game, w.var)) || (w.unless && valueNow(game, w.unless))) continue;
+ 		if (Common::find(keys.begin(), keys.end(), key) == keys.end()) keys.push_back(key);
+ 	}
+ }
+@@ -16275,6 +16276,190 @@ SandboxEngine::AtlantisKeeper SandboxEngine::atlantisKeeperPlayed() {
+ 	return c;
+ }
+ 
++// From 0397 the "verbs" check's (see verbsTest): Fate of Atlantis's Tikal
++// as a player plays it past its kerosene lamp, as its talks file has it
++// (kWorldTalks' rows of Sternhart, the parrot and Sophia, kWorldTalkPeople)
++// and its things file (the nose pulled, kWorldValueReaders' row by bit 174).
++// Sophia (the cast's costume 12) on the stage with Indy before the temple and
++// in it (kWorldCastWhiles). Sternhart talked to before his temple (room 76):
++// his title not known, 212 at 1 and the talk over there; the parrot asked of
++// it then: bit 165; through a save and a load; Sternhart again: the right
++// title offered, chosen: bit 184, everyone in the temple (room 77), he there
++// too. Sophia there asked to keep him busy (bit 167): he off room 76's stage,
++// the lamp taken there in his absence (not refused); through a save and a
++// load; the lamp lit, the spiral loosened and set in the animal head, the
++// nose pulled, the tomb opened: bit 174 (he takes its disk), Sternhart gone
++// from the temple and from room 76 for good, through a save and a load. The other
++// ways: the temple entered before his title lets them in (he not there,
++// Sophia not offering to keep him busy); the parrot asked before the title
++// is guessed (nothing known), the title then not offered. Before, Sophia was
++// never at Tikal, no talk of Atlantis's was played, and with the wanderers
++// off the lamp was never had.
++SandboxEngine::AtlantisBusy SandboxEngine::atlantisBusyPlayed() {
++	AtlantisBusy c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto shown = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's keeper kept busy: %s: %s", what, how); }
++		return ok;
++	};
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	// (One of the cast on the stage here by their costume: -1 none.)
++	auto who = [&](int costume) {
++		const int key = g >= 0 ? worldAppearanceKey(g, costume) : 0;
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++		return -1;
++	};
++	auto offered = [&]() {
++		Common::Array<int> ids;
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int id;
++			char text[8];
++			if (TalksBridge::choice(k, id, text, sizeof(text))) ids.push_back(id);
++		}
++		return ids;
++	};
++	auto has = [&](const Common::Array<int> &ids, int id) { return Common::find(ids.begin(), ids.end(), id) != ids.end(); };
++	// (Talked to, their talk's first menu up.)
++	auto talk = [&](int costume) {
++		const int n = who(costume);
++		if (n < 0 || !dialogBegin(-1, kWorldVerbTalk, n, -1)) return false;
++		settle();
++		return _dialog.phase == kDialogChoosing;
++	};
++	// (Choices taken in turn, each its lines said: false, one not offered.)
++	auto choose = [&](std::initializer_list<int> ids) {
++		for (int id : ids) {
++			int index = -1;
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int cid;
++				char text[8];
++				if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) index = k;
++			}
++			if (index < 0) return false;
++			dialogChoose(index);
++			c.talked += TalksBridge::stepLines();
++			settle();
++		}
++		return true;
++	};
++	auto carriedCount = [&](int room, int id) {
++		int n = 0;
++		for (const Carried &k : _carried) n += k.game == g && k.room == room && k.id == id;
++		return n;
++	};
++	auto carriedAt = [&](int room, int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto tap = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	auto useWith = [&](int item, int id) {
++		const int o = thingIn(id);
++		if (item < 0 || o < 0 || !isThing(o)) return false;
++		Pair p;
++		p.kind = kWorldVerbUse; p.item = item;
++		_holding = p;
++		_speech.clear(); _notice.clear(); _saying.clear();
++		useOn(kWorldVerbUse, -1, o);
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const int sternhart = 62, parrot = 72, sophia = 12, title = 212, titleKnown = 0x8000 + 165, letIn = 0x8000 + 184, busy = 0x8000 + 167, tomb = 0x8000 + 174, lamp = kWorldClassValue + 6;
++	const bool exported = g >= 0 && installed(g, 76) && installed(g, 77) && dialogLoad(g) && hasCharacter(worldAppearanceKey(g, sophia)) && hasCharacter(worldAppearanceKey(g, sternhart)) &&
++		TalksBridge::find(g, 76, 0, kWorldVerbTalk, sternhart) >= 0 && TalksBridge::find(g, 76, 0, kWorldVerbTalk, parrot) >= 0 && TalksBridge::find(g, 77, 0, kWorldVerbTalk, sophia) >= 0 &&
++		PanelBridge::valueAnswered(g, 77, 1054, kWorldVerbPull, 0, 0, 0, 0);
++	// (His title, the parrot, the temple let in; Sophia keeping him busy, the
++	// lamp; the tomb and its disk.)
++	if (exported) {
++		what = "Sternhart's title by the parrot, Sophia keeping him busy, the lamp, the tomb opened (rooms 76 and 77)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 76, 0, problem) && who(sternhart) >= 0 && who(sophia) >= 0 && who(parrot) >= 0, "Sternhart, Sophia or the parrot not on the stage before the temple");
++		ok = ok && check(talk(sternhart) && choose({120, 121, 124, 127, 127}) && _dialog.phase == kDialogChoosing && !has(offered(), 124) && choose({123}) && !_dialog.phase && at(76) && keptValue(g, title) == 1,
++			"his title not asked as its game asks it (none known: 212 at 1, the talk over there)");
++		ok = ok && check(talk(parrot) && has(offered(), 124) && choose({124}) && !_dialog.phase && keptValue(g, titleKnown) == 1, "the parrot asked of it: bit 165 not set");
++		ok = ok && check(saved() && keptValue(g, titleKnown) == 1 && enter(g, 76, 0, problem) && who(sternhart) >= 0, "bit 165 not kept through a save and a load");
++		ok = ok && check(talk(sternhart) && choose({120, 121, 124, 127, 127}) && has(offered(), 124) && choose({124}) && !_dialog.phase && at(77) && keptValue(g, letIn) == 1,
++			"the right title not offered once known, or not taking everyone into the temple (bit 184)");
++		ok = ok && check(who(sternhart) >= 0 && who(sophia) >= 0, "Sternhart or Sophia not in the temple once let in");
++		if (ok) ++c.kept;
++		ok = ok && check(talk(sophia) && has(offered(), 122) && choose({122}) && !_dialog.phase && keptValue(g, busy) == 1 && at(77), "Sophia not asked to keep him busy (bit 167)");
++		ok = ok && check(enter(g, 76, 0, problem) && who(sternhart) < 0 && !personHere(g, 76, sternhart) && tap(kWorldVerbPickUp, 1050) && carriedCount(76, 1050) == 1,
++			"Sternhart on room 76's stage while kept busy, or the lamp refused");
++		ok = ok && check(saved() && keptValue(g, busy) == 1 && carriedCount(76, 1050) == 1 && enter(g, 76, 0, problem) && who(sternhart) < 0 && enter(g, 77, 0, problem) && who(sternhart) >= 0,
++			"bit 167 or the lamp not kept through a save and a load, or Sternhart not in the temple then");
++		if (ok) {
++			const int item = carriedAt(76, 1050);
++			if (item >= 0) { useItem(item, kWorldVerbOpen); settle(); }
++			ok = check(keptValue(g, lamp) == 1 && useWith(carriedAt(76, 1050), 1056) && tap(kWorldVerbPickUp, 1056) && carriedCount(77, 1056) == 1 && useWith(carriedAt(77, 1056), 1053) && shown(1054) && !keptValue(g, tomb),
++				"the spiral not set in the animal head as 0307's line sets it");
++		}
++		ok = ok && check(tap(kWorldVerbPull, 1054) && shown(1058) && keptValue(g, tomb) == 1 && who(sternhart) < 0 && who(sophia) >= 0, "the nose pulled: the tomb not open, bit 174 not set, or Sternhart still in the temple");
++		ok = ok && check(saved() && keptValue(g, tomb) == 1 && enter(g, 77, 0, problem) && who(sternhart) < 0 && who(sophia) >= 0 && enter(g, 76, 0, problem) && who(sternhart) < 0 && !personHere(g, 76, sternhart),
++			"Sternhart not gone for good once the tomb is opened, through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (The temple before he lets them in: he not there, Sophia not offering.)
++	if (exported) {
++		what = "the temple entered before his title lets them in (room 77)";
++		++c.cases;
++		fresh();
++		const bool ok = check(enter(g, 77, 0, problem) && who(sternhart) < 0 && who(sophia) >= 0 && talk(sophia) && offered().size() >= 2 && !has(offered(), 122) && choose({offered()[0]}) && !_dialog.phase && !keptValue(g, busy),
++			"Sternhart in the temple, or Sophia offering to keep him busy, before he lets them in");
++		if (ok) ++c.played;
++	}
++	// (The parrot before a title is guessed: nothing known; the title not offered.)
++	if (exported) {
++		what = "the parrot asked before the title is guessed (room 76)";
++		++c.cases;
++		fresh();
++		const bool ok = check(enter(g, 76, 0, problem) && talk(parrot) && !has(offered(), 124) && choose({offered()[0]}) && !keptValue(g, titleKnown) &&
++			talk(sternhart) && choose({120, 121, 124, 127, 127}) && !has(offered(), 124) && choose({123}) && keptValue(g, title) == 1 && !keptValue(g, letIn) && at(76),
++			"the parrot telling the title unasked, or the title offered unknown");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0312 the "verbs" check's (see verbsTest): leaving Loom Island as a
+ // player leaves it, through its own controls, as its things file has it
+ // (kWorldValueReaders' rows of the sky over the cliff, kWorldValueArrivals'
+@@ -27112,6 +27297,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's lamp in front of its keeper: %d of %d played as a player plays them (refused in front of Sternhart, his line said over him; taken with him away, carried, lit), %d refused in front of him, %d kept through saves and loads; %d failed",
+ 		keeper.played, keeper.cases, keeper.refused, keeper.kept, keeper.failed);
+ 	failed += keeper.failed;
++	// (From 0397) Its Tikal past the lamp: Sternhart's title, Sophia keeping
++	// him busy, the tomb opened: see atlantisBusyPlayed.
++	const AtlantisBusy busy = atlantisBusyPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's keeper kept busy: %d of %d played as a player plays them (Sternhart's title by the parrot, everyone let into the temple; Sophia keeping him busy, the lamp taken; the tomb opened, he gone for good), %d lines said in its talks, %d kept through saves and loads; %d failed",
++		busy.played, busy.cases, busy.talked, busy.kept, busy.failed);
++	failed += busy.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index c3768b0e..254dd6f8 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1062,6 +1062,8 @@ private:
+ 	// off the stage there.)
+ 	struct AtlantisKeeper { int cases = 0, played = 0, refused = 0, kept = 0, failed = 0; };
+ 	AtlantisKeeper atlantisKeeperPlayed();
++	struct AtlantisBusy { int cases = 0, played = 0, talked = 0, kept = 0, failed = 0; }; // (from 0397)
++	AtlantisBusy atlantisBusyPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)

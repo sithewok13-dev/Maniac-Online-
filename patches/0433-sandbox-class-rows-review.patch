@@ -1,0 +1,64 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index c4071d58..d508d838 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -3556,7 +3556,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// called in and staying; the soap she leaves in room 17 used with the
+ 	// bucket. Read with descumm, nothing copied: 126's Pull and Use start room
+ 	// 18's local 200, which puts the maid there, shows 120 and 121 in room 17
+-	// touchable (121's class 32 cleared: kWorldKeptClasses' twelfth row, 1)
++	// touchable (121's class 32 cleared: kWorldKeptClasses' nineteenth row, 1)
+ 	// and, only with 125 shut, starts 202, which walks her back on her own
+ 	// clock and hides them; 125 opens only with her out of room 18 (its 208).
+ 	// 121 picked up only with 125 open (else she catches the one played: room
+@@ -3716,7 +3716,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// on the big fish (324) while Sam is not on it (it hands it to the
+ 	// bolt), takes the bolt's class 6 (its game starts it with it:
+ 	// kWorldClassValue + 38). The fish used alone has Sam climb on (its
+-	// local script 203: its class 18, + 33; his line by the bolt's) or, on
++	// local script 203: its class 18, + 39; his line by the bolt's) or, on
+ 	// it, down (204). Max (35)
+ 	// used on the fish reads both (kWorldValueAlsos): with Sam on it, its
+ 	// 206, which with the bolt loosened goes on to 202, the fish dropped and
+@@ -3744,7 +3744,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// leave is kept: from 0371 read by the water's tap, below.)
+ 	{8, 32, 257, kWorldVerbUse, 559, 0, 0, 0, kWorldClassValue + 30, 0, 0, 0}, {8, 32, 257, kWorldVerbUse, 661, 0, 0, 0, kWorldClassValue + 30, 0, 0, 0},
+ 	// (From 0371 the water's tap (room 32, 255; its local script 2003), by
+-	// the creature alive (the water's class 24, + 21): with it, Low rides
++	// the creature alive (the water's class 24, + 31): with it, Low rides
+ 	// the creature (costume 99) to room 33's 259; without it, his lines, the
+ 	// one played still at the pool. Read with descumm, nothing copied.)
+ 	{8, 32, 255, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 31, 0, 0, 0},
+@@ -4874,7 +4874,7 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
+ // fire lit), bit 11 still set.
+ // From 0328 an `also` of kWorldThingPicture and a thing: that thing's
+ // picture (Day of the Tentacle's room 18's 125, open while the maid stays
+-// there: her soap out in room 17, kWorldKeptClasses' twelfth row at 1).
++// there: her soap out in room 17, kWorldKeptClasses' nineteenth row at 1).
+ struct WorldValueWith { short game; int var; short from, value; int also; short alsoValue; };
+ static const int kWorldThingPicture = 0x7000;
+ static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 135, 1},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 7c38c32c..b703ae62 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2269,6 +2269,19 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 	// (From 0284 the game whole: see ScummverseKept.)
+ 	ScummverseKept start;
+ 	scummverseKeep(start);
++	// (From 0433 each class kept, kWorldKeptClasses, at 0 as its game starts
++	// it: the new engine starts every value kept at 0, its game's start. A
++	// row the wrong way round (a class its game starts the thing with kept
++	// as had, not as its negative, or the other way) reads 1 here: told, and
++	// tools/export_worlds.py fails. Each row was read against its scripts'
++	// own tests: in every version ScummVM runs (o5_ifClassOfIs,
++	// o6_ifClassOfIs, the v7 and v8 tables' too), a class n below 128 is
++	// true while the thing is without it, 128 + n while it has it, as
++	// setClass of n takes it and of 128 + n gives it.)
++	for (const WorldKeptClass &c : kWorldKeptClasses)
++		if (c.game == gameIndex && c.object > 0 && c.object < _numGlobalObjects && worldKeptClassValue(c, getClass(c.object, worldKeptClassNumber(c))))
++			warning("SCUMMVERSE world things: %s %d's class %d kept at 1 as its game starts it, not 0 (kWorldKeptClasses: kept while %s it)", kWorldGames[gameIndex].gameid, c.object,
++				worldKeptClassNumber(c), c.cls < 0 ? "without" : "with");
+ 	auto putBack = [&]() {
+ 		scummverseRestore(start);
+ 		_sentenceNum = 0; _drawObjectQueNr = 0;

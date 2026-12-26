@@ -1,0 +1,1235 @@
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index c56ec76d..8a1c67d9 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -356,6 +356,20 @@ int talkAlso(int game, int index, int k) {
+ 	return f->talks[index].also[k];
+ }
+ 
++bool gives(int game, int object) {
++	const Talks::Data *f = file(game);
++	if (!f || !object) return false;
++	auto in = [&](const Talks::Step &s) {
++		for (const Talks::Given &g : s.given) if (g.object == object) return true;
++		return false;
++	};
++	for (const Talks::Talk &t : f->talks) {
++		for (const Talks::Opening &o : t.openings) if (in(o.step)) return true;
++		for (const Talks::Menu &m : t.menus) for (const Talks::Choice &c : m.choices) if (in(c.step)) return true;
++	}
++	return false;
++}
++
+ bool begin(int game, int index, int value, int money) { return begin(game, index, &value, 1, money); }
+ 
+ bool begin(int game, int index, const int *values, int count, int money) {
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index 309f7b6e..e6ab55e0 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -49,6 +49,9 @@ int count(int game);
+ bool talk(int game, int index, int &room, int &object, int &kind, int &costume, int &reads);
+ // (From 0304 the further values kept it reads, the k-th: 0 none.)
+ int talkAlso(int game, int index, int k);
++// (From 0316 whether a step of any of its talks gives that thing: carried
++// by its name, as its talks file names it, where its place lists it not.)
++bool gives(int game, int object);
+ 
+ // The talk under way (one at a time): begun with the value it reads and the
+ // money now (false: none, or no way of beginning so). The step just taken
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 79522bd5..e470f88b 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -261,10 +261,15 @@ static const int kWorldExportVersion = 25;
+ // freak show's entry gives the first time, room 16, kWorldStartThings'
+ // `entry`, carried in its answers of two and its things file's icons; the
+ // Cone of Tragedy's ride, the pass given to its operator, which gives the
+-// magnet to its lost and found, kWorldKeepers): "samnmax-v33".
++// magnet to its lost and found, kWorldKeepers): "samnmax-v33"; from 0316
++// Monkey Island's again (what comes after its three trials, as a player
++// plays it: the dock's scenes by the way there, kWorldTalks' arrivals in its
++// new talks file, the ways onto the dock by the values their scripts read,
++// kWorldValueWays, the Sword Master's note and her talk once beaten,
++// Meathook's cable and his house): "monkey-v42".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 13 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 13 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 9 : // (from 0310)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+@@ -2037,7 +2042,8 @@ struct WorldKeptClass { short game; int object; short cls; };
+ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1, 135, 6}, // (from 0302 the peg leg sawn; from 0304 the rat trapped)
+ 	{3, 133, 6}, {3, 135, -6}, {3, 203, 6}, // (from 0305)
+ 	{4, 1050, -6}, {4, 1056, -6}, // (from 0307)
+-	{5, 112, -6}}; // (from 0313)
++	{5, 112, -6}, // (from 0313)
++	{0, 597, 24}, {0, 486, -6}}; // (from 0316 Meathook's island crossed, see kWorldEntriesFrom; his beast out, kWorldAwayAnswers)
+ static const int kWorldClassValue = 0x5000;
+ inline const WorldKeptClass *worldKeptClass(int game, int var) {
+ 	const int k = var - kWorldClassValue;
+@@ -2064,7 +2070,16 @@ inline int worldKeptClassValue(const WorldKeptClass &c, bool has) { return has !
+ // room 11's 96 used with it), its cook fired (71) and his job offered (94:
+ // the bartender's local scripts 202 and 203) and taken (77: his local 204),
+ // each for good once set.
+-struct WorldKeptValue { short game; int var; short values[4]; };
++// From 0316 Monkey Island's after its three trials (its scripts read with
++// descumm, nothing copied): the way the one played came onto the dock (276:
++// 1 to 5, its entry's talk by it, kWorldTalks), the ghost ship seen sailing
++// (bit 449, the dock's local script 202), the note's kidnapping known (304),
++// the crew joined (88 Meathook, 89 the Sword Master; Otis's 76 from 0297) and
++// the ship bought (51, Stan's global script 56: not played here, as the
++// ways onto the dock read it); Meathook's island's far side (597's class 24,
++// kWorldKeptClasses) and his beast let out (486's class 6 taken, its
++// negative).
++struct WorldKeptValue { short game; int var; short values[5]; }; // (from 0316 five: Monkey Island's dock's 276)
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
+ 	{10, 160, {1, 2, 0, 0}}, {10, 108, {2, 0, 0, 0}}, {10, 162, {1, 2, 0, 0}}, // (from 0288)
+@@ -2079,7 +2094,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{4, kWorldClassValue + 6, {1, 0, 0, 0}}, {4, kWorldClassValue + 7, {1, 0, 0, 0}}, // (from 0307)
+ 	{5, 0x8000 + 104, {1, 0, 0, 0}}, // (from 0308)
+ 	{2, 0x8000 + 3493, {1, 0, 0, 0}}, {2, 0x8000 + 3530, {1, 0, 0, 0}}, // (from 0312)
+-	{5, kWorldClassValue + 8, {1, 0, 0, 0}}}; // (from 0313)
++	{5, kWorldClassValue + 8, {1, 0, 0, 0}}, // (from 0313)
++	{0, 276, {1, 2, 3, 4, 5}}, {0, 0x8000 + 449, {1, 0, 0, 0}}, {0, 0x8000 + 304, {1, 0, 0, 0}},
++	{0, 0x8000 + 88, {1, 0, 0, 0}}, {0, 0x8000 + 89, {1, 0, 0, 0}}, {0, 0x8000 + 51, {1, 0, 0, 0}},
++	{0, kWorldClassValue + 9, {1, 0, 0, 0}}, {0, kWorldClassValue + 10, {1, 0, 0, 0}}}; // (from 0316)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2320,7 +2338,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{2, 2, 156, 32, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0}, {2, 2, 156, 48, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0},
+ 	{2, 2, 156, 35, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0},
+ 	// (From 0313 Day of the Tentacle's lab coat: see below.)
+-	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 300, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}, {5, 16, 112, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}};
++	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 300, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}, {5, 16, 112, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0},
++	// (From 0316 the Sword Master given the note: see below; Meathook's
++	// island's cable ridden with the rubber chicken, either way: see
++	// kWorldEntriesFrom.)
++	{0, 61, 720, kWorldVerbGive, 940, 0, 0, 0, 0x8000 + 89, 0, 0, 0},
++	{0, 48, 602, kWorldVerbUse, 391, 0, 0, 0, kWorldClassValue + 9, 0, 0, 0}, {0, 48, 603, kWorldVerbUse, 391, 0, 0, 0, kWorldClassValue + 9, 0, 0, 0},
++	{0, 48, 604, kWorldVerbUse, 391, 0, 0, 0, kWorldClassValue + 9, 0, 0, 0}, {0, 48, 605, kWorldVerbUse, 391, 0, 0, 0, kWorldClassValue + 9, 0, 0, 0},
++	// (From 0316 Meathook's beast: see kWorldAwayAnswers.)
++	{0, 37, 486, kWorldVerbOpen, 0, 481, 0, 0, kWorldClassValue + 10, 0, 0, 0}, {0, 37, 486, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 10, 0, 0, 0}};
+ // From 0296 a later game's rows too (a thing of its place, no `kids`,
+ // `marks`, `powered` or `later`): the export plays each as it plays an answer
+ // of two (or of one, no `with`) with the value it reads at each it can hold,
+@@ -2588,7 +2614,8 @@ struct WorldValueArrival { short game, room; int var; short first, last; int nee
+ // out, as its entry leaves them.
+ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0},
+ 	{1, 11, 0x8000 + 94, 1, 1, 0, 0}, // (from 0304)
+-	{2, 10, 0x8000 + 3530, 1, 1, 0, 3}}; // (from 0312)
++	{2, 10, 0x8000 + 3530, 1, 1, 0, 3}, // (from 0312)
++	{0, 61, 0x8000 + 89, 1, 1, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0}}; // (from 0316)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -2688,7 +2715,8 @@ struct WorldCastGone { short game, costume; int var; };
+ // room 14's local script 202 puts it in only while neither (and while 135 is
+ // not carried: kWorldCastThings).
+ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76}, {0, 42, 0x8000 + 134}, {1, 25, 0x8000 + 361},
+-	{1, 29, 0x8000 + 71}, {1, 73, kWorldClassValue + 2}, {1, 73, 0x8000 + 74}};
++	{1, 29, 0x8000 + 71}, {1, 73, kWorldClassValue + 2}, {1, 73, 0x8000 + 74},
++	{0, 25, 0x8000 + 89}}; // (from 0316 the Sword Master, her crew's bit set)
+ // From 0313 one of a game's cast drawn in another animation of its own
+ // costume while a value kept is set, as its place's entry draws them then:
+ // the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
+@@ -2712,6 +2740,75 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
+ // picked up, the ladder climbed (kWorldValueReaders' row of 586).
+ struct WorldStoryPlace { short game, room, from; };
+ static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}};
++// From 0316 a place whose entry reads where the one played came from (its
++// game's variable `prev`, the room left): arriving from `from` keeps `var` at
++// `value`, from anywhere else at 0, as the scripts it starts leave it; the
++// export, arriving with `var` at `value` (a row of kWorldValueReaders or
++// kWorldValueArrivals reading it), writes `prev` as from `from` first, so
++// that the entry leaves it so. Monkey Island's Meathook's island (room 48;
++// its entry and local scripts 201 to 207, read with descumm, nothing
++// copied): arrived at from his house (37) its far side (local 201: its own
++// things touchable, the near side's not, the path to the map, 597, given
++// class 24: kept as kWorldKeptClasses' row of 597), from the map its near
++// side (202); the rubber chicken (391) used with its cable (602, or 603 to
++// 605 handing on to it) rides across (local 207 walks to the pole, 203 the
++// ride, then 201 or 202 by the side left: each way). The new engine shows
++// the far side by its arrival (kWorldValueArrivals) and the near side as
++// exported, letting go of what the far side made touchable or not there;
++// its doors (which no arrival lists: they are the new engine's) by `opens`,
++// a door the side at `value` has touchable and the other untouchable, and
++// `shuts`, the reverse (his house's 596, the map's 597), checked by the
++// export against both sides' entries (a mismatch fails
++// tools/export_worlds.py).
++struct WorldEntryFrom { short game, room; int var; short value; int prev; short from; int opens, shuts; };
++static const WorldEntryFrom kWorldEntriesFrom[] = {{0, 48, kWorldClassValue + 9, 1, 101, 37, 596, 597}};
++inline bool worldEntryFromDoor(int game, int room, int door) {
++	for (const WorldEntryFrom &f : kWorldEntriesFrom) if (f.game == game && f.room == room && (f.opens == door || f.shuts == door)) return true;
++	return false;
++}
++// From 0316 an answer (a row of kWorldValueReaders) its game plays a while in
++// another room (`away`), the one played back where it began after: played on
++// there by the export, its lines said there kept as said over its place, what
++// it leaves once back its answer. Monkey Island's Sword Master given the note
++// (room 61, 720, Give with 940: global script 136, read with descumm, nothing
++// copied): its talk in her clearing (room 44), then back at her house, she
++// goes in (720 untouchable, her actor gone) and joins the crew (bit 89).
++// (`away` 0: one its game plays long in its own place, played on as long.)
++// Meathook's beast's door (room 37, 486; global script 49 and his local
++// 205): opened with his test begun (481 shown), the beast let out, its
++// close-up (room 50) the first time, its class 6 cleared (kWorldKeptClasses'
++// row of 486); touched then (Pick up, his 205), Meathook joins the crew (bit
++// 88) and the one played is back on his island's far side (48, at 596).
++struct WorldAwayAnswer { short game, room; int object; short kind; int with; short away; };
++static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive, 940, 44}, {0, 37, 486, kWorldVerbOpen, 0, 50}, {0, 37, 486, kWorldVerbPickUp, 0, 0}};
++inline const WorldAwayAnswer *worldAwayAnswer(int game, int room, int object, int kind, int with) {
++	for (const WorldAwayAnswer &w : kWorldAwayAnswers) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.with == with) return &w;
++	return nullptr;
++}
++// From 0316 a door of a place whose script takes the one played elsewhere
++// by values kept (`needs`, each at its `at`; 0 ends them): to `to`, at its
++// thing `arrival`, `var` set to `value` first (what the place's entry there
++// reads); the first row of its door whose values are so, else the door as
++// its map has it. tools/world_maps.py keeps these ways out as doors
++// (VALUED_WAYS). The export goes through each as a player does, with its
++// values so and with each of them not so, and checks where it is taken (a
++// mismatch fails tools/export_worlds.py). Monkey Island's ways onto the dock
++// (room 83; read with descumm, nothing copied): from under the archway (35,
++// 458), the lookout (38, 494) and the map's town (85, 872), with the three
++// trials done (195 at 3): with bits 88, 89, 76 and 51 (the crew, Meathook,
++// the Sword Master and Otis, and the ship) 276 at 3, Stan's; else while the
++// ghost ship has not been seen sailing (bit 449 clear) at 2, the lookout's;
++// else the harbour street (33) as before.
++static const int kWorldValueWayNeeds = 5;
++struct WorldValueWay { short game, room; int door; short to; int arrival; int var; short value; int needs[kWorldValueWayNeeds]; short at[kWorldValueWayNeeds]; };
++static const WorldValueWay kWorldValueWays[] = {
++	{0, 35, 458, 83, 863, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 35, 458, 83, 863, 276, 2, {195, 0x8000 + 449}, {3, 0}},
++	{0, 38, 494, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 38, 494, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}},
++	{0, 85, 872, 83, 862, 276, 3, {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51}, {3, 1, 1, 1, 1}}, {0, 85, 872, 83, 862, 276, 2, {195, 0x8000 + 449}, {3, 0}}};
++inline bool worldValueWayDoor(int game, int room, int door) {
++	for (const WorldValueWay &w : kWorldValueWays) if (w.game == game && w.room == room && w.door == door) return true;
++	return false;
++}
+ // (From 0300 whether a way back into a place is none its game has: a story
+ // place, or the place it is reached from. Its game takes the one played
+ // into the one by the story only and out of it by its own doors, the dock
+@@ -2866,8 +2963,27 @@ inline bool worldDuelValue(int game, int var) {
+ // start's title chooses it, global script 131: 0 as the export starts it.
+ // Its drinks, which cost one each, are asked for only with a library card
+ // carried, none from the start: never told apart by money here.)
++// From 0316 a talk begun by arriving at its place by a way of its game (its
++// `object` kWorldArrivalAnswer, its `kind` Walk): the place's entry plays it
++// by the value it reads, as its scripts start it there (0: none begun, its
++// place's plain arrival). The export arrives with the value so, nothing
++// stopped, the entry's own scripts the talk, its steps as any talk's; a step
++// whose scripts put the one played in another place exported (their way
++// onward: a cut-scene of its game's that then takes them on is played on,
++// skipped as a player skips it) ends the talk there, at the spot they are put
++// at. Monkey Island's dock (room 83; its entry and local scripts 200, 201, 203
++// and global 62, read with descumm, nothing copied), by 276 as each way there
++// sets it: 1 the sheriff's throw into the harbour (global 62: the one played
++// taken under it, room 42, at 150,130); 2 and 5 (the idol brought up as the
++// last trial) the lookout come to say the ghost ship has sailed (local 202:
++// bit 449), then his talk (choices into 193), each way ending with the
++// note (940) picked up and bit 304 set; 4 the idol brought up before the
++// last trial: lines only; 3 (the crew and the ship) Stan with the ship, two
++// menus, the crew aboard, the brochures (859 to 861) picked up and the one
++// played put on the ship's deck (room 19, 110,110), global 119 started (the
++// journey's titles; the things it takes away taken).
+ struct WorldTalkChoices { short game; int choice; short first, last; };
+-static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}};
++static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193, 120, 128}}; // (from 0316 Monkey Island's)
+ inline const WorldTalkChoices *worldTalkChoices(int game) {
+ 	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
+ 	return nullptr;
+@@ -2877,7 +2993,42 @@ struct WorldTalk { short game, room; int object; short kind, costume; int reads,
+ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540, {}},
+ 	{1, 14, 124, kWorldVerbPickUp, 0, 0, 124, {}}, {1, 14, 124, kWorldVerbUse, 0, 0, 124, {}},
+ 	{1, 48, 545, kWorldVerbTalk, 40, 0, 0, {}},
+-	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 0, {0x8000 + 71, 0x8000 + 77, 0}}}; // (from 0304)
++	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 0, {0x8000 + 71, 0x8000 + 77, 0}}, // (from 0304)
++	{0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 0, 276, 940, {}}, // (from 0316)
++	{0, 61, 720, kWorldVerbTalk, 25, 0x8000 + 20, 0, {0x8000 + 304, 0, 0}},
++	{0, 37, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 88, 0, {0x8000 + 304, 0, 0}}};
++// From 0316 a talk not begun with the value it reads below `least` (another's
++// then: the Sword Master's fight, kWorldDuels), and one its game plays in
++// other rooms too (`rooms`: a close-up, a clearing; 0 none), the one played
++// back where it began at its end: played on there by the export as in its
++// place. Monkey Island's Sword Master talked to once beaten (room 61, 720:
++// bit 20; global script 113 takes the one played to her clearing, room 44,
++// and chains 61, its close-up, room 62; read with descumm, nothing copied):
++// three choices, the third only once the note's kidnapping is known (bit
++// 304), which has her join the crew (89); back at her house after.
++// From 0316 things a place's own animation draws in turn while a talk there
++// waits (`first` to `last`): not what tells its menus apart, nor a step's
++// pictures. Monkey Island's Meathook's house (room 37: its local script 206,
++// read with descumm, nothing copied, draws 491 to 493 at random).
++struct WorldTalkAnimated { short game, room; int first, last; };
++static const WorldTalkAnimated kWorldTalkAnimated[] = {{0, 37, 491, 493}};
++inline bool worldTalkAnimated(int game, int room, int object) {
++	for (const WorldTalkAnimated &a : kWorldTalkAnimated) if (a.game == game && a.room == room && object >= a.first && object <= a.last) return true;
++	return false;
++}
++struct WorldTalkElsewhere { short game, room; int object; short kind, least; short rooms[2]; };
++static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}};
++inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int object, int kind) {
++	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
++	return nullptr;
++}
++// (From 0316 a talk begun by arriving at its place by a way of its game, its
++// row's `object` kWorldArrivalAnswer: see kWorldTalks.)
++inline const WorldTalk *worldArrivalTalkRow(int game, int room) {
++	for (const WorldTalk &t : kWorldTalks) if (t.game == game && t.room == room && t.object == kWorldArrivalAnswer) return &t;
++	return nullptr;
++}
++inline bool worldArrivalTalk(int game, int room) { return worldArrivalTalkRow(game, room) != nullptr; }
+ inline bool worldTalks(int game) {
+ 	for (const WorldTalk &t : kWorldTalks) if (t.game == game) return true;
+ 	return false;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index bc9c88ed..7e335721 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -30,7 +30,7 @@ static const WorldLink kWorldMap_monkeyLinks[] = {
+ 	{31, 925, 34, 443, 0}, {32, 433, 34, 441, 0}, {32, 935, 85, 0, 0}, {33, 435, 38, 494, 0}, {33, 436, 35, 458, 0}, {33, 437, 28, 322, 1},
+ 	{34, 968, 36, 474, 0}, {34, 440, 36, 474, 0}, {34, 441, 78, 819, 1}, {34, 442, 78, 819, 1}, {34, 443, 78, 819, 1}, {34, 446, 78, 819, 1},
+ 	{34, 445, 78, 819, 1}, {34, 447, 78, 819, 1}, {35, 459, 34, 442, 0}, {35, 452, 29, 381, 1}, {35, 458, 33, 436, 0}, {36, 473, 53, 633, 1},
+-	{36, 474, 34, 440, 0}, {37, 486, 48, 596, 0}, {37, 477, 48, 596, 1}, {37, 488, 48, 596, 0}, {38, 494, 33, 435, 0}, {38, 496, 85, 868, 0},
++	{36, 474, 34, 440, 0}, {37, 477, 48, 596, 1}, {37, 488, 48, 596, 0}, {38, 494, 33, 435, 0}, {38, 496, 85, 868, 0},
+ 	{39, 509, 65, 732, 0}, {39, 510, 65, 732, 0}, {39, 507, 65, 732, 0}, {39, 508, 65, 732, 0}, {39, 538, 65, 732, 0}, {40, 575, 4, 0, 0},
+ 	{41, 894, 28, 323, 1}, {43, 593, 85, 871, 0}, {43, 595, 85, 871, 0}, {43, 939, 85, 0, 0}, {48, 596, 37, 477, 1}, {48, 597, 85, 865, 0},
+ 	{51, 616, 52, 621, 0}, {52, 621, 51, 616, 0}, {52, 623, 85, 867, 0}, {53, 633, 36, 473, 1}, {57, 635, 85, 0, 0}, {57, 636, 85, 0, 0},
+@@ -548,7 +548,7 @@ static const WorldArea kWorldMap_zakAreas[] = {
+ 	{143, "Miami airport"},
+ };
+ static const WorldMap kWorldMaps[] = {
+-	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 231, kWorldMap_monkeyAreas, 10},
++	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 39, kWorldMap_loomLinks, 94, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 340, kWorldMap_indy3Areas, 5},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index eb5dfd4c..7a480f23 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5830,6 +5830,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		h.bits = Common::Array<byte>(_bitVars, _numBitVariables >> 3);
+ 		h.owners = Common::Array<byte>(_objectOwnerTable, _numGlobalObjects);
+ 		h.states = Common::Array<byte>(_objectStateTable, _numGlobalObjects);
++		for (int o = 1; o < _numGlobalObjects; ++o) if (worldTalkAnimated(gameIndex, _currentRoom, o)) h.states[o] = 0; // (from 0316)
+ 		h.classes = Common::Array<uint32>(_classData, _numGlobalObjects);
+ 		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+ 			if (vm.slot[s].status == ssDead || vm.slot[s].freezeResistant) continue;
+@@ -5896,7 +5897,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const bool had = b.owners[o] == ego, has = getOwner(o) == ego;
+ 			if (!had && has && s.given.size() < 2 * (uint)Talks::kMostGiven) { s.given.push_back(b.here[o] ? room : 0); s.given.push_back(o); s.givenNames.push_back(nameOf(o)); }
+ 			if (had && !has && s.taken.size() < (uint)Talks::kMostTaken) s.taken.push_back(o);
+-			if (!has && b.states[o] != _objectStateTable[o] && inPlace(o) && s.pictures.size() < 2 * (uint)Talks::kMostPictures) { s.pictures.push_back(o); s.pictures.push_back(_objectStateTable[o]); }
++			if (!has && b.states[o] != _objectStateTable[o] && inPlace(o) && !worldTalkAnimated(gameIndex, room, o) && s.pictures.size() < 2 * (uint)Talks::kMostPictures) { s.pictures.push_back(o); s.pictures.push_back(_objectStateTable[o]); }
+ 		}
+ 	};
+ 	auto heard = [&](Step &s) {
+@@ -5927,10 +5928,19 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (t.reads) keptWrite(t.reads, value);
+ 		for (int k = 0; k < kWorldTalkAlso; ++k) if (t.also[k]) keptWrite(t.also[k], also[k]); // (from 0304)
+ 		setMoney(count);
+-		if (!verb || !arrive(t.room) || getObjectIndex(t.object) <= 0) { r.failed = true; mismatch("a talk's place or thing not there", t.room, t.object); return; }
+-		int x = 0, y = 0, dir = 0;
+-		getObjectXYPos(t.object, x, y, dir);
+-		_actors[ego]->putActor(x, y, t.room);
++		// (From 0316 one begun by arriving, kWorldTalks' arrivals: its values
++		// as they are before, its place entered as a way of its game enters
++		// it, nothing stopped: its entry's own scripts are the talk.)
++		const bool arrival = t.object == kWorldArrivalAnswer;
++		// (From 0316 one its game plays in other rooms too, kWorldTalksElsewhere.)
++		const WorldTalkElsewhere *elsewhere = worldTalkElsewhere(gameIndex, t.room, t.object, t.kind);
++		auto talkPlace = [&](int r) { return r == t.room || (elsewhere && r && (r == elsewhere->rooms[0] || r == elsewhere->rooms[1])); };
++		if (!arrival && (!verb || !arrive(t.room) || getObjectIndex(t.object) <= 0)) { r.failed = true; mismatch("a talk's place or thing not there", t.room, t.object); return; }
++		if (!arrival) {
++			int x = 0, y = 0, dir = 0;
++			getObjectXYPos(t.object, x, y, dir);
++			_actors[ego]->putActor(x, y, t.room);
++		}
+ 		_scummverseStepBudget = 4000000;
+ 		Before b = before();
+ 		Step s;
+@@ -5943,8 +5953,22 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// game's.)
+ 		const int verbScript = VAR(VAR_VERB_SCRIPT);
+ 		bool tookHold = false;
+-		doSentence(verb, t.object, 0);
++		if (arrival) {
++			_EXCD_offs = 0;
++			if (worldScrollStart(gameIndex) && VAR_SCROLL_SCRIPT != 0xFF && VAR(VAR_SCROLL_SCRIPT) >= _numGlobalScripts) VAR(VAR_SCROLL_SCRIPT) = 0;
++			const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++			_actors[ego]->putActor(t.room);
++			startScene(t.room, nullptr, 0);
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
++			if (_currentRoom != t.room) { r.failed = true; mismatch("a talk's place not arrived at", t.room, value); _scummverseStepBudget = -1; quiet(); return; }
++			for (int o = 0; o < _numGlobalObjects; ++o) b.here[o] = false;
++			for (int i = 1; i < _numLocalObjects; ++i) if (_objs[i].obj_nr > 0 && _objs[i].obj_nr < _numGlobalObjects) b.here[_objs[i].obj_nr] = true;
++		} else doSentence(verb, t.object, 0);
+ 		uint fed = 0;
++		int putRoom = 0, putX = 0, putY = 0, putFacing = 0, putFrames = 0; // (from 0316: see below)
+ 		int idle = 0, frames = 0, tapped = 0;
+ 		bool taken = true;
+ 		for (;;) {
+@@ -5962,7 +5986,34 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					(int)fed, _scummverseStepBudget, _sentenceNum, vm.cutSceneStackPointer, shownUp(), readVar(how->choice), running.c_str());
+ 				r.failed = true; mismatch("a talk that never ends", t.object, (int)fed); break;
+ 			}
+-			if (_currentRoom != t.room || _actors[ego]->_room != t.room) {
++			// (From 0316 an arrival's step that puts the one played in another
++			// place exported, its way onward: where they are put, the talk's
++			// end there; its game's cut-scene taking them on (Monkey Island's
++			// journey's titles, global 119, as it ends the dock's scene with
++			// the ship) played on, skipped as a player skips it, until that
++			// place is entered, what it takes away taken; its entry's own
++			// scripts (the next part's) not played.)
++			if (arrival && (putRoom || (_actors[ego]->_room != t.room && worldRoomKind(gameIndex, _actors[ego]->_room) == kWorldScene &&
++				!worldRideScene(gameIndex, _actors[ego]->_room) && !worldCloseUpScene(gameIndex, _actors[ego]->_room) && worldPlayedIn(gameIndex, _actors[ego]->_room) == worldPlayedIn(gameIndex, t.room)))) {
++				Actor *a = _actors[ego];
++				if (!putRoom) {
++					const Common::Point at = a->getRealPos();
++					const int way = a->getFacing();
++					putRoom = a->_room; putX = at.x; putY = at.y;
++					putFacing = way >= 225 && way < 315 ? 0 : way >= 45 && way < 135 ? 1 : way >= 135 && way < 225 ? 2 : 3;
++				}
++				scummverseSkipCutscene();
++				const bool settled = _currentRoom == putRoom && VAR(VAR_EGO) == ego && a->_room == putRoom;
++				if (!settled && ++putFrames < kSegmentFrames) continue;
++				if (!settled || !taken) { r.failed = true; mismatch("a talk that leaves its place", t.object, _currentRoom); break; }
++				after(b, t.room, s);
++				s.pictures.clear();
++				s.goesRoom = putRoom; s.goesX = putX; s.goesY = putY; s.goesFacing = putFacing;
++				r.steps.push_back(s);
++				r.ended = true;
++				break;
++			}
++			if (!talkPlace(_currentRoom) || !talkPlace(_actors[ego]->_room)) {
+ 				// (From 0304 a cut-scene's caption, the one played still here:
+ 				// played on there, as its game plays it.)
+ 				if (_actors[ego]->_room == t.room && vm.cutSceneStackPointer > 0) continue;
+@@ -6018,7 +6069,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			}
+ 			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
+ 			const bool handedBack = tookHold && _userPut > 0 && VAR(VAR_VERB_SCRIPT) == verbScript && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp();
+-			idle = busy() && !handedBack ? 0 : idle + 1;
++			// (From 0316 an arrival's with the player's hold still taken under
++			// way, its own script freeze-resistant or not: Meathook's talk,
++			// global script 60, which his house's entry starts so.)
++			idle = (busy() || (arrival && _userPut <= 0)) && !handedBack ? 0 : idle + 1;
+ 			if (idle >= 2) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
+ 				after(b, t.room, s);
+@@ -6136,8 +6190,15 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// (Each value it reads at 0 and at each kWorldKeptValues lists; from
+ 		// 0304 every combination of them all, `reads` and `also`.)
+ 		auto valuesOf = [&](int var) {
+-			Common::Array<int> values(1, 0);
+-			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && var && k.var == var) for (short x : k.values) if (x) values.push_back(x);
++			// (From 0316 an arrival's not at 0: its place's plain arrival; nor
++			// one below a talk's least, kWorldTalksElsewhere.)
++			const WorldTalkElsewhere *e = worldTalkElsewhere(gameIndex, t.room, t.object, t.kind);
++			const int least = var != t.reads ? 0 : e ? e->least : 0;
++			Common::Array<int> values(least > 0 ? 0 : 1, 0);
++			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && var && k.var == var) for (short x : k.values) if (x && x >= least) values.push_back(x);
++			// (From 0316 a fight's bit, kWorldDuels: set too; the Sword Master
++			// beaten, bit 20.)
++			if (var >= 0x8000 && worldDuelValue(gameIndex, var)) values.push_back(1);
+ 			return values;
+ 		};
+ 		Common::Array<Common::Array<int> > reads;
+@@ -6254,6 +6315,32 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			else ++doors;
+ 		}
+ 	}
++	// (From 0316 the ways by values kept, kWorldValueWays: each door gone
++	// through as a player goes through it with its row's values so (taken to
++	// its place, its value set), and with each of them not so (not so).)
++	int valuedWays = 0;
++	for (const WorldValueWay &w : kWorldValueWays) {
++		if (w.game != gameIndex) continue;
++		for (int flip = -1; flip < kWorldValueWayNeeds && !shouldQuit(); ++flip) {
++			if (flip >= 0 && !w.needs[flip]) break;
++			fresh(seed + w.room);
++			for (int k = 0; k < kWorldValueWayNeeds && w.needs[k]; ++k) keptWrite(w.needs[k], k == flip ? (w.at[k] ? 0 : 1) : w.at[k]);
++			keptWrite(w.var, 0);
++			if (!arrive(w.room) || getObjectIndex(w.door) <= 0 || !walkVerb) { mismatch("a way's place or door not there (kWorldValueWays)", w.room, w.door); break; }
++			for (int k = 0; k < kWorldValueWayNeeds && w.needs[k]; ++k) keptWrite(w.needs[k], k == flip ? (w.at[k] ? 0 : 1) : w.at[k]);
++			int x = 0, y = 0, dir = 0;
++			getObjectXYPos(w.door, x, y, dir);
++			_actors[ego]->putActor(x, y, w.room);
++			_scummverseStepBudget = 4000000;
++			doSentence(walkVerb, w.door, 0);
++			for (int f = 0; f < kSegmentFrames && _currentRoom == w.room && _scummverseStepBudget && !shouldQuit(); ++f) { frame(); VAR(VAR_HAVE_MSG) = 0; scummverseSkipCutscene(); }
++			_scummverseStepBudget = -1;
++			const bool there = _currentRoom == w.to && keptRead(w.var) == w.value;
++			quiet();
++			if (there != (flip < 0)) mismatch("a way by values kept not as its script takes it (kWorldValueWays)", w.door, flip);
++			else ++valuedWays;
++		}
++	}
+ 	for (const WorldEntryValue &e : kWorldEntryValues) {
+ 		if (e.game != gameIndex) continue;
+ 		fresh(seed + e.room);
+@@ -6277,7 +6364,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	compressed->finalize();
+ 	if (compressed->err()) { problem = "cannot write cache"; return false; }
+ 	if (mismatches) warning("SCUMMVERSE world talks: %s %d not as its scripts have it", gameid, mismatches);
+-	debug(1, "SCUMMVERSE world talks: %s %d talks, %d menus, %d choices, %d told apart by money, %d runs, %d bytes; %d doors' and %d entries' values as their scripts leave them", gameid, filed, menus, choices, banded, runs, size, doors, entries);
++	debug(1, "SCUMMVERSE world talks: %s %d talks, %d menus, %d choices, %d told apart by money, %d runs, %d bytes; %d doors' and %d entries' values as their scripts leave them; %d ways by values kept as their scripts take them", gameid, filed, menus, choices, banded, runs, size, doors, entries, valuedWays);
+ 	return true;
+ }
+ 
+@@ -6511,6 +6598,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			_actors[ego]->putActor(logical);
+ 		}
+ 		if (valueSet.var) keptWrite(valueSet.var, valueSet.value); // (from 0296; from 0301 a class, kWorldKeptClasses)
++		// (From 0316 where the one played came from, as that value says, before
++		// the entry reads it: kWorldEntriesFrom, Meathook's island's far side.)
++		for (const WorldEntryFrom &f : kWorldEntriesFrom)
++			if (valueSet.var && f.game == gameIndex && f.room == room && f.var == valueSet.var && valueSet.value == f.value) writeVar(f.prev, f.from);
+ 		// (From 0300 with the classes the script setting it leaves with it,
+ 		// kWorldValueClasses: Monkey Island's jail's cells, a prisoner freed.)
+ 		for (const WorldValueClass &c : kWorldValueClasses)
+@@ -7038,11 +7129,34 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		return 0;
+ 	};
+ 	auto countWhy = [&](int why) { goneOther += why == 1; goneCut += why == 2; goneAway += why == 3; };
++	// (From 0316 a place whose entry begins a talk, kWorldTalks' arrivals: an
++	// answer's there once entered, where they are put, the talk its own; the
++	// values kept its entry changes as it begins (but the one it reads) not
++	// that answer's: put back as they were before the frame that entered it.
++	// Monkey Island's dock, the idol brought up as the last trial: the ghost
++	// ship seen sailing, 449, the lookout's talk's.)
++	auto keptNow = [&]() {
++		Common::Array<int> values;
++		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) values.push_back(keptRead(k.var));
++		return values;
++	};
++	auto talkEntered = [&](const Common::Array<int> &were) {
++		const WorldTalk *t = worldArrivalTalkRow(gameIndex, _currentRoom);
++		uint kv = 0;
++		for (const WorldKeptValue &k : kWorldKeptValues)
++			if (t && k.game == gameIndex && kv < were.size()) { if (k.var != t->reads && keptRead(k.var) != were[kv]) keptWrite(k.var, were[kv]); ++kv; }
++		return t != nullptr;
++	};
+ 	auto arrives = [&](int room, int obj, int kind, int from, Actor *a, int &place, int &x, int &y, int &facing) {
+ 		const int leftFor = _currentRoom;
+ 		_scummverseStepBudget = kRunSteps;
+ 		int stable = 0;
+-		for (int frame = 0; frame < 600 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
++		// (From 0316 there already, an arrival's talk begun: as the frame
++		// that entered it left it; entered here: so.)
++		bool talked = leftFor != here(room) && worldArrivalTalk(gameIndex, leftFor) && a->_room == leftFor;
++		if (talked) stable = 10;
++		for (int frame = 0; frame < 600 && stable < 10 && _scummverseStepBudget && !shouldQuit() && !talked; ++frame) {
++			const Common::Array<int> keptWere = keptNow();
+ 			checkAndRunSentenceScript();
+ 			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+ 			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+@@ -7053,6 +7167,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			scummverseDropAnimCommands(); dropTexts();
+ 			const bool settled = !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && VAR(VAR_EGO) == ego && a->_room == _currentRoom && !a->_moving;
+ 			stable = settled ? stable + 1 : 0;
++			if (_currentRoom != leftFor && a->_room == _currentRoom && talkEntered(keptWere)) { talked = true; stable = 10; }
+ 		}
+ 		const bool spentHere = _scummverseStepBudget == 0;
+ 		_scummverseStepBudget = -1;
+@@ -7063,7 +7178,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (stable < 10 || spentHere) { ++goneUnsettled; return none("not settling"); }
+ 		if (_currentRoom == here(room)) { ++goneBack; return none("back where it began"); }
+ 		const int why = whyNot(room, a);
+-		if (why) { countWhy(why); return none(why == 2 ? "a cut-scene" : why == 1 ? "someone else played or the one played out of view" : "a room not exported"); }
++		if (why && !(talked && why == 2)) { countWhy(why); return none(why == 2 ? "a cut-scene" : why == 1 ? "someone else played or the one played out of view" : "a room not exported"); }
+ 		place = _currentRoom;
+ 		const Common::Point at = feet(a);
+ 		x = at.x; y = at.y;
+@@ -7489,9 +7604,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// (From 0302 what a talk of its game gives, kWorldTalks' `gives`, where it
+ 	// lies in a place exported: the antique dealer's saw, the laundry's
+ 	// bucket. The talks export checks that one of its steps gives it.)
++	// (From 0316 one its place lists not, nameless there until given (Monkey
++	// Island's note, 940, which the dock's lookout's talk ends giving): from
++	// its talk's place, whose talks file names it.)
+ 	int talkGiven = 0;
+ 	for (const WorldTalk &t : kWorldTalks)
+-		if (!old && pairs && t.game == gameIndex && t.gives && placeOf.contains(t.gives) && !carryable.contains(t.gives)) { carryable[t.gives] = placeOf[t.gives]; carriedOnes.push_back(t.gives); ++talkGiven; }
++		if (!old && pairs && t.game == gameIndex && t.gives && !carryable.contains(t.gives) && (placeOf.contains(t.gives) || unlisted.contains(t.gives) || t.object == kWorldArrivalAnswer)) {
++			carryable[t.gives] = placeOf.contains(t.gives) ? placeOf[t.gives] : unlisted.contains(t.gives) ? unlisted[t.gives] : t.room;
++			carriedOnes.push_back(t.gives); ++talkGiven;
++		}
+ 	// (From 0303 what its start gives one of its players where its code lies
+ 	// in a room no place exports, kWorldStartThings: carried from that room
+ 	// as any thing carried, the one played there's (one its start left in
+@@ -8314,7 +8435,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					ScummverseAnswer e;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					Common::String theirs, someone, anything;
+-					for (int frame = 0; frame < 600 && _currentRoom == shownRoom && !shouldQuit(); ++frame) {
++					// (From 0316 one its game plays a while in another room, the one
++					// played back after, kWorldAwayAnswers: played on there.)
++					const WorldAwayAnswer *awayToo = worldAwayAnswer(gameIndex, v.room, v.object, v.kind, v.with);
++					uint32 stillAt = 0;
++					int stillFor = 0;
++					Common::Array<int> keptWere; // (from 0316: see talkEntered)
++					for (int frame = 0; frame < (awayToo ? 3000 : 600) && (_currentRoom == shownRoom || (awayToo && awayToo->away && _currentRoom == awayToo->away)) && !shouldQuit(); ++frame) {
++						keptWere = keptNow();
+ 						checkAndRunSentenceScript();
+ 						if (controls) clickDone(); // (from 0312)
+ 						bool running = _sentenceNum > 0;
+@@ -8324,6 +8452,16 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						}
+ 						if (ownLines) said(theirs, someone, anything);
+ 						heard(e);
++						// (From 0316 one played on long, kWorldAwayAnswers: where its scripts
++						// stand still a while (a wait no frame here ends: Meathook's walk out
++						// of his house's view), its cut-scene skipped as a player skips it.)
++						if (awayToo) {
++							uint32 at = 0;
++							for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status != ssDead) at = at * 31 + vm.slot[sl].offs + vm.slot[sl].number;
++							stillFor = at == stillAt ? stillFor + 1 : 0;
++							stillAt = at;
++							if (stillFor == 300) scummverseSkipCutscene();
++						}
+ 						if (!running && frame > 1) break;
+ 						// (As for one thing above. From 0297 the camera moved as its
+ 						// game moves it each frame, so a cut-scene that waits on its
+@@ -8380,6 +8518,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (Its new room's entry may start a cut-scene there, played on
+ 					// until it settles.)
+ 					const bool gone = _currentRoom != shownRoom || a->_room != shownRoom;
++					if (_currentRoom != shownRoom && !keptWere.empty()) talkEntered(keptWere); // (from 0316)
+ 					const int why = gone && !spent ? whyNot(v.room, a) : -1;
+ 					const bool going = why == 0 || why == 2;
+ 					if (spent || (gone && !going)) { quiet(); ++valuedLeft; continue; }
+@@ -8765,6 +8904,23 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (uint n = answersAt; n < answers.size(); ++n) { keep(answers[n], kWorldArrivalAnswer, w.first, Common::Array<int>()); ++arrivedAnswers; }
+ 			answers.resize(answersAt); todo.resize(todoAt);
+ 		}
++		// (From 0316 the doors of a place whose entry reads where the one played
++		// came from, kWorldEntriesFrom: by each side, as its entry leaves them.)
++		for (const WorldEntryFrom &f : kWorldEntriesFrom) {
++			if (old || heldThing || f.game != gameIndex || shouldQuit()) continue;
++			for (int far = 0; far < 2; ++far) {
++				putBack();
++				const int played = worldPlayedIn(gameIndex, f.room);
++				ego = played > 0 && played < _numActors ? played : startEgo;
++				_rnd.setSeed(0x5C0BE + f.room);
++				if (far) { valueSet.var = f.var; valueSet.value = f.value; }
++				const bool there = arrive(f.room, 0) && _currentRoom == here(f.room);
++				valueSet = ValueSet();
++				const bool so = there && getObjectIndex(f.opens) > 0 && getObjectIndex(f.shuts) > 0 && untouchable(f.opens) != (far != 0) && untouchable(f.shuts) == (far != 0) && keptRead(f.var) == (far ? f.value : 0);
++				quiet();
++				if (!so) warning("SCUMMVERSE world things: %s room %d's doors %d and %d not as its entry leaves them from %s (kWorldEntriesFrom)", kWorldGames[gameIndex].gameid, f.room, f.opens, f.shuts, far ? "its far side's room" : "elsewhere");
++			}
++		}
+ 		valuedTouch = changedTouch;
+ 		changedTouch = touchBefore;
+ 		if (!valuedOut.empty() || valuedRuns || valuedMissed)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 69ee59e8..f660d2a7 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -859,13 +859,13 @@ static bool touchGuessed(int game) {
+ // engine does not play (each read with its game's own scripts): their
+ // answers' touches are left aside, a door and a thing (or not) as before.
+ // Full Throttle's room 54, 284 (the way out while the toy car is driven by
+-// the joystick: its script puts it back as the drive ends), Monkey Island's
+-// room 48, 597 (the path, once the cable is ridden to its far side: the
+-// place's entry script sets it by the side one arrives on) and Sam & Max's
++// the joystick: its script puts it back as the drive ends) and Sam & Max's
+ // room 27, 281 (the sky car, touchable while it stands there on its own
+-// round, which the export's records caught midway).
++// round, which the export's records caught midway). (Monkey Island's room
++// 48, 597, the path once the cable is ridden to its far side, until 0316:
++// now by the side one arrives on, kWorldEntriesFrom.)
+ struct DoorTouchApart { const char *gameid; short room, object; };
+-static const DoorTouchApart kDoorTouchApart[] = {{"ft", 54, 284}, {"monkey", 48, 597}, {"samnmax", 27, 281}};
++static const DoorTouchApart kDoorTouchApart[] = {{"ft", 54, 284}, {"samnmax", 27, 281}};
+ static bool doorTouchApart(int game, int room, int id) {
+ 	for (const DoorTouchApart &d : kDoorTouchApart)
+ 		if (game >= 0 && game < worldGameCount() && sameId(kWorldGames[game].gameid, d.gameid) && d.room == room && d.object == id) return true;
+@@ -875,11 +875,12 @@ static bool doorTouchApart(int game, int room, int id) {
+ // From 0280 doors their games start untouchable that an answer there makes
+ // touchable, but whose games' entry scripts make them touchable by the way
+ // one arrives (each read with its game's own scripts): doors from the start,
+-// as before (startShut). Monkey Island's room 48, 596 (the path on the far
+-// side of the cable: touchable arriving from that side, room 37) and its
+-// forest place 207, 668 (touchable unless one arrives from place 212).
++// as before (startShut). Monkey Island's forest place 207, 668 (touchable
++// unless one arrives from place 212). (Its room 48, 596, the path on the far
++// side of the cable, touchable arriving from that side, room 37, until 0316:
++// now by that side, kWorldEntriesFrom.)
+ struct DoorStartApart { const char *gameid; short room, object; };
+-static const DoorStartApart kDoorStartApart[] = {{"monkey", 48, 596}, {"monkey", 207, 668}};
++static const DoorStartApart kDoorStartApart[] = {{"monkey", 207, 668}};
+ static bool doorStartApart(int game, int room, int id) {
+ 	for (const DoorStartApart &d : kDoorStartApart)
+ 		if (game >= 0 && game < worldGameCount() && sameId(kWorldGames[game].gameid, d.gameid) && d.room == room && d.object == id) return true;
+@@ -891,7 +892,13 @@ int SandboxEngine::touchOf(int game, int room, int id) const {
+ 	const Common::HashMap<int, int>::const_iterator touched = _touched.find(thingKey(game, room, id));
+ 	if (touched != _touched.end()) return touched->_value;
+ 	// (From 0280 one startShut has, as its game starts it: untouchable.)
+-	return startShut(game, room, id) ? kTouchedUntouchable : 0;
++	if (startShut(game, room, id)) return kTouchedUntouchable;
++	// (From 0316 a door of a place whose entry reads where the one played
++	// came from (kWorldEntriesFrom: Meathook's island's to his house, 596,
++	// and to the map, 597) by its side, as its entry's script leaves it.)
++	for (const WorldEntryFrom &f : kWorldEntriesFrom)
++		if (f.game == game && f.room == room && (id == f.opens || id == f.shuts) && (id == f.opens) != (keptValue(game, f.var) == f.value)) return kTouchedUntouchable;
++	return 0;
+ }
+ 
+ // (Answer k of a game's things file, if one a player there can always give:
+@@ -2269,7 +2276,9 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		if (pairFilm(p)) return;
+ 		// (From 0298 the master or a pirate talked to: their talk.)
+ 		if (p.kind == kWorldVerbTalk && duelBegin(p.person)) return;
+-		// (From 0302 someone whose talk its game plays: their talk.)
++		// (From 0302 someone whose talk its game plays: their talk. From 0316
++		// the master once beaten, whose fight's talk is over then:
++		// kWorldTalksElsewhere.)
+ 		if (p.kind == kWorldVerbTalk && dialogBegin(-1, kWorldVerbTalk, p.person, -1)) return;
+ 		if (p.kind != kWorldVerbGive || !(pairPerson(p) || pairPersonValued(p) || heldUsual(p))) sayAs(p.person, p.kind == kWorldVerbGive ? "No, thanks." : "Hello.");
+ 	} else if (pairCloseUp(p)) {
+@@ -3568,7 +3577,9 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
+ 		// (From 0302 a game's money's thing, its place listing it not, by its
+ 		// name for its count; likewise a thing a talk gives, kWorldTalks.)
+ 		const WorldMoney *money = worldMoney(game);
+-		const bool byName = !name.empty() && ((money && money->room == room && money->object == id) || worldTalkGives(game, id));
++		// (From 0316 any a talk's step gives, as its talks file has it: Monkey
++		// Island's brochures, Stan's, 859 to 861, which the dock lists not.)
++		const bool byName = !name.empty() && ((money && money->room == room && money->object == id) || worldTalkGives(game, id) || (dialogLoad(game) && TalksBridge::gives(game, id)));
+ 		if (!PanelBridge::addIcon(game, id, name.empty() ? nullptr : name.c_str()) &&
+ 			(!scene || worldHome(game) || !PanelBridge::addNamed(data.data(), data.size(), id, name.empty() ? nullptr : name.c_str())) &&
+ 			!(*named && PanelBridge::addByName(name.empty() ? named : name.c_str())) && !(byName && PanelBridge::addByName(name.c_str()))) return false;
+@@ -5294,6 +5305,29 @@ void SandboxEngine::doorValues(int game, int room, int door) {
+ 		}
+ }
+ 
++// From 0316 the first of a door's rows of kWorldValueWays whose values kept
++// are so (null: none, the door as its map has it).
++const WorldValueWay *SandboxEngine::valueWay(int game, int room, int door) const {
++	for (const WorldValueWay &w : kWorldValueWays) {
++		if (w.game != game || w.room != room || w.door != door) continue;
++		bool so = true;
++		for (int k = 0; k < kWorldValueWayNeeds && w.needs[k] && so; ++k) so = keptValue(game, w.needs[k]) == w.at[k];
++		if (so) return &w;
++	}
++	return nullptr;
++}
++
++// From 0316 a place arrived at by a way of its game whose entry begins a talk
++// (kWorldTalks' arrivals): begun by the value it reads, as its entry begins
++// it there (none so: nothing). Monkey Island's dock by 276 as each way there
++// sets it: the lookout's news and his talk, Elaine's visit, Stan with the
++// ship, the sheriff's throw. Never as the app resumes there, the tour stops
++// there or someone else is played there (as entryValues).
++bool SandboxEngine::arrivalTalk() {
++	if (_game < 0 || _player < 0 || !worldArrivalTalk(_game, _room)) return false;
++	return dialogBegin(kWorldArrivalAnswer, kWorldVerbWalk, -1, -1);
++}
++
+ // A place arrived at by a way of its game (kWorldEntryValues): the values its
+ // entry sets. From the review of 0302 only so (a door gone through, travel;
+ // an answer's way, goThere), never as the app resumes where it was kept, the
+@@ -5305,12 +5339,28 @@ void SandboxEngine::doorValues(int game, int room, int door) {
+ // otherwise (another game, Story mode, someone else played) applies no
+ // door's value either: on coming back its value is still there, and its door
+ // (the laundry's only way out) does what its script does.
+-void SandboxEngine::entryValues(int game, int room) {
++void SandboxEngine::entryValues(int game, int room, int from) {
+ 	for (const WorldEntryValue &e : kWorldEntryValues)
+ 		if (e.game == game && e.room == room) {
+ 			if (e.value) _kept[game * 65536 + e.var] = e.value;
+ 			else _kept.erase(game * 65536 + e.var);
+ 		}
++	// (From 0316 by where the one played came from, kWorldEntriesFrom: Monkey
++	// Island's Meathook's island's far side from his house, else its near
++	// side; the place shown so at once (its arrival's far side, or what that
++	// makes touchable or not there let go: the place as exported).)
++	for (const WorldEntryFrom &f : kWorldEntriesFrom) {
++		if (f.game != game || f.room != room) continue;
++		if (from == f.from) _kept[game * 65536 + f.var] = f.value;
++		else _kept.erase(game * 65536 + f.var);
++		if (game != _game || room != _room) continue;
++		int key[2] = {0, f.value}, touched[3 * 64], touchedCount = 0, self = 0;
++		_touched.erase(thingKey(game, room, f.opens)); _touched.erase(thingKey(game, room, f.shuts));
++		if (from == f.from) arrivalShown();
++		else if (PanelBridge::answerTouches(game, room, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, touched, touchedCount, 64, self, key))
++			for (int k = 0; k < touchedCount; ++k) _touched.erase(thingKey(game, touched[3 * k], touched[3 * k + 1]));
++		_dirty = true;
++	}
+ }
+ 
+ // From 0286 one of its game's cast on the stage here, by the costume its
+@@ -5346,6 +5396,14 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 		}
+ 	}
+ 	leaveMarks(game, sets);
++	// (From 0316 one of the cast a value it leaves takes away (castGone:
++	// Monkey Island's Sword Master, given the note, gone into her house) off
++	// the stage at once, as its script walks them away; as a talk's step.)
++	for (uint n = 0; left && game == _game && n < _onStage.size(); ++n) {
++		if ((int)n == _player || StageBridge::hidden((int)n) || !castGone(_onStage[n])) continue;
++		StageBridge::stop(n); StageBridge::hide(n, true);
++		if (following(_onStage[n])) follow(_onStage[n], false);
++	}
+ 	if (!v.later || !PanelBridge::valueLater(game, v.room, v.object, v.kind, from, v.with, valued[0], valued[1], steps, 1)) return;
+ 	for (uint i = _later.size(); i-- > 0;) if (_later[i].game == game && _later[i].script == v.later) _later.remove_at(i);
+ 	Later l;
+@@ -5733,11 +5791,16 @@ void SandboxEngine::goBack() {
+ bool SandboxEngine::travel(int index) {
+ 	const WorldMap *map = worldMap(_game);
+ 	if (!map || index < 0 || index >= map->linkCount) return false;
+-	const WorldLink link = map->links[index];
++	WorldLink link = map->links[index];
+ 	_door = -1;
+ 	// (Kept shut by its game until something is so: not gone through, but
+ 	// on the tour's way.)
+ 	if ((!_touring.on || _touring.paused) && !doorAllowed(link.room, link.object)) return false;
++	// (From 0316 one whose script takes the one played elsewhere by values
++	// kept, kWorldValueWays: there, the value its place's entry reads set
++	// first; not on the tour's way.)
++	const WorldValueWay *valued = !_touring.on || _touring.paused ? valueWay(_game, link.room, link.object) : nullptr;
++	if (valued) { link.target = valued->to; link.arrival = valued->arrival; }
+ 	if (!installed(_game, link.target)) {
+ 		if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way isn't installed yet."));
+ 		return false;
+@@ -5762,8 +5825,9 @@ bool SandboxEngine::travel(int index) {
+ 	// the player's own, as doorAllowed's above). From the review of 0302, the
+ 	// values its entry sets, kWorldEntryValues, likewise only arriving so.)
+ 	const bool ownWay = !_touring.on || _touring.paused;
++	if (valued) _kept[game * 65536 + valued->var] = valued->value;
+ 	if (enter(game, link.target, arrival, problem)) {
+-		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target); }
++		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); arrivalTalk(); }
+ 		if (opened >= 0) _pictures[thingKey(game, from, link.object)] = opened;
+ 		// (Shut behind them, as its game does.)
+ 		bool shuts = false;
+@@ -5821,13 +5885,14 @@ bool SandboxEngine::goThere() {
+ 		enter(g.game, g.from, 0, problem);
+ 		return false;
+ 	}
+-	if (!_touring.on || _touring.paused) entryValues(g.game, g.room); // (from the review of 0302: arriving by a way of its game)
++	if (!_touring.on || _touring.paused) entryValues(g.game, g.room, g.from); // (from the review of 0302: arriving by a way of its game)
+ 	double x = g.x, y = g.y;
+ 	StageBridge::walkable(x, y);
+ 	placePlayer(x, y);
+ 	static const int kWays[4][2] = {{-1, 0}, {1, 0}, {0, 1}, {0, -1}};
+ 	const int way = g.facing >= 0 && g.facing < 4 ? g.facing : 2;
+ 	StageBridge::face(_player, x + 8 * kWays[way][0], y + 8 * kWays[way][1]);
++	if (!_touring.on || _touring.paused) arrivalTalk(); // (from 0316)
+ 	// (From 0300 none into a place its game has no way back into
+ 	// (worldNoWayBackInto: Monkey Island's idol picked up under the harbour, up
+ 	// the ladder onto the dock, whose own two ends lead to the harbour
+@@ -8336,7 +8401,7 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+ 	// play, as read with their games' scripts: kDoorTouchApart's, said here
+ 	// again so that the table is checked against them.)
+ 	struct Apart { const char *gameid; short room, object; };
+-	static const Apart kApart[] = {{"ft", 54, 284}, {"monkey", 48, 597}, {"samnmax", 27, 281}};
++	static const Apart kApart[] = {{"ft", 54, 284}, {"samnmax", 27, 281}}; // (from 0316 not Monkey Island's 48, 597: by its side, kWorldEntriesFrom)
+ 	Common::String problem;
+ 	const Common::HashMap<int, int> keptPictures = _pictures, keptTouched = _touched;
+ 	Common::HashMap<int, bool> doors, saved;
+@@ -8427,7 +8492,7 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+ 			for (int t = 0; t < count + (self ? 1 : 0); ++t) {
+ 				const int r = t < count ? touched[3 * t] : room, door = t < count ? touched[3 * t + 1] : id, touch = t < count ? touched[3 * t + 2] : self;
+ 				const WorldLink *link = worldLinkFrom(g, r, door);
+-				if (!link || link->target == r || !installed(g, r) || !installed(g, link->target)) continue;
++				if (!link || link->target == r || !installed(g, r) || !installed(g, link->target) || worldEntryFromDoor(g, r, door)) continue; // (from 0316 a side's door: its own check's)
+ 				_pictures = keptPictures; _touched = keptTouched;
+ 				_touched.erase(thingKey(g, r, door));
+ 				// (From 0280 one startShut has: one an answer makes untouchable
+@@ -8534,7 +8599,7 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+ 		// and one only answers elsewhere open (the mansion's with its need met,
+ 		// as the game would), and one its game starts touchable: a door from
+ 		// the start, a tap there on its way through it.)
+-		static const Apart kStartApart[] = {{"monkey", 48, 596}, {"monkey", 207, 668}};
++		static const Apart kStartApart[] = {{"monkey", 207, 668}}; // (from 0316 not 48, 596: by its side, kWorldEntriesFrom)
+ 		Common::HashMap<int, bool> madeSo, madeThere;
+ 		for (int k = 0; k < PanelBridge::effectCount(g); ++k) {
+ 			int room, id, kind, from, with = 0, touched[3 * 64], count, self, picture, answers;
+@@ -8552,7 +8617,7 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+ 			const WorldLink &link = map->links[i];
+ 			const int r = link.room, door = link.object, key = thingKey(g, r, door);
+ 			int picture, answers;
+-			if (link.target == r || !madeSo.contains(key) || !installed(g, r) || !installed(g, link.target) || !PanelBridge::gameThing(g, r, door, picture, answers)) continue;
++			if (link.target == r || !madeSo.contains(key) || !installed(g, r) || !installed(g, link.target) || !PanelBridge::gameThing(g, r, door, picture, answers) || worldEntryFromDoor(g, r, door)) continue;
+ 			const bool awayAtStart = (answers & PanelBridge::kThingAway) != 0;
+ 			bool apart = false;
+ 			for (const Apart &a : kApart) apart = apart || (sameId(kWorldGames[g].gameid, a.gameid) && a.room == r && a.object == door);
+@@ -9394,6 +9459,321 @@ SandboxEngine::Trials SandboxEngine::trialsPlayed() {
+ 	return c;
+ }
+ 
++// From 0316 the "verbs" check's (see verbsTest): what comes after Monkey
++// Island's three trials as a player plays it, as its things and talks files
++// have it. The dock (room 83) by each way there: the idol brought up as the
++// last trial (276 at 5: the lookout come to say the ghost ship has sailed,
++// 449, his talk, its first choice asked once, the note, 940, carried, 304)
++// and before it (4: Elaine's lines only, nothing given); the ways onto it
++// from under the archway (35, 458), the lookout (38, 494) and the map's town
++// (85, 872) with the trials done (195 at 3): onto the dock while the ghost
++// ship has not been seen sailing (2: the lookout's news and talk), the
++// harbour street after; with the crew and the ship (88, 89, 76 and 51:
++// Meathook's, the Sword Master's and Otis's bits, the ship not played here)
++// Stan's (3: his two menus, the brochures, 859 to 861, carried, the one
++// played on the ship's deck, room 19). The idol's climb's answer its own (the
++// dock's 449 not in it). The Sword Master (room 61): given the note (got as a
++// player gets it), she joins the crew (89), goes in and is gone from her
++// house after; talked to once beaten (bit 20), her third choice only with the
++// note's kidnapping known (304), which has her join. Meathook's island (room
++// 48): from the map its near side (his house's door shut, the path to the map
++// open), the rubber chicken (room 29, 391) used with the cable across (far
++// side), his house and back (far side still), across again from the far side
++// with 603, the path to the map, and arrived at from the map again its near
++// side; his house entered from the far side with the kidnapping known: his
++// talk as the one played comes in, its choices to his test, the beast let out
++// (486 opened, need 481 shown) and touched: he joins (88), the one played back
++// on the far side. Each through a save and a load; choices tapped as a player
++// taps them. Before, the dock showed nothing of it, its ways led to the
++// harbour street whatever was done, the note did nothing given, her talk once
++// beaten was her fight's, the island's far side was reached by its door from
++// the near side and its path back to the map shut for good once crossed, and
++// Meathook's beast's door was a door to the island.
++SandboxEngine::AfterTrials SandboxEngine::afterTrialsPlayed() {
++	AfterTrials c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const WayBack wayBackKept = _wayBack;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "monkey")) g = k;
++	if (g < 0 || !dialogLoad(g) || TalksBridge::find(g, 83, kWorldArrivalAnswer, kWorldVerbWalk, 0) < 0) return c;
++	loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear(); _wayBack = WayBack();
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto settle = [&]() {
++		for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1);
++	};
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Monkey Island after its trials: %s: %s", what, how); }
++		return ok;
++	};
++	auto doAt = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto set = [&](int var, int value) { if (value) _kept[g * 65536 + var] = value; else _kept.erase(g * 65536 + var); };
++	// (A door of its map gone through as a player goes through it: walked to,
++	// then through.)
++	auto through = [&](int room, int door) {
++		const WorldMap *map = worldMap(g);
++		for (int i = 0; map && i < map->linkCount; ++i)
++			if (map->links[i].room == room && map->links[i].object == door) {
++				const bool went = travel(i);
++				settle();
++				return went;
++			}
++		return false;
++	};
++	// (A choice tapped as a player taps it, by its number in its game: its
++	// page turned to it first; its step's first line the choice said by the
++	// one played.)
++	auto choices = [&]() { return _dialog.phase == kDialogChoosing ? TalksBridge::choices() : 0; };
++	auto offered = [&](int number) {
++		for (int k = 0; k < choices(); ++k) {
++			int id;
++			char text[8];
++			if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return k;
++		}
++		return -1;
++	};
++	auto choose = [&](int number) {
++		const int index = offered(number);
++		if (index < 0) return false;
++		char chosen[256] = "";
++		int chosenId;
++		TalksBridge::choice(index, chosenId, chosen, sizeof(chosen));
++		int x, y, cw, ch;
++		for (int turn = 0; turn < 64 && !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch); ++turn) {
++			int bx, by, bw, bh;
++			if (!PanelBridge::choicesBounds(_width, _height, bx, by, bw, bh)) return false;
++			tap(bx + bw - 2, index < PanelBridge::firstChoice() ? by + 2 : by + bh - 2);
++		}
++		if (!PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch)) return false;
++		tap(x + cw / 2, y + ch / 2);
++		int speaker, costume, color;
++		char first[256] = "";
++		// (Its spaces as its game prints the line: a run of them one.)
++		auto spaced = [](const char *t) {
++			Common::String o;
++			for (; *t; ++t) if (*t != ' ' || o.empty() || o.lastChar() != ' ') o += *t;
++			return o;
++		};
++		if (_dialog.phase != kDialogSaying || !TalksBridge::stepLine(0, speaker, costume, color, first, sizeof(first)) || speaker != Talks::kSpeakerPlayed || spaced(first) != spaced(chosen)) return false;
++		// (None of what its place's own animation draws among its step's pictures.)
++		for (int k = 0; k < TalksBridge::stepPictures(); ++k) {
++			int object, picture;
++			if (TalksBridge::stepPicture(k, object, picture) && worldTalkAnimated(g, _room, object)) return false;
++		}
++		++c.choices;
++		settle();
++		return true;
++	};
++	const int sailed = 0x8000 + 449, kidnapped = 0x8000 + 304, note = 940;
++	auto dockEnd = [&]() {
++		int end = -1;
++		if (const WorldMap *map = worldMap(g)) for (int i = 0; i < map->linkCount; ++i) if (map->links[i].room == 83 && map->links[i].target == 33) end = i;
++		return end;
++	};
++	// (The lookout's talk, as the ghost ship's leaving leaves it: his first
++	// choice asked once, then the note.)
++	auto lookout = [&](int last) {
++		bool ok = check(_game == g && _room == 83 && keptValue(g, sailed) == 1 && choices() == 4 && offered(120) >= 0, "the lookout's news not said, the ghost ship not seen sailing (449), or his talk's four choices not up");
++		ok = ok && check(choose(120) && choices() == 3 && offered(120) < 0, "his first choice not asked once, his talk not back without it") &&
++			check(choose(last) && _dialog.phase == kDialogOff && isCarried(g, 83, note) && keptValue(g, kidnapped) == 1, "the note (940) not carried, or 304 not set, as his talk ends");
++		ok = ok && check(saved() && isCarried(g, 83, note) && keptValue(g, kidnapped) == 1 && keptValue(g, sailed) == 1, "the note, 304 or 449 not kept through a save and a load");
++		return ok;
++	};
++	// (The idol brought up as the last trial, and before it.)
++	if (installed(g, 42) && installed(g, 83) && installed(g, 33)) {
++		what = "Monkey Island's idol brought up as its last trial";
++		++c.cases;
++		fresh();
++		set(195, 2);
++		// (Its answer only its own: what the dock's entry leaves as its talk
++		// begins there, the ghost ship seen sailing, the talk's.)
++		int leaves[2 * PanelBridge::kMostLeaves], leaving276 = 0;
++		const int left = PanelBridge::valueLeaves(g, 42, 586, kWorldVerbPickUp, 0, 0, 0, 2, leaves, PanelBridge::kMostLeaves);
++		bool ownOnly = left > 0;
++		for (int k = 0; k < left; ++k) { ownOnly = ownOnly && leaves[2 * k] != sailed; leaving276 += leaves[2 * k] == 276 && leaves[2 * k + 1] == 5; }
++		bool ok = check(ownOnly && leaving276 == 1, "the idol's climb's answer not its own (the dock's 449 in it, or 276 not 5 once)") && check(enter(g, 42, 0, problem) && doAt(kWorldVerbPickUp, 586), "under the harbour not shown, or its idol not tapped");
++		for (int t = 0; t < 600 && ok && _room == 42; ++t) step(1);
++		settle();
++		ok = ok && check(keptValue(g, 195) == 3 && keptValue(g, 276) == 5, "the trial not counted, or the dock's 276 not 5") && lookout(122);
++		ok = ok && check(enter(g, 83, 0, problem) && dockEnd() >= 0 && travel(dockEnd()) && _room == 33 && _dialog.phase == kDialogOff, "the dock's way to the harbour street not gone through, or its talk again");
++		if (ok) { ++c.played; ++c.kept; }
++		what = "Monkey Island's idol brought up before its last trial";
++		++c.cases;
++		fresh();
++		ok = check(enter(g, 42, 0, problem) && thingIn(586) >= 0 && isThing(thingIn(586)), "under the harbour not shown, or its idol not there");
++		if (ok) {
++			_holding = Pair(); _pairing = Pair();
++			useOn(kWorldVerbPickUp, -1, thingIn(586));
++		}
++		for (int t = 0; t < 40000 && ok && _room == 42; ++t) step(1);
++		ok = ok && check(_room == 83 && keptValue(g, 276) == 4 && (_dialog.phase == kDialogSaying || !_saying.empty()), "Elaine's lines not begun on the dock (276 at 4)");
++		settle();
++		ok = ok && check(_dialog.phase == kDialogOff && !isCarried(g, 83, note) && !keptValue(g, sailed) && !keptValue(g, kidnapped), "a menu, the note or the ghost ship with the trials not done");
++		ok = ok && check(saved() && keptValue(g, 276) == 4 && isCarried(g, 42, 586), "not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (The ways onto the dock with the trials done.)
++	if (installed(g, 35) && installed(g, 38) && installed(g, 85) && installed(g, 83) && installed(g, 33)) {
++		what = "Monkey Island's ways onto the dock with its trials done";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 35, 0, problem) && through(35, 458) && _room == 33, "under the archway's way not to the harbour street with the trials not done");
++		set(195, 3);
++		ok = ok && check(enter(g, 35, 0, problem) && through(35, 458) && _room == 83 && keptValue(g, 276) == 2, "under the archway's way not onto the dock (276 at 2) with the trials done") && lookout(123);
++		ok = ok && check(enter(g, 38, 0, problem) && through(38, 494) && _room == 33 && _dialog.phase == kDialogOff, "the lookout's way not to the harbour street once the ghost ship sailed") &&
++			check(enter(g, 85, 0, problem) && through(85, 872) && _room == 33, "the map's town not the harbour street once the ghost ship sailed");
++		if (ok) { ++c.played; ++c.kept; }
++		what = "Monkey Island's crew and ship onto the dock: Stan's";
++		++c.cases;
++		fresh();
++		for (int var : {195, 0x8000 + 88, 0x8000 + 89, 0x8000 + 76, 0x8000 + 51, sailed}) set(var, var == 195 ? 3 : 1);
++		ok = check(installed(g, 19) && enter(g, 85, 0, problem) && through(85, 872) && _room == 83 && keptValue(g, 276) == 3, "the map's town not onto the dock (276 at 3) with the crew and the ship");
++		ok = ok && check(choices() == 4 && choose(123) && choices() == 4, "Stan's first menu not up, or his second not after it") &&
++			check(choose(120), "his second menu's choice not taken");
++		for (int t = 0; t < 600 && ok && _room == 83; ++t) step(1);
++		ok = ok && check(_room == 19 && isCarried(g, 83, 859) && isCarried(g, 83, 860) && isCarried(g, 83, 861) && _dialog.phase == kDialogOff, "not on the ship's deck (room 19) with the brochures (859 to 861)");
++		ok = ok && check(saved() && _room == 19 && isCarried(g, 83, 859), "not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (The Sword Master: the note given to her, and her talk once beaten.)
++	const int master = 25, joined = 0x8000 + 89, beaten = 0x8000 + 20;
++	if (installed(g, 61)) {
++		what = "Monkey Island's Sword Master given the note";
++		++c.cases;
++		fresh();
++		// (The note got as a player gets it: the trials done, under the
++		// archway's way onto the dock, the lookout's talk.)
++		set(195, 3);
++		bool ok = check(installed(g, 35) && installed(g, 83) && enter(g, 35, 0, problem) && through(35, 458) && _room == 83 && lookout(122), "the note not got on the dock");
++		ok = ok && check(enter(g, 61, 0, problem) && personHere(g, 61, master) && thingIn(720) >= 0 && isThing(thingIn(720)), "her house not shown with her there");
++		if (ok) {
++			Pair p;
++			p.kind = kWorldVerbGive; p.item = -1;
++			for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == note) p.item = n;
++			_holding = p;
++			_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++			useOn(kWorldVerbGive, -1, thingIn(720));
++			settle();
++		}
++		ok = ok && check(keptValue(g, joined) == 1 && !personHere(g, 61, master) && !(thingIn(720) >= 0 && isThing(thingIn(720))),
++			"she did not join the crew (89) and go in, or her thing not untouchable after");
++		ok = ok && check(saved() && keptValue(g, joined) == 1 && enter(g, 61, 0, problem) && !personHere(g, 61, master) && !(thingIn(720) >= 0 && isThing(thingIn(720))),
++			"not kept through a save and a load, or she back at her house");
++		if (ok) { ++c.played; ++c.kept; }
++		what = "Monkey Island's Sword Master talked to once beaten";
++		++c.cases;
++		fresh();
++		set(beaten, 1);
++		auto talkTo = [&]() {
++			for (uint n = 0; n < _onStage.size(); ++n)
++				if ((int)n != _player && _onStage[n] == worldAppearanceKey(g, master) && !StageBridge::hidden((int)n)) {
++					Pair p;
++					p.kind = kWorldVerbTalk; p.person = n;
++					pairUp(p);
++					settle();
++					return true;
++				}
++			return false;
++		};
++		ok = check(enter(g, 61, 0, problem) && talkTo() && choices() >= 2 && offered(122) < 0, "her talk once beaten not up, or its third choice with the note's kidnapping not known");
++		ok = ok && check(choose(123) && _dialog.phase == kDialogOff && !keptValue(g, joined) && personHere(g, 61, master), "her talk not left as its last choice leaves it");
++		set(kidnapped, 1);
++		ok = ok && check(enter(g, 61, 0, problem) && talkTo() && offered(122) >= 0 && choose(122) && _dialog.phase == kDialogOff && keptValue(g, joined) == 1 && !personHere(g, 61, master),
++			"her third choice not up once the kidnapping is known, or she did not join the crew and go in");
++		ok = ok && check(saved() && keptValue(g, joined) == 1 && enter(g, 61, 0, problem) && !personHere(g, 61, master), "not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (Meathook's island, room 48: arrived at from the map its near side (the
++	// path back touchable, his house's door not); the rubber chicken used
++	// with the cable: across, the far side's things touchable and the near
++	// side's not; his house and back: its far side still; across again with
++	// it, the near side, the path to the map gone through; arrived at from
++	// the map again: its near side, whatever was left before.)
++	const int side = kWorldClassValue + 9;
++	if (installed(g, 48) && installed(g, 85) && installed(g, 37) && installed(g, 29)) {
++		what = "Monkey Island's Meathook's island crossed on its cable";
++		++c.cases;
++		fresh();
++		auto touchable = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++		auto nearSide = [&]() { return !keptValue(g, side) && doorAllowed(48, 597) && !doorAllowed(48, 596) && touchable(599) && !touchable(598) && !touchable(606); };
++		auto farSide = [&]() { return keptValue(g, side) == 1 && doorAllowed(48, 596) && !doorAllowed(48, 597) && touchable(598) && touchable(606) && !touchable(599); };
++		auto ride = [&](int cable) {
++			const int o = thingIn(cable);
++			int item = -1;
++			for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == 391) item = n;
++			if (o < 0 || item < 0) return false;
++			Pair p;
++			p.kind = kWorldVerbUse; p.item = item;
++			_holding = p;
++			useOn(kWorldVerbUse, -1, o);
++			settle();
++			return true;
++		};
++		bool ok = check(enter(g, 29, 0, problem) && doAt(kWorldVerbPickUp, 391) && isCarried(g, 29, 391), "the rubber chicken not picked up");
++		ok = ok && check(enter(g, 85, 0, problem) && through(85, 865) && _room == 48 && nearSide(), "the island not its near side from the map");
++		ok = ok && check(!through(48, 596) || _room == 48, "his house's door gone through from the near side");
++		ok = ok && check(ride(602) && farSide(), "the chicken used with the cable: not across");
++		ok = ok && check(saved() && farSide(), "the far side not kept through a save and a load");
++		ok = ok && check(through(48, 596) && _room == 37, "his house's door not gone through from the far side");
++		ok = ok && check(through(37, 477) && _room == 48 && farSide(), "back from his house: not the far side");
++		ok = ok && check(ride(603) && nearSide(), "the chicken used with the cable's 603 from the far side: not back across");
++		ok = ok && check(through(48, 597) && _room == 85, "the path to the map not gone through from the near side");
++		ok = ok && check(enter(g, 37, 0, problem) && through(37, 477) && _room == 48 && farSide() && enter(g, 85, 0, problem) && through(85, 864) && _room == 48 && nearSide(),
++			"arrived at from the map after the far side: not its near side");
++		if (ok) { ++c.played; ++c.kept; }
++		// (Meathook's house, room 37, entered from the far side: his talk as
++		// the one played comes in, his test taken, the beast let out (486
++		// opened) and touched: Meathook joins the crew (88), the one played
++		// back on the island's far side.)
++		what = "Monkey Island's Meathook's talk, test and beast";
++		++c.cases;
++		fresh();
++		set(side, 1);
++		set(kidnapped, 1); // (the note's kidnapping known: his talk's way to his test)
++		const int beastOut = kWorldClassValue + 10, hooked = 0x8000 + 88;
++		ok = check(enter(g, 48, 0, problem) && farSide() && through(48, 596) && _room == 37 && choices() >= 3, "his house not entered from the far side, or his talk not up as the one played comes in");
++		ok = ok && check(choose(120) && choose(120) && _dialog.phase == kDialogOff && pictureIn(g, 37, 481) == 1, "his test not taken as his talk's choices take it");
++		ok = ok && check(doAt(kWorldVerbOpen, 486) && keptValue(g, beastOut) == 1, "his beast not let out (486 opened)");
++		ok = ok && check(doAt(kWorldVerbPickUp, 486) && keptValue(g, hooked) == 1 && _room == 48 && farSide(), "the beast touched: he did not join the crew (88), or the one played not back on the far side");
++		ok = ok && check(saved() && keptValue(g, hooked) == 1, "not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _wayBack = wayBackKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0301 the "verbs" check's (see verbsTest): Monkey Island 2's things
+ // shown by a value its game keeps, as a player plays them, as its things file
+ // has them (kWorldValueReaders' rows of rooms 92 and 15). The skull of room 92
+@@ -19259,6 +19639,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 		"each kept through a save and a load, %d let go by another way taken first; %d of %d its export records from 0283 so; %d not playable here; %d failed",
+ 		goesSeen, goesAll, goesLines, goesFollowed, goesBack, goesLetGo, goesKnownSeen, goesKnown, goesAway, goesFailed);
+ 	failed += goesFailed;
++	// (From 0316) What comes after Monkey Island's three trials, as a player
++	// plays it: see afterTrialsPlayed.
++	const AfterTrials after = afterTrialsPlayed();
++	warning("SCUMMVERSE sandbox selftest Monkey Island after its trials: %d of %d played as a player plays them (the dock by each way there: the lookout's news and talk, the note; Elaine's lines; the ways onto it by the trials, the ghost ship and the crew; Stan's, the brochures, the ship's deck; the Sword Master given the note and talked to once beaten; Meathook's island crossed on its cable, his talk, test and beast), %d choices tapped, %d kept through saves and loads; %d failed",
++		after.played, after.cases, after.choices, after.kept, after.failed);
++	failed += after.failed;
+ 	warning("SCUMMVERSE sandbox selftest verbs: %d panels, %d verbs (%d chosen), %d looked at (%d lines gone), %d opened, %d closed, %d pushed, %d taken (%d looked at carried), %d refused (doors), %d not taken (their games'), %d out of reach, %d carried, %d coins, %d hands, %d distaffs, %d lights off and %d on again (%d flashlight, %d pool, %d links), the main power off in %d places and on again, %d doors gone through with a verb chosen on the way, %d padlocked doors opened, %d failed",
+ 		panels, verbs, chosen, looked, gone, opened, closed, pushed, taken, items, refused, declined, unreached, (int)_carried.size(), coins, handed, distaffs, lightsOff, lightsOn, flashlit, pools, links, powered, onTheWay, padlocks, failed);
+ 	// (Each panel looked through; each kind of use seen at least once.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e8c392c3..80c5c710 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -478,7 +478,9 @@ private:
+ 	int moneyNow(int game) const;
+ 	void moneyShown(int game);
+ 	void doorValues(int game, int room, int door);
+-	void entryValues(int game, int room);
++	void entryValues(int game, int room, int from); // (from 0316 `from`, the place left)
++	bool arrivalTalk(); // (from 0316)
++	const WorldCatalog::WorldValueWay *valueWay(int game, int room, int door) const; // (from 0316)
+ 	// (From 0296 a place whose entry reads a value kept, kWorldValueArrivals:
+ 	// while it is so, the key its arrival is filed under; shown so.)
+ 	bool arrivedWith(int game, int room, int *key) const;
+@@ -795,6 +797,10 @@ private:
+ 	// counted once, then the SCUMM Bar with its mugs. Counted; `failed`
+ 	// where one is not as its things file has it.)
+ 	struct Trials { int cases = 0, played = 0, kept = 0, failed = 0; };
++	// (From 0316 the "verbs" check's: what comes after Monkey Island's three
++	// trials as a player plays it; `choices` tapped.)
++	struct AfterTrials { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0; };
++	AfterTrials afterTrialsPlayed();
+ 	Trials trialsPlayed();
+ 	// (From 0298 the "verbs" check's: Monkey Island's insult sword fighting
+ 	// as a player plays it, from learning to the Sword Master's trial won and

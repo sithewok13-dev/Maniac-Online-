@@ -1,0 +1,782 @@
+diff --git a/common/scummverse_panel.cpp b/common/scummverse_panel.cpp
+index 3e545fde..45d872e8 100644
+--- a/common/scummverse_panel.cpp
++++ b/common/scummverse_panel.cpp
+@@ -1284,7 +1284,9 @@ Panel::ChoiceLayout Panel::choiceLayout(int screenWidth, int screenHeight) const
+ 	auto heightOf = [&](size_t lines) { return std::max(least, (int)lines * l.lineHeight + 2 * gap); };
+ 	// (From 0318 a choice's picture at the panel's scale; one with no text a
+ 	// cell, in turn across a row while they fit; one with a text its row, its
+-	// text after its picture. Each row: its choices, their widths and lines.)
++	// text after its picture. Each row: its choices, their widths and lines.
++	// From 0462 a cell of another page than the cell before it a row of its
++	// own: its game's strip's pages apart.)
+ 	auto iconWidth = [&](int k) { return choicePictured(k) ? std::max(1, (int)std::lround(_choiceIcons[k].width * l.colScale)) : 0; };
+ 	auto iconHeight = [&](int k) { return choicePictured(k) ? std::max(1, (int)std::lround(_choiceIcons[k].height * l.rowScale)) : 0; };
+ 	struct Row { bool cells = false; int height = 0; std::vector<int> index, widths; std::vector<std::vector<std::string> > lines; };
+@@ -1294,7 +1296,8 @@ Panel::ChoiceLayout Panel::choiceLayout(int screenWidth, int screenHeight) const
+ 		for (int k = from; k < (int)_choices.size(); ++k) {
+ 			if (choicePictured(k) && _choices[k].empty()) {
+ 				const int w = std::min(width, std::max(least, iconWidth(k) + 2 * margin)), h = std::max(least, iconHeight(k) + 2 * gap);
+-				if (rows.empty() || !rows.back().cells || x + w > width) { rows.push_back(Row()); rows.back().cells = true; x = 0; }
++				const bool turned = !rows.empty() && rows.back().cells && _choiceIcons[rows.back().index.back()].page != _choiceIcons[k].page;
++				if (rows.empty() || !rows.back().cells || x + w > width || turned) { rows.push_back(Row()); rows.back().cells = true; x = 0; }
+ 				Row &r = rows.back();
+ 				r.index.push_back(k); r.widths.push_back(w); r.lines.push_back(std::vector<std::string>());
+ 				r.height = std::max(r.height, h);
+@@ -1649,7 +1652,8 @@ void setChoices(const char *const *texts, int count) {
+ 	for (int k = 0; texts && k < count; ++k) choices.push_back(texts[k] ? texts[k] : "");
+ 	panel().setChoices(choices);
+ }
+-void setChoices(const char *const *texts, int count, const int *widths, const int *heights, const unsigned int *const *pictures) {
++void setChoices(const char *const *texts, int count, const int *widths, const int *heights, const unsigned int *const *pictures) { setChoices(texts, count, widths, heights, pictures, nullptr); }
++void setChoices(const char *const *texts, int count, const int *widths, const int *heights, const unsigned int *const *pictures, const int *pages) {
+ 	std::vector<std::string> choices;
+ 	std::vector<Panel::Panel::ChoiceIcon> icons;
+ 	for (int k = 0; texts && k < count; ++k) {
+@@ -1659,6 +1663,7 @@ void setChoices(const char *const *texts, int count, const int *widths, const in
+ 			i.width = widths[k]; i.height = heights[k];
+ 			i.picture.assign(pictures[k], pictures[k] + (size_t)widths[k] * heights[k]);
+ 		}
++		i.page = pages && pages[k] > 0 ? pages[k] : 0; // (from 0462)
+ 		icons.push_back(i);
+ 	}
+ 	panel().setChoices(choices, icons);
+diff --git a/common/scummverse_panel.h b/common/scummverse_panel.h
+index 20b107e6..4e199816 100644
+--- a/common/scummverse_panel.h
++++ b/common/scummverse_panel.h
+@@ -537,10 +537,13 @@ public:
+ 	// tall as its picture and a margin round it (a finger's tap at least),
+ 	// the cells in turn across a row as many as fit (as its game's strip),
+ 	// the lit one framed in the talk's colour; one with a text its picture
+-	// before its text. A list of texts alone is laid out as before.
++	// before its text. A list of texts alone is laid out as before. From
++	// 0462 a cell's `page` (its game's strip's page it is first on): a cell
++	// of another page than the cell before it begins a row of its own, as
++	// its game shows that page apart (none: page 0, as before).
+ 	static const int kChoiceNone = -1, kChoiceUp = -2, kChoiceDown = -3, kChoiceOff = -4;
+ 	static const int kChoiceRows = 9;
+-	struct ChoiceIcon { int width = 0, height = 0; std::vector<uint32_t> picture; };
++	struct ChoiceIcon { int width = 0, height = 0; std::vector<uint32_t> picture; int page = 0; }; // (from 0462 `page`)
+ 	void setChoices(const std::vector<std::string> &choices) { setChoices(choices, std::vector<ChoiceIcon>()); }
+ 	void setChoices(const std::vector<std::string> &choices, const std::vector<ChoiceIcon> &icons) { _choices = choices; _choiceIcons = icons; _choiceIcons.resize(_choices.size()); _choiceFirst = 0; _choiceLit = -1; ++_choiceStamp; }
+ 	void clearChoices() { if (!_choices.empty()) ++_choiceStamp; _choices.clear(); _choiceIcons.clear(); _choiceFirst = 0; _choiceLit = -1; }
+diff --git a/common/scummverse_panel_engine.h b/common/scummverse_panel_engine.h
+index e656e45c..0df7a287 100644
+--- a/common/scummverse_panel_engine.h
++++ b/common/scummverse_panel_engine.h
+@@ -163,6 +163,9 @@ void setChoices(const char *const *texts, int count);
+ // (From 0318 with each choice's picture (Panel::ChoiceIcon; a null picture
+ // or a width or height of 0, none: a choice of its text), copied.)
+ void setChoices(const char *const *texts, int count, const int *widths, const int *heights, const unsigned int *const *pictures);
++// (From 0462 with each one's page too, Panel::ChoiceIcon's `page`: null,
++// each on page 0.)
++void setChoices(const char *const *texts, int count, const int *widths, const int *heights, const unsigned int *const *pictures, const int *pages);
+ bool choicePictured(int index);
+ void clearChoices();
+ int choiceCount();
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index c5bd7dff..a19df8c0 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -87,8 +87,12 @@ const Icon *Data::icon(int room, int id) const {
+ // of other places (per thing u16 room, u16 object, u8 picture, u8 touch: 0
+ // as it was, 1 touchable, 2 untouchable; each thing of a room once, at most
+ // kMostElsewhere). A file with none is written as before.
++// "SVQ6" (from 0462): all SVQ5 has, and after each choice's text u8 its
++// page (its menu's first choice's 0, each next one's its last's or one
++// more). A file with every choice on its first page is written as before.
+ // Each older one is read as it was written: "SVQ1" (0302's) has no further
+-// values a talk reads and no step's way.
++// values a talk reads and no step's way; none before "SVQ6" a page (each
++// choice on page 0).
+ 
+ namespace {
+ struct Reader {
+@@ -219,8 +223,8 @@ void writeStep(Writer &w, const Step &s, int version) {
+ bool parse(const uint8_t *data, size_t size, Data &out, std::string &error) {
+ 	out = Data();
+ 	// (From 0320 each version read as written, "SVQ1" to "SVQ4"; from 0421
+-	// "SVQ5" too.)
+-	if (!data || size < 4 || std::memcmp(data, "SVQ", 3) || data[3] < '1' || data[3] > '5') { error = "not a talks file"; return false; }
++	// "SVQ5" too; from 0462 "SVQ6".)
++	if (!data || size < 4 || std::memcmp(data, "SVQ", 3) || data[3] < '1' || data[3] > '6') { error = "not a talks file"; return false; }
+ 	const int version = data[3] - '0';
+ 	const bool icons = version >= 3; // (from 0318)
+ 	Reader r = {data + 4, data + size, true};
+@@ -269,6 +273,12 @@ bool parse(const uint8_t *data, size_t size, Data &out, std::string &error) {
+ 				ch.id = r.u16();
+ 				if (!r.text(ch.text, icons)) return fail("a choice");
+ 				for (const Choice &x : menu.choices) if (x.id == ch.id) return fail("a choice twice");
++				// (From 0462 its page: from 0, by one at most.)
++				if (version >= 6) {
++					ch.page = r.u8();
++					const int last = menu.choices.empty() ? 0 : menu.choices.back().page;
++					if (!r.ok || ch.page < last || ch.page > last + (menu.choices.empty() ? 0 : 1)) return fail("a choice's page");
++				}
+ 				std::string why;
+ 				if (!readStep(r, ch.step, menus, why, version)) return fail(why.c_str());
+ 				menu.choices.push_back(ch);
+@@ -320,7 +330,10 @@ std::vector<uint8_t> write(const Data &d) {
+ 		for (const Opening &o : t.openings) { touches = touches || !o.step.touches.empty(); elsewhere = elsewhere || !o.step.elsewhere.empty(); }
+ 		for (const Menu &m : t.menus) for (const Choice &c : m.choices) { touches = touches || !c.step.touches.empty(); elsewhere = elsewhere || !c.step.elsewhere.empty(); }
+ 	}
+-	const int version = elsewhere ? 5 : touches ? 4 : d.icons.empty() ? 2 : 3;
++	// (From 0462 "SVQ6" only where a choice is past its first page.)
++	bool pages = false;
++	for (const Talk &t : d.talks) for (const Menu &m : t.menus) for (const Choice &c : m.choices) pages = pages || c.page > 0;
++	const int version = pages ? 6 : elsewhere ? 5 : touches ? 4 : d.icons.empty() ? 2 : 3;
+ 	w.out.insert(w.out.end(), {'S', 'V', 'Q', (uint8_t)('0' + version)}); // (from 0318)
+ 	w.u16(d.money.var); w.u16(d.money.room); w.u16(d.money.object);
+ 	w.text(d.money.one); w.text(d.money.manyBefore); w.text(d.money.manyAfter);
+@@ -338,7 +351,11 @@ std::vector<uint8_t> write(const Data &d) {
+ 		}
+ 		for (const Menu &m : t.menus) {
+ 			w.u8((int)m.choices.size());
+-			for (const Choice &c : m.choices) { w.u16(c.id); w.text(c.text); writeStep(w, c.step, version); }
++			for (const Choice &c : m.choices) {
++				w.u16(c.id); w.text(c.text);
++				if (version >= 6) w.u8(c.page); // (from 0462)
++				writeStep(w, c.step, version);
++			}
+ 		}
+ 	}
+ 	// (From 0318 its icons: their masks, then their colours.)
+@@ -628,6 +645,11 @@ bool choiceIcon(int k, int &width, int &height, const unsigned int *&picture) {
+ 	return true;
+ }
+ 
++int choicePage(int k) {
++	const std::vector<int> at = shown();
++	return k >= 0 && k < (int)at.size() ? under().play.menu()->choices[at[k]].page : 0;
++}
++
+ // (From 0320 the own values its step leaves kept as the talk goes on.)
+ bool choose(int k) {
+ 	const std::vector<int> at = shown();
+@@ -750,6 +772,13 @@ bool fileChoiceStep(int talk, int menu, int choice) {
+ 	return true;
+ }
+ 
++bool fileChoicePage(int talk, int menu, int choice, int page) {
++	Talks::Menu *m = buildingMenu(talk, menu);
++	if (!m || choice < 0 || choice >= (int)m->choices.size() || page < 0 || page > 255) return false;
++	m->choices[choice].page = page;
++	return true;
++}
++
+ // (Only a whole file: one that reads back as written.)
+ int written(unsigned char *out, int capacity) {
+ 	if (!begun()) return 0;
+diff --git a/common/scummverse_talks.h b/common/scummverse_talks.h
+index 12a980cc..b751ea0f 100644
+--- a/common/scummverse_talks.h
++++ b/common/scummverse_talks.h
+@@ -48,6 +48,13 @@
+ // (width by height, 0xAARRGGBB, a pixel not drawn 0); a choice of such a
+ // number may have no text. A file with no icons is written "SVQ2", as
+ // before.
++//
++// From 0462 ("SVQ6") the page of its game's strip a choice is on, where a
++// menu has more icons than its strip holds (Sam & Max's, eight a page, its
++// arrows turning them): its `page`, the first it is on as its arrow turns
++// them (0 the strip as the menu comes up), its menu's choices in the order
++// its pages show them. A file with no choice past its first page is written
++// as before.
+ #ifndef COMMON_SCUMMVERSE_TALKS_H
+ #define COMMON_SCUMMVERSE_TALKS_H
+ 
+@@ -84,7 +91,7 @@ struct Step {
+ 	std::vector<Elsewhere> elsewhere; // (from 0421: things of other places)
+ 	bool operator==(const Step &o) const;
+ };
+-struct Choice { int id = 0; std::string text; Step step; };
++struct Choice { int id = 0; std::string text; Step step; int page = 0; }; // (from 0462 `page`)
+ struct Menu { std::vector<Choice> choices; };
+ struct Opening { int value = 0, moneyFrom = 0, moneyTo = kNoMost; std::vector<int> also; Step step; }; // (from 0304 `also`: as its talk's)
+ struct Talk {
+@@ -119,12 +126,15 @@ struct Data {
+ // known or goes on to a menu; from 0318 an icon twice, out of order, of no
+ // choice, of no size or past kMostIconSide, its mask neither 0 nor 1, a
+ // choice with no text and no icon; from 0320 a touch of none, or of a thing
+-// twice. Every version is read as written, "SVQ1" to "SVQ4" (0302's, 0304's,
+-// 0318's, 0320's): an older one well formed is never refused.
++// twice; from 0462 a choice's page not its menu's first (0) for its first
++// choice, nor its last choice's or one more after. Every version is read as
++// written, "SVQ1" to "SVQ6" (0302's, 0304's, 0318's, 0320's, 0421's, 0462's): an
++// older one well formed is never refused (each choice on page 0).
+ bool parse(const uint8_t *data, size_t size, Data &out, std::string &error);
+ // And written so (the export's and the tests'): parse(write(d)) gives d
+ // (from 0318 "SVQ3" only where it has icons; from 0320 "SVQ4" only where a
+-// step makes a thing touchable or untouchable, else as before).
++// step makes a thing touchable or untouchable, else as before; from 0462
++// "SVQ6" only where a choice is past its strip's first page).
+ // From 0320 whether choice `k` of a talk's menu is set aside by its own
+ // values set (`set`: a question asked once, kWorldTalkOnces): its step
+ // leaves one of them set, or leads on to another menu (followed at most
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index 621abc11..ed119111 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -135,6 +135,9 @@ bool choice(int k, int &id, char *text, int capacity);
+ // height, 0xAARRGGBB, a pixel not drawn 0; held while its file is): false,
+ // none (a choice of text).)
+ bool choiceIcon(int k, int &width, int &height, const unsigned int *&picture);
++// (From 0462 the page of its game's strip the k-th choice is on, Talks::
++// Choice's `page`: 0 its first, or none.)
++int choicePage(int k);
+ bool choose(int k);
+ void end();
+ 
+@@ -168,6 +171,9 @@ bool fileHasIcon(int room, int id);
+ bool fileOpening(int talk, int value, int moneyFrom, int moneyTo);
+ bool fileOpening(int talk, int value, const int *also, int alsoCount, int moneyFrom, int moneyTo); // (from 0304)
+ bool fileChoiceStep(int talk, int menu, int choice);
++// (From 0462 a choice's page (Talks::Choice's `page`); false: no such choice,
++// or a page below 0 or past the most a choice's byte holds.)
++bool fileChoicePage(int talk, int menu, int choice, int page);
+ int written(unsigned char *out, int capacity);
+ 
+ } // End of namespace TalksBridge
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e3c916c2..be9571cb 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -737,7 +737,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 33 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453)
+ 		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
+-		same(gameid, "samnmax") ? 15 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449)
++		same(gameid, "samnmax") ? 16 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462)
+ 		same(gameid, "atlantis") ? 15 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448)
+ 		same(gameid, "loom") ? 19 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444)
+ }
+@@ -6873,6 +6873,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
+ 	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}, // (from 0397)
+ 	{5, 32, 145, 0x8000 + 354, 0}, // (from 0409)
+ 	{6, 55, 228, kWorldClassValue + 52, 0}, // (from 0449 room 55's person once its entry's local 201 has taken 482's class 6: see kWorldValueReaders)
++	{6, 53, 266, 0, 0}, {6, 54, 264, 0, 0}, // (from 0462 room 53's of costume 266 and room 54's of 264 always, as their entries dress them: their talks, kWorldTalks)
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+ 	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+@@ -7142,6 +7143,12 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// other two, nor room 54's or room 55's (once there): their strips page,
+ 	// more icons than eight.)
+ 	{6, 53, kWorldPersonThing + 267, kWorldVerbTalk, 267, 0, 0, {}},
++	// (From 0462 the rest, their strips paged (Talks::Choice's `page`): room
++	// 53's of costume 265 (dressed only with the camera past 224, its local
++	// script 220) and 266, room 54's (264: its talk script, local 202) and
++	// room 55's once come (228: global script 112; kWorldTalkBegins).)
++	{6, 53, kWorldPersonThing + 265, kWorldVerbTalk, 265, 0, 0, {}}, {6, 53, kWorldPersonThing + 266, kWorldVerbTalk, 266, 0, 0, {}},
++	{6, 54, kWorldPersonThing + 264, kWorldVerbTalk, 264, 0, 0, {}}, {6, 55, kWorldPersonThing + 228, kWorldVerbTalk, 228, 0, 0, {}},
+ 	{5, 26, 188, kWorldVerbTalk, 110, 0x8000 + 61, 184, {0x8000 + 52, 0x8000 + 75, 0}}, // (from 0319)
+ 	{1, 14, 127, kWorldVerbTalk, 23, 0x8000 + 753, 0, {kWorldCarriedValue + 0, 0, 0}}, // (from 0320; from 0330 by the ticket carried)
+ 	{1, 53, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 6, 0, {}}, // (from 0363 the mansion's gate with 613 carried: global script 47)
+@@ -7432,8 +7439,12 @@ inline bool worldTalkSettles(int game) {
+ 	for (const WorldTalkSettle &w : kWorldTalkSettles) if (w.game == game) return true;
+ 	return false;
+ }
++// From 0462 Sam & Max's (read with descumm, nothing copied): 25, the actor
++// who spoke last (its engine's), and 301, a loop's count (its scripts set
++// it each time, first, before reading it): its paged strips' talks, room
++// 53's, 54's and 55's, otherwise told their menus apart ten times over.
+ struct WorldTalkScratch { short game; int var; };
+-static const WorldTalkScratch kWorldTalkScratches[] = {{9, 14}, {9, 235}, {9, 598}};
++static const WorldTalkScratch kWorldTalkScratches[] = {{9, 14}, {9, 235}, {9, 598}, {6, 25}, {6, 301}};
+ inline bool worldTalkScratch(int game, int var) {
+ 	for (const WorldTalkScratch &o : kWorldTalkScratches) if (o.game == game && o.var == var) return true;
+ 	return false;
+@@ -7648,7 +7659,8 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	// as he is whenever room 38 is reached (by room 39 alone, whose entry
+ 	// starts global 92 until then), written so by the export only: else 92,
+ 	// started as 66 loads room 39, holds the radioman's walk.)
+-	{3, 38, kWorldScriptTalk + 19, kWorldClassValue + 42, 1, 0, 0}};
++	{3, 38, kWorldScriptTalk + 19, kWorldClassValue + 42, 1, 0, 0},
++	{6, 55, kWorldPersonThing + 228, kWorldClassValue + 52, 1, 0, 0}}; // (from 0462 Sam & Max's room 55's person, there only once come: 482's class 6 taken, kWorldCastWhiles)
+ // From 0406 a value a talk reads that its game writes as it names a thing by
+ // it (`object`, a thing of room `from`, held by `owner` and named by its
+ // game's global script `script` played with the thing and the value): the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 5343f573..1f026d27 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7228,6 +7228,30 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		_sentenceNum = 0; _drawObjectQueNr = 0;
+ 		_rnd.setSeed(seed);
+ 	};
++	// (From 0462 one of its cast here in their costume (0: none); where none
++	// is, a place that dresses them only with the camera over them (Sam &
++	// Max's room 53: its local script 220 dresses 265's actor only while the
++	// camera is past 224, 267's only before 256): the camera moved on across
++	// the place 8 pixels a frame (as one followed moves it: not set at a
++	// spot, which would stop it following), its scripts run each frame,
++	// until one is there or the place's end, as its place settles (arrive,
++	// for a person's talk). Before, such a person was not there to talk to.)
++	auto castHere = [&](int costume) {
++		for (int n = 1; n < _numActors; ++n)
++			if (n != ego && _actors[n]->isInCurrentRoom() && worldTalkSpeakerCostume(gameIndex, n, _actors[n]->_costume) == costume) return n;
++		return 0;
++	};
++	auto panToCast = [&](int room, int costume) {
++		int n = castHere(costume);
++		for (int x = camera._cur.x + 8; !n && _currentRoom == room && x <= _roomWidth - _screenWidth / 2 && !shouldQuit(); x += 8) {
++			camera._cur.x = camera._dest.x = x;
++			if (VAR_CAMERA_POS_X != 0xFF) VAR(VAR_CAMERA_POS_X) = x;
++			runAllScripts(); _sound->stopAllSounds(); dropTexts();
++			n = castHere(costume);
++		}
++		return n;
++	};
++	int arriveCast = 0; // (the costume arrive pans to, panToCast; 0 none)
+ 	// (A place arrived at as on arriving: its entry and what it starts played
+ 	// until they settle, cut-scenes skipped as a player skips them, then
+ 	// nothing running. For a game of kWorldScrollStarts no other place's own
+@@ -7269,6 +7293,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
+ 			runAllScripts(); _sound->stopAllSounds(); dropTexts();
+ 		}
++		if (arriveCast) panToCast(room, arriveCast); // (from 0462)
+ 		const bool there = _currentRoom == room;
+ 		// (From 0421 an idle of kWorldTalkIdles its entry left running: begun
+ 		// again as a talk there begins.)
+@@ -7358,6 +7383,55 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (vm.slot[s].status != ssDead && !vm.slot[s].freezeResistant && !(drawn && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == drawn->loop)) return true;
+ 		return false;
+ 	};
++	// (From 0318 a game of icons: each one's picture as its game draws it in
++	// its strip, alone (its mask, its colours: those of the talk's place), the
++	// first time it is up there (its talk's first menu: the same whatever the
++	// runs' order); one of another shape another time, or none, not as its
++	// scripts have it. Its colours may differ later, as its place's own
++	// scripts cycle them (Doug's lights, room 23's local scripts 203 and 204,
++	// which his talk starts again): the first kept.)
++	struct Pictured { int width = 0, height = 0; Common::Array<byte> mask, rgb; };
++	Common::HashMap<int, Pictured> iconPictures;
++	auto iconsOf = [&](const Common::Array<int> &ids, int room, int thing) {
++		VirtScreen &vs = _virtscr[kMainVirtScreen];
++		for (int id : ids) {
++			const int i = getObjectIndex(id);
++			if (i <= 0) continue;
++			const ObjectData &o = _objs[i];
++			Pictured c;
++			Common::Array<byte> pixels;
++			// (From 0401 one its scripts put in its strip by where the camera
++			// was a frame before, the camera since scrolled on (Sam & Max's
++			// rotating restaurant, room 30, its scroll script 20 turning it;
++			// room 52's), out of the columns shown: drawn with the columns
++			// shown that many strips over, then put back. Before, not drawn:
++			// those talks not exported.)
++			const int left = o.x_pos - vs.xstart, right = left + o.width;
++			const int over = left < 0 ? (left - 7) / 8 : right > _screenWidth ? (right - _screenWidth + 7) / 8 : 0;
++			_screenStartStrip += over; _screenEndStrip += over; vs.xstart += 8 * over;
++			const Common::Rect cell(o.x_pos - vs.xstart, o.y_pos - vs.topline, o.x_pos - vs.xstart + o.width, o.y_pos - vs.topline + o.height);
++			bool drawn = o.width > 0 && o.height > 0 && o.width <= Talks::kMostIconSide && o.height <= Talks::kMostIconSide &&
++				scummverseCaptureObjects(Common::Array<int>(1, id), Common::Array<int>(), cell, pixels, c.mask) && (int)pixels.size() == o.width * o.height;
++			_screenStartStrip -= over; _screenEndStrip -= over; vs.xstart -= 8 * over;
++			bool any = false;
++			for (uint k = 0; drawn && k < pixels.size(); ++k) {
++				c.mask[k] = c.mask[k] == 1;
++				any = any || c.mask[k];
++				for (int ch = 0; ch < 3; ++ch) c.rgb.push_back(c.mask[k] ? _currentPalette[3 * pixels[k] + ch] : 0);
++			}
++			c.width = o.width; c.height = o.height;
++			if (!drawn || !any) { mismatch("an icon not drawn", thing, id); continue; }
++			const int key = room << 16 | id;
++			if (!iconPictures.contains(key)) { iconPictures[key] = c; continue; }
++			const Pictured &was = iconPictures[key];
++			if (was.width != c.width || was.height != c.height || was.mask != c.mask) {
++				int masks = 0;
++				for (uint k = 0; k < was.mask.size() && k < c.mask.size(); ++k) masks += was.mask[k] != c.mask[k];
++				debug(1, "SCUMMVERSE world talks: %s icon %d drawn %dx%d, was %dx%d; %d of its mask apart; at %d,%d", gameid, id, c.width, c.height, was.width, was.height, masks, o.x_pos, o.y_pos);
++				mismatch("an icon drawn otherwise", thing, id);
++			}
++		}
++	};
+ 	// (From 0318 a game of icons: the things its array holds in its strip's
+ 	// slots, in turn, drawn (their picture 1, as drawing them at a spot sets),
+ 	// but its blanks and its pages' arrows; `paged`, an arrow drawn.)
+@@ -7369,6 +7443,27 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			ids.push_back(id); slots.push_back(k);
+ 		}
+ 	};
++	// (From 0462 a page of its strip turned as a player turns it: a click on
++	// its arrow (`before` or `after`) at its middle, through its verb script
++	// (its scripts redraw the strip at once); false: that arrow not drawn.
++	// Whether the turn changed what its game has: its strip or its values.)
++	auto turnPage = [&](int arrow, bool &changed) {
++		changed = false;
++		const int i = getObjectIndex(arrow);
++		if (i <= 0 || getState(arrow) != 1) return false;
++		Common::Array<int> was, wasSlots, now, nowSlots;
++		bool paged = false;
++		slotted(was, wasSlots, paged);
++		const Common::Array<int32> vars(_scummVars, _numVariables);
++		const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y);
++		VAR(VAR_VIRT_MOUSE_X) = _objs[i].x_pos + _objs[i].width / 2;
++		VAR(VAR_VIRT_MOUSE_Y) = _objs[i].y_pos + _objs[i].height / 2;
++		runInputScript(kSceneClickArea, 0, 1);
++		VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
++		slotted(now, nowSlots, paged);
++		changed = now != was || Common::Array<int32>(_scummVars, _numVariables) != vars;
++		return true;
++	};
+ 	// (From 0352 a menu of things carried to show, kWorldTalkShows: its
+ 	// cancel up, none of the menus' verbs; its slots' verbs by their things.)
+ 	const WorldTalkShow *shows = how ? worldTalkShow(gameIndex) : nullptr;
+@@ -7473,8 +7568,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto menuUp = [&]() { return shownUp() && (boxed || taps || readVar(choiceVar) == 0); };
+ 	// (Its choices in the order shown: down the screen, as its script places
+ 	// them; from 0318 a game of icons, across its strip, no texts.)
+-	struct Shown { Common::Array<int> ids; Common::Array<Common::String> texts; bool paged = false; };
+-	auto menuOf = [&]() {
++	// (From 0462 `pages`: each choice's page of a strip of icons, see menuOf;
++	// `turned` false, its pages not turned back as they were.)
++	struct Shown { Common::Array<int> ids; Common::Array<Common::String> texts; bool paged = false; Common::Array<int> pages; bool turned = true; };
++	auto menuOf = [&](int pictureRoom, int pictureThing) {
+ 		Shown m;
+ 		if (boxed) {
+ 			for (int k = 0; k < kWorldTalkBoxesMost && boxed->boxes[k]; ++k) { m.ids.push_back(boxed->boxes[k]); m.texts.push_back(boxed->labels[k]); }
+@@ -7485,6 +7582,52 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			Common::Array<int> slots;
+ 			slotted(m.ids, slots, m.paged);
+ 			m.texts.resize(m.ids.size());
++			for (uint k = 0; k < m.ids.size(); ++k) m.pages.push_back(0);
++			if (!m.paged) return m;
++			// (From 0462 a strip of more icons than it holds, its arrows drawn
++			// (Sam & Max's: global script 16 turns it by eight, 14 fills it from
++			// there, the last page the last eight): turned back to its first
++			// page as a player turns it, then on, each page's icons not on one
++			// before after the last's, on that page (where `pictureRoom` is
++			// given, drawn there, iconsOf), until a turn changes nothing; then
++			// back to its first and on to the page it was at, the pictures,
++			// classes and values its turns gave put back (an arrow drawn on a
++			// strip of one page turns nothing but its page's value). Before,
++			// refused: such a talk not exported.)
++			const Common::Array<int> first = m.ids;
++			const Common::Array<int32> vars(_scummVars, _numVariables);
++			const Common::Array<byte> bits(_bitVars, _numBitVariables >> 3), states(_objectStateTable, _numGlobalObjects);
++			const Common::Array<uint32> classes(_classData, _numGlobalObjects);
++			bool changed = true;
++			int back = 0, on = 0;
++			while (back < Talks::kMostChoices && turnPage(icons->before, changed) && changed) ++back;
++			Common::Array<int> ids, at;
++			bool paged = false;
++			slotted(ids, at, paged);
++			m.ids.clear(); m.texts.clear(); m.pages.clear();
++			for (;;) {
++				if (pictureRoom) {
++					Common::Array<int> fresh;
++					for (int id : ids) if (Common::find(m.ids.begin(), m.ids.end(), id) == m.ids.end()) fresh.push_back(id);
++					iconsOf(fresh, pictureRoom, pictureThing);
++				}
++				// (Numbered by the pages that show one new: each one more.)
++				const int number = m.pages.empty() ? 0 : m.pages.back() + 1;
++				for (int id : ids) if (Common::find(m.ids.begin(), m.ids.end(), id) == m.ids.end()) { m.ids.push_back(id); m.texts.push_back(Common::String()); m.pages.push_back(number); }
++				if (on >= Talks::kMostChoices || !turnPage(icons->after, changed) || !changed) break;
++				++on;
++				ids.clear(); at.clear();
++				slotted(ids, at, paged);
++			}
++			for (int k = 0; k <= on; ++k) turnPage(icons->before, changed);
++			for (int k = 0; k < back; ++k) turnPage(icons->after, changed);
++			memcpy(_scummVars, vars.data(), vars.size() * sizeof(int32));
++			memcpy(_bitVars, bits.data(), bits.size());
++			memcpy(_objectStateTable, states.data(), states.size());
++			memcpy(_classData, classes.data(), classes.size() * sizeof(uint32));
++			ids.clear(); at.clear();
++			slotted(ids, at, paged);
++			m.turned = ids == first;
+ 			return m;
+ 		}
+ 		// (From 0407 a close-up's, kWorldTalkTaps: its things or its spots,
+@@ -7783,55 +7926,6 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		} else l.color = actor > 0 && actor < _numActors ? _actors[actor]->_talkColor : _string[0].color;
+ 		if ((int)s.lines.size() < Talks::kMostStepLines) s.lines.push_back(l);
+ 	};
+-	// (From 0318 a game of icons: each one's picture as its game draws it in
+-	// its strip, alone (its mask, its colours: those of the talk's place), the
+-	// first time it is up there (its talk's first menu: the same whatever the
+-	// runs' order); one of another shape another time, or none, not as its
+-	// scripts have it. Its colours may differ later, as its place's own
+-	// scripts cycle them (Doug's lights, room 23's local scripts 203 and 204,
+-	// which his talk starts again): the first kept.)
+-	struct Pictured { int width = 0, height = 0; Common::Array<byte> mask, rgb; };
+-	Common::HashMap<int, Pictured> iconPictures;
+-	auto iconsOf = [&](const Common::Array<int> &ids, int room, int thing) {
+-		VirtScreen &vs = _virtscr[kMainVirtScreen];
+-		for (int id : ids) {
+-			const int i = getObjectIndex(id);
+-			if (i <= 0) continue;
+-			const ObjectData &o = _objs[i];
+-			Pictured c;
+-			Common::Array<byte> pixels;
+-			// (From 0401 one its scripts put in its strip by where the camera
+-			// was a frame before, the camera since scrolled on (Sam & Max's
+-			// rotating restaurant, room 30, its scroll script 20 turning it;
+-			// room 52's), out of the columns shown: drawn with the columns
+-			// shown that many strips over, then put back. Before, not drawn:
+-			// those talks not exported.)
+-			const int left = o.x_pos - vs.xstart, right = left + o.width;
+-			const int over = left < 0 ? (left - 7) / 8 : right > _screenWidth ? (right - _screenWidth + 7) / 8 : 0;
+-			_screenStartStrip += over; _screenEndStrip += over; vs.xstart += 8 * over;
+-			const Common::Rect cell(o.x_pos - vs.xstart, o.y_pos - vs.topline, o.x_pos - vs.xstart + o.width, o.y_pos - vs.topline + o.height);
+-			bool drawn = o.width > 0 && o.height > 0 && o.width <= Talks::kMostIconSide && o.height <= Talks::kMostIconSide &&
+-				scummverseCaptureObjects(Common::Array<int>(1, id), Common::Array<int>(), cell, pixels, c.mask) && (int)pixels.size() == o.width * o.height;
+-			_screenStartStrip -= over; _screenEndStrip -= over; vs.xstart -= 8 * over;
+-			bool any = false;
+-			for (uint k = 0; drawn && k < pixels.size(); ++k) {
+-				c.mask[k] = c.mask[k] == 1;
+-				any = any || c.mask[k];
+-				for (int ch = 0; ch < 3; ++ch) c.rgb.push_back(c.mask[k] ? _currentPalette[3 * pixels[k] + ch] : 0);
+-			}
+-			c.width = o.width; c.height = o.height;
+-			if (!drawn || !any) { mismatch("an icon not drawn", thing, id); continue; }
+-			const int key = room << 16 | id;
+-			if (!iconPictures.contains(key)) { iconPictures[key] = c; continue; }
+-			const Pictured &was = iconPictures[key];
+-			if (was.width != c.width || was.height != c.height || was.mask != c.mask) {
+-				int masks = 0;
+-				for (uint k = 0; k < was.mask.size() && k < c.mask.size(); ++k) masks += was.mask[k] != c.mask[k];
+-				debug(1, "SCUMMVERSE world talks: %s icon %d drawn %dx%d, was %dx%d; %d of its mask apart; at %d,%d", gameid, id, c.width, c.height, was.width, was.height, masks, o.x_pos, o.y_pos);
+-				mismatch("an icon drawn otherwise", thing, id);
+-			}
+-		}
+-	};
+ 	// ---- One run: the talk from its start, the choices of `path` tapped in
+ 	// turn at its menus; its steps, and where it stopped (the next menu, with
+ 	// what the game has then, or its end). ----
+@@ -7998,10 +8092,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		auto talkPlace = [&](int r) { return r == t.room || (elsewhere && r && (r == elsewhere->rooms[0] || r == elsewhere->rooms[1])); };
+ 		// (From 0318 one of its cast talked to (kWorldTalkIcons' `with`): their
+ 		// actor there in their costume.)
++		// (From 0462 the camera moved over them where their place dresses
++		// them only so: panToCast.)
+ 		int person = 0;
+-		if (!arrival && (icons || people) && t.object >= kWorldPersonThing && arrive(t.room))
+-			for (int n = 1; n < _numActors && !person; ++n)
+-				if (n != ego && _actors[n]->isInCurrentRoom() && worldTalkSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume) person = n;
++		arriveCast = t.costume;
++		if (!arrival && (icons || people) && t.object >= kWorldPersonThing && arrive(t.room)) person = castHere(t.costume);
++		arriveCast = 0;
+ 		if (!snap && !arrival && !scripted && (!verb || (person ? false : !arrive(t.room) || getObjectIndex(t.object) <= 0))) { r.failed = true; mismatch("a talk's place or thing not there", t.room, t.object); return; }
+ 		const int scriptBegun = scripted ? worldScriptTalkScript(*scripted, value) : 0;
+ 		if (scripted && (!scriptBegun || !arrive(t.room) || scripted->who <= 0 || scripted->who >= _numActors || scripted->who == ego)) { r.failed = true; mismatch("a script's talk's place or script not there", t.room, value); return; }
+@@ -8249,7 +8345,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				else { after(b, t.room, s); r.steps.push_back(s); }
+ 				s = Step();
+ 				if (fed >= path.size()) {
+-					r.shown = menuOf();
++					r.shown = menuOf(icons ? t.room : 0, t.object); // (from 0462 a strip's later pages drawn as they are turned to)
+ 					r.has = hasNow();
+ 					// (From 0369 saved there, before the frames below, as a run to
+ 					// one of its choices taps it at once.)
+@@ -8258,7 +8354,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 						r.snap.budget = _scummverseStepBudget; r.snap.tookHold = tookHold; r.snap.heldOff = heldOff; r.snap.fed = fed; r.snapped = true;
+ 					}
+ 					// (From 0318 its icons as its game draws them there, each once.)
+-					if (icons) iconsOf(r.shown.ids, t.room, t.object);
++					// (From 0462 a strip that pages, each page's as turned to: menuOf.)
++					if (icons && !r.shown.paged) iconsOf(r.shown.ids, t.room, t.object);
+ 					// (What changes by itself while it waits: two frames more.)
+ 					frame(); VAR(VAR_HAVE_MSG) = 0;
+ 					const Has one = hasNow();
+@@ -8267,8 +8364,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					break;
+ 				}
+ 				const int id = path[fed++];
+-				const Shown up = menuOf();
++				const Shown up = menuOf(0, 0);
+ 				if (Common::find(up.ids.begin(), up.ids.end(), id) == up.ids.end()) { r.failed = true; mismatch("a choice not on its menu", t.object, id); break; }
++				if (!up.turned) { r.failed = true; mismatch("a strip's pages not turned back as they were", t.object, id); break; }
+ 				b = before();
+ 				cutAway = false; // (from 0421)
+ 				frames = 0; idle = 0; tapped = id; taken = false; read = 0;
+@@ -8279,6 +8377,20 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					Common::Array<int> ids, slots;
+ 					bool paged = false;
+ 					slotted(ids, slots, paged);
++					// (From 0462 on a page not shown: its strip turned toward its
++					// page as a player turns it, until it is shown.)
++					if (Common::find(ids.begin(), ids.end(), id) == ids.end()) {
++						int shownPage = 0;
++						for (uint k = 0; k < up.ids.size(); ++k) if (Common::find(ids.begin(), ids.end(), up.ids[k]) != ids.end()) shownPage = MAX(shownPage, up.pages[k]);
++						const int page = up.pages[Common::find(up.ids.begin(), up.ids.end(), id) - up.ids.begin()];
++						bool changed = true;
++						for (int k = 0; k < Talks::kMostChoices && changed && Common::find(ids.begin(), ids.end(), id) == ids.end(); ++k) {
++							if (!turnPage(page < shownPage ? icons->before : icons->after, changed)) break;
++							ids.clear(); slots.clear();
++							slotted(ids, slots, paged);
++						}
++						if (Common::find(ids.begin(), ids.end(), id) == ids.end()) { r.failed = true; mismatch("a choice not on its strip's pages", t.object, id); break; }
++					}
+ 					const int slot = slots[Common::find(ids.begin(), ids.end(), id) - ids.begin()];
+ 					const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y);
+ 					VAR(VAR_VIRT_MOUSE_X) = VAR(VAR_CAMERA_POS_X) - _screenWidth / 2 + slot * icons->slotWidth + icons->slotWidth / 2;
+@@ -8501,8 +8613,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			m.shown = r.shown; m.has = r.has; m.path = path; m.way = wayAt;
+ 			keepSnap(r, path);
+ 			for (const Common::String &text : r.shown.texts) if (text.empty() && !icons) { mismatch("a choice with no text", t.object, (int)g.menus.size()); g.failed = true; }
+-			// (From 0318 a strip of icons paged: more than it holds, not played.)
+-			if (r.shown.paged) { mismatch("a menu of more icons than its strip holds", t.object, (int)g.menus.size()); g.failed = true; }
++			// (From 0318 a strip of icons paged: more than it holds, not played.
++			// From 0462 each page read, menuOf: refused only where its pages
++			// were not turned back as they were.)
++			if (!r.shown.turned) { mismatch("a strip's pages not turned back as they were", t.object, (int)g.menus.size()); g.failed = true; }
+ 			g.menus.push_back(m);
+ 			return (int)g.menus.size() - 1;
+ 		};
+@@ -8703,7 +8817,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// (From 0397 with its values written as kWorldTalkBegins has it, as
+ 			// its runs are: Sternhart's bit 149.)
+ 			for (const WorldTalkBegin &tb : kWorldTalkBegins) if (tb.game == gameIndex && tb.room == t.room && tb.object == t.object) keptWrite(tb.var, tb.value);
++			arriveCast = t.costume; // (from 0462: panToCast)
+ 			bool there = arrive(t.room);
++			arriveCast = 0;
+ 			bool cast = false;
+ 			for (int n = 1; there && n < _numActors; ++n) cast = cast || (_actors[n]->_room == t.room && worldTalkSpeakerCostume(gameIndex, n, _actors[n]->_costume) == t.costume);
+ 			if (!cast) mismatch("a talk's person not there", t.room, t.costume);
+@@ -8829,6 +8945,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					const int c = TalksBridge::fileChoice(talk, firstMenu[gi] + m, menu.shown.ids[k], menu.shown.texts[k].c_str());
+ 					fileStep(moved(menu.steps[k], gi));
+ 					TalksBridge::fileChoiceStep(talk, firstMenu[gi] + m, c);
++					if (k < menu.shown.pages.size() && menu.shown.pages[k]) TalksBridge::fileChoicePage(talk, firstMenu[gi] + m, c, menu.shown.pages[k]); // (from 0462)
+ 					++choices;
+ 					// (From 0318 its icon, once a file.)
+ 					const int id = menu.shown.ids[k];
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 110d7624..b1b46dd5 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2019,7 +2019,9 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	// they came.)
+ 	{
+ 		int bx0, by0, bx1, by1;
+-		if (backSign(bx0, by0, bx1, by1) && screenX < bx1 && screenY >= by0 && screenY < by1) { goBack(); return; }
++		// (From 0462 a value a tap there ends ended first, kWorldTapEnds: Sam
++		// & Max's Sam taken off the big fish as he leaves the World of Fish.)
++		if (backSign(bx0, by0, bx1, by1) && screenX < bx1 && screenY >= by0 && screenY < by1) { tapEnds(-1, -1, 0, 0, kWorldVerbWalk); goBack(); return; }
+ 	}
+ 	// (From 0298 the master walked or talked to, or a pirate on the map:
+ 	// walked up to them, their talk.)
+@@ -5124,10 +5126,13 @@ bool SandboxEngine::sessionVerb(int id, int kind, int with) {
+ // first (kWorldTapEnds), the tap then played as any: Sam & Max's Sam taken
+ // off the World of Fish's big fish (room 35) as its verb script, local 207,
+ // takes him off. Not one on the thing (whatever the pointer or the thing
+-// held), nor, with its `kinds` and nothing held, on its `person`.
++// held), nor, with its `kinds` and nothing held, on its `person`. From
++// 0462 a tap on the back sign (`screenX` below 0: on no thing and no one)
++// too, as the scene click that leaves its place in its game.
+ void SandboxEngine::tapEnds(int screenX, int screenY, double x, double y, int kind) {
+ 	for (const WorldTapEnd &t : kWorldTapEnds) {
+ 		if (_game < 0 || t.game != _game || t.room != _room || !keptValue(_game, t.var)) continue;
++		if (screenX < 0) { _kept.erase(_game * 65536 + t.var); _dirty = true; continue; } // (from 0462)
+ 		Common::Array<int> things;
+ 		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
+ 		const int thing = StageBridge::objectAt(x, y, things.data(), things.size(), 2);
+@@ -7019,8 +7024,9 @@ void SandboxEngine::dialogStep(int ticks) {
+ 	if (!TalksBridge::menuUp()) { dialogEnd(); return; }
+ 	Common::Array<Common::String> texts;
+ 	// (From 0318 each with its game's picture of it, where its talks file has
+-	// one: Sam & Max's icons, drawn and tapped as its strip's.)
+-	Common::Array<int> widths, heights;
++	// one: Sam & Max's icons, drawn and tapped as its strip's. From 0462 each
++	// with its strip's page, a page's icons a row of their own.)
++	Common::Array<int> widths, heights, pages;
+ 	Common::Array<const unsigned int *> pictures;
+ 	for (int k = 0; k < TalksBridge::choices(); ++k) {
+ 		int id, width = 0, height = 0;
+@@ -7028,11 +7034,11 @@ void SandboxEngine::dialogStep(int ticks) {
+ 		char text[256];
+ 		texts.push_back(TalksBridge::choice(k, id, text, sizeof(text)) ? Common::String(text) : Common::String());
+ 		if (!TalksBridge::choiceIcon(k, width, height, picture)) { width = height = 0; picture = nullptr; }
+-		widths.push_back(width); heights.push_back(height); pictures.push_back(picture);
++		widths.push_back(width); heights.push_back(height); pictures.push_back(picture); pages.push_back(TalksBridge::choicePage(k));
+ 	}
+ 	Common::Array<const char *> pointers;
+ 	for (const Common::String &t : texts) pointers.push_back(t.c_str());
+-	PanelBridge::setChoices(pointers.data(), pointers.size(), widths.data(), heights.data(), pictures.data());
++	PanelBridge::setChoices(pointers.data(), pointers.size(), widths.data(), heights.data(), pictures.data(), pages.data());
+ 	_dialog.phase = kDialogChoosing;
+ 	_dirty = true;
+ }
+@@ -17373,6 +17379,16 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && fishFailed(tapOn(-1, bolt, kWorldVerbLook) && !keptValue(g, onFish) && saidAsValued(35, bolt, kWorldVerbLook, 0, 0, -1) == boltLines, "Sam not taken off the fish by a tap on the bolt, or the bolt's lines not said in turn as recorded");
+ 		settle();
+ 		ok = ok && fishFailed(saved() && !keptValue(g, onFish), "Sam back on the fish after a save and a load");
++		// (From 0462 on again, then out by the back sign (a way back to the
++		// deck, room 32): off the fish as he leaves, and so on coming back.
++		// Before, he was still on it there.)
++		ok = ok && fishFailed(tapOn(-1, fish, kWorldVerbUse), "the fish not used again through the use pointer");
++		settle();
++		int bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
++		if (ok) { _wayBack = WayBack(); _wayBack.game = g; _wayBack.room = 32; _wayBack.atGame = g; _wayBack.atRoom = 35; _noWayOn = true; }
++		ok = ok && fishFailed(keptValue(g, onFish) == 1 && installed(g, 32) && backSign(bx0, by0, bx1, by1), "Sam not on the fish again, or no back sign");
++		ok = ok && fishFailed((tap((bx0 + bx1) / 2, (by0 + by1) / 2), _game == g && _room == 32 && !keptValue(g, onFish)), "Sam not taken off the fish by the back sign, or not out of room 35 by it");
++		ok = ok && fishFailed(shownAsPlayed(35) && !keptValue(g, onFish), "Sam on the fish again back in room 35");
+ 		if (ok) { ++c.fishPlayed; ++c.fishKept; }
+ 	}
+ 	// (From 0449 Sam & Max's freezer of room 56 (529), no door now: used
+@@ -17418,6 +17434,63 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		if (_dialog.phase) dialogEnd(false);
+ 		if (ok) ++c.fishPlayed;
+ 	}
++	// (From 0462 the talks whose strips page (Talks::Choice's `page`): room
++	// 53's of costume 265 (its camera's side) and 266, room 54's of 264 and
++	// room 55's of 228 once come (482's class 6 taken, + 42), each talked to
++	// through its own controls, on through its first choices until a menu
++	// of more icons than its strip holds is up: each page's icons a row of
++	// their own below the page before's, a choice past its first page tapped
++	// (the list's page turned to it first), its lines said in turn as
++	// recorded. Before, none of them was a talk.)
++	const int pagedPeople[4][2] = {{53, 265}, {53, 266}, {54, 264}, {55, 228}};
++	const char *pagedWhat[4] = {"room 53's person (costume 265) talked to, a strip's later page", "room 53's person (costume 266) talked to, a strip's later page",
++		"room 54's person (costume 264) talked to, a strip's later page", "room 55's person (costume 228) talked to, a strip's later page"};
++	for (int pn = 0; pn < 4; ++pn) {
++		const int room = pagedPeople[pn][0], costume = pagedPeople[pn][1];
++		if (!installed(g, room) || TalksBridge::find(g, room, 0, kWorldVerbTalk, costume) < 0) continue;
++		what = pagedWhat[pn];
++		++c.fishCases;
++		// (Its menu up pages: a choice past its first page, else -1.)
++		auto pagedUp = [&]() {
++			if (_dialog.phase != kDialogChoosing) return -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) if (TalksBridge::choicePage(k) > 0) return k;
++			return -1;
++		};
++		auto begun = [&]() {
++			fresh();
++			if (room == 55) _kept[g * 65536 + personCome] = 1;
++			return shownAsPlayed(room) && talkTo(costume);
++		};
++		bool ok = fishFailed(begun(), "the person not talked to through its own controls, or no menu up");
++		// (On through its first menu's choices, each from a talk begun anew,
++		// and theirs, until one pages.)
++		Common::Array<int> firsts;
++		for (int k = 0; ok && k < TalksBridge::choices(); ++k) {
++			int id;
++			char text[8];
++			if (TalksBridge::choice(k, id, text, sizeof(text))) firsts.push_back(id);
++		}
++		bool found = ok && pagedUp() >= 0;
++		for (uint k = 0; ok && !found && k < firsts.size(); ++k) {
++			ok = fishFailed(begun(), "the person not talked to again");
++			if (ok && choose(firsts[k]) && pagedUp() >= 0) found = true;
++		}
++		ok = ok && fishFailed(found, "no menu of more icons than its strip holds up");
++		// (Each page's icons a row of their own: a choice of a page after the
++		// one before it lower down, one of the same page not.)
++		int later = -1, laterId = -1;
++		for (int k = 0; ok && k < TalksBridge::choices(); ++k) {
++			int id, x, y, w, h, px, py, pw, ph;
++			char text[8];
++			if (!TalksBridge::choice(k, id, text, sizeof(text))) { ok = false; break; }
++			if (TalksBridge::choicePage(k) > 0 && later < 0) { later = k; laterId = id; }
++			if (!k || !PanelBridge::choiceRect(k, _width, _height, x, y, w, h) || !PanelBridge::choiceRect(k - 1, _width, _height, px, py, pw, ph)) continue;
++			if (TalksBridge::choicePage(k) != TalksBridge::choicePage(k - 1)) ok = fishFailed(y > py && x <= px, "a page's icons not a row of their own");
++		}
++		ok = ok && fishFailed(later > 0 && choose(laterId), "a choice past the strip's first page not chosen by a tap, or its lines not said in turn as recorded");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) ++c.fishPlayed;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;

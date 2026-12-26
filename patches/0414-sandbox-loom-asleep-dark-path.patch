@@ -1,0 +1,323 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index d54dc0f9..a061f57e 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -478,7 +478,12 @@ static const int kWorldExportVersion = 25;
+ // 0413 Loom's again (the dragon's lair, room 28, by its gold turned to straw
+ // and the dragon gone, 202 kept: kWorldValueArrivals, kWorldValueReaders,
+ // kWorldComesBacks, kWorldShutDoors' `opens`, kWorldArrivalClasses):
+-// "loom-v39".
++// "loom-v39"; from 0414 Loom's again (the dragon asleep kept, bit 217.4: the
++// lair arrived at so, the gold turned to straw then read by it too,
++// kWorldValueAlsos, kWorldLiveEntries; the dark path, room 65, a place dark
++// all over, kWorldDarkPlaces: 465 to it, Night Vision on its 828 to room
++// 30, 828's class 24 kept, kWorldValueWays' row of 465 to room 30 by it):
++// "loom-v40".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -576,7 +581,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 22 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+-		same(gameid, "loom") ? 14 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413)
++		same(gameid, "loom") ? 15 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -959,6 +964,11 @@ static const WorldPresetState kWorldPresetStates[] = {
+ 	// (The desert by balloon (32): its camels are the game's actors, not
+ 	// drawn here, so their hotspots are off.)
+ 	{4, 32, 351, 0}, {4, 32, 371, 0}, {4, 32, 373, 0}, {4, 32, 374, 0},
++	// (From 0414 Loom's dark path (65) as Bobbin comes in from the dragon's
++	// lair: its near end (830) drawn, as global script 72 draws it and its
++	// local script 200 while he stands in its first walk box; read with
++	// descumm, nothing copied. Dark all over still: kWorldDarkPlaces.)
++	{2, 65, 830, 1},
+ };
+ struct WorldPresetPlace { short game, room, object, x8, y8; };
+ static const WorldPresetPlace kWorldPresetPlaces[] = {{1, 93, 874, 27, 6}};
+@@ -996,6 +1006,18 @@ inline int worldPresetInstance(int game, int room) {
+ 	for (const auto &p : kWorldPresetInstances) if (p.game == game && p.room == room) return p.instance;
+ 	return 0;
+ }
++// From 0414 a room its game draws dark all over, one color but for what its
++// scripts draw as the one played walks in it: a place all the same (its
++// things answered in the dark), not a blank room (a cut-scene's backdrop).
++// Loom's dark path (room 65; its entry, its local script 200 and global
++// scripts 72 and 78, read with descumm, nothing copied): Bobbin sees his way
++// only once Night Vision is spun on its 828.
++struct WorldDarkPlace { short game, room; };
++static const WorldDarkPlace kWorldDarkPlaces[] = {{2, 65}};
++inline bool worldDarkPlace(int game, int room) {
++	for (const WorldDarkPlace &d : kWorldDarkPlaces) if (d.game == game && d.room == room) return true;
++	return false;
++}
+ inline bool worldStagedRoom(int game, int room) {
+ 	for (const auto &p : kWorldPresetStates) if (p.game == game && p.room == room) return true;
+ 	for (const auto &p : kWorldPresetPlaces) if (p.game == game && p.room == room) return true;
+@@ -2679,7 +2701,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{3, 361, 6}, // (from 0377 the Last Crusade's room 25's door locked by the capture: see kWorldDoorLocks)
+ 	{2, 433, -24}, // (from 0379 Loom's lamb's ledge touchable, Fleece's story told: see kWorldValueArrivals)
+ 	{4, 65, -6}, // (from 0400 Fate of Atlantis's case in Barnett College's room 4 open, its urn free to take: see kWorldValueReaders)
+-	{6, 325, -6}, {6, 324, 18}}; // (from 0402 Sam & Max's World of Fish's bolt loosened, Sam on its big fish: see kWorldValueReaders)
++	{6, 325, -6}, {6, 324, 18}, // (from 0402 Sam & Max's World of Fish's bolt loosened, Sam on its big fish: see kWorldValueReaders)
++	{2, 828, 24}}; // (from 0414 Loom's dark path's 828 once Night Vision is spun on it, kWorldClassValue + 40: see kWorldValueWays)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2932,6 +2955,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, 0x8000 + 3495, {1, 0, 0, 0}}, {2, 0x8000 + 3496, {1, 0, 0, 0}}, {2, 0x8000 + 3515, {1, 0, 0, 0}},
+ 	{2, 196, {444, 0, 0, 0}}, {2, kWorldClassValue + 36, {1, 0, 0, 0}}, // (from 0379 Fleece's story told: see kWorldValueArrivals)
+ 	{2, 202, {1, 2, 0, 0}}, // (from 0413 the dragon's lair's gold: 1 straw, 2 burnt, the dragon gone; see kWorldValueArrivals)
++	{2, 0x8000 + 3476, {1, 0, 0, 0}}, // (from 0414 the dragon asleep, bit 217.4: see kWorldValueArrivals)
++	{2, kWorldClassValue + 40, {1, 0, 0, 0}}, // (from 0414 the dark path's 828 given class 24 by Night Vision, global script 78: see kWorldValueWays)
+ 	// (From 0385 Day of the Tentacle's hamster, 219 1 to 7, bits 23 and 22
+ 	// (its first run in the generator, the generator charged), the
+ 	// Chron-o-John's plug (bit 10) and room 53's cord hooked up (545's
+@@ -3874,7 +3899,14 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{2, 22, 405, 38, 0, 0x8000 + 3509, 113}, {2, 22, 405, 54, 0, 0x8000 + 3509, 113},
+ 	{3, 31, 466, kWorldVerbUse, 337, kWorldClassValue + 34, kWorldClassValue + 26}, {3, 31, 466, kWorldVerbUse, 520, kWorldClassValue + 34, kWorldClassValue + 27}, // (from 0375 a pass used with the alarm's 466: let go only while it is stamped or signed)
+ 	{6, 35, 324, kWorldVerbUse, 298, kWorldClassValue + 38, kWorldClassValue + 39}, {6, 35, 324, kWorldVerbUse, 35, kWorldClassValue + 38, kWorldClassValue + 39}, // (from 0402 Sam & Max's big fish: Sam on it too, see kWorldValueReaders;
+-	{6, 35, 324, kWorldVerbUse, 0, kWorldClassValue + 39, kWorldClassValue + 38}}; // his line as he climbs on, by the bolt's)
++	{6, 35, 324, kWorldVerbUse, 0, kWorldClassValue + 39, kWorldClassValue + 38}, // his line as he climbs on, by the bolt's)
++	// (From 0414 Loom's lair's gold turned to straw by the dragon asleep too,
++	// bit 217.4 (local script 200 leaves 474 untouchable then, and her
++	// snoring, 212, burns the straw), and her woken by Sleep backwards (local
++	// 209 clears it): see kWorldValueArrivals. 471 is untouchable while she
++	// sleeps with the gold there. 49 Straw into Gold backwards, 53 Sleep
++	// backwards.)
++	{2, 28, 470, 49, 0, 202, 0x8000 + 3476}, {2, 28, 472, 49, 0, 202, 0x8000 + 3476}, {2, 28, 468, 53, 0, 202, 0x8000 + 3476}};
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+ // code reads of where they stand is so too: the export stands them there
+@@ -4450,7 +4482,16 @@ struct WorldValueArrival { short game, room; int var; short first, last; int nee
+ // way out (465) touchable only then (kWorldShutDoors), she and the rest
+ // untouchable. Arrived at with each (at 1 with 471's and 472's class 24 as
+ // local 200 leaves them: kWorldArrivalClasses).
+-// Bit 217.4 (asleep) is not kept: the dragon is shown awake on coming in.
++// From 0414 the dragon asleep (bit 217.4, kept; set by Sleep on her awake,
++// local script 210, cleared by Sleep backwards on her asleep, 209, and by
++// her snoring's fire, 212): with the gold there (202 at 0), the room arrived
++// at with her asleep (468 and 469 touchable, 466 and 467 not, 471 not), as
++// its entry leaves it, which starts her snoring (212) again. Its row after
++// 202's (the first whose value is so is the new engine's), told apart by its
++// `var` (worldArrivalNeed). Straw into Gold backwards on the gold then reads
++// it too (kWorldValueAlsos): the straw her snoring burns (212 by 202 at 1,
++// her fourth snore: 211, global 76), 202 at 2, as with Sleep on her with the
++// straw there.
+ // From 0304 Monkey Island 2's Bloody Lip kitchen (room 11; its entry, read
+ // with descumm, nothing copied) once the cook's job is offered (bit 94, set
+ // by the bartender's local script 203): the cook (98) untouchable, his actor
+@@ -4486,7 +4527,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{2, 23, kWorldClassValue + 29, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 23, kWorldClassValue + 28, 1, 1, 0, 0, 0, 0, 0, 422}, // (from 0366 the meadow's way open, first; the shepherds out, at one)
+ 	{9, 11, 0x8000 + 159, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0370 outside the hull once the cannon's four are hit: the debris and the floating skull touchable, its entry's local script 2004)
+ 	{2, 24, kWorldClassValue + 36, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0379 the meadow once Fleece's story is told: see below)
+-	{2, 28, 202, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 28, 202, 2, 2, 0, 0, 0, 0, 0, 0}}; // (from 0413 the dragon's lair, its gold turned to straw, then the dragon gone: see above)
++	{2, 28, 202, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 28, 202, 2, 2, 0, 0, 0, 0, 0, 0}, // (from 0413 the dragon's lair, its gold turned to straw, then the dragon gone: see above)
++	{2, 28, 0x8000 + 3476, 1, 1, 0, 0, 0, 0, 0, 0}}; // (from 0414 the dragon asleep with the gold there: see above)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -4596,7 +4638,11 @@ inline const WorldThingOwner *worldThingOwner(int game, int var) {
+ // entry's 203, turns him to. Before, such an answer stopped at its first
+ // line, everything else frozen by its cut-scene.
+ struct WorldLiveEntry { short game, room; };
+-static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}}; // (from 0339 Loom's waterspout: see kWorldValueReaders)
++// From 0414 Loom's dragon's lair (room 28; its entry, read with descumm,
++// nothing copied): with her asleep (bit 217.4) its entry starts her snoring
++// (local script 212), which burns the straw once the gold is turned to it
++// (kWorldValueAlsos' rows of the gold).
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}}; // (from 0339 Loom's waterspout: see kWorldValueReaders)
+ // From 0348 a walk box of a place that plays a thing's answer as the one
+ // played walks into it, while a value kept is so (its game's local script
+ // watching their walk box): the answer of `object` by `kind` there, as a tap
+@@ -5116,7 +5162,15 @@ static const WorldValueWay kWorldValueWays[] = {
+ 	// 217.3 and 218.6 set (kWorldValueBits) through her farewell, local script
+ 	// 208, which sets 219.11, the visit over. Not followed: 214.4, which 208
+ 	// sets too.)
+-	{2, 25, 446, 24, 430, 0x8000 + 3515, 1, {0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494}, {1, 1, 1}}};
++	{2, 25, 446, 24, 430, 0x8000 + 3515, 1, {0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494}, {1, 1, 1}},
++	// (From 0414 the dragon's lair's way out, room 28's 465, read with
++	// descumm, nothing copied: its walk, global script 72, takes Bobbin to the
++	// dark path (room 65, at 827) as its map has it while 828 lacks class 24,
++	// else to the woods (room 30, at 507). Night Vision spun on 828 there,
++	// global script 78, gives it class 24 and ends in room 30 outside its
++	// cut-scene (an answer that goes there, as 0283's: no kWorldComesBacks
++	// row); kept as kWorldClassValue + 40, its touch.)
++	{2, 28, 465, 30, 507, kWorldClassValue + 40, 1, {kWorldClassValue + 40}, {1}}};
+ inline bool worldValueWayDoor(int game, int room, int door) {
+ 	for (const WorldValueWay &w : kWorldValueWays) if (w.game == game && w.room == room && w.door == door) return true;
+ 	return false;
+@@ -7588,7 +7642,7 @@ static const WorldDraftUse kWorldDraftUses[] = {
+ 	{2, 8, 256, kWorldVerbDraft + 2 + 16}, {2, 8, 257, kWorldVerbDraft + 2}, {2, 8, 258, kWorldVerbDraft + 2}, {2, 8, 258, kWorldVerbDraft + 2 + 16},
+ 	{2, 13, 325, kWorldVerbDraft + 4 + 16},
+ 	{2, 28, 473, kWorldVerbDraft + 1}, {2, 28, 474, kWorldVerbDraft + 1}, {2, 28, 475, kWorldVerbDraft + 1}, // (from 0413 the straw turned to gold again, once shown: kWorldValueArrivals' rows of room 28)
+-	{2, 28, 466, kWorldVerbDraft + 5}, {2, 28, 467, kWorldVerbDraft + 5}, {2, 28, 468, kWorldVerbDraft + 5 + 16},
++	{2, 28, 466, kWorldVerbDraft + 5}, {2, 28, 467, kWorldVerbDraft + 5}, {2, 28, 468, kWorldVerbDraft + 5 + 16}, {2, 28, 469, kWorldVerbDraft + 5 + 16}, // (from 0414 469 too, shown with her asleep as the lair is arrived at so)
+ 	{2, 28, 470, kWorldVerbDraft + 1 + 16}, {2, 28, 471, kWorldVerbDraft + 1 + 16}, {2, 28, 472, kWorldVerbDraft + 1 + 16},
+ 	{2, 46, 685, kWorldVerbDraft + 11}, {2, 46, 685, kWorldVerbDraft + 0 + 16},
+ 	{2, 22, 405, kWorldVerbDraft + 6}, {2, 22, 405, kWorldVerbDraft + 6 + 16}, // (from 0356 the chalice emptied and filled, at its tower's top)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index fd5b3936..23b79373 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -119,7 +119,7 @@ static const WorldRoom kWorldMap_loomRooms[] = {
+ 	{2, 0, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {12, 0, 12},
+ 	{13, 0, 13}, {15, 0, 15}, {16, 0, 16}, {17, 0, 17}, {18, 0, 18}, {20, 0, 20}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26},
+ 	{28, 0, 28}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {35, 0, 35}, {36, 0, 36}, {37, 0, 37}, {38, 0, 38},
+-	{41, 0, 41}, {43, 0, 43}, {44, 0, 44}, {45, 0, 45}, {46, 0, 46}, {47, 0, 47}, {50, 0, 50}, {62, 0, 62}, {63, 0, 63},
++	{41, 0, 41}, {43, 0, 43}, {44, 0, 44}, {45, 0, 45}, {46, 0, 46}, {47, 0, 47}, {50, 0, 50}, {62, 0, 62}, {63, 0, 63}, {65, 0, 65},
+ };
+ static const WorldLink kWorldMap_loomLinks[] = {
+ 	{2, 153, 3, 160, 0}, {3, 160, 2, 153, 0}, {3, 161, 5, 200, 0}, {3, 162, 4, 167, 0}, {3, 163, 10, 284, 0}, {3, 164, 10, 284, 0},
+@@ -130,14 +130,14 @@ static const WorldLink kWorldMap_loomLinks[] = {
+ 	{17, 352, 16, 349, 0}, {17, 353, 22, 400, 0}, {17, 356, 16, 345, 0}, {18, 369, 20, 0, 0},
+ 	{18, 371, 20, 0, 0}, {20, 388, 18, 0, 0}, {20, 389, 18, 0, 0}, {22, 400, 17, 353, 0},
+ 	{22, 401, 16, 348, 0}, {22, 402, 18, 368, 0}, {23, 418, 15, 338, 0}, {23, 419, 24, 429, 0}, {23, 420, 16, 347, 0}, {24, 429, 23, 419, 0},
+-	{24, 430, 25, 446, 0}, {25, 446, 24, 430, 0}, {26, 449, 46, 683, 0}, {28, 465, 30, 0, 0}, {30, 506, 33, 542, 0}, {30, 507, 28, 0, 0},
++	{24, 430, 25, 446, 0}, {25, 446, 24, 430, 0}, {26, 449, 46, 683, 0}, {28, 465, 65, 827, 0}, {30, 506, 33, 542, 0}, {30, 507, 28, 0, 0},
+ 	{30, 508, 31, 0, 0}, {30, 509, 32, 0, 0}, {30, 510, 32, 0, 0}, {30, 517, 31, 0, 0}, {30, 518, 31, 0, 0}, {31, 521, 30, 0, 0},
+ 	{32, 537, 30, 509, 0}, {32, 538, 30, 0, 0}, {33, 542, 30, 506, 0}, {33, 543, 34, 557, 0}, {34, 557, 33, 543, 0}, {34, 558, 35, 587, 0},
+ 	{34, 559, 46, 684, 0}, {35, 587, 34, 558, 0}, {35, 588, 36, 598, 0}, {35, 596, 36, 598, 0}, {36, 598, 35, 588, 0}, {36, 599, 37, 601, 0},
+ 	{37, 601, 36, 599, 0}, {37, 602, 38, 609, 0}, {37, 603, 41, 630, 0}, {38, 609, 37, 602, 0}, {38, 623, 37, 602, 0}, {41, 630, 37, 603, 0},
+ 	{43, 639, 44, 652, 0}, {44, 652, 43, 0, 0}, {44, 653, 45, 0, 0}, {45, 655, 43, 0, 0}, {46, 681, 47, 696, 0}, {46, 683, 26, 449, 0},
+ 	{46, 684, 34, 0, 0}, {47, 695, 50, 722, 0}, {47, 696, 46, 681, 0}, {50, 721, 7, 251, 0}, {50, 722, 47, 695, 0}, {62, 807, 5, 203, 0},
+-	{63, 819, 5, 203, 0}, {63, 821, 62, 0, 0}, {63, 822, 62, 0, 0},
++	{63, 819, 5, 203, 0}, {63, 821, 62, 0, 0}, {63, 822, 62, 0, 0}, {65, 827, 28, 465, 0},
+ };
+ static const WorldArea kWorldMap_loomAreas[] = {
+ 	{43, "The castle"},
+@@ -546,7 +546,7 @@ static const WorldArea kWorldMap_zakAreas[] = {
+ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+-	{kWorldMap_loomRooms, 40, kWorldMap_loomLinks, 88, kWorldMap_loomAreas, 2},
++	{kWorldMap_loomRooms, 41, kWorldMap_loomLinks, 89, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 111, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 9a5777b5..322f5f51 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -840,7 +840,9 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 	// A v3-v6 room drawn entirely by its entry script comes out one color.
+ 	// Still one color with it, the room is no place (a cutscene's or a text
+ 	// screen's backdrop).
+-	if (!render()) {
++	// (From 0414 not one its game draws dark all over, kWorldDarkPlaces:
++	// Loom's dark path.)
++	if (!render() && !(game && worldDarkPlace((int)(game - kWorldGames), room))) {
+ 		if (_game.version <= 6 && !scripted) return scummverseExportScene(room, file, problem, true, shown, shownCount, depths);
+ 		problem = "blank room";
+ 		return false;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6a6b6c2d..b489fcf6 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -18216,6 +18216,18 @@ SandboxEngine::LoomIsland SandboxEngine::loomCrystalgardPlayed() {
+ // she snores; afresh, Sleep and Sleep backwards with the gold: as before;
+ // come into with 202 at 2 alone: the way out open. Before, the way out was
+ // open from the start and the straw's and the dragon's answers did nothing.
++// From 0414 the dragon asleep (bit 217.4, kept): Sleep on her, kept
++// through a save and a load, shown asleep; Straw into Gold backwards on the
++// gold then: her snoring burns the straw, she gone (202 at 2), awake (217.4
++// clear), the way out open; afresh, come into with her asleep: she shown
++// so, Sleep backwards waking her. Before, she was shown awake on coming in
++// and the straw turned while she slept was filed as with her awake (never
++// burnt). And the dark path (room 65, kWorldDarkPlaces, kWorldValueWays'
++// row of 465, 828's class kept as its touch): with the dragon gone, the lair's
++// way out to it; Night Vision on its 828 to the woods (room 30), 828's class
++// 24 kept, through a save and a load; the way out to the woods then; the
++// dark path's 827 back to the lair. Before, the way out led to the woods at
++// once.
+ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 	LoomIsland c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -18480,7 +18492,8 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(chosen(472) && spun(straw + 16) && keptValue(g, gold) == 1 && shown(475), "the gold not turned to straw again");
+ 		ok = ok && check(chosen(466) && spun(terror) && _game == g && _room == 28 && keptValue(g, gold) == 2 && doorIn(465) && !shown(466) && !shown(467) && !shown(473), "Terror on the dragon with the straw not burning it, she gone, the way out open");
+ 		ok = ok && check(saved() && _room == 28 && keptValue(g, gold) == 2 && doorIn(465) && !shown(466), "the dragon gone not kept through a save and a load");
+-		ok = ok && check(through(28, 465) && _room != 28, "the way out not leading on");
++		// (From 0414 to the dark path, room 65, where its export has it.)
++		ok = ok && check(!installed(g, worldLinkFrom(g, 28, 465)->target) || (through(28, 465) && _room != 28), "the way out not leading on");
+ 		// (Asleep: Sleep on her with the straw there, her snoring's fire.)
+ 		ok = ok && check(lair() && chosen(470) && spun(straw + 16) && keptValue(g, gold) == 1 && chosen(466) && spun(sleepDraft) && keptValue(g, gold) == 2 && doorIn(465) && !shown(468), "Sleep on the dragon with the straw not burning it as she snores, she gone");
+ 		// (Asleep with the gold there, woken by Sleep backwards: the gold's
+@@ -18492,6 +18505,52 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(enter(g, 28, 0, problem) && doorIn(465) && !shown(466) && !shown(470) && !shown(473), "room 28 come into with the dragon gone not showing its way out open");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0414 the dragon asleep, bit 217.4, kept: the lair come into so,
++	// the gold turned to straw then filed so, her snoring burning it.)
++	const int asleep = 0x8000 + 3476;
++	if (lairWay && lairWay->opens && worldKeptValue(g, asleep) && installed(g, 28) && PanelBridge::valueAnswered(g, 28, 470, kWorldVerbDraft + straw + 16, 0, 0, 0, worldValueKey(0, 1))) {
++		what = "the dragon's lair with the dragon asleep: kept, come into so, the gold turned to straw as she snores (room 28)";
++		++c.cases;
++		const int gold = lairWay->opens;
++		auto lair = [&](bool sleeping) {
++			fresh();
++			_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++			if (sleeping) _kept[g * 65536 + asleep] = 1;
++			return enter(g, 28, 0, problem) && _room == 28;
++		};
++		bool ok = check(lair(false) && chosen(466) && spun(sleepDraft) && keptValue(g, asleep) == 1 && shown(468) && !shown(466), "Sleep on the dragon not keeping her asleep");
++		ok = ok && check(saved() && _room == 28 && keptValue(g, asleep) == 1 && shown(468) && !shown(466) && !shown(471) && shown(470) && !doorIn(465), "the dragon asleep not kept through a save and a load, or not shown so");
++		ok = ok && check(chosen(470) && spun(straw + 16) && keptValue(g, gold) == 2 && keptValue(g, asleep) == 0 && doorIn(465) && !shown(468) && !shown(473), "Straw into Gold backwards on the gold with the dragon asleep not filed so: her snoring not burning the straw");
++		ok = ok && check(lair(true) && shown(468) && shown(469) && !shown(466) && !shown(471) && shown(470) && !doorIn(465), "room 28 come into with the dragon asleep not showing her so");
++		ok = ok && check(chosen(468) && spun(sleepDraft + 16) && keptValue(g, asleep) == 0 && shown(466) && shown(471) && !shown(468), "Sleep backwards on the dragon asleep as come into not waking her");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0414 the dark path, room 65: the lair's way out to it while 828
++	// lacks class 24; Night Vision on 828 there to the woods, room 30
++	// (global script 78), 828's class kept; then the way out to the woods.)
++	const WorldValueWay *darkWay = nullptr;
++	for (const WorldValueWay &w : kWorldValueWays) if (!darkWay && g >= 0 && w.game == g && w.room == 28 && w.door == 465) darkWay = &w;
++	int darkPlace = 0, darkX, darkY, darkFacing;
++	const int nightVision = 3;
++	if (darkWay && worldKeptClass(g, darkWay->var) && lairWay && lairWay->opens && installed(g, 28) && installed(g, 65) && installed(g, 30) && worldLinkFrom(g, 28, 465) && worldLinkFrom(g, 28, 465)->target == 65 &&
++		worldLinkFrom(g, 65, 827) && PanelBridge::answerGoes(g, 65, 828, kWorldVerbDraft + nightVision, 0, 0, darkPlace, darkX, darkY, darkFacing, nullptr) && darkPlace == darkWay->to) {
++		what = "the dark path: the lair's way out to it, Night Vision on its dark to the woods, the way out to the woods then (rooms 28, 65, 30)";
++		++c.cases;
++		auto lairGone = [&](int seen) {
++			fresh();
++			_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++			_kept[g * 65536 + lairWay->opens] = 2;
++			if (seen) _kept[g * 65536 + darkWay->var] = 1;
++			return enter(g, 28, 0, problem) && _room == 28 && doorIn(465);
++		};
++		bool ok = check(lairGone(0) && through(28, 465) && _game == g && _room == 65 && keptValue(g, darkWay->var) == 0, "the lair's way out not leading to the dark path");
++		ok = ok && check(chosen(828) && spun(nightVision) && _game == g && _room == darkWay->to && keptValue(g, darkWay->var) == 1, "Night Vision on the dark path not leading to the woods, 828's class kept");
++		ok = ok && check(saved() && _room == darkWay->to && keptValue(g, darkWay->var) == 1, "Night Vision spun not kept through a save and a load");
++		ok = ok && check(lairGone(1) && through(28, 465) && _game == g && _room == darkWay->to, "the lair's way out with Night Vision spun not leading to the woods");
++		fresh();
++		ok = ok && check(enter(g, 65, 0, problem) && _room == 65 && through(65, 827) && _game == g && _room == 28, "the dark path's way back not leading to the lair");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -27166,7 +27225,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// carried here: refused, as one with no picture is never taken,
+ 			// nothing else changed.)
+ 			const bool noPicture = took && !isCarried(g, room, id) && !StageBridge::objectPictures(o) && _speech == "I can't pick that up." && pictureNow(o, id) == from;
+-			bool same = noPicture || (pictureNow(o, id) == after && isCarried(g, room, id) == took);
++			// (From 0414 one whose answer has taken the one played elsewhere
++			// already (Loom's through its controls, settled: Night Vision on the
++			// dark path's 828, room 65, to the woods): its picture where it
++			// lies, as its answer left it there.)
++			const Common::HashMap<int, int>::const_iterator leftAt = _game == g && _room != room ? _pictures.find(thingKey(g, room, id)) : _pictures.end();
++			bool same = noPicture || ((leftAt != _pictures.end() ? leftAt->_value : pictureNow(o, id)) == after && isCarried(g, room, id) == took);
+ 			int unpictured = 0, by = 0;
+ 			for (int i = 0; i < count && !noPicture; ++i) {
+ 				const int r = others[4 * i], other = others[4 * i + 1], picture = others[4 * i + 2];
+@@ -28656,7 +28720,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to

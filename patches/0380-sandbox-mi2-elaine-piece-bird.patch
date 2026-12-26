@@ -1,0 +1,360 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 40cbfa6b..f6d4e0af 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -464,9 +464,14 @@ static const int kWorldExportVersion = 25;
+ // into with room 55's 613 carried: the dog's sniffing and the gardener's
+ // talk, global script 47, bit 210, the one played put in room 56; the
+ // gardener gone by 210, the dog picked up then): "monkey2-v46".
++// From 0380 Monkey Island 2's again (Elaine's piece of the map blown away
++// from the mansion's garden, room 53, a chase that ends by leaving it,
++// kWorldChases' `goes`, through room 52: bits 41 and 42; room 59
++// arrived at with 42, its 663 touchable, its verb 20, kWorldVerbOwn, bit
++// 43): "monkey2-v47".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 21 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363; tentacle 23 from 0357) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 22 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+@@ -1676,7 +1681,11 @@ enum WorldVerbKind {
+ 	// The hand (Full Throttle's): pick up, open, close, else it doesn't work.
+ 	kWorldVerbHand,
+ 	// A note of Loom's distaff (its id the note, 0 c .. 7 high C).
+-	kWorldVerbNote
++	kWorldVerbNote,
++	// From 0380 a verb of its game's own scripts that none of its panel's is
++	// (kWorldOwnVerbs: its number): Monkey Island 2's 20, which room 59's
++	// map piece (663) answers with its bird scene.
++	kWorldVerbOwn
+ };
+ // The verb a things file's answers count one under (bit k: kind k, 1..13):
+ // the oldest games' own verbs as the nearest of those.
+@@ -1685,7 +1694,7 @@ inline int worldVerbAnswerKind(int kind) {
+ 	case kWorldVerbRead: return kWorldVerbLook;
+ 	case kWorldVerbUnlock: return kWorldVerbOpen;
+ 	case kWorldVerbFix: case kWorldVerbPutOn: case kWorldVerbTakeOff: return kWorldVerbUse;
+-	case kWorldVerbNewKid: case kWorldVerbAct: case kWorldVerbHand: case kWorldVerbNote: return 0;
++	case kWorldVerbNewKid: case kWorldVerbAct: case kWorldVerbHand: case kWorldVerbNote: case kWorldVerbOwn: return 0;
+ 	default: return kind;
+ 	}
+ }
+@@ -1738,7 +1747,13 @@ static const WorldVerb kWorldVerbs[] = {
+ // for a thing; one without a verb 3 of its own gets the game's answer for
+ // that, as its sentence script gives it).
+ struct WorldOwnVerb { short game, kind, verb; };
+-static const WorldOwnVerb kWorldOwnVerbs[] = {{8, kWorldVerbAct, 3}};
++// From 0380 Monkey Island 2's kWorldVerbOwn, its verb 20: room 59's 663's,
++// whose script starts global script 46 (the bird takes Elaine's piece of
++// the map: bit 43), as the fishing pole (269) used on it does through
++// global script 56 (read with descumm, nothing copied). The pole is the
++// fishing contest's (room 28, a place not exported), so the export plays
++// that verb itself (kWorldValueReaders' row of 663).
++static const WorldOwnVerb kWorldOwnVerbs[] = {{8, kWorldVerbAct, 3}, {1, kWorldVerbOwn, 20}};
+ // Who is played where (from 0253, for its things' export), in a game whose
+ // places each belong to one of its players: from room `first` to `last`,
+ // the actor played there (else the one its start plays). Day of the
+@@ -2651,6 +2666,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, kWorldClassValue + 28, {1, 0, 0, 0}}, {2, kWorldClassValue + 29, {1, 0, 0, 0}}, // (from 0366 see kWorldWalkPasts)
+ 	{2, 0x8000 + 3471, {1, 0, 0, 0}}, // (from 0362 Bobbin a glassmaker to see, room 16's workers: see kWorldValueReaders)
+ 	{1, 0x8000 + 210, {1, 0, 0, 0}}, // (from 0363)
++	{1, 0x8000 + 40, {1, 0, 0, 0}}, {1, 0x8000 + 41, {1, 0, 0, 0}}, {1, 0x8000 + 42, {1, 0, 0, 0}}, // (from 0380 Elaine's piece: kWorldChases)
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+ 	{9, 0x8000 + 193, {1, 0, 0, 0}}, {9, 0x8000 + 197, {1, 0, 0, 0}}, // (from 0369 his questions asked once: kWorldTalkOnces)
+@@ -3331,7 +3347,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// none), the outfit (180) at 403, Indy's own; then, either way, out
+ 	// through 848 into room 77. Read with descumm, nothing copied.)
+ 	{3, 25, 361, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 35, 0, 0, 0},
+-	{3, 25, 363, kWorldVerbWalk, 0, 364, 0, 0, 0x8000 + 1487, 0, 0, 0}};
++	{3, 25, 363, kWorldVerbWalk, 0, 364, 0, 0, 0x8000 + 1487, 0, 0, 0},
++	// (From 0380 room 59's 663, Elaine's piece in the tree (touchable by bit
++	// 42: kWorldValueArrivals), its verb 20 (kWorldVerbOwn): global script
++	// 46, the bird taking it off through rooms 58, 59 and 45 (kWorldComesBacks),
++	// bit 43, 663 untouchable, the one played back in room 58.)
++	{1, 59, 663, kWorldVerbOwn, 0, 0, 0, 0, 0x8000 + 42, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+@@ -3885,6 +3906,9 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
+ // them back to work once Bobbin is right of x 242, where the entry leaves
+ // him; at a shepherd (422) they stay out. Aggregate init leaves it 0 for
+ // every other row.
++// From 0380 an `also` at 0: the new engine's arrival so only while that
++// value is clear (its export arrives with it so, as by default): Monkey
++// Island 2's room 59 by bit 42 while 43 is clear.
+ struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade, drawn; int also; short alsoValue; int at; };
+ // From 0379 Loom's meadow (room 24; its entry and global script 69, read
+ // with descumm, nothing copied) once Fleece's story is told: at its end 69
+@@ -3909,6 +3933,12 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{2, 22, 113, 353, 353, 0, 0, 0, 0, 0, 0}, {2, 22, 113, 348, 348, 0, 0, 0, 0, 0, 0}, // (from 0356 room 22's levels: see kWorldEntriesFrom)
+ 	{2, 18, kWorldClassValue + 25, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0348 Loom's room 18, Mandible and Crucible gone)
+ 	{5, 29, 0x8000 + 36, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0351 Dr. Fred asleep in his lab: its local script 206, with his talk's begins, kWorldTalkBegins)
++	// (From 0380 Monkey Island 2's view down from the tree, room 59 (its
++	// entry's local script 200, read with descumm, nothing copied): with bit
++	// 42 (Elaine's piece blown through room 52: kWorldChases) and not 43,
++	// the piece caught in the tree, 663, touchable; its `also` 43 at 0: only
++	// while 43 is clear, as its entry reads it.)
++	{1, 59, 0x8000 + 42, 1, 1, 0, 0, 0, 0x8000 + 43, 0, 0},
+ 	// (From 0354 The Dig's canyon, room 15, once the wreck's hanging wire is
+ 	// tapped (bit 45, its local script 2001; read with descumm, nothing
+ 	// copied): its entry's local script 2009 plays 2002, Low's crew back at
+@@ -4085,8 +4115,26 @@ inline bool worldLiveEntry(int game, int room) {
+ // (bit 69: in the grate, 182 touchable); picked up, they are carried (bit 70,
+ // gone for good). Before, 182 was never touchable. (The loose teeth are not
+ // drawn here: only caught, kWorldActorThings.)
+-struct WorldChase { short game, room; int thing; short costume; int need; short fromX, fromY, x, y, reach; int caught, gone; };
+-static const WorldChase kWorldChases[] = {{5, 26, 182, 115, 190, 467, 136, 222, 117, 24, 0x8000 + 69, 0x8000 + 70}};
++// From 0380 `goes` (0: none), the place a chase ends in, leaving its own:
++// its catch then is `caught` set (not a thing made touchable; `need` 0,
++// none), the export's frames played on until its scripts settle there, the
++// answer filed so going there (as 0283's) with the values kept it leaves
++// on the way; and `reads` (0: none), a value kept the chase is played
++// with only, set to 1 as the export arrives (its entry's scripts reading
++// it), with it clear never caught (else told). Monkey Island 2's piece of
++// the map Elaine drops (read with descumm, nothing copied): bit 40 (her
++// talk, room 56's local script 201) has room 53's entry start its local
++// script 201, the piece (actor 11, costume 11) at 160, 135; its 202 walks it
++// 50 pixels off whenever the one played comes within 40, until he is left
++// of x 70: then its cut-scene (bit 41) blows it away, walks him to the way
++// out (598) and starts that way's verb, into room 52, whose entry starts
++// global script 45 (bit 42; the piece carried off through rooms 52 and
++// 45), the one played left by the bridge there. Its thing, 598, the
++// way it leaves by. Before, the piece was never blown away (the test set
++// bit 43 by hand).
++struct WorldChase { short game, room; int thing; short costume; int need; short fromX, fromY, x, y, reach; int caught, gone; short goes; int reads; };
++static const WorldChase kWorldChases[] = {{5, 26, 182, 115, 190, 467, 136, 222, 117, 24, 0x8000 + 69, 0x8000 + 70, 0, 0},
++	{1, 53, 598, 11, 0, 240, 135, 56, 147, 24, 0x8000 + 41, 0x8000 + 43, 52, 0x8000 + 40}}; // (from 0380)
+ static const int kWorldChaseAnswer = 0xFFFC;
+ // From 0325 Day of the Tentacle's 10, the rain (read with descumm, nothing
+ // copied): the bucket (room 15, 105) of soapy water (214 at 3: filled at
+@@ -4142,7 +4190,8 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0}, {5,
+ 	{7, 257, 0x8000 + 71, 1, 18, 0, 0}, // (from 0365 the gas siphoned and the cops seeing the one played: global 257, then 93, the gas brought to Mo (86 with 108), out at her garage's door)
+ 	{9, 223, 0, 0, 0, 0, 0}, // (from 0344)
+ 	{5, 66, 0x8000 + 66, 1, 43, 0, 1}, // (from 0346 the stamps inked: global script 66, on to room 43)
+-	{5, 8, 0x8000 + 40, 1, 29, 0, 0}}; // (from 0346 the diamond delivered: global script 8, through rooms 36 and 69 to 29)
++	{5, 8, 0x8000 + 40, 1, 29, 0, 0}, // (from 0346 the diamond delivered: global script 8, through rooms 36 and 69 to 29)
++	{1, 46, 0x8000 + 43, 1, 58, 0, 0}}; // (from 0380 the bird takes Elaine's piece: global script 46, room 59's 663's verb 20, through rooms 58, 59 and 45 to 58)
+ inline const WorldComesBack *worldComesBackVia(int game, int via) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e6f6f598..920ebaaa 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -10581,6 +10581,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 			int verb = v.kind == kWorldVerbUse && v.with ? useVerb : v.kind == kWorldVerbGive ? giveVerb : 0;
+ 			for (uint k = 0; !verb && k < kinds.size(); ++k) if (kinds[k] == v.kind) verb = verbs[k];
++			// (From 0380 a verb of its game's own scripts no panel verb is,
++			// kWorldVerbOwn: by its number there, kWorldOwnVerbs.)
++			for (const WorldOwnVerb &own : kWorldOwnVerbs) if (!verb && own.game == gameIndex && own.kind == v.kind && v.kind == kWorldVerbOwn) verb = own.verb;
+ 			// (From 0338 a door's own walk, by its game's own verb for it, as
+ 			// its walk to the door plays it: the Last Crusade's catacombs' gap
+ 			// and its pit's hole. Not Loom's, whose controls have no verbs.)
+@@ -11282,10 +11285,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
+ 		// (From 0319 its chases, kWorldChases: the chased one driven into the
+ 		// thing that catches it, as a player drives it, with that thing in its
+-		// picture 1 and, checked, in its picture 0.)
++		// picture 1 and, checked, in its picture 0. From 0380 one that ends by
++		// leaving its place (`goes`): caught once `caught` is set, played on
++		// until its scripts settle in `goes`, its answer going there; with its
++		// `reads` set, and, checked, clear.)
+ 		for (uint cn = 0; !old && !heldThing && cn < ARRAYSIZE(kWorldChases) && !shouldQuit(); ++cn) {
+ 			const WorldChase &w = kWorldChases[cn];
+-			if (w.game != gameIndex || w.need <= 0 || w.need >= _numGlobalObjects || w.thing <= 0 || w.thing >= _numGlobalObjects) continue;
++			if (w.game != gameIndex || (w.need <= 0 && !w.goes) || w.need >= _numGlobalObjects || w.thing <= 0 || w.thing >= _numGlobalObjects) continue;
+ 			for (int shut = 0; shut < 2 && !shouldQuit(); ++shut) {
+ 				putBack();
+ 				const int played = worldPlayedIn(gameIndex, w.room);
+@@ -11296,9 +11302,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				const bool there = arrive(w.room, 0) && _currentRoom == here(w.room) && getObjectIndex(w.thing) > 0;
+ 				valueSet = ValueSet();
+ 				if (!there) { quiet(); _scummverseStepBudget = -1; warning("SCUMMVERSE world things: %s room %d not arrived at for %d's chase (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing); break; }
+-				if (shut) showAs(w.need, 0);
+-				runEntryScript();
++				if (shut && w.need > 0) showAs(w.need, 0);
+ 				Actor *a = _actors[ego];
++				// (From 0380 its `reads` set once the one played is where it
++				// begins, its entry's scripts run again reading it: not chased
++				// off from where the place is arrived at first.)
++				if (w.reads) { a->putActor(w.fromX, w.fromY, _currentRoom); keptWrite(w.reads, shut ? 0 : 1); }
++				runEntryScript();
+ 				a->putActor(w.fromX, w.fromY, _currentRoom);
+ 				const int from = pictureOf(w.thing);
+ 				Common::Array<int> varsWere;
+@@ -11322,7 +11332,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					heard(e);
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 					stepFrame();
+-					if (!untouchable(w.thing)) { caught = frame; at = a->getRealPos(); }
++					if (w.goes ? keptRead(w.caught) != 0 : !untouchable(w.thing)) { caught = frame; at = a->getRealPos(); }
+ 				}
+ 				for (; caught >= 0 && frame < 6600 && settled < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
+ 					heard(e);
+@@ -11330,7 +11340,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					stepFrame();
+ 					bool moving = a->_moving;
+ 					for (int n = 1; n < _numActors; ++n) moving = moving || (_actors[n]->isInCurrentRoom() && _actors[n]->_costume == w.costume && _actors[n]->_moving);
+-					settled = !vm.cutSceneStackPointer && _userPut >= userPut && !moving ? settled + 1 : 0;
++					// (From 0380 one that leaves: settled only there, the one played in it.)
++					const bool in = !w.goes || (_currentRoom == here(w.goes) && a->_room == _currentRoom && VAR(VAR_EGO) == ego);
++					settled = !vm.cutSceneStackPointer && _userPut >= userPut && !moving && in ? settled + 1 : 0;
+ 				}
+ 				heard(e);
+ 				_scummverseStatesSet = nullptr;
+@@ -11338,14 +11350,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				_scummverseStepBudget = -1;
+ 				if (shut) {
+ 					quiet();
+-					if (caught >= 0) warning("SCUMMVERSE world things: %s room %d: %d caught with %d shut, at frame %d (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing, w.need, caught);
+-					else debug(1, "SCUMMVERSE world things: %s room %d: %d not caught with %d shut in %d frames, as named", kWorldGames[gameIndex].gameid, w.room, w.thing, w.need, frame);
++					if (caught >= 0) warning("SCUMMVERSE world things: %s room %d: %d caught with %d shut, at frame %d (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing, w.need ? w.need : w.reads, caught);
++					else debug(1, "SCUMMVERSE world things: %s room %d: %d not caught with %d shut in %d frames, as named", kWorldGames[gameIndex].gameid, w.room, w.thing, w.need ? w.need : w.reads, frame);
+ 					continue;
+ 				}
+-				if (caught < 0 || spent || settled < 10 || _currentRoom != here(w.room) || ABS(at.x - w.x) >= w.reach || ABS(at.y - w.y) >= w.reach) {
++				if (caught < 0 || spent || settled < 10 || _currentRoom != here(w.goes ? w.goes : w.room) || ABS(at.x - w.x) >= w.reach || ABS(at.y - w.y) >= w.reach) {
+ 					quiet();
+ 					warning("SCUMMVERSE world things: %s room %d: %d %s (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing,
+-						caught < 0 ? "never caught" : spent || settled < 10 || _currentRoom != here(w.room) ? "caught, its scripts not settling there" : "caught away from where it is named");
++						caught < 0 ? "never caught" : spent || settled < 10 || _currentRoom != here(w.goes ? w.goes : w.room) ? "caught, its scripts not settling there" : "caught away from where it is named");
++					debug(1, "SCUMMVERSE world things: %s room %d: %d's chase: caught at frame %d, the one played at %d,%d, room %d at frame %d", kWorldGames[gameIndex].gameid, w.room, w.thing, caught, at.x, at.y, (int)_currentRoom, frame);
+ 					break;
+ 				}
+ 				debug(1, "SCUMMVERSE world things: %s room %d: %d caught at frame %d, the one played at %d,%d, as named", kWorldGames[gameIndex].gameid, w.room, w.thing, caught, at.x, at.y);
+@@ -11360,6 +11373,16 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				}
+ 				touches(e.others, w.room, w.thing, false, Common::Array<int>(), was, set, owned);
+ 				while (e.others.size() > 3 * 64) e.others.resize(e.others.size() - 3);
++				// (From 0380 one that leaves: going there, where its scripts leave
++				// the one played, as an answer that goes elsewhere (0283's).)
++				if (w.goes) {
++					while (e.others.size() > 3 * 62) e.others.resize(e.others.size() - 3);
++					const Common::Point to = feet(a);
++					const int dir = a->getFacing(), facing = dir >= 225 && dir < 315 ? 0 : dir >= 45 && dir < 135 ? 1 : dir >= 135 && dir < 225 ? 2 : 3;
++					e.others.push_back(_currentRoom); e.others.push_back(to.x); e.others.push_back(kScummverseGoes | facing);
++					e.others.push_back(_currentRoom); e.others.push_back(to.y); e.others.push_back(kScummverseGoesY);
++					debug(1, "SCUMMVERSE world things: %s room %d: %d's chase goes to %d, at %d,%d facing %d", kWorldGames[gameIndex].gameid, w.room, w.thing, (int)_currentRoom, to.x, to.y, facing);
++				}
+ 				Common::Array<int> leaves;
+ 				uint kv = 0;
+ 				for (const WorldKeptValue &k : kWorldKeptValues) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index af636f0f..19cb7d5c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1444,14 +1444,17 @@ void SandboxEngine::stepAwayStep() {
+ // not carried, where its things file has that catch: its lines in turn, its
+ // thing's picture after (one drawn as an actor, kWorldActorThings, shown
+ // so), what it makes touchable and the values it leaves. Not while touring,
+-// nor while an answer is under way.
++// nor while an answer is under way. From 0380 one that ends by leaving its
++// place (`goes`), by its `reads` set: there once its lines are said, as an
++// answer that goes elsewhere (0283's): Monkey Island 2's piece of the map
++// blown out of the mansion's garden, the one played into room 52.
+ void SandboxEngine::chaseStep() {
+ 	if (_game < 0 || _player < 0 || _touring.on || _action || !_saying.empty() || _going.room) return;
+ 	double px, py;
+ 	StageBridge::position(_player, px, py);
+ 	for (const WorldChase &w : kWorldChases) {
+ 		if (w.game != _game || w.room != _room || keptValue(_game, w.caught) || keptValue(_game, w.gone) || isCarried(_game, _room, w.thing)) continue;
+-		if (fabs(px - w.x) >= w.reach || fabs(py - w.y) >= w.reach || pictureOf(_room, w.need) != 1) continue;
++		if (fabs(px - w.x) >= w.reach || fabs(py - w.y) >= w.reach || (w.need && pictureOf(_room, w.need) != 1) || (w.reads && !keptValue(_game, w.reads))) continue;
+ 		const int key[2] = {kWorldChaseAnswer, 0}, from = pictureOf(_room, w.thing);
+ 		int after, flags, others[4 * 64], count, lines;
+ 		if (!PanelBridge::thingAnswer(_game, _room, w.thing, kWorldVerbWalk, from, 0, after, flags, others, count, 64, lines, key)) continue;
+@@ -1462,6 +1465,12 @@ void SandboxEngine::chaseStep() {
+ 		touchesAfter(_game, _room, w.thing, kWorldVerbWalk, from, 0, key);
+ 		WorldValueReader v = {w.game, w.room, w.thing, kWorldVerbWalk, 0, 0, 0, 0, 0, 0, 0, 0};
+ 		valuesAfter(_game, v, from, key);
++		int place, x, y, facing;
++		if (w.goes && PanelBridge::answerGoes(_game, _room, w.thing, kWorldVerbWalk, from, 0, place, x, y, facing, key)) {
++			_going = Going();
++			_going.game = _game; _going.from = _room; _going.id = w.thing; _going.room = place;
++			_going.x = x; _going.y = y; _going.facing = facing;
++		}
+ 		_dirty = true;
+ 	}
+ }
+@@ -5075,6 +5084,9 @@ bool SandboxEngine::arrivedWith(int game, int room, int *key) const {
+ 		// (From 0303 its `need` in its picture 1 too, as its entry wants it: Day
+ 		// of the Tentacle's future's time capsule open, room 44, 441.)
+ 		if (w->need && pictureIn(game, room, w->need) != 1) continue;
++		// (From 0380 one whose `also` is at 0 only while it is clear: Monkey
++		// Island 2's room 59 by bit 42, not once 43 is set.)
++		if (w->also && !w->alsoValue && keptValue(game, w->also)) continue;
+ 		key[0] = worldArrivalNeed(*w); key[1] = w->first; // (from 0366 its own need where its place has another row so)
+ 		return true;
+ 	}
+@@ -17215,7 +17227,6 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 			ok = ok && check(dealer >= 0 && choose(120) && choose(121) && choose(122) && choose(123) && choose(124), "the dealer talked to: not his questions in turn");
+ 			if (ok && _dialog.phase) dialogEnd(false);
+ 			ok = ok && check(carriedAny(519) && carriedAt(66, 704) < 0, "the dealer's piece not given for the figurehead");
+-			_kept[g * 65536 + 0x8000 + 43] = 1;
+ 			// (From 0363 the dog got past the gardener: room 55's 613 picked up,
+ 			// the gate (room 53) walked into with it: the dog's sniffing and the
+ 			// gardener's talk (global script 47), each menu's first choice taken,
+@@ -17239,6 +17250,36 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 				ok = ok && check(talked && keptValue(g, 0x8000 + 210) == 1 && carriedAt(55, 613) < 0 && _room == 56, "the gate walked into with 613: not the gardener's talk, 210, 613 taken, room 56");
+ 				ok = ok && check(enter(g, 53, 0, problem) && !personHere(g, 53, 18) && shown(600) && doAt(kWorldVerbPickUp, 600) && carriedAt(53, 600) >= 0, "the gate again: the gardener there, or the dog not picked up");
+ 			} else ok = ok && check(carry(g, 53, 600, "", 0, false), "the dog not carried by its name");
++			// (From 0380 Elaine's piece blown away, as a player chases it: bit 40
++			// set (her talk, room 56, not played here), the garden (room 53)
++			// arrived at, the one played walked to where the export's chase blew
++			// it away (kWorldChases): bits 41 and 42, the one played in room 52;
++			// the view down from the tree (room 59, through room 58's 662): the
++			// piece in the tree (663) touchable, its verb 20 (kWorldVerbOwn): the
++			// bird, bit 43, 663 untouchable, the one played back in room 58;
++			// the view again: 663 untouchable. Before, bit 43 was set by hand.)
++			const WorldChase *blown = nullptr;
++			for (const WorldChase &w : kWorldChases) if (w.game == g && w.goes) blown = &w;
++			const bool since0380 = blown && installed(g, 52) && installed(g, 58) && installed(g, 59) && PanelBridge::valueAnswered(g, 53, 598, kWorldVerbWalk, 0, 0, kWorldChaseAnswer, 0) &&
++				PanelBridge::valueAnswered(g, 59, 663, kWorldVerbOwn, 0, 0, 0, 1);
++			if (since0380) {
++				ok = ok && check(enter(g, 53, 0, problem), "the garden (room 53) not entered");
++				if (ok) { StageBridge::walkTo(_player, blown->fromX, blown->fromY); settle(); }
++				ok = ok && check(_room == 53 && !keptValue(g, blown->caught), "the piece blown away before bit 40");
++				_kept[g * 65536 + blown->reads] = 1;
++				if (ok) { StageBridge::walkTo(_player, blown->x, blown->y); for (int t = 0; t < 30; ++t) step(1); settle(); }
++				ok = ok && check(keptValue(g, blown->caught) == 1 && keptValue(g, 0x8000 + 42) == 1 && _room == 52 && !keptValue(g, 0x8000 + 43), "the garden walked through with bit 40: not the piece blown away (41, 42), into room 52");
++				const WorldMap *island = worldMap(g);
++				int tree = -1;
++				for (int i = 0; island && i < island->linkCount; ++i) if (island->links[i].room == 58 && island->links[i].target == 59) tree = i;
++				if (ok && tree >= 0 && enter(g, 58, 0, problem)) { travel(tree); settle(); }
++				ok = ok && check(tree >= 0 && _room == 59 && shown(663), "the view down from the tree (room 59) with bit 42: 663 not touchable");
++				ok = ok && check(doAt(kWorldVerbOwn, 663) && keptValue(g, 0x8000 + 43) == 1 && _room == 58, "663's verb 20: not the bird's (43), the one played back in room 58");
++				if (ok && tree >= 0) { travel(tree); settle(); }
++				ok = ok && check(_room == 59 && !shown(663), "the view down again once the bird has the piece: 663 touchable");
++				ok = ok && check(saved() && keptValue(g, 0x8000 + 43) == 1 && keptValue(g, 0x8000 + 41) == 1, "the piece blown away and taken not kept through a save and a load");
++				if (ok) ++c.blown;
++			} else _kept[g * 65536 + 0x8000 + 43] = 1;
+ 			ok = ok && check(enter(g, 62, 0, problem) && shown(698) && useWith(carriedAt(53, 600), 698) && carriedAny(700) && carriedAt(53, 600) < 0 &&
+ 				keptValue(g, 0x8000 + 55) == 1, "the dog used on room 62's maps: not its piece carried, the dog let go");
+ 			ok = ok && check(carry(g, 19, 200, "Map piece", 0, false) && enter(g, 8, 0, problem), "Rapp Scallion's piece not carried by its name");
+@@ -25213,8 +25254,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 7768e376..a3ae254d 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -936,7 +936,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0; };
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

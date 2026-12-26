@@ -1,0 +1,38 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6d28bf7d..5812860e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -43863,6 +43863,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 		// (From 0489 in such a game too one of kWorldLateCarried a row gives:
+ 		// Full Throttle's fender, given by 571 used on 647 in room 144.)
+ 		auto lateCarried = [&](int id) { for (const WorldLateCarried &l : kWorldLateCarried) if (l.game == g && l.thing == id) return true; return false; };
++		// (From 0653 also one that only a row of kWorldValueReaders gives, at
++		// any of its values, where its records use it (startUsed), as its
++		// export carries it into its answers of two: Sam & Max's mood ring
++		// (286, from 0496) and dinosaur's tooth (571, from 0537). Before, their
++		// records of two were counted as not tried with no reason told.)
+ 		for (const WorldValueReader &v : kWorldValueReaders) {
+ 			if (!named || v.game != g) continue;
+ 			// (From 0527 by each value kept it reads too, and its `also`'s: Full
+@@ -43883,6 +43888,21 @@ Common::Error SandboxEngine::verbsTest() {
+ 					if (others[4 * i + 3] && (worldNamedAs(g, others[4 * i + 1]) || lateCarried(others[4 * i + 1])) && !carryable.contains(others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
+ 			}
+ 		}
++		// (From 0653, stacked: its pass for the things startUsed names, after
++		// the named games' pass above (0489's and 0527's), at a row's values 0
++		// to 2, in every game.)
++		for (const WorldValueReader &v : kWorldValueReaders) {
++			if (v.game != g) continue;
++			for (int value = 0; value < 3; ++value) {
++				const int valued[2] = {v.need, value};
++				for (int from = 0; from < 2; ++from) {
++					int after, flags, others[4 * 64], count, lines;
++					if (!PanelBridge::thingAnswer(g, v.room, v.object, v.kind, from, v.with, after, flags, others, count, 64, lines, valued)) continue;
++					for (int i = 0; i < count; ++i)
++						if (others[4 * i + 3] && startUsed(g, others[4 * i + 1]) && !carryable.contains(others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
++				}
++			}
++		}
+ 		// (Where a tap is the box's button or the way back's sign: not the scene's.)
+ 		auto controlAt = [&](int x, int y) {
+ 			int bx, by, bw, bh, x0, y0, x1, y1;

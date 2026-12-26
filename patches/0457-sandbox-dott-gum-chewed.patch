@@ -1,0 +1,345 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 30289c12..1c080e82 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -710,9 +710,15 @@ static const int kWorldExportVersion = 25;
+ // can reach from them, and the things an end makes touchable, the road
+ // map's way to room 144, 117's 528, by the limo's crash; the mine road ridden from room 48 and its
+ // cave, by the goggles): "ft-v43".
++// From 0457 Day of the Tentacle's again (the gum, room 34's 307, carried by
++// 364 used with it and chewed, global script 56: 307 gone, the dimes 309
++// and the chewed gum 308 carried; the dryer running, bit 20: room 33's
++// entry, global script 53, its 289's Look, Open and Use; the future's dryer
++// stopped, bit 21: room 58's entry, its local script 202, 609 and 610):
++// "tentacle-v59".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
+ 		same(gameid, "comi") ? 15 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446)
+ 		same(gameid, "dig") ? 33 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453)
+@@ -2529,12 +2535,43 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 613}, // (from 0391 Day of the Tentacle's sweater, taken only by its row of kWorldValueReaders once dried, 220 at 2)
+ 	{5, 275}, {5, 267}, // (from 0439 the present's sweater and the quarters, taken only by their rows of kWorldValueReaders)
+ 	{5, 364}, {5, 309}, // (from 0439 room 38's 364, given only by an answer of two, 279 given to the one there (its local script 203), and the dime 309, given only by global script 56, the gum chewed: not played here)
++	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
+ 	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
+ 	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
+ 	// Lou's things (bought only by rows of kWorldValueReaders) and the tool
+ 	// kit's (35 to 38, kWorldHeldIns).)
+ 	{11, 18}, {11, 34}, {11, 35}, {11, 36}, {11, 37}, {11, 38}, {11, 39}, {11, 40}, {11, 41}, {11, 43}, {11, 44},
+ 	{4, 68}}; // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
++// From 0457 a thing its place lists that only an answer of two of its own
++// carries (another thing used with it where it lies), played carried in
++// its rows of kWorldCarriedNeed only, as the export carries one its place
++// lists not (kWorldLateCarried's, from 0373): in its answers of two it
++// still lies there. Day of the Tentacle's gum (room 34, 307; read with
++// descumm, nothing copied): 364 used with it while its owner is 15, room
++// 34's local script 204, carries it; used alone carried, global script 56
++// chews it. Before, a row of kWorldCarriedNeed for it was "never carried",
++// and listing it in kWorldLateCarried carried it in its answers of two from
++// the start, so that 364 was never used with it lying there.
++struct WorldPairCarried { short game, room; int thing; };
++static const WorldPairCarried kWorldPairCarrieds[] = {{5, 34, 307}};
++inline int worldPairCarried(int game, int thing) {
++	for (const WorldPairCarried &p : kWorldPairCarrieds) if (p.game == game && p.thing == thing) return p.room;
++	return 0;
++}
++// From 0457 a row of kWorldValueReaders its game's own loop plays with the
++// sentence run after the frame's scripts and before its actors move
++// (ScummEngine::scummLoop): the export plays it so, where it otherwise runs
++// the sentence first in each frame. Day of the Tentacle's gum chewed
++// (global script 56, read with descumm, nothing copied): Bernard turned
++// (its animation 245, a turn) and his facing checked after one breakHere,
++// a line if he is not side on. Run first, the check came in the same frame,
++// before he had turned, and only that line was recorded.
++struct WorldSentenceAfter { short game, room; int object; short kind, with; };
++static const WorldSentenceAfter kWorldSentenceAfters[] = {{5, 34, 307, kWorldVerbUse, 0}};
++inline bool worldSentenceAfter(int game, int room, int object, int kind, int with) {
++	for (const WorldSentenceAfter &a : kWorldSentenceAfters) if (a.game == game && a.room == room && a.object == object && a.kind == kind && a.with == with) return true;
++	return false;
++}
+ // From 0343 a thing carried with no name of its own and no picture in any
+ // place, named for its things file's icon as another thing of its game is
+ // named in `room` (read there by the export, nothing copied): carried by that
+@@ -3233,6 +3270,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x7000 + 545, {1, 0, 0, 0}}, {5, 0x7000 + 202, {1, 0, 0, 0}}, // (from 0438 Dr. Fred's office's door open: see kWorldValueReaders)
+ 	{5, 0x8000 + 87, {1, 0, 0, 0}}, {5, 0x8000 + 98, {1, 0, 0, 0}}, {5, 0x8000 + 99, {1, 0, 0, 0}}, {5, 0x8000 + 46, {1, 0, 0, 0}}, // (from 0438 his tape recorded, slow, at its end, and the safe's numbers seen: see kWorldValueReaders)
+ 	{5, 0x8000 + 57, {1, 0, 0, 0}}, {5, 0x8000 + 58, {1, 0, 0, 0}}, {5, 0x8000 + 110, {1, 0, 0, 0}}, // (from 0439 the guest's bed shaken once and twice, the quarters shown: see kWorldValueReaders)
++	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+ 	// 289), 2 (dried, global script 54, with bit 190) and 4 (picked up in
+ 	// the future's, room 58): see kWorldValueReaders.)
+@@ -3985,6 +4023,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 32, 275, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 58, 0, 0, 0}, {5, 33, 289, kWorldVerbUse, 275, 0, 0, 0, 220, 0, 0, 0},
+ 	{5, 31, 266, kWorldVerbUse, 364, 0, 0, 0, 0x8000 + 110, 0, 0, 0}, {5, 31, 267, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 110, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbUse, 267, 0, 0, 0, 220, 0, 0, 0}, {5, 33, 294, kWorldVerbUse, 267, 0, 0, 0, 220, 0, 0, 0},
++	// (From 0457 the gum (room 34's 307; its verbs and global script 56,
++	// read with descumm, nothing copied) used alone while carried (its owner
++	// the one played, Bernard): 56, a cut-scene, 307 owned by none, the dime
++	// 309 and the chewed gum 308 picked up (kWorldLateCarried), reading no
++	// value kept, as its script reads only its owner (kWorldPairCarrieds: 364
++	// used with it carries it). The present's dryer (289) once the quarters
++	// are in (bit 20, global script 54): its Look a line of each; its Open,
++	// shut, a line, else it opens (open, a line either way); its Use alone
++	// its Open with bit 20, else a line by 220 (1, or another; its `also`).
++	// Not followed: Use with another thing with bit 20 (its Open), which
++	// none of the sweater's or the quarters' answers can reach.)
++	{5, 34, 307, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0},
++	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
++	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	// (From 0424 the opening's end (read with descumm, nothing copied): room
+ 	// 29's 218 picked up, its verb 9, starts global script 44, a cut-scene
+ 	// through rooms 29, 57 and 11, which ends with Hoagie played in room 11
+@@ -4565,6 +4617,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 35, 318, kWorldVerbUse, 0, 223, 0x8000 + 32}, // (from 0424 the VCR's record button by where Dr. Fred is and the tape in: his tape, room 35's local script 206)
+ 	{5, 35, 319, kWorldVerbUse, 0, 0x8000 + 99, 0x8000 + 32}, {5, 35, 320, kWorldVerbUse, 0, 0x8000 + 99, 0x8000 + 32}, // (from 0438 the VCR's rewind and fast forward by the tape's end and the tape in)
+ 	{5, 32, 275, kWorldVerbPickUp, 0, 0x8000 + 58, 0x8000 + 57}, // (from 0439 the present's sweater by the guest thrown out and his bed shaken once)
++	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+ 	// 18's upper hall, 369), and its chalice so (room 22's top, 353).)
+ 	{2, 18, 370, kWorldVerbLook, 0, 198, 113}, {2, 22, 405, kWorldVerbLook, 0, 0x8000 + 3514, 113},
+@@ -5277,6 +5330,14 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// the piece caught in the tree, 663, touchable; its `also` 43 at 0: only
+ 	// while 43 is clear, as its entry reads it.)
+ 	{1, 59, 0x8000 + 42, 1, 1, 0, 0, 0, 0x8000 + 43, 0, 0},
++	// (From 0457 the present's dryer running, room 33 (its entry, global
++	// script 53, read with descumm, nothing copied): with bit 20, 53 started,
++	// which draws its drum (291) on in its pictures 1 to 6 for good. And the
++	// future's (room 58, its entry and local script 202): with bit 21, 202 a
++	// cut-scene, 610 shut, 612 drawn on and back to 0, 609 in its picture 2,
++	// bit 21 cleared (kWorldEntryValues); its 203 as below. First, so that
++	// it is the row of that arrival.)
++	{5, 33, 0x8000 + 20, 1, 1, 0, 0, 0, 0, 0, 0}, {5, 58, 0x8000 + 21, 1, 1, 0, 0, 0, 220, 2, 0},
+ 	{5, 58, 220, 2, 2, 0, 0, 0, 0, 0, 0}, // (from 0391 the future's dryer, room 58, its sweater (613) dried: its entry's local script 203 shows it in its picture 2)
+ 	{5, 39, 0x8000 + 329, 1, 1, 0, 0, 0, 223, 960, 0}, // (from 0423 his rope there to be taken, bit 329, as his tape leaves it with him in his bed: see below)
+ 	{5, 39, 223, 960, 960, 0, 0, 0, 0, 0, 0}, // (from 0422 Dr. Fred in his bed, room 39, 223 at 39: its entry's local script 212 puts him there)
+@@ -5378,6 +5439,18 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// set, global script 79: the bottle of near-grog (282) carried. Read with
+ 	// descumm, nothing copied.)
+ 	{1, 29, 0x8000 + 372, 1, 1, 0, 0, 0, 0x8000 + 373, 1, 0}};
++// From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
++// longer than the export's arrival (16 frames) at that value: arrived at so,
++// played on while it lasts (at most 600 frames), as a player watches it to
++// its end. Day of the Tentacle's future's dryer stopping (room 58's local
++// script 202 by bit 21: some 30 frames of 612 drawn on before 609 and 612
++// are set). Before, its arrival was filed partway, 612 in its picture 3.
++struct WorldLongArrival { short game, room; int var; };
++static const WorldLongArrival kWorldLongArrivals[] = {{5, 58, 0x8000 + 21}};
++inline bool worldLongArrival(int game, int room, int var) {
++	for (const WorldLongArrival &l : kWorldLongArrivals) if (l.game == game && l.room == room && l.var == var) return true;
++	return false;
++}
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ // From 0437 a place's own scene that its entry begins while `unless` is
+ // clear (its local script `begins`), whose script waiting on the one played
+@@ -8251,7 +8324,8 @@ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0, 0},
+ 	// which counts on to 500 (about 30 frames), clears 167 and walks him back
+ 	// to 67,120. Once the tomb is opened, 174 has him gone whatever 167 holds,
+ 	// so the row clears it each time; the export checks it as it arrives.)
+-	{4, 77, 0x8000 + 167, 0, 0}};
++	{4, 77, 0x8000 + 167, 0, 0},
++	{5, 58, 0x8000 + 21, 0, 0}}; // (from 0457 the future's dryer stopped: room 58's entry's local script 202 clears bit 21, which it reads)
+ // From 0338 a value kept that a script its game starts turns as the one
+ // played leaves a place (`var` at `value`: to `to`), however they leave it;
+ // checked by the export: that script (`script`, global) started there, at
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6213ec81..d3a6d284 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -9547,7 +9547,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// start such a wait whose end is a death and its retry (global script
+ 		// 235, in room 1): every run there found itself elsewhere.)
+ 		bool skippedAway = false;
+-		for (int cycle = 0; cycle < 16 && _currentRoom == logical; ++cycle) {
++		// (From 0457 one of kWorldLongArrivals at its value: on while its
++		// cut-scene lasts, the one played there, as a player arrives: its end
++		// (Day of the Tentacle's global script 89) has the camera follow them.)
++		const bool longArrival = valueSet.var && valueSet.value && worldLongArrival(gameIndex, room, valueSet.var);
++		// (Two frames more once it has ended, as the entry it froze goes on:
++		// room 58's starts its local script 203 only then.)
++		if (longArrival && _actors[ego]->_room != logical) _actors[ego]->putActor(logical);
++		int endedFor = 0;
++		for (int cycle = 0; (cycle < 16 || (longArrival && cycle < 600 && (vm.cutSceneStackPointer > 0 || endedFor++ < 2))) && _currentRoom == logical; ++cycle) {
+ 			bool running = false;
+ 			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+ 				if (vm.slot[s].status == ssPaused && (!asPlayer || vm.slot[s].delay < kScummverseClockWait)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+@@ -12403,7 +12411,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
+ 		// (From 0367 one kWorldPlaysOn uses, in no place's scene, from the room
+ 		// its game keeps it in: The Dig's life crystals, room 93.)
+-		addObjectToInventory(obj, worldPlaysOnWith(gameIndex, obj) && _objectRoomTable ? _objectRoomTable[obj] : resourceOf(carryable[obj]));
++		// (From 0457 one only an answer of two of its own carries,
++		// kWorldPairCarrieds, from its place: in its rows of kWorldCarriedNeed
++		// only, never in carryable, whose things are no target lying there.)
++		const int pairCarried = carryable.contains(obj) ? 0 : worldPairCarried(gameIndex, obj);
++		addObjectToInventory(obj, worldPlaysOnWith(gameIndex, obj) && _objectRoomTable ? _objectRoomTable[obj] : resourceOf(pairCarried ? pairCarried : carryable[obj]));
+ 		putOwner(obj, who);
+ 		if (old) putState(obj, getState(obj) | kObjectStateIntrinsic | kObjectStateUntouchable);
+ 		else { putClass(obj, kObjectClassUntouchable, 1); putState(obj, 1); }
+@@ -13197,7 +13209,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			const bool carriedThing = v.need == kWorldCarriedNeed;
+ 			const int alsoCarried = worldValueAlsoCarried(v); // (from 0319)
+ 			const bool lying = v.with && !heldThing && worldThingPair(gameIndex, v.room, v.object, v.with); // (from 0385 both lying there, kWorldThingPairs)
+-			if (!verb || (v.with && !lying && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
++			if (!verb || (v.with && !lying && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
+ 				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played with a value kept (no such verb, or %d never carried)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with,
+ 					carriedThing ? v.object : alsoCarried && !carryable.contains(alsoCarried) ? alsoCarried : v.with);
+ 				continue;
+@@ -13464,10 +13476,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// Dig's revival with the canister's class or without.)
+ 					const bool playsOn = !controls && !as && v.with && worldPlaysOn(gameIndex, v.room, v.object, v.with);
+ 					if (playsOn) _scummverseStepBudget = 8 * kRunSteps;
++					const bool sentenceAfter = !controls && !as && worldSentenceAfter(gameIndex, v.room, v.object, v.kind, v.with); // (from 0457)
+ 					for (int frame = 0; frame < (playsOn ? 4800 : awayToo ? 3000 : 600) && (_currentRoom == shownRoom || playsOn || (awayToo && awayToo->away && _currentRoom == awayToo->away)) && !shouldQuit(); ++frame) {
+ 						keptWere = keptNow();
+ 						if (playsOn) scummverseSkipCutscene();
+-						checkAndRunSentenceScript();
++						if (!sentenceAfter) checkAndRunSentenceScript();
+ 						if (controls) clickDone(); // (from 0312)
+ 						if (skipping && vm.cutSceneStackPointer > 0 && vm.cutScenePtr[vm.cutSceneStackPointer]) scummverseSkipCutscene();
+ 						const bool waiting = waited && waited->clock > 0 && waited->clock < _numVariables && isScriptRunning(waited->script);
+@@ -13495,7 +13508,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						// camera goes on: Monkey Island's dig, panned and waited for.)
+ 						if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 						_talkDelay = 0; _drawObjectQueNr = 0;
+-						runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++						runAllScripts();
++						if (sentenceAfter) checkAndRunSentenceScript(); // (from 0457: kWorldSentenceAfters)
++						walkActors(); moveCamera(); _sound->stopAllSounds();
+ 						// (From 0338 the camera's place in its variable as its game's own
+ 						// loop sets it each frame (scummLoop_updateScummVars), not only as
+ 						// a scroll script asks: the Last Crusade's swing at the castle's
+@@ -13705,6 +13720,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					e.taken = !as && getOwner(v.object) != owned[v.object] && getOwner(v.object) == ego;
+ 					e.secondGone = v.with && !lying && getOwner(v.with) != ego;
+ 					e.firstGone = carriedThing && v.with && getOwner(v.object) != ego; // (from 0391 two carried: the first used up too)
++					// (From 0457 one carried used alone and owned by none after: used up
++					// too. Day of the Tentacle's gum chewed, global script 56. Not one its
++					// answer hands to another owner, as the Last Crusade's clothes worn,
++					// 14's.)
++					if (carriedThing && !v.with && !getOwner(v.object)) e.firstGone = true;
+ 					Common::HashMap<int, bool> listed;
+ 					// (From 0338 one played a while elsewhere that goes on to another
+ 					// place, kWorldAwayAnswers (the Last Crusade's guard's capture): of
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 9163c569..78196a8b 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1664,6 +1664,13 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
+ 	if (in && in->screen && keptValue(c.game, reader->reads)) screenShow(in->screen, c.id); // (at the value it reads set: the diary named)
+ 	sayAnswer(c.game, room, c.id, kind, from, 0, lines, valued);
+ 	othersAfter(c.game, three, count, room, c.id);
++	// (From 0457 one its answer uses up alone (owned by none after, its
++	// record's firstGone): gone, as one used with another carried is. Day of
++	// the Tentacle's gum chewed, global script 56. Found again by its place
++	// and number, as the things it gives are carried after it.)
++	if (flags & 2)
++		for (uint n = 0; n < _carried.size(); ++n)
++			if (_carried[n].game == c.game && _carried[n].room == c.room && _carried[n].id == c.id) { useUp((int)n); break; }
+ 	touchesAfter(c.game, room, c.id, kind, from, 0, valued);
+ 	valuesAfter(c.game, *reader, from, valued);
+ 	int hands[3 * 8];
+@@ -14193,6 +14200,26 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			PanelBridge::valueAnswered(g, 32, 275, kWorldVerbPickUp, 0, 0, 0, worldValueKey(1, 1)) && PanelBridge::valueAnswered(g, 31, 266, kWorldVerbUse, 0, 364, 0, 0) &&
+ 			PanelBridge::valueAnswered(g, 33, 289, kWorldVerbUse, 0, 267, 0, 1);
+ 		if (present) ++c.cases;
++		// (From 0457, where its export has them, "tentacle-v59": the gum and
++		// the dryers as a player plays them, two cases more, no longer the
++		// dime 309 and 364 carried by the test alone. 364 carried, as room
++		// 38's local script 203 leaves it (not played here), used with the gum
++		// (room 34's 307) where it lies: room 34's local script 204, carried,
++		// 364 kept; the gum used alone carried: global script 56, 307 gone,
++		// the dime 309 and the chewed gum 308 carried (the first case). Then
++		// the bed and the sweater as above. Once the quarters are in (global
++		// script 54): bits 20 and 21; the present's dryer (289, shut with the
++		// sweater in, its picture 2) opened: its line, still shut; room 33
++		// entered again: its drum (291) out of its picture 0 (global script
++		// 53). The future's dryer (room 58) entered: its local script 202, 609
++		// in its picture 2, 610 shut; its 203, 613 in its picture 2; bit 21
++		// cleared as a way in leaves it (kWorldEntryValues); then the sweater
++		// as before (the second case, the two dryers). Each kept through a
++		// save and a load.)
++		const int running = 0x8000 + 20, stopping = 0x8000 + 21;
++		const bool gum = present && PanelBridge::valueAnswered(g, 34, 307, kWorldVerbUse, 1, 0, kWorldCarriedNeed, 0) &&
++			PanelBridge::valueAnswered(g, 33, 289, kWorldVerbOpen, 2, 0, 0, 1);
++		if (gum) c.cases += 2;
+ 		fresh();
+ 		const int hamster = 219, ran = 0x8000 + 23, charged = 0x8000 + 22, plugged = 0x8000 + 10, hooked = kWorldThingPicture + 545;
+ 		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
+@@ -14228,7 +14255,18 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(enter(g, 48, 0, problem) && useWith(kWorldVerbUse, carriedAt(42, 429), 494) && keptValue(g, hamster) == 3 && carriedCount(42, 429) == 1,
+ 			"the hamster not thawed in the microwave as its game has it (room 48, 494: 219 at 3, still carried)");
+ 		if (ok && present) { // (from 0439)
+-			ok = check(enter(g, 34, 0, problem) && tap(kWorldVerbPickUp, 304) && carriedCount(34, 304) == 1 && carry(g, 34, 309, "", 0, false), "the dimes not carried (room 34's 304 picked up, 309)");
++			ok = check(enter(g, 34, 0, problem) && tap(kWorldVerbPickUp, 304) && carriedCount(34, 304) == 1 && (gum || carry(g, 34, 309, "", 0, false)), "the dimes not carried (room 34's 304 picked up, 309)");
++			if (ok && gum) { // (from 0457)
++				ok = check(carry(g, 38, 364, "", 0, false) && shown(307) && useWith(kWorldVerbUse, carriedAt(38, 364), 307) && (settleAll(), carriedCount(34, 307) == 1) && carriedCount(38, 364) == 1 && !shown(307),
++					"364 used with the gum (room 34's 307) not as its game has it (its local script 204: carried, 364 kept)");
++				const int gumAt = carriedAt(34, 307);
++				if (ok && gumAt >= 0) { _speech.clear(); _notice.clear(); _saying.clear(); useItem(gumAt, kWorldVerbUse); settleAll(); }
++				ok = ok && check(gumAt >= 0 && !carriedCount(34, 307) && carriedCount(34, 309) == 1 && carriedCount(34, 308) == 1,
++					"the gum used carried not as its game has it (global script 56: 307 gone, the dime 309 and the chewed gum 308 carried)");
++				ok = ok && check(saved() && carriedCount(34, 309) == 1 && carriedCount(34, 308) == 1 && carriedCount(38, 364) == 1 && !carriedCount(34, 307) && enter(g, 34, 0, problem) && !shown(307),
++					"the gum chewed not kept through a save and a load");
++				if (ok) { ++c.played; ++c.kept; }
++			}
+ 			ok = ok && check(enter(g, 32, 0, problem) && shown(275) && shown(276) && tap(kWorldVerbPickUp, 275) && !carriedCount(32, 275) && shown(275),
+ 				"the sweater (room 32, 275) picked up with the guest there not as its game has it (its line, still there)");
+ 			ok = ok && check(useWith(kWorldVerbUse, carriedAt(34, 304), 276) && (settleAll(), keptValue(g, shaken) == 1) && !keptValue(g, thrown) && !carriedCount(34, 304) && shown(281),
+@@ -14239,12 +14277,16 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			ok = ok && check(tap(kWorldVerbPickUp, 275) && carriedCount(32, 275) == 1 && !shown(275), "the sweater not picked up once the guest is thrown out (bit 58)");
+ 			ok = ok && check(enter(g, 33, 0, problem) && useWith(kWorldVerbUse, carriedAt(32, 275), 289) && (settleAll(), keptValue(g, 220) == 1) && !carriedCount(32, 275) &&
+ 				touchOf(g, 58, 613) == kTouchedTouchable, "the sweater not put in the dryer as its game has it (room 33's 289: 220 at 1, used up, room 58's 613 touchable)");
+-			ok = ok && check(carry(g, 38, 364, "", 0, false) && enter(g, 31, 0, problem) && !shown(267) && useWith(kWorldVerbUse, carriedAt(38, 364), 266) && (settleAll(), keptValue(g, shown110) == 1) &&
++			ok = ok && check((gum || carry(g, 38, 364, "", 0, false)) && enter(g, 31, 0, problem) && !shown(267) && useWith(kWorldVerbUse, carriedAt(38, 364), 266) && (settleAll(), keptValue(g, shown110) == 1) &&
+ 				shown(267) && carriedCount(38, 364) == 1, "room 31's 266 used with 364 not as its game has it (global script 52: bit 110, the quarters, 267, touchable)");
+ 			ok = ok && check(tap(kWorldVerbPickUp, 267) && (settleAll(), carriedCount(31, 267) == 1) && !shown(267) && _room == 31,
+ 				"the quarters not picked up as its game has it (global script 50: carried, still in room 31)");
+ 			ok = ok && check(enter(g, 33, 0, problem) && useWith(kWorldVerbUse, carriedAt(31, 267), 289) && (settleAll(), keptValue(g, 220) == 2) && keptValue(g, dried) == 1 && !carriedCount(31, 267),
+ 				"the quarters not put in the dryer as its game has it (global script 54: 220 at 2, bit 190, used up)");
++			if (ok && gum) { // (from 0457)
++				ok = check(keptValue(g, running) == 1 && keptValue(g, stopping) == 1 && pictureIn(g, 33, 289) == 2 && tap(kWorldVerbOpen, 289) && (settleAll(), pictureIn(g, 33, 289) == 2) &&
++					enter(g, 32, 0, problem) && enter(g, 33, 0, problem) && pictureIn(g, 33, 291) > 0, "the present's dryer running not as its game has it (bits 20 and 21; 289 opened: its line, still shut; room 33's entry, global script 53: its drum, 291, drawn)");
++			}
+ 			ok = ok && check(saved() && keptValue(g, shaken) == 1 && keptValue(g, thrown) == 1 && keptValue(g, shown110) == 1 && keptValue(g, 220) == 2 && keptValue(g, dried) == 1 &&
+ 				touchOf(g, 58, 613) == kTouchedTouchable && enter(g, 32, 0, problem) && !shown(275) && !shown(281) && enter(g, 31, 0, problem) && !shown(267),
+ 				"the present's sweater and quarters not kept through a save and a load");
+@@ -14252,7 +14294,15 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		}
+ 		if (ok && sweater) { // (from 0391)
+ 			if (!present) { _kept[g * 65536 + 220] = 2; _kept[g * 65536 + 0x8000 + 190] = 1; _touched[thingKey(g, 58, 613)] = kTouchedTouchable; } // (as the present's dryer and global script 54 leave them; from 0439 played above)
+-			ok = check(enter(g, 58, 0, problem) && pictureIn(g, 58, 613) == 2 && !shown(613) && tap(kWorldVerbOpen, 610) && shown(613) && tap(kWorldVerbPickUp, 613) && keptValue(g, 220) == 4 && carriedCount(58, 613) == 1,
++			if (gum) { // (from 0457)
++				ok = check(enter(g, 58, 0, problem) && pictureIn(g, 58, 609) == 2 && pictureIn(g, 58, 610) == 0 && pictureIn(g, 58, 613) == 2,
++					"the future's dryer stopped not as its game has it (room 58's local script 202: 609 in its picture 2, 610 shut; its 203: 613 in its picture 2)");
++				if (ok) entryValues(g, 58, 0); // (as a way into it leaves its values: kWorldEntryValues)
++				ok = ok && check(!keptValue(g, stopping) && saved() && pictureIn(g, 58, 609) == 2 && !keptValue(g, stopping) && keptValue(g, running) == 1,
++					"the future's dryer stopped: bit 21 not cleared as room 58's entry clears it, or not kept through a save and a load");
++				if (ok) { ++c.played; ++c.kept; }
++			}
++			ok = ok && check(enter(g, 58, 0, problem) && pictureIn(g, 58, 613) == 2 && !shown(613) && tap(kWorldVerbOpen, 610) && shown(613) && tap(kWorldVerbPickUp, 613) && keptValue(g, 220) == 4 && carriedCount(58, 613) == 1,
+ 				"the sweater not had from the future's dryer as its game has it (room 58, 613 in its picture 2, inside 610 opened, picked up: 220 at 4, carried)");
+ 			ok = ok && check(pairCarried(carriedAt(42, 429), carriedAt(58, 613)) && keptValue(g, hamster) == 4 && !carriedCount(58, 613) && carriedCount(42, 429) == 1,
+ 				"the hamster not warmed in the sweater as its game has it (613 used with 429, both carried: global script 84, 219 at 4, the sweater gone)");
+@@ -30911,6 +30961,19 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// over 200 of its records of two not tried).)
+ 				for (const WorldArrivalLeave &a : kWorldArrivalLeaves)
+ 					if (a.game == g && a.object == l.thing && !carryable.contains(l.thing)) { carryable[l.thing] = a.room; carriedOnes.push_back(l.thing); }
++				// (From 0457 one a row of kWorldCarriedNeed's answer gives, none of
++				// these: from the room that answer gives it as of, as its export
++				// carries it from where its place lists it (Day of the Tentacle's
++				// dime and chewed gum, room 34's 309 and 308, the gum chewed:
++				// before, their 31 records of two not tried).)
++				for (const WorldValueReader &v : kWorldValueReaders) {
++					if (v.game != g || v.need != kWorldCarriedNeed || v.reads || carryable.contains(l.thing)) continue;
++					int after, flags, four[4 * 64], count, lines;
++					const int valued[2] = {kWorldCarriedNeed, 0};
++					if (!PanelBridge::thingAnswer(g, v.room, v.object, v.kind, v.with ? 0 : 1, v.with, after, flags, four, count, 64, lines, valued)) continue;
++					for (int k = 0; k < count && !carryable.contains(l.thing); ++k)
++						if (four[4 * k + 1] == l.thing && four[4 * k + 3]) { carryable[l.thing] = four[4 * k]; carriedOnes.push_back(l.thing); }
++				}
+ 				// (From 0387 one given only by a step of its talks, none of
+ 				// these: from the room that step gives it as of, as its export
+ 				// carries it into these from where its place has it (Rapp
