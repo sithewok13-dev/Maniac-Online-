@@ -40321,7 +40321,7 @@ locals 200 to 208), room 73 (1003, 1006, its entry and local 211) and room
 
 ### Tests
 
-All on this machine, in /home/user/chains/c531 (0530 + this patch). The
+All on this machine, in a separate chain tree (0530 + this patch). The
 binary that made the exports (r3) is the tree's first full build of this
 state; a clean rebuild (make clean, make) was checked against it too.
 
